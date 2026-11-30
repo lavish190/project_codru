@@ -865,7 +865,7 @@ router.post("/blogs", authenticate, async (req, res) => {
     if (promoteOnCute || promoteOnLinkedIn) {
       const blogUrl = `https://curiousteamlearning.com/blog/${slug}`;
       // Creates a clean text post for the feeds
-      const promoContent = `<p>Excited to share our latest article: <strong>${title}</strong></p><p>${summary}</p><p>Read the full article here: <a href="${blogUrl}">${blogUrl}</a></p>`;
+      const promoContent = `<p>Excited to share our latest article: <strong>${title}</strong></p><p></p><p>${summary}</p><p></p><p>Read the full article here: <a href="${blogUrl}">${blogUrl}</a></p>`;
 
       const newPost = new Post({
         userId: req.userId,

@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Muialert from "./Muialert";
 import { Loader2, Edit3, X, Globe, Clock } from "lucide-react";
 import { UserData } from "../App";
@@ -17,7 +18,7 @@ const toLocalDatetimeInput = (dateString: string) => {
   return new Date(d.getTime() - offset).toISOString().slice(0, 16);
 };
 
-const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
+const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
   const [posts, setPosts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -26,9 +27,8 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
   const [followingUsernames, setFollowingUsernames] = useState<string[]>([]);
   
   const [alert, setAlert] = useState({ show: false, message: "", type: "success" as "success" | "error" });
-  const [isSubmitting, setIsSubmitting] = useState<Record<string, boolean>>({});
 
-  // 🚨 EDIT MODAL STATES
+  // EDIT MODAL STATES
   const [postToEdit, setPostToEdit] = useState<any | null>(null);
   const [editContent, setEditContent] = useState("");
   const [editSchedule, setEditSchedule] = useState("");
@@ -36,8 +36,13 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
   const [editSyncTimes, setEditSyncTimes] = useState(true);
   const [editLinkedinSchedule, setEditLinkedinSchedule] = useState("");
 
-  const currentUserId = localStorage.getItem("userId");
-  const currentUsername = localStorage.getItem("Username");
+  useEffect(() => {
+    if (postToEdit) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = prevOverflow; };
+    }
+  }, [postToEdit]);
 
   useEffect(() => {
     const fetchAllFeedData = async () => {
@@ -70,8 +75,6 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
     fetchAllFeedData();
   }, [refreshTrigger]);
 
-
-  // 🚨 RESTORED: Delete Function
   const handleDeletePost = async (postId: string) => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
     
@@ -89,7 +92,6 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
     }
   };
 
-  // Edit Click Handler (Opens Modal)
   const handleEditClick = (post: any) => {
     setEditContent(post.content); 
     
@@ -105,7 +107,6 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
     setPostToEdit(post); 
   };
 
-  // Save Edit to Server
   const saveEdit = async () => {
     if (!postToEdit) return;
     try {
@@ -160,23 +161,23 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
             post={post} 
             defaultIsSaved={savedPostIds.includes(post._id)} 
             followingUsernames={followingUsernames}
-            onDelete={handleDeletePost} // Parent handles delete to remove it from the feed array
-            onEdit={handleEditClick}    // Parent handles opening the edit modal
+            onDelete={handleDeletePost}
+            onEdit={handleEditClick}
           />
         ))
       )}
       
-      {/* 🚨 RICH TEXT EDIT MODAL */}
-      {postToEdit && (
-        <div className="fixed inset-0 z-[1050] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToEdit(null)}>
-          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[95dvh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      {/* PORTALED RICH TEXT EDIT MODAL */}
+      {postToEdit && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToEdit(null)}>
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-slate-50 shrink-0">
               <h3 className="text-base sm:text-lg font-display font-bold text-gray-800 flex items-center gap-2"><Edit3 size={18} className="text-brand-blue" /> Edit {postToEdit.status === "scheduled" ? "Scheduled Post" : "Post"}</h3>
               <button onClick={() => setPostToEdit(null)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition"><X size={20} /></button>
             </div>
-            <div className="p-4 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
-              <div className="border border-brand-orange/50 rounded-xl overflow-hidden min-h-[250px] flex flex-col">
-                <RichTextEditor value={editContent} onChange={(html) => setEditContent(html)} showToolbar={true} className="flex-1" />
+            <div className="p-4 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+              <div className="border border-brand-orange/50 rounded-xl overflow-hidden h-[42dvh] sm:h-[340px] min-h-[220px] flex flex-col">
+                <RichTextEditor value={editContent} onChange={(html) => setEditContent(html)} showToolbar={true} />
               </div>
               
               {postToEdit.status === "scheduled" && (
@@ -223,13 +224,15 @@ const CuteFeed = ({ userData, refreshTrigger }: CuteFeedProps) => {
               <button onClick={saveEdit} className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-blue hover:bg-blue-600 shadow-md shadow-blue-200 transition">Save Changes</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {alert.show && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[1100]">
+      {alert.show && createPortal(
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[10000]">
           <Muialert message={alert.message} severity={alert.type} onClose={() => setAlert({ ...alert, show: false })} />
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

@@ -4,11 +4,11 @@ import {
   List, ListOrdered, Heading1, Heading2, Heading3, 
   Link as LinkIcon, Unlink, AlignLeft, AlignCenter, AlignRight,
   Quote, Code, Minus, Image as ImageIcon, Table as TableIcon,
-  Plus, Trash2, Undo, Redo, Loader2
+  Plus, Trash2, Undo, Redo, Loader2, CornerDownLeft
 } from "lucide-react";
 
 // --- TIPTAP v3 IMPORTS ---
-import { useEditor, EditorContent, ReactRenderer } from '@tiptap/react';
+import { useEditor, EditorContent, ReactRenderer, Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Mention from '@tiptap/extension-mention';
@@ -37,6 +37,80 @@ const uploadInlineImageToCloudinary = async (file: File): Promise<string> => {
   return data.secure_url;
 };
 
+const escapeHtml = (str: string) =>
+  str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const decorateMentionsAndHashtagsInHtml = (html: string): string => {
+  if (typeof window === "undefined" || !html) return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+
+  doc.body.querySelectorAll("p").forEach((p) => {
+    const hasMedia = p.querySelector("img, hr, iframe, table");
+    const text = (p.textContent || "").replace(/\u00A0/g, "").trim();
+    const brCount = p.querySelectorAll("br").length;
+    if (!hasMedia && !text && brCount <= 1) {
+      p.innerHTML = "";
+    }
+  });
+
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const textNodes: Text[] = [];
+  let current = walker.nextNode();
+  while (current) {
+    const parentEl = current.parentElement;
+    if (
+      parentEl &&
+      !parentEl.closest('a, code, pre, script, style, [data-type="mention"], [data-type="hashtag"]')
+    ) {
+      textNodes.push(current as Text);
+    }
+    current = walker.nextNode();
+  }
+
+  const tokenRegex = /(^|[\s\u00A0])(@[\w.]+|#[\w]+)/g;
+  textNodes.forEach((node) => {
+    const value = node.nodeValue || "";
+    if (!tokenRegex.test(value)) return;
+    tokenRegex.lastIndex = 0;
+
+    const frag = doc.createDocumentFragment();
+    let lastIdx = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = tokenRegex.exec(value)) !== null) {
+      const [full, leading, token] = match;
+      const tokenStart = match.index + leading.length;
+
+      if (tokenStart > lastIdx) {
+        frag.appendChild(doc.createTextNode(value.slice(lastIdx, tokenStart)));
+      }
+
+      const span = doc.createElement("span");
+      const rawId = token.slice(1);
+      span.setAttribute("data-type", token.startsWith("@") ? "mention" : "hashtag");
+      span.setAttribute("data-id", rawId);
+      span.setAttribute("data-label", rawId);
+      span.textContent = token;
+      frag.appendChild(span);
+
+      lastIdx = match.index + full.length;
+    }
+
+    if (lastIdx < value.length) {
+      frag.appendChild(doc.createTextNode(value.slice(lastIdx)));
+    }
+
+    node.parentNode?.replaceChild(frag, node);
+  });
+
+  return doc.body.innerHTML;
+};
+
 // ==========================================
 // 1. FLOATING UI COMPONENTS
 // ==========================================
@@ -60,7 +134,7 @@ const MentionList = forwardRef((props: any, ref) => {
   useEffect(() => setSelectedIndex(0), [props.items]);
 
   return (
-    <div className="bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden w-64 z-[9999]">
+    <div className="bg-white rounded-xl shadow-2xl border border-gray-100 overflow-hidden w-64">
       {props.items.length > 0 ? props.items.map((item: any, index: number) => (
         <button type="button" key={item._id} onClick={() => selectItem(index)} className={`w-full text-left flex items-center gap-3 px-4 py-2 transition-colors ${index === selectedIndex ? 'bg-orange-50' : 'bg-transparent hover:bg-gray-50'}`}>
           <div className="w-8 h-8 rounded-full overflow-hidden border border-gray-200 shrink-0">
@@ -82,7 +156,7 @@ const HashtagList = forwardRef((props: any, ref) => {
   useImperativeHandle(ref, () => ({ onKeyDown: ({ event }: any) => { if (event.key === 'Enter' || event.key === ' ') { selectItem(); return true; } return false; } }));
   if (!props.items.length) return null;
   return (
-    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden z-[9999]">
+    <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
       <button type="button" className="w-full text-left px-4 py-2 bg-blue-50 text-brand-blue font-bold hover:bg-blue-100 transition-colors" onClick={selectItem}>
         Add #{props.items[0].label}
       </button>
@@ -99,7 +173,8 @@ interface RichTextEditorProps {
   placeholder?: string;
   showToolbar?: boolean;
   className?: string; 
-  allowHeadings?: boolean; 
+  allowHeadings?: boolean;
+  showMobileShiftEnter?: boolean;
 }
 
 const RichTextEditor: React.FC<RichTextEditorProps> = ({ 
@@ -108,30 +183,50 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   placeholder = "What's on your mind?", 
   showToolbar = false, 
   className = "",
-  allowHeadings = false 
+  allowHeadings = false,
+  showMobileShiftEnter = !allowHeadings
 }) => {
   const [, setForceRender] = useState(0);
+  const [isFocused, setIsFocused] = useState(false);
   const [isUploadingInlineImage, setIsUploadingInlineImage] = useState(false);
   const inlineImageInputRef = useRef<HTMLInputElement>(null);
+  const editorRef = useRef<Editor | null>(null);
+  // Tracks the latest HTML emitted by Tiptap so React state lag never overwrites the document mid-typing
+  const lastEmittedHtmlRef = useRef<string>(value);
 
   const processInitialValue = (val: string) => {
     if (!val) return "";
     if (/<[a-z][\s\S]*>/i.test(val)) return val;
-    return val.replace(/\n/g, '<br>');
+    return val
+      .replace(/\r\n?/g, "\n")
+      .split("\n")
+      .map((line) => `<p>${escapeHtml(line)}</p>`)
+      .join("");
   };
 
   const editor = useEditor({
     content: processInitialValue(value),
-    onUpdate: ({ editor }) => {
-      onChange(editor.getHTML(), editor.isEmpty);
+    onCreate: ({ editor }) => {
+      editorRef.current = editor;
+      lastEmittedHtmlRef.current = editor.getHTML();
     },
-    onSelectionUpdate: () => setForceRender(prev => prev + 1),
-    onTransaction: () => setForceRender(prev => prev + 1),
-      extensions: [
+    onFocus: () => setIsFocused(true),
+    onBlur: () => setIsFocused(false),
+    onUpdate: ({ editor }) => {
+      editorRef.current = editor;
+      const html = editor.getHTML();
+      lastEmittedHtmlRef.current = html;
+      onChange(html, editor.isEmpty);
+    },
+    onSelectionUpdate: () => {
+      if (showToolbar) setForceRender(prev => prev + 1);
+    },
+    onTransaction: () => {
+      if (showToolbar) setForceRender(prev => prev + 1);
+    },
+    extensions: [
       StarterKit.configure({
         heading: allowHeadings ? { levels: [1, 2, 3] } : false,
-        underline: allowHeadings ? undefined : false,
-        blockquote: allowHeadings ? undefined : false,
         codeBlock: allowHeadings ? undefined : false,
         horizontalRule: allowHeadings ? undefined : false,
         link: {
@@ -172,7 +267,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onStart: props => {
                 component = new ReactRenderer(MentionList, { props, editor: props.editor });
                 if (!props.clientRect) return;
-                popup = tippy('body', { getReferenceClientRect: props.clientRect as any, appendTo: () => document.body, content: component.element, showOnCreate: true, interactive: true, trigger: 'manual', placement: 'bottom-start' });
+                popup = tippy('body', { getReferenceClientRect: props.clientRect as any, appendTo: () => document.body, content: component.element, showOnCreate: true, interactive: true, trigger: 'manual', placement: 'bottom-start', zIndex: 10050 });
               },
               onUpdate(props) {
                 component.updateProps(props);
@@ -183,7 +278,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 if (props.event.key === 'Escape') { popup[0].hide(); return true; }
                 return (component.ref as any)?.onKeyDown(props);
               },
-              onExit() { popup[0].destroy(); component.destroy(); },
+              onExit() { if (popup?.[0]) popup[0].destroy(); if (component) component.destroy(); },
             };
           },
         },
@@ -200,7 +295,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
               onStart: props => {
                 component = new ReactRenderer(HashtagList, { props, editor: props.editor });
                 if (!props.clientRect) return;
-                popup = tippy('body', { getReferenceClientRect: props.clientRect as any, appendTo: () => document.body, content: component.element, showOnCreate: true, interactive: true, trigger: 'manual', placement: 'bottom-start' });
+                popup = tippy('body', { getReferenceClientRect: props.clientRect as any, appendTo: () => document.body, content: component.element, showOnCreate: true, interactive: true, trigger: 'manual', placement: 'bottom-start', zIndex: 10050 });
               },
               onUpdate(props) {
                 component.updateProps(props);
@@ -211,7 +306,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 if (props.event.key === 'Escape') { popup[0].hide(); return true; }
                 return (component.ref as any)?.onKeyDown(props);
               },
-              onExit() { if (popup) popup[0].destroy(); if (component) component.destroy(); },
+              onExit() { if (popup?.[0]) popup[0].destroy(); if (component) component.destroy(); },
             };
           },
         },
@@ -222,31 +317,86 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
         class: `focus:outline-none w-full p-4 text-slate-700 custom-scrollbar ${className}`,
       },
       transformPastedHTML(html) {
-        return html
-          .replace(/<p[^>]*>(\s|&nbsp;|<br>)*<\/p>/gi, '')
-          .replace(/(^|\s)@([\w.]+)(?![^<]*>)/g, '$1<span data-type="mention" data-id="$2">@$2</span>')
-          .replace(/(^|\s)#([\w.]+)(?![^<]*>)/g, '$1<span data-type="hashtag" data-id="$2">#$2</span>');
+        return decorateMentionsAndHashtagsInHtml(html);
+      },
+      handleKeyDown(view, event) {
+        if (event.key === "Enter" && !event.shiftKey && editorRef.current) {
+          const { selection } = view.state;
+          const { $from } = selection;
+
+          if (
+            selection.empty &&
+            $from.depth >= 3 &&
+            $from.parent.type.name === "paragraph" &&
+            $from.parent.content.size === 0
+          ) {
+            const listItem = $from.node($from.depth - 1);
+            const listNode = $from.node($from.depth - 2);
+
+            if (
+              listItem.type.name === "listItem" &&
+              listItem.childCount === 1 &&
+              listNode.type.name === "orderedList"
+            ) {
+              const itemIndex = $from.index($from.depth - 2);
+              if (itemIndex > 0 && itemIndex < listNode.childCount - 1) {
+                const nextStart = (listNode.attrs.start || 1) + itemIndex;
+                const lifted = editorRef.current.commands.liftListItem("listItem");
+                if (lifted) {
+                  const afterPos = editorRef.current.state.selection.$from.after();
+                  const splitList = editorRef.current.state.doc.nodeAt(afterPos);
+                  if (splitList && splitList.type.name === "orderedList") {
+                    editorRef.current.view.dispatch(
+                      editorRef.current.state.tr.setNodeMarkup(afterPos, undefined, {
+                        ...splitList.attrs,
+                        start: nextStart,
+                      })
+                    );
+                  }
+                  return true;
+                }
+              }
+            }
+          }
+        }
+        return false;
       },
       handlePaste(view, event) {
-        if (!allowHeadings) return false;
         const items = Array.from(event.clipboardData?.items || []);
         const imageItem = items.find(item => item.type.startsWith("image/"));
-        if (!imageItem) return false;
+        if (allowHeadings && imageItem) {
+          const file = imageItem.getAsFile();
+          if (file) {
+            event.preventDefault();
+            setIsUploadingInlineImage(true);
+            uploadInlineImageToCloudinary(file)
+              .then(url => {
+                const { schema } = view.state;
+                const node = schema.nodes.image.create({ src: url });
+                view.dispatch(view.state.tr.replaceSelectionWith(node));
+              })
+              .catch(err => console.error("Inline paste upload failed:", err))
+              .finally(() => setIsUploadingInlineImage(false));
+            return true;
+          }
+        }
 
-        const file = imageItem.getAsFile();
-        if (!file) return false;
+        const htmlData = event.clipboardData?.getData("text/html");
+        const plainText = event.clipboardData?.getData("text/plain");
+        const inCodeBlock = view.state.selection.$from.parent.type.spec.code;
 
-        event.preventDefault();
-        setIsUploadingInlineImage(true);
-        uploadInlineImageToCloudinary(file)
-          .then(url => {
-            const { schema } = view.state;
-            const node = schema.nodes.image.create({ src: url });
-            view.dispatch(view.state.tr.replaceSelectionWith(node));
-          })
-          .catch(err => console.error("Inline paste upload failed:", err))
-          .finally(() => setIsUploadingInlineImage(false));
-        return true;
+        if (!htmlData && plainText && /\r?\n\s*\r?\n/.test(plainText) && !inCodeBlock && editorRef.current) {
+          event.preventDefault();
+          const paragraphsHtml = plainText
+            .replace(/\r\n?/g, "\n")
+            .split("\n")
+            .map((line) => `<p>${escapeHtml(line)}</p>`)
+            .join("");
+          editorRef.current.commands.insertContent(decorateMentionsAndHashtagsInHtml(paragraphsHtml));
+          return true;
+        }
+
+        return false;
       },
       handleDrop(view, event, _slice, moved) {
         if (!allowHeadings || moved) return false;
@@ -271,10 +421,18 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
   });
 
   useEffect(() => {
-    if (!editor || editor.isDestroyed) return; 
+    editorRef.current = editor;
+  }, [editor]);
+
+  // Only sync external value changes (e.g., Clear Draft or opening a different post), NEVER while actively typing
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    if (value === lastEmittedHtmlRef.current) return;
+    if (editor.isFocused && value !== "") return;
 
     const processed = processInitialValue(value);
-    if (processed !== editor.getHTML() && value !== editor.getHTML()) {
+    lastEmittedHtmlRef.current = value;
+    if (processed !== editor.getHTML()) {
       editor.commands.setContent(processed, { emitUpdate: false });
     }
   }, [value, editor]);
@@ -314,17 +472,20 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
     `p-2 rounded-lg transition-colors ${active ? 'bg-brand-orange text-white' : 'text-gray-500 hover:bg-gray-200'}`;
 
   return (
-    <div className="flex-1 flex flex-col h-full w-full relative">
+    <div className="flex-1 flex flex-col h-full w-full min-h-0 relative">
       <style>
         {`
           .tippy-box { background: transparent !important; }
           .tippy-content { padding: 0 !important; }
           .tippy-arrow { display: none !important; }
           .is-editor-empty:first-child::before { color: #94a3b8; content: attr(data-placeholder); float: left; height: 0; pointer-events: none; }
-          .ProseMirror p { margin-bottom: 0.5rem; min-height: 1.25rem; }
+          /* Enter = Paragraph break (0.75rem gap), Shift+Enter = <br> inside <p> (0rem gap, just like Word) */
+          .ProseMirror p { margin-bottom: 0.75rem; min-height: 1.5em; }
           .ProseMirror p:last-child { margin-bottom: 0; }
-          .ProseMirror ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.5rem; }
-          .ProseMirror ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.5rem; }
+          .ProseMirror li > p { min-height: 0; margin-bottom: 0.25rem; }
+          .ProseMirror li > p:last-child { margin-bottom: 0; }
+          .ProseMirror ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
+          .ProseMirror ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 0.75rem; }
           .ProseMirror h1 { font-size: 2.25rem; font-weight: 900; line-height: 1.2; margin-bottom: 1rem; margin-top: 1.5rem; color: #111827; }
           .ProseMirror h2 { font-size: 1.875rem; font-weight: 800; line-height: 1.3; margin-bottom: 0.875rem; margin-top: 1.5rem; color: #1f2937; }
           .ProseMirror h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.4; margin-bottom: 0.75rem; margin-top: 1.25rem; color: #374151; }
@@ -345,8 +506,7 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
       </style>
       
       {showToolbar && (
-        <div className="sticky top-0 z-[50] flex flex-col border-b border-gray-100 bg-slate-50/95 backdrop-blur-md rounded-t-2xl shadow-sm shrink-0">
-          {/* PRIMARY TOOLBAR */}
+        <div className="sticky top-0 z-[30] flex flex-col border-b border-gray-100 bg-slate-50/95 backdrop-blur-md rounded-t-2xl shadow-sm shrink-0">
           <div className="flex flex-wrap items-center gap-1 p-2">
             <button type="button" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} className="p-2 rounded-lg text-gray-500 hover:bg-gray-200 disabled:opacity-30" title="Undo"><Undo className="w-4 h-4" /></button>
             <button type="button" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} className="p-2 rounded-lg text-gray-500 hover:bg-gray-200 disabled:opacity-30" title="Redo"><Redo className="w-4 h-4" /></button>
@@ -372,6 +532,11 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             <div className="w-px h-5 bg-gray-300 mx-1"></div>
             <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={btnClass(editor.isActive('bulletList'))} title="Bullet List"><List className="w-4 h-4" /></button>
             <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={btnClass(editor.isActive('orderedList'))} title="Numbered List"><ListOrdered className="w-4 h-4" /></button>
+            <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={btnClass(editor.isActive('blockquote'))} title="Quote"><Quote className="w-4 h-4" /></button>
+            <button type="button" onClick={setLink} className={btnClass(editor.isActive('link'))} title="Add Link"><LinkIcon className="w-4 h-4" /></button>
+            {editor.isActive('link') && (
+              <button type="button" onClick={() => editor.chain().focus().unsetLink().run()} className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50" title="Remove Link"><Unlink className="w-4 h-4" /></button>
+            )}
 
             {allowHeadings && (
               <>
@@ -381,17 +546,10 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <button type="button" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={btnClass(editor.isActive({ textAlign: 'right' }))} title="Align Right"><AlignRight className="w-4 h-4" /></button>
 
                 <div className="w-px h-5 bg-gray-300 mx-1"></div>
-                <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={btnClass(editor.isActive('blockquote'))} title="Quote"><Quote className="w-4 h-4" /></button>
                 <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={btnClass(editor.isActive('codeBlock'))} title="Code Block"><Code className="w-4 h-4" /></button>
                 <button type="button" onClick={() => editor.chain().focus().setHorizontalRule().run()} className="p-2 rounded-lg text-gray-500 hover:bg-gray-200" title="Insert Divider"><Minus className="w-4 h-4" /></button>
 
                 <div className="w-px h-5 bg-gray-300 mx-1"></div>
-                <button type="button" onClick={setLink} className={btnClass(editor.isActive('link'))} title="Add Link"><LinkIcon className="w-4 h-4" /></button>
-                {editor.isActive('link') && (
-                  <button type="button" onClick={() => editor.chain().focus().unsetLink().run()} className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50" title="Remove Link"><Unlink className="w-4 h-4" /></button>
-                )}
-
-                {/* INLINE IMAGE UPLOAD */}
                 <button 
                   type="button" 
                   disabled={isUploadingInlineImage}
@@ -403,7 +561,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 </button>
                 <input ref={inlineImageInputRef} type="file" accept="image/*" className="hidden" onChange={handleInlineImageUpload} />
 
-                {/* INSERT TABLE */}
                 <button 
                   type="button" 
                   onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} 
@@ -416,7 +573,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             )}
           </div>
 
-          {/* CONTEXTUAL TABLE CONTROLS */}
           {allowHeadings && editor.isActive('table') && (
             <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 bg-blue-50/80 border-t border-blue-100 text-xs font-bold text-slate-700 animate-in fade-in duration-150">
               <span className="text-[10px] uppercase tracking-wider text-brand-blue mr-1">Table:</span>
@@ -435,8 +591,25 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
           )}
         </div>
       )}
-      
-      <EditorContent editor={editor} className="flex-1 overflow-y-auto" />
+
+      {/* TEXT AREA WRAPPER WITH FLOATING MOBILE SHIFT+ENTER BUTTON */}
+      <div className="relative flex-1 flex flex-col min-h-0">
+        {showMobileShiftEnter && (showToolbar || isFocused) && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => editor.chain().focus().setHardBreak().run()}
+            className="md:hidden absolute top-2 right-2 z-20 flex items-center gap-1 px-2 py-1 rounded-lg bg-white/90 backdrop-blur-sm border border-gray-200 text-[11px] font-bold text-slate-600 shadow-sm active:scale-95 active:bg-brand-orange active:text-white active:border-brand-orange transition-all select-none"
+            title="Insert line break without paragraph gap (Shift+Enter)"
+          >
+            <CornerDownLeft className="w-3 h-3 text-brand-orange" />
+            <span>Shift+Enter</span>
+          </button>
+        )}
+
+        <EditorContent editor={editor} className="flex-1 overflow-y-auto min-h-0" />
+      </div>
     </div>
   );
 };

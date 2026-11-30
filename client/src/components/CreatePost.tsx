@@ -594,7 +594,9 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
           </div>
           
           <div className="relative w-full bg-slate-50 border border-gray-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-brand-orange/50 focus-within:border-brand-orange transition-all h-28 sm:h-32 flex">
-            <RichTextEditor value={content} onChange={handleContentChange} showToolbar={false} />
+            {!isExpanded && (
+              <RichTextEditor value={content} onChange={handleContentChange} showToolbar={false} />
+            )}
             
             {hasDraft && (
               <button 

@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Trash2, Edit3, X, Eye, Clock, FileText, CheckCircle2, ChevronLeft, Globe } from "lucide-react";
 import PostRenderer from "./PostRenderer"; 
 import RichTextEditor from "./RichTextEditor"; 
 import PostCard from "./PostCard"; 
-import {optimizeImage} from "../utils/image";
+import { optimizeImage } from "../utils/image";
 
 interface MyPostsProps {
   preloadedPosts?: any[] | null;
@@ -54,12 +55,22 @@ const MyPosts = ({
   const [postToEdit, setPostToEdit] = useState<any | null>(null);
   const [editContent, setEditContent] = useState("");
   const [editSchedule, setEditSchedule] = useState("");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [, setErrorMsg] = useState<string | null>(null);
   const [editPostToLinkedIn, setEditPostToLinkedIn] = useState(false);
   const [editSyncTimes, setEditSyncTimes] = useState(true);
   const [editLinkedinSchedule, setEditLinkedinSchedule] = useState("");
 
   const isLoggedIn = !!localStorage.getItem("jwtoken");
+
+  // Lock background page scroll while any modal is open
+  useEffect(() => {
+    const hasOpenModal = !!(postToDelete || postToPreview || postToEdit);
+    if (hasOpenModal) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = prevOverflow; };
+    }
+  }, [postToDelete, postToPreview, postToEdit]);
 
   useEffect(() => {
     if (currentUserId) {
@@ -72,13 +83,11 @@ const MyPosts = ({
       const headers = token ? { "Authorization": `Bearer ${token}` } : {};
 
       try {
-        // Fetch saved posts for the Smart Card to know default state
         if (isLoggedIn) {
           const savedRes = await fetch(`${import.meta.env.VITE_API}saved-posts/ids`, { headers });
           if (savedRes.ok) setSavedPostIds(await savedRes.json());
         }
 
-        // Fetch Posts if not preloaded
         if (preloadedPosts !== undefined && preloadedPosts !== null) {
           setPosts(preloadedPosts);
         } else {
@@ -114,12 +123,8 @@ const MyPosts = ({
     }
   }, [viewMode, startPostId]);
 
-  // ==========================================
-  // 🚨 PARENT ACTIONS (Passed to PostCard)
-  // ==========================================
-  
   const handleDeletePost = (postId: string) => {
-    setPostToDelete(postId); // Opens the confirmation modal
+    setPostToDelete(postId);
   };
 
   const handleEditClick = (post: any) => {
@@ -134,13 +139,9 @@ const MyPosts = ({
     setEditPostToLinkedIn(!!isLiActive);
     setEditSyncTimes(!liTime || cuteTime === liTime); 
     
-    setPostToEdit(post); // Opens the edit modal
+    setPostToEdit(post);
   };
 
-  // ==========================================
-  // MODAL SUBMISSIONS (Talks to Backend)
-  // ==========================================
-  
   const confirmDelete = async () => {
     if (!postToDelete) return;
     const originalPosts = [...posts];
@@ -246,73 +247,73 @@ const MyPosts = ({
       {/* GRID VIEW */}
       {viewMode === "grid" && (activeTab === "published" || activeTab === "scheduled") && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 animate-in fade-in duration-300">
-          {(activeTab === "published" ? publishedPosts : scheduledPosts).map((post: any) => (
-            <div 
-              key={post._id} 
-              onClick={() => {
-                if (isPublicProfile) {
-                  setStartPostId(post._id);
-                  setViewMode("feed");
-                }
-              }}
-              className={`group bg-white rounded-2xl border border-gray-100 shadow-sm transition-all overflow-hidden h-64 relative flex flex-col ${isPublicProfile ? 'cursor-pointer hover:shadow-lg' : ''}`}
-            >
-              
-              {/* Owner Actions */}
-              {isOwner && (
-                <div className="absolute top-3 right-3 z-20 flex gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                  <button onClick={(e) => { e.stopPropagation(); setPostToPreview(post); }} className="p-2 bg-white/95 backdrop-blur-md hover:bg-white text-gray-700 hover:text-green-500 rounded-full shadow-md transition transform hover:scale-105 active:scale-95" title="Preview Post">
-                    <Eye size={16} />
-                  </button>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); handleEditClick(post); }} 
-                    className="p-2 bg-white/95 backdrop-blur-md hover:bg-white text-gray-700 hover:text-brand-blue rounded-full shadow-md transition transform hover:scale-105 active:scale-95" 
-                    title="Edit Post"
-                  >
-                    <Edit3 size={16} />
-                  </button>
-                  <button onClick={(e) => { e.stopPropagation(); handleDeletePost(post._id); }} className="p-2 bg-white/95 backdrop-blur-md hover:bg-white text-gray-700 hover:text-red-500 rounded-full shadow-md transition transform hover:scale-105 active:scale-95" title="Delete Post">
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              )}
-
-              {post.imageUrl ? (
-                <div className="flex-1 relative overflow-hidden bg-gray-100">
-                  <img src={optimizeImage(post.imageUrl)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="post" />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent"></div>
-                  <div className="absolute bottom-3 left-3 right-3 text-white text-sm font-medium line-clamp-2 drop-shadow-md pointer-events-none">
-                     <PostRenderer content={post.content} />
-                  </div>
-                </div>
-              ) : (
-                <div className="flex-1 p-4 sm:p-6 flex flex-col overflow-hidden bg-slate-50 relative pointer-events-none">
-                  <div className="scale-75 origin-top-left w-[133%]">
-                    <PostRenderer content={post.content} />
-                  </div>
-                </div>
-              )}
-              
-              <div className="h-12 bg-white border-t border-gray-100 flex items-center justify-between px-4 text-xs font-bold text-gray-500 relative z-10 shrink-0">
-                <span className={activeTab === "scheduled" ? "text-brand-orange" : ""}>
-                  {activeTab === "scheduled" ? `⏳ ${formatDate(post.scheduledFor, true)}` : formatDate(post.createdAt)}
-                </span>
-                {activeTab === "published" && (
-                  <div className="flex gap-4">
-                    <span className="flex items-center gap-1">❤️ {post.likes || 0}</span>
-                    <span className="flex items-center gap-1">💬 {post.comments?.length || 0}</span>
+          {(activeTab === "published" ? publishedPosts : scheduledPosts).map((post: any) => {
+            const coverImg = post.images?.[0] || post.imageUrl;
+            return (
+              <div 
+                key={post._id} 
+                onClick={() => {
+                  if (isPublicProfile) {
+                    setStartPostId(post._id);
+                    setViewMode("feed");
+                  }
+                }}
+                className={`group bg-white rounded-2xl border border-gray-100 shadow-sm transition-all overflow-hidden h-64 relative flex flex-col ${isPublicProfile ? 'cursor-pointer hover:shadow-lg' : ''}`}
+              >
+                {isOwner && (
+                  <div className="absolute top-3 right-3 z-20 flex gap-2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+                    <button onClick={(e) => { e.stopPropagation(); setPostToPreview(post); }} className="p-2 bg-white/95 backdrop-blur-md hover:bg-white text-gray-700 hover:text-green-500 rounded-full shadow-md transition transform hover:scale-105 active:scale-95" title="Preview Post">
+                      <Eye size={16} />
+                    </button>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleEditClick(post); }} 
+                      className="p-2 bg-white/95 backdrop-blur-md hover:bg-white text-gray-700 hover:text-brand-blue rounded-full shadow-md transition transform hover:scale-105 active:scale-95" 
+                      title="Edit Post"
+                    >
+                      <Edit3 size={16} />
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); handleDeletePost(post._id); }} className="p-2 bg-white/95 backdrop-blur-md hover:bg-white text-gray-700 hover:text-red-500 rounded-full shadow-md transition transform hover:scale-105 active:scale-95" title="Delete Post">
+                      <Trash2 size={16} />
+                    </button>
                   </div>
                 )}
+
+                {coverImg ? (
+                  <div className="flex-1 relative overflow-hidden bg-gray-100">
+                    <img src={optimizeImage(coverImg)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" alt="post" />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent"></div>
+                    <div className="absolute bottom-3 left-3 right-3 text-white text-sm font-medium line-clamp-2 drop-shadow-md pointer-events-none">
+                       <PostRenderer content={post.content} className="text-white" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex-1 p-4 sm:p-6 flex flex-col overflow-hidden bg-slate-50 relative pointer-events-none">
+                    <div className="scale-75 origin-top-left w-[133%]">
+                      <PostRenderer content={post.content} />
+                    </div>
+                  </div>
+                )}
+                
+                <div className="h-12 bg-white border-t border-gray-100 flex items-center justify-between px-4 text-xs font-bold text-gray-500 relative z-10 shrink-0">
+                  <span className={activeTab === "scheduled" ? "text-brand-orange" : ""}>
+                    {activeTab === "scheduled" ? `⏳ ${formatDate(post.scheduledFor, true)}` : formatDate(post.createdAt)}
+                  </span>
+                  {activeTab === "published" && (
+                    <div className="flex gap-4">
+                      <span className="flex items-center gap-1">❤️ {post.likes || 0}</span>
+                      <span className="flex items-center gap-1">💬 {post.comments?.length || 0}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* FEED VIEW (Instagram Style Scroll - Only reachable from Public Profile) */}
+      {/* FEED VIEW */}
       {viewMode === "feed" && isPublicProfile && (
         <div className="animate-in slide-in-from-bottom-4 duration-300">
-          
           <div className="sticky top-16 md:top-20 z-50 bg-slate-50/90 backdrop-blur-md py-4 border-b border-gray-100 mb-6 flex items-center justify-between px-2">
             <button 
               onClick={() => setViewMode("grid")}
@@ -327,12 +328,7 @@ const MyPosts = ({
           
           <div className="max-w-2xl mx-auto space-y-6 pb-20">
             {(activeTab === "published" ? publishedPosts : scheduledPosts).map((post: any) => (
-              <div 
-                key={post._id} 
-                id={`feed-post-${post._id}`} 
-                className="scroll-mt-32"
-              >
-                {/* 🚨 SMART POSTCARD DEPLOYED */}
+              <div key={post._id} id={`feed-post-${post._id}`} className="scroll-mt-32">
                 <PostCard 
                   post={post} 
                   defaultIsSaved={savedPostIds.includes(post._id)} 
@@ -346,9 +342,9 @@ const MyPosts = ({
         </div>
       )}
 
-      {/* DELETE CONFIRMATION MODAL */}
-      {postToDelete && (
-        <div className="fixed inset-0 z-[1050] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToDelete(null)}>
+      {/* PORTALED DELETE CONFIRMATION MODAL (Escapes Dashboard stacking context -> sits above z-1000 mobile nav) */}
+      {postToDelete && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToDelete(null)}>
           <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center" onClick={e => e.stopPropagation()}>
             <div className="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
               <Trash2 size={24} />
@@ -360,44 +356,47 @@ const MyPosts = ({
               <button onClick={confirmDelete} className="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-md shadow-red-200 transition">Delete</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* PREVIEW MODAL */}
-      {postToPreview && (
-        <div className="fixed inset-0 z-[1050] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToPreview(null)}>
-          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-2xl max-h-[95dvh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      {/* PORTALED PREVIEW MODAL */}
+      {postToPreview && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToPreview(null)}>
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-white shrink-0">
               <h3 className="font-bold text-gray-800 flex items-center gap-2"><Eye size={18} className="text-brand-blue"/> Feed Preview</h3>
               <button onClick={() => setPostToPreview(null)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition"><X size={20} /></button>
             </div>
             <div className="p-4 sm:p-6 overflow-y-auto custom-scrollbar">
               <div className="border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
-                {postToPreview.imageUrl && (
+                {(postToPreview.images?.[0] || postToPreview.imageUrl) && (
                   <div className="w-full max-h-96 bg-gray-50 flex items-center justify-center overflow-hidden">
-                    <img src={optimizeImage(postToPreview.imageUrl)} className="w-full h-full object-contain" alt="preview" />
+                    <img src={optimizeImage(postToPreview.images?.[0] || postToPreview.imageUrl)} className="w-full h-full object-contain" alt="preview" />
                   </div>
                 )}
                 <div className="p-4"><PostRenderer content={postToPreview.content} /></div>
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {/* RICH TEXT EDIT MODAL */}
-      {postToEdit && (
-        <div className="fixed inset-0 z-[1050] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToEdit(null)}>
-          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[95dvh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+      {/* PORTALED RICH TEXT EDIT MODAL */}
+      {postToEdit && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToEdit(null)}>
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-slate-50 shrink-0">
               <h3 className="text-base sm:text-lg font-display font-bold text-gray-800 flex items-center gap-2"><Edit3 size={18} className="text-brand-blue" /> Edit {postToEdit.status === "scheduled" ? "Scheduled Post" : "Post"}</h3>
               <button onClick={() => setPostToEdit(null)} className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition"><X size={20} /></button>
             </div>
-            <div className="p-4 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
-              <div className="border border-brand-orange/50 rounded-xl overflow-hidden min-h-[250px] flex flex-col">
-                <RichTextEditor value={editContent} onChange={(html) => setEditContent(html)} showToolbar={true} className="flex-1" />
+            <div className="p-4 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+              {/* Bounded height keeps toolbar & mobile Shift+Enter pinned and prevents outer-modal scroll jumps */}
+              <div className="border border-brand-orange/50 rounded-xl overflow-hidden h-[42dvh] sm:h-[340px] min-h-[220px] flex flex-col">
+                <RichTextEditor value={editContent} onChange={(html) => setEditContent(html)} showToolbar={true} />
               </div>
-              {/* LINKEDIN TOGGLE & SYNC SETTINGS */}
+
               {postToEdit.status === "scheduled" && (
                 <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-4 shrink-0">
                   <div className="flex items-center justify-between">
@@ -416,7 +415,6 @@ const MyPosts = ({
                 </div>
               )}
               
-              {/* DATE PICKERS */}
               <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl space-y-4 shrink-0">
                 <div>
                   <label className="block text-xs font-bold text-brand-blue uppercase tracking-widest mb-2 flex items-center gap-2">
@@ -443,7 +441,8 @@ const MyPosts = ({
               <button onClick={saveEdit} className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-blue hover:bg-blue-600 shadow-md shadow-blue-200 transition">Save Changes</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
