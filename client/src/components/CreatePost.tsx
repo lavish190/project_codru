@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Image as ImageIcon, X, Loader2, Send, Clock, Maximize2, Minimize2, CheckCircle2, Trash2, Globe, ChevronLeft, ChevronRight, MoveLeft, MoveRight, Plus} from "lucide-react";
+import { Image as ImageIcon, X, Loader2, Send, Clock, Maximize2, Minimize2, CheckCircle2, Trash2, Globe, ChevronLeft, ChevronRight, MoveLeft, MoveRight, Plus } from "lucide-react";
 import Muialert from "./Muialert";
 import { UserData } from "../App";
 import RichTextEditor from "./RichTextEditor";
@@ -24,7 +25,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
   const [isContentEmpty, setIsContentEmpty] = useState(!content);
   
   const [imageUrls, setImageUrls] = useState<string[]>([]);
-  const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [, setIsUploadingImages] = useState(false);
 
   const [fbPageName, setFbPageName] = useState("");
   
@@ -41,8 +42,6 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
 
   const [scheduleConfig, setScheduleConfig] = useState(initialScheduleConfig);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
-  
-  // 🚨 RESTORED DROPDOWN STATE
   const [isSocialMenuOpen, setIsSocialMenuOpen] = useState(false);
 
   const [isLinkedInConnected, setIsLinkedInConnected] = useState(false);
@@ -55,13 +54,23 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
   const [hasDraft, setHasDraft] = useState(!!content || scheduleConfig.isScheduled);
 
   const [isUploading, setIsUploading] = useState(false);
-  //const [alert, setAlert] = useState({ show: false, message: "", type: "success" as "success" | "error" });
   const [alert, setAlert] = useState<{ show: boolean; message: React.ReactNode; type: "success" | "error" }>({ show: false, message: "", type: "success" });
 
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+
+  // Lock background page scroll whenever Expanded Mode or Image Viewer is open
+  useEffect(() => {
+    if (isExpanded || viewerIndex !== null) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+  }, [isExpanded, viewerIndex]);
 
   useEffect(() => {
     const checkConnections = async () => {
@@ -185,7 +194,6 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
       setPostToFacebook(newState);
       if (newState) {
         localStorage.setItem(FACEBOOK_DRAFT_KEY, "true");
-        // 🚨 TRIGGER THE ACTIONABLE TOAST (WITH TRUNCATION)
         setAlert({ 
           show: true, 
           type: "success",
@@ -210,7 +218,6 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
           )
         });
 
-        // Auto-hide the toast after 3 seconds so they have time to click it
         setTimeout(() => {
           setAlert(prev => ({ ...prev, show: false }));
         }, 3000);
@@ -465,7 +472,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
   };
 
   const renderActionToolbar = (layout: "compact" | "expanded") => (
-    <div className={`flex items-center justify-between ${layout === "compact" ? "mt-4 ml-0 sm:ml-16" : "mt-6"} relative`}>
+    <div className={`flex items-center justify-between ${layout === "compact" ? "mt-4 ml-0 sm:ml-16" : ""} relative`}>
       
       <div className="flex items-center gap-1 sm:gap-2">
         <button type="button" onClick={() => fileInputRef.current?.click()} className="flex items-center gap-1.5 text-brand-blue hover:text-brand-orange hover:bg-orange-50 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-colors disabled:opacity-50 text-sm" disabled={isUploading}>
@@ -474,14 +481,12 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
         </button>
         <input type="file" accept="image/*" multiple ref={fileInputRef} className="hidden" onChange={handleImageSelect} />
 
-        {/* 🚨 DYNAMIC STACK TRIGGER & HOVER DROPDOWN MENU */}
         {showSocialToggles && (
           <div 
             className="relative flex items-center justify-center ml-2"
             onMouseEnter={() => setIsSocialMenuOpen(true)}
             onMouseLeave={() => setIsSocialMenuOpen(false)}
           >
-            {/* The Main Trigger Button */}
             <button 
               type="button" 
               onClick={() => setIsSocialMenuOpen((prev) => !prev)}
@@ -507,10 +512,8 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
               )}
             </button>
             
-            {/* Invisible bridge to keep hover active */}
             <div className="absolute bottom-full w-full h-3"></div>
 
-            {/* The Hover Dropdown */}
             <div className={`absolute bottom-[calc(100%+0.25rem)] flex flex-col gap-2 bg-white border border-gray-100 shadow-xl rounded-full p-1.5 transition-all duration-200 z-30 ${isSocialMenuOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-2'}`}>
               <button 
                 type="button" 
@@ -535,9 +538,8 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4 relative justify-end">
-        
         {hasDraft && (
-          <button type="button" onClick={clearDraft} className="hidden sm:block text-xs font-bold text-gray-400 hover:text-red-500 transition-colors whitespace-nowrap">
+          <button type="button" onClick={clearDraft} className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors whitespace-nowrap">
             Clear Draft
           </button>
         )}
@@ -565,16 +567,14 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
             <Clock className="w-3.5 h-3.5" />
           </button>
         </div>
-
       </div>
     </div>
   );
 
   return (
-    <>
+    <div className="w-full">
       {/* COMPACT MODE */}
-      <div className={`max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 p-4 sm:p-6 relative ${isExpanded ? 'hidden' : 'block'}`}>
-        
+      <div className="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 p-4 sm:p-6 relative">
         <div className="absolute top-5 right-5 sm:top-6 sm:right-6 flex items-center gap-2 z-10">
           {hasDraft && (
             <span className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-green-500 bg-green-50 px-2 py-1 rounded-full animate-in fade-in">
@@ -615,9 +615,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
           <div 
             className="flex gap-3 overflow-x-auto py-2 ml-0 sm:ml-16 mt-3 snap-x hide-scrollbar"
             onWheel={(e) => {
-              if (e.deltaY !== 0) {
-                e.currentTarget.scrollLeft += e.deltaY;
-              }
+              if (e.deltaY !== 0) e.currentTarget.scrollLeft += e.deltaY;
             }}
           >
             {imageUrls.map((preview, index) => (
@@ -635,7 +633,6 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
                 >
                   <X className="w-4 h-4" />
                 </button>
-                 
               </div>
             ))}
           </div>
@@ -644,48 +641,45 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
         {renderActionToolbar("compact")}
       </div>
 
-      {/* EXPANDED MODE */}
-      {isExpanded && (
-        <div className="fixed inset-0 z-[9990] bg-slate-50 overflow-y-auto animate-in zoom-in-95 duration-200">
-          <div className="max-w-4xl mx-auto min-h-screen flex flex-col p-4 md:p-8 bg-white shadow-2xl">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100 shrink-0">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-200">
+      {/* PORTALED EXPANDED MODE — True 100dvh Fullscreen, Zero Bottom Gap, Internal Editor Scroll */}
+      {isExpanded && createPortal(
+        <div className="fixed inset-0 m-0 w-screen h-[100dvh] z-[9999] bg-slate-50 overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="max-w-4xl mx-auto h-full w-full flex flex-col p-4 md:p-8 bg-white shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100 shrink-0">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-200 shrink-0">
                   {userData?.Photo ? <img src={userData.Photo} alt="Profile" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-brand-orange text-white flex items-center justify-center font-bold">{userData?.Name?.charAt(0).toUpperCase() || "U"}</div>}
                 </div>
                 <div>
-                  <h2 className="text-xl font-display font-bold text-slate-800">Drafting Post</h2>
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Rich Text Editor</p>
+                  <h2 className="text-lg sm:text-xl font-display font-bold text-slate-800">Drafting Post</h2>
+                  <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest">Rich Text Editor</p>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
                 {hasDraft && (
                   <span className="flex items-center gap-1 text-xs font-bold text-green-500 bg-green-50 px-2.5 py-1 rounded-full animate-in fade-in">
-                    <CheckCircle2 className="w-3 h-3" /> Saved
+                    <CheckCircle2 className="w-3 h-3" /> <span className="hidden sm:inline">Saved</span>
                   </span>
                 )}
-                <button onClick={() => setIsExpanded(false)} className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full font-bold text-sm transition-colors">
+                <button onClick={() => setIsExpanded(false)} className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full font-bold text-xs sm:text-sm transition-colors">
                   <Minimize2 className="w-4 h-4" /> Minimize
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col mb-4 border border-gray-200 rounded-2xl shadow-inner bg-white overflow-hidden min-h-[40vh]">
-              <RichTextEditor value={content} onChange={handleContentChange} showToolbar={true} className="text-lg" />
+            <div className="flex-1 min-h-0 flex flex-col border border-gray-200 rounded-2xl shadow-inner bg-white overflow-hidden">
+              <RichTextEditor value={content} onChange={handleContentChange} showToolbar={true} className="text-base sm:text-lg" />
             </div>
 
-            <div className="space-y-4 shrink-0">
-              {imageUrls.length > 0 && (
+            {imageUrls.length > 0 && (
               <div 
-                className="flex gap-3 overflow-x-auto py-2 ml-0 sm:ml-16 mt-3 snap-x hide-scrollbar"
+                className="flex gap-3 overflow-x-auto py-2 mt-3 shrink-0 snap-x hide-scrollbar"
                 onWheel={(e) => {
-                  if (e.deltaY !== 0) {
-                    e.currentTarget.scrollLeft += e.deltaY;
-                  }
+                  if (e.deltaY !== 0) e.currentTarget.scrollLeft += e.deltaY;
                 }}
               >
                 {imageUrls.map((preview, index) => (
-                  <div key={index} className="relative shrink-0 snap-center rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-slate-50 w-40 h-40 sm:w-48 sm:h-48 group">
+                  <div key={index} className="relative shrink-0 snap-center rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-slate-50 w-28 h-28 sm:w-40 sm:h-40 group">
                     <img 
                       src={preview} 
                       alt={`Preview ${index + 1}`} 
@@ -699,27 +693,36 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
                     >
                       <X className="w-4 h-4" />
                     </button>
-                  
                   </div>
                 ))}
               </div>
             )}
-            </div>
-            <div className="mt-auto pt-6 pb-8 shrink-0">
+
+            <div className="pt-4 pb-safe shrink-0">
               {renderActionToolbar("expanded")}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
+      {/* ALERTS */}
       {alert.show && (
-        <div className={`mt-4 ${isExpanded ? 'fixed bottom-4 left-1/2 -translate-x-1/2 z-[10000] w-full max-w-md px-4' : ''}`}>
-          <Muialert message={alert.message} severity={alert.type} onClose={() => setAlert({ ...alert, show: false })} />
-        </div>
+        isExpanded ? createPortal(
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[10020] w-full max-w-md px-4">
+            <Muialert message={alert.message} severity={alert.type} onClose={() => setAlert({ ...alert, show: false })} />
+          </div>,
+          document.body
+        ) : (
+          <div className="mt-4 max-w-2xl mx-auto">
+            <Muialert message={alert.message} severity={alert.type} onClose={() => setAlert({ ...alert, show: false })} />
+          </div>
+        )
       )}
 
-      {viewerIndex !== null && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-xl animate-in fade-in duration-200" onClick={() => setViewerIndex(null)}>
+      {/* PORTALED FULLSCREEN IMAGE VIEWER (z-[10010] so it sits above Expanded Mode too) */}
+      {viewerIndex !== null && createPortal(
+        <div className="fixed inset-0 m-0 w-screen h-[100dvh] z-[10010] flex items-center justify-center bg-black/95 backdrop-blur-xl animate-in fade-in duration-200" onClick={() => setViewerIndex(null)}>
           <div className="absolute top-0 left-0 right-0 p-4 sm:p-6 flex justify-between items-center z-20 bg-gradient-to-b from-black/80 to-transparent">
             <div className="flex items-center gap-4 sm:gap-6">
               <span className="text-white/90 font-medium text-sm sm:text-base tracking-widest bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-md">
@@ -770,9 +773,10 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
               ))}
             </div>
           )}
-        </div>
+        </div>,
+        document.body
       )}
-    </>
+    </div>
   );
 };
 

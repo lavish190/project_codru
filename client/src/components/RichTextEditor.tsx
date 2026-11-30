@@ -532,11 +532,6 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
             <div className="w-px h-5 bg-gray-300 mx-1"></div>
             <button type="button" onClick={() => editor.chain().focus().toggleBulletList().run()} className={btnClass(editor.isActive('bulletList'))} title="Bullet List"><List className="w-4 h-4" /></button>
             <button type="button" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={btnClass(editor.isActive('orderedList'))} title="Numbered List"><ListOrdered className="w-4 h-4" /></button>
-            <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={btnClass(editor.isActive('blockquote'))} title="Quote"><Quote className="w-4 h-4" /></button>
-            <button type="button" onClick={setLink} className={btnClass(editor.isActive('link'))} title="Add Link"><LinkIcon className="w-4 h-4" /></button>
-            {editor.isActive('link') && (
-              <button type="button" onClick={() => editor.chain().focus().unsetLink().run()} className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50" title="Remove Link"><Unlink className="w-4 h-4" /></button>
-            )}
 
             {allowHeadings && (
               <>
@@ -546,10 +541,16 @@ const RichTextEditor: React.FC<RichTextEditorProps> = ({
                 <button type="button" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={btnClass(editor.isActive({ textAlign: 'right' }))} title="Align Right"><AlignRight className="w-4 h-4" /></button>
 
                 <div className="w-px h-5 bg-gray-300 mx-1"></div>
+                <button type="button" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={btnClass(editor.isActive('blockquote'))} title="Quote"><Quote className="w-4 h-4" /></button>
                 <button type="button" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={btnClass(editor.isActive('codeBlock'))} title="Code Block"><Code className="w-4 h-4" /></button>
                 <button type="button" onClick={() => editor.chain().focus().setHorizontalRule().run()} className="p-2 rounded-lg text-gray-500 hover:bg-gray-200" title="Insert Divider"><Minus className="w-4 h-4" /></button>
 
                 <div className="w-px h-5 bg-gray-300 mx-1"></div>
+                <button type="button" onClick={setLink} className={btnClass(editor.isActive('link'))} title="Add Link"><LinkIcon className="w-4 h-4" /></button>
+                {editor.isActive('link') && (
+                  <button type="button" onClick={() => editor.chain().focus().unsetLink().run()} className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50" title="Remove Link"><Unlink className="w-4 h-4" /></button>
+                )}
+
                 <button 
                   type="button" 
                   disabled={isUploadingInlineImage}
