@@ -1,0 +1,107 @@
+// ==========================================
+// SHARED WHATSAPP SENDERS
+// Used by the CRM routes (router/whatsapp.js) and the brochure follow-up job.
+// Every send is logged to the Message collection so it shows in the app's WhatsApp inbox.
+// ==========================================
+const axios = require("axios");
+const Message = require("../models/Message");
+const Contact = require("../models/Contact");
+const Template = require("../models/Template");
+
+const GRAPH_VERSION = "v20.0";
+const getPhoneNumberId = () => process.env.PHONE_NUMBER_ID || "1049944734868137";
+
+const postToMeta = (payload) =>
+  axios.post(
+    `https://graph.facebook.com/${GRAPH_VERSION}/${getPhoneNumberId()}/messages`,
+    payload,
+    {
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}` },
+      // 🚨 AXIOS v1.16+ FIX: Safeguards variable arrays from strict length boundaries
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity
+    }
+  );
+
+const broadcast = (app, event, data) => {
+  const io = app && app.get && app.get("io");
+  if (io) io.emit(event, data);
+};
+
+const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, senderName = "System Template" }) => {
+  const components = [];
+
+  // 1. DYNAMIC HEADER
+  if (headerUrl && headerUrl.trim() !== "") {
+    let mediaType = "image";
+    const lowerUrl = headerUrl.toLowerCase();
+    if (lowerUrl.match(/\.(pdf|doc|docx|ppt|pptx|xls|xlsx)$/i)) mediaType = "document";
+    else if (lowerUrl.match(/\.(mp4|3gp|mov|avi)$/i)) mediaType = "video";
+    components.push({ type: "header", parameters: [{ type: mediaType, [mediaType]: { link: headerUrl } }] });
+  }
+
+  // 2. BODY VARIABLES
+  if (variables.length > 0) {
+    components.push({ type: "body", parameters: variables.map((text) => ({ type: "text", text: String(text) })) });
+  }
+
+  // 3. WHATSAPP FLOW BUTTON (if the template is a Flow)
+  const templateDoc = await Template.findOne({ metaName: templateName });
+  if (templateDoc && templateDoc.isFlow) {
+    components.push({
+      type: "button",
+      sub_type: "flow",
+      index: "0",
+      parameters: [{ type: "action", action: { flow_token: `crm_flow_${Date.now()}_${to}` } }]
+    });
+  }
+
+  const template = { name: templateName, language: { code: languageCode } };
+  if (components.length > 0) template.components = components;
+
+  const response = await postToMeta({ messaging_product: "whatsapp", to, type: "template", template });
+  const wa_id = response.data.messages[0].id;
+
+  const savedMessage = await Message.create({
+    wa_id,
+    senderName,
+    userNumber: to,
+    messageBody: `[Template: ${templateName}]`,
+    botNumberId: getPhoneNumberId(),
+    messageType: "template",
+    direction: "outgoing",
+    status: "sent",
+    timestamp: new Date()
+  });
+  broadcast(app, "whatsapp_message_update", savedMessage);
+
+  return { wa_id, message: savedMessage };
+};
+
+// Free-form text: only allowed inside the 24-hour window after the parent last messaged us.
+const sendWhatsAppText = async ({ app, to, body, senderName = "Sales Bot" }) => {
+  const response = await postToMeta({ messaging_product: "whatsapp", to, text: { body } });
+  const wa_id = response.data.messages[0].id;
+
+  const savedMessage = await Message.create({
+    wa_id,
+    senderName,
+    userNumber: to,
+    botNumberId: getPhoneNumberId(),
+    messageBody: body,
+    messageType: "text",
+    direction: "outgoing",
+    status: "sent"
+  });
+
+  await Contact.findOneAndUpdate(
+    { phoneNumber: to },
+    { $set: { lastMessage: body, lastSeen: new Date() } },
+    { upsert: true, new: true, strict: false }
+  );
+  broadcast(app, "whatsapp_message_update", savedMessage);
+
+  return { wa_id, message: savedMessage };
+};
+
+module.exports = { sendWhatsAppTemplate, sendWhatsAppText };
