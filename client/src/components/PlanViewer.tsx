@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
-import { Loader2, AlertCircle, FileText, ZoomIn, ZoomOut, Maximize } from "lucide-react";
+import { Loader2, AlertCircle, FileText, ZoomIn, ZoomOut, Maximize, CalendarCheck } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -11,6 +11,9 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
   import.meta.url,
 ).toString();
+
+// The app's discovery-call booking page (opens in a new tab so the brochure stays open)
+const BOOK_CALL_URL = "/homeschool-application";
 
 const PlanViewer = () => {
   const { id } = useParams();
@@ -218,8 +221,20 @@ const PlanViewer = () => {
             </p>
           </div>
         </div>
-        <div className="text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full">
-          View Only
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="hidden md:block text-xs font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-3 py-1 rounded-full">
+            View Only
+          </div>
+          <a
+            href={BOOK_CALL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 bg-[#ed7f23] text-white text-sm font-bold px-4 py-2 rounded-full shadow-md hover:bg-[#d96f17] transition-colors whitespace-nowrap"
+          >
+            <CalendarCheck className="w-4 h-4" />
+            <span className="hidden sm:inline">Book a free call</span>
+            <span className="sm:hidden">Book call</span>
+          </a>
         </div>
       </div>
 
@@ -290,6 +305,26 @@ const PlanViewer = () => {
               ))}
             </Document>
           </div>
+
+          {/* END-OF-BROCHURE CALL TO ACTION (below the last page, outside the PDF) */}
+          {numPages && (
+            <div className="mx-auto mt-2 mb-56 md:mb-24 bg-white rounded-2xl shadow-lg border border-gray-200 p-6 md:p-8 text-center" style={{ maxWidth: basePdfWidth }}>
+              <h2 className="text-xl md:text-2xl font-display font-bold text-[#1765a4] mb-2">
+                Would you like to talk it through?
+              </h2>
+              <p className="text-gray-600 mb-5">
+                Book a free 30-minute call with our counsellor. Tell us about your child, and we'll answer anything about the plan.
+              </p>
+              <a
+                href={BOOK_CALL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#ed7f23] text-white font-bold px-6 py-3 rounded-full shadow-lg hover:-translate-y-0.5 transition-transform"
+              >
+                <CalendarCheck className="w-5 h-5" /> Book a free discovery call
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
