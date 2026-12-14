@@ -78,10 +78,14 @@ const handleFollowUpReply = async (app, fromNumber, text, msgType) => {
   const now = new Date();
   const ids = planLeads.map((p) => p._id);
 
-  // 1. Any reply ends the automated sequence
+  // 1. Any reply ends an automated sequence that is under way
   const set = { "followUp.stoppedReason": intent === "optout" ? "opted_out" : "replied" };
   if (intent === "optout") set["followUp.optedOut"] = true;
-  await PlanLead.updateMany({ _id: { $in: ids }, "followUp.stoppedReason": null }, { $set: set });
+  // Only sequences that have started (brochure opened); a chat before that doesn't block a future follow-up
+  await PlanLead.updateMany(
+    { _id: { $in: ids }, firstViewedAt: { $ne: null }, "followUp.stoppedReason": null },
+    { $set: set }
+  );
   if (intent === "optout") {
     await PlanLead.updateMany({ _id: { $in: ids } }, { $set: { "followUp.optedOut": true } });
   }
