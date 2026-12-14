@@ -35,8 +35,11 @@ const cleanText = (text) =>
     .replace(/\s+/g, " ")
     .trim();
 
+// The app's discovery-call booking page (live counsellor slots, like Calendly)
+const BOOKING_URL = `${(process.env.FRONTEND_URL || "https://app.curiousteamlearning.com").replace(/\/$/, "")}/homeschool-application`;
+
 const AUTO_REPLIES = {
-  book: "Wonderful! 😊 Our counsellor will message you here shortly with a few open time slots. Reply with the one that suits you.",
+  book: `Wonderful! 😊 Pick a time that suits you for your free counselling call here:\n${BOOKING_URL}\n\nIt takes less than a minute, and you'll get a Google Meet link right away. If none of the times work, just reply here and we'll find one.`,
   question: "Of course! Please type your question here and our counsellor will reply shortly.",
   optout: "No problem at all. Your brochure link stays open for you, and you can message us here anytime."
 };
@@ -113,7 +116,7 @@ const handleFollowUpReply = async (app, fromNumber, text, msgType) => {
     const name = crmLead?.name || planLeads[0].name;
     const plans = [...new Set(planLeads.map((p) => p.plan_interest))].join(", ");
     const message = intent === "book"
-      ? `📞 ${name} wants a free counselling call (${plans}). Send them slots on WhatsApp.`
+      ? `📞 ${name} wants a free counselling call (${plans}). They've been sent the booking link; follow up on WhatsApp if they don't book.`
       : `❓ ${name} has a question about ${plans}. Reply on WhatsApp.`;
     try {
       const admins = await User.find({ isAdmin: true }).select("_id");
@@ -125,4 +128,4 @@ const handleFollowUpReply = async (app, fromNumber, text, msgType) => {
   return { intent, at: now };
 };
 
-module.exports = { handleFollowUpReply, detectIntent };
+module.exports = { handleFollowUpReply, detectIntent, BOOKING_URL };

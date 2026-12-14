@@ -113,4 +113,40 @@ const recordBrochureView = async (planLeadId, app) => {
   return { counted: true, isFirstView, planLead };
 };
 
-module.exports = { linkPlanLeadToCrm, recordBrochureView, VIEW_DEDUPE_MS };
+// A parent booked a discovery call in the app: stop brochure follow-ups and move the CRM lead on.
+const markDiscoveryCallBooked = async ({ phone, email, date }) => {
+  const variants = phoneVariants(phone);
+  const cleanEmail = email ? String(email).toLowerCase().trim() : null;
+  const or = [];
+  if (variants.length) or.push({ whatsapp: { $in: variants } }, { phone: { $in: variants } });
+  if (cleanEmail) or.push({ email: cleanEmail });
+  if (!or.length) return;
+
+  const planLeads = await PlanLead.find({ $or: or }).select("_id crmLeadId");
+  if (planLeads.length) {
+    await PlanLead.updateMany(
+      { _id: { $in: planLeads.map((p) => p._id) }, "followUp.stoppedReason": null },
+      { $set: { "followUp.stoppedReason": "booked_call" } }
+    );
+  }
+
+  const crmIds = planLeads.map((p) => p.crmLeadId).filter(Boolean);
+  const crmOr = [];
+  if (crmIds.length) crmOr.push({ _id: { $in: crmIds } });
+  if (variants.length) crmOr.push({ phoneNumber: { $in: variants } });
+  if (!crmOr.length) return;
+
+  const when = date
+    ? new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+    : "";
+  await Lead.updateMany(
+    { $or: crmOr, status: { $in: ["New", "Contacted"] } },
+    { $set: { status: "Trial Scheduled" } }
+  );
+  await Lead.updateMany(
+    { $or: crmOr },
+    { $set: { followUpStatus: `Discovery call booked${when ? ` for ${when}` : ""}` } }
+  );
+};
+
+module.exports = { linkPlanLeadToCrm, recordBrochureView, markDiscoveryCallBooked, VIEW_DEDUPE_MS };
