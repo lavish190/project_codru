@@ -112,6 +112,7 @@ const FOLLOWUP_STATUS_TEXT = {
 };
 
 const stopSequence = async (planLead, reason, crmText) => {
+  console.log(`[FollowUp] Stopped for ${planLead.name} (${planLead.plan_interest}, PlanLead ${planLead._id}): ${reason}`);
   await PlanLead.updateOne({ _id: planLead._id }, { $set: { "followUp.stoppedReason": reason } });
   if (crmText && planLead.crmLeadId) {
     await Lead.updateOne({ _id: planLead.crmLeadId }, { $set: { followUpStatus: crmText } });
@@ -128,16 +129,20 @@ const processLead = async (app, planLead, now, config) => {
 
   const to = normalizePhone(planLead.whatsapp || planLead.phone);
   if (!to) return false;
-  if (config.testNumbers.length && !config.testNumbers.includes(to)) return false;
+  if (config.testNumbers.length && !config.testNumbers.includes(to)) {
+    console.log(`[FollowUp] Skipped ${to} (PlanLead ${planLead._id}): not in BROCHURE_FOLLOWUP_TEST_NUMBERS`);
+    return false;
+  }
 
-  // Parent has already talked to us on WhatsApp → a human takes it from here
+  // Parent has messaged us since opening the brochure → a human takes it from here.
+  // (Older chats don't count: repeat requests keep their original createdAt.)
   const replied = await Message.exists({
     userNumber: { $in: phoneVariants(to) },
     direction: "incoming",
-    timestamp: { $gte: planLead.createdAt }
+    timestamp: { $gte: planLead.firstViewedAt }
   });
   if (replied) {
-    await stopSequence(planLead, "replied", "Parent replied on WhatsApp");
+    await stopSequence(planLead, "replied (parent messaged us after opening the brochure)", "Parent replied on WhatsApp");
     return false;
   }
 
@@ -145,7 +150,7 @@ const processLead = async (app, planLead, now, config) => {
   let crmLead = planLead.crmLeadId ? await Lead.findById(planLead.crmLeadId) : null;
   if (!crmLead) crmLead = await linkPlanLeadToCrm(planLead);
   if (crmLead && !ACTIVE_CRM_STATUSES.includes(crmLead.status)) {
-    await stopSequence(planLead, "crm_status", null);
+    await stopSequence(planLead, `crm_status (CRM lead is "${crmLead.status}")`, null);
     return false;
   }
 
