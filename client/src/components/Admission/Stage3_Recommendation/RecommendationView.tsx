@@ -35,7 +35,7 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittingPlan, setSubmittingPlan] = useState<"monthly" | "yearly" | null>(null);
   const [localAdmissionData, setLocalAdmissionData] = useState(initialData);
-  const [BASE_YEARLY_FEE, setBaseYearlyFee] = useState(700000); 
+  const [BASE_YEARLY_FEE, setBaseYearlyFee] = useState(704411); 
 
   const stage3Data = localAdmissionData?.stage3_Recommendation || {};
   const status = stage3Data.status || "pending";
@@ -288,14 +288,15 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
   // VIEW 3: THE REVEAL & PAYMENT 
   // ==========================================
   const scholarship = stage3Data.scholarshipPercent || 0;
+  const yearlyFee: number = BASE_YEARLY_FEE;
   
   // Base values
-  const baseMonthly = Math.round(BASE_YEARLY_FEE / 12);
+  const baseMonthly = Math.round(yearlyFee / 12);
   const scholarshipMonthly = Math.round(baseMonthly * (scholarship / 100));
-  const finalMonthlyFee = Math.round((BASE_YEARLY_FEE * (1 - scholarship / 100)) / 12);
+  const finalMonthlyFee = Math.round((yearlyFee * (1 - scholarship / 100)) / 12);
   
-  const baseYearly = BASE_YEARLY_FEE;
-  const scholarshipYearly = Math.round(BASE_YEARLY_FEE * (scholarship / 100));
+  const baseYearly = yearlyFee;
+  const scholarshipYearly = Math.round(yearlyFee * (scholarship / 100));
   
   // Math Breakdown for the displays
   const totalYearlyIfMonthly = finalMonthlyFee * 12;

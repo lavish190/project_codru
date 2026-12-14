@@ -15,6 +15,9 @@ const OTP = require("../models/otpSchema");
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
+const HomeschoolPlan = require("../models/HomeschoolPlan");
+const requireCounselor = require("../middleware/requireCounselor");
+const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
 
 const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent welcome emails
 const transporter = require('../utils/transporter'); // Adjust the path if needed
@@ -27,6 +30,11 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }
 });
+
+// 🔒 Every /api/counselor/* route is for admins and active counselors only.
+// Without this, any logged-in parent could edit admissions (e.g. their own
+// scholarship %) by calling these endpoints directly.
+router.use("/api/counselor", authenticate, requireCounselor);
 
 // ==========================================
 // 1. COUNSELOR: GET OWN SCHEDULE & BOOKINGS
@@ -1191,6 +1199,9 @@ router.put("/api/counselor/autosave-dossier/:admissionId", authenticate, async (
       scholarshipPercent 
     } = req.body;
 
+    const plan = await HomeschoolPlan.findOne({ isActive: true });
+    const safeScholarship = clampScholarship(scholarshipPercent, plan?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP);
+
     // 1. Silent save to Assessment (Internal Notes)
     await Assessment.findOneAndUpdate(
       { admission: req.params.admissionId },
@@ -1206,7 +1217,7 @@ router.put("/api/counselor/autosave-dossier/:admissionId", authenticate, async (
           "stage3_Recommendation.classEquivalent": classEquivalent,
           "stage3_Recommendation.classDuration": classDuration,
           "stage3_Recommendation.workingPlan": workingPlan,
-          "stage3_Recommendation.scholarshipPercent": scholarshipPercent,
+          "stage3_Recommendation.scholarshipPercent": safeScholarship,
         }
       },
       { new: true }
@@ -1234,6 +1245,9 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
       scholarshipPercent
     } = req.body;
 
+    const plan = await HomeschoolPlan.findOne({ isActive: true });
+    const safeScholarship = clampScholarship(scholarshipPercent, plan?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP);
+
     // 1. Save Evaluation Notes to Assessment Document
     const assessment = await Assessment.findOneAndUpdate(
       { admission: admissionId },
@@ -1258,7 +1272,7 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
           "stage3_Recommendation.classEquivalent": classEquivalent,
           "stage3_Recommendation.classDuration": classDuration,
           "stage3_Recommendation.workingPlan": workingPlan,
-          "stage3_Recommendation.scholarshipPercent": scholarshipPercent,
+          "stage3_Recommendation.scholarshipPercent": safeScholarship,
           "stage3_Recommendation.feePaid": false
         }
       },
