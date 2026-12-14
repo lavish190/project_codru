@@ -16,6 +16,7 @@ const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
 const HomeschoolPlan = require("../models/HomeschoolPlan");
+const { markDiscoveryCallBooked } = require("../utils/leadSync");
 const requireCounselor = require("../middleware/requireCounselor");
 const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
 
@@ -377,6 +378,13 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
          "schedule",
          "System"
        );
+    }
+
+    // E. CRM: move the lead to "Trial Scheduled" and stop automated brochure follow-ups
+    try {
+      await markDiscoveryCallBooked({ phone: phone || req.user.phone, email: email || req.user.email, date: meetingDateUTC });
+    } catch (crmErr) {
+      console.error("CRM booking sync failed:", crmErr.message);
     }
 
     res.status(200).json({ message: "Booking confirmed", meetLink: realMeetLink });
