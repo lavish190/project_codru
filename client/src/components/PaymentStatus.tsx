@@ -137,7 +137,9 @@ const PaymentStatus = () => {
             ? import.meta.env.VITE_API 
             : `${import.meta.env.VITE_API}/`;
 
-        const response = await axios.get(`${apiUrl}api/payment/status/${orderId}`);
+        const response = await axios.get(`${apiUrl}api/payment/status/${orderId}`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("jwtoken")}` }
+        });
         const data = response.data;
 
         if (data.success) {
@@ -166,6 +168,12 @@ const PaymentStatus = () => {
         }
       } catch (error) {
         console.error("Status Check Error:", error);
+        // Logged out (e.g. payment finished on another device): ask them to sign in
+        // instead of showing a failed payment.
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          navigate('/signin');
+          return;
+        }
         setStatus("FAILED");
       }
     };

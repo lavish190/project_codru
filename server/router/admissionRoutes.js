@@ -17,7 +17,7 @@ const Assessment = require("../models/Assessment");
 const ConnectionRequest = require("../models/connectionRequestSchema");
 const HomeschoolPlan = require("../models/HomeschoolPlan");
 const requireCounselor = require("../middleware/requireCounselor");
-const { DEFAULT_BASE_YEARLY_FEE, DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
+const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
 
 const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent welcome emails
 const transporter = require('../utils/transporter'); // Adjust the path if needed
@@ -1247,7 +1247,6 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
 
     const plan = await HomeschoolPlan.findOne({ isActive: true });
     const safeScholarship = clampScholarship(scholarshipPercent, plan?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP);
-    const quotedYearlyFee = plan?.baseYearlyFee || DEFAULT_BASE_YEARLY_FEE;
 
     // 1. Save Evaluation Notes to Assessment Document
     const assessment = await Assessment.findOneAndUpdate(
@@ -1274,7 +1273,6 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
           "stage3_Recommendation.classDuration": classDuration,
           "stage3_Recommendation.workingPlan": workingPlan,
           "stage3_Recommendation.scholarshipPercent": safeScholarship,
-          "stage3_Recommendation.quotedYearlyFee": quotedYearlyFee,
           "stage3_Recommendation.feePaid": false
         }
       },

@@ -59,10 +59,7 @@ router.post("/create-order", authenticate, async (req, res) => {
 
     // 🚨 Fetch Live Price from Database
     const planConfig = await HomeschoolPlan.findOne({ isActive: true });
-    // Prefer the fee this family was quoted; fall back to the live plan price.
-    const BASE_YEARLY_FEE =
-      admission.stage3_Recommendation.quotedYearlyFee ||
-      (planConfig ? planConfig.baseYearlyFee : DEFAULT_BASE_YEARLY_FEE);
+    const BASE_YEARLY_FEE = planConfig ? planConfig.baseYearlyFee : DEFAULT_BASE_YEARLY_FEE;
     const maxScholarship = planConfig?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP;
 
     const scholarship = clampScholarship(admission.stage3_Recommendation.scholarshipPercent, maxScholarship);
@@ -118,12 +115,18 @@ router.post("/create-order", authenticate, async (req, res) => {
 // ==========================
 // 3. CHECK STATUS & ADVANCE PIPELINE
 // ==========================
-router.get("/status/:orderId", async (req, res) => {
+router.get("/status/:orderId", authenticate, async (req, res) => {
   try {
     const { orderId } = req.params;
 
-    const statusResponse = await phonepeClient.getOrderStatus(orderId);
+    // 🔒 Only the parent who placed the order (or an admin) can see it:
+    // the order holds their name, email and phone, and order IDs are guessable.
     const order = await Order.findOne({ orderId: orderId });
+    if (!order || (String(order.userId) !== String(req.user._id) && !req.user.isAdmin)) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    const statusResponse = await phonepeClient.getOrderStatus(orderId);
 
     if (order && order.status === "PENDING") {
       if (statusResponse.state === "COMPLETED") {

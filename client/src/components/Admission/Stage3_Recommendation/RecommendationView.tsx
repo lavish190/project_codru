@@ -288,8 +288,7 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
   // VIEW 3: THE REVEAL & PAYMENT 
   // ==========================================
   const scholarship = stage3Data.scholarshipPercent || 0;
-  // Use the fee locked in when this family's recommendation was made, if any.
-  const yearlyFee: number = stage3Data.quotedYearlyFee || BASE_YEARLY_FEE;
+  const yearlyFee: number = BASE_YEARLY_FEE;
   
   // Base values
   const baseMonthly = Math.round(yearlyFee / 12);
