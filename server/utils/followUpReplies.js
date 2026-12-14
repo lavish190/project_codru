@@ -11,11 +11,29 @@ const sendAutoNotification = require("./notify");
 const { sendWhatsAppText } = require("./whatsappSender");
 const { phoneVariants } = require("./phone");
 
+// Exact phrases (after cleaning) that count even when typed as a normal message
 const INTENTS = {
-  book: ["book free call", "yes, book a call", "book a call", "मुफ़्त कॉल बुक करें", "मुफ्त कॉल बुक करें"],
+  book: ["book free call", "book a free call", "yes book a call", "book a call", "मुफ़्त कॉल बुक करें", "मुफ्त कॉल बुक करें"],
   question: ["ask a question", "सवाल पूछें"],
   optout: ["not now", "अभी नहीं", "stop", "unsubscribe"]
 };
+
+// Keywords used only for template button taps, where the parent can't type freely.
+// Checked in this order, so "Not now" never counts as a booking.
+const BUTTON_KEYWORDS = [
+  ["optout", ["not now", "no thanks", "later", "stop", "unsubscribe", "अभी नहीं", "नहीं"]],
+  ["book", ["book", "call", "schedule", "बुक", "कॉल"]],
+  ["question", ["question", "ask", "query", "सवाल", "पूछ"]]
+];
+
+// Lowercase, drop punctuation and emoji, collapse spaces ("Book a free call." → "book a free call")
+const cleanText = (text) =>
+  String(text || "")
+    .toLowerCase()
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const AUTO_REPLIES = {
   book: "Wonderful! 😊 Our counsellor will message you here shortly with a few open time slots. Reply with the one that suits you.",
@@ -30,10 +48,19 @@ const CRM_TEXT = {
   replied: "Parent replied on WhatsApp"
 };
 
-const detectIntent = (text) => {
-  const clean = String(text || "").trim().toLowerCase();
+const detectIntent = (text, msgType = "text") => {
+  const clean = cleanText(text);
+  if (!clean) return null;
+
   for (const [intent, phrases] of Object.entries(INTENTS)) {
-    if (phrases.includes(clean)) return intent;
+    if (phrases.some((p) => cleanText(p) === clean)) return intent;
+  }
+
+  // A tap on a template button: match on keywords so small wording differences still work
+  if (msgType === "button" || msgType === "interactive") {
+    for (const [intent, keywords] of BUTTON_KEYWORDS) {
+      if (keywords.some((k) => clean.includes(cleanText(k)))) return intent;
+    }
   }
   return null;
 };
@@ -47,7 +74,7 @@ const handleFollowUpReply = async (app, fromNumber, text, msgType) => {
   });
   if (planLeads.length === 0) return;
 
-  const intent = detectIntent(text);
+  const intent = detectIntent(text, msgType);
   const now = new Date();
   const ids = planLeads.map((p) => p._id);
 
