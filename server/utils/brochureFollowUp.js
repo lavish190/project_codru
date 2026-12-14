@@ -11,7 +11,8 @@
 //   BROCHURE_FOLLOWUP_ENABLED=true        master switch (off by default)
 //   BROCHURE_FOLLOWUP_MAX_PER_DAY=50      daily cap on automated sends
 //   BROCHURE_FOLLOWUP_TEST_NUMBERS=91...  comma list; when set, ONLY these numbers get messages
-//   BROCHURE_FOLLOWUP_LANG=en|hi          language of the first message (default en)
+//   BROCHURE_FOLLOWUP_LANG=en|hi          which first-message template to use (default en)
+//   BROCHURE_FOLLOWUP_TEMPLATE_LANG_CODE   Meta language code the templates are registered under (default en)
 // ==========================================
 const PlanLead = require("../models/planLeadSchema");
 const Lead = require("../models/Lead");
@@ -47,7 +48,8 @@ const getConfig = () => ({
   maxPerDay: parseInt(process.env.BROCHURE_FOLLOWUP_MAX_PER_DAY || "50", 10),
   testNumbers: (process.env.BROCHURE_FOLLOWUP_TEST_NUMBERS || "")
     .split(",").map((n) => normalizePhone(n)).filter(Boolean),
-  lang: process.env.BROCHURE_FOLLOWUP_LANG === "hi" ? "hi" : "en"
+  lang: process.env.BROCHURE_FOLLOWUP_LANG === "hi" ? "hi" : "en",
+  templateLangCode: process.env.BROCHURE_FOLLOWUP_TEMPLATE_LANG_CODE || "en"
 });
 
 const istMinutesOfDay = (date) => {
@@ -165,7 +167,9 @@ const processLead = async (app, planLead, now, config) => {
       app,
       to,
       templateName,
-      languageCode: lang,
+      // Language the templates are registered under in WhatsApp Manager (all are "English" today,
+      // including the Hindi-text one), not the language of the text itself
+      languageCode: config.templateLangCode,
       variables: [firstName, planLead.plan_interest],
       senderName: "Brochure Follow-up"
     });
