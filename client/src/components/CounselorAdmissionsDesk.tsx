@@ -136,7 +136,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const [dossierSaveStatus, setDossierSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [hasEditedDossier, setHasEditedDossier] = useState(false);
 
-  const [BASE_YEARLY_FEE, setBaseYearlyFee] = useState(700000);
+  const [BASE_YEARLY_FEE, setBaseYearlyFee] = useState(704411);
   const [previewAdmission, setPreviewAdmission] = useState<any>(null);
 
   const [editClassModalOpen, setEditClassModalOpen] = useState(false);

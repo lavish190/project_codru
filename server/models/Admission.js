@@ -72,6 +72,9 @@ const admissionSchema = new mongoose.Schema({
     classDuration: { type: String, default: "" },
     workingPlan: { type: String, default: "" },
     scholarshipPercent: { type: Number, default: 0 },
+    // Yearly base fee locked in when the recommendation is finalised, so a later
+    // price change doesn't change what this family was quoted.
+    quotedYearlyFee: { type: Number },
 
     suggestedSchedule: { type: String, default: "" },
     recommendedMentor: { type: mongoose.Schema.Types.ObjectId, ref: "User" },

@@ -8,6 +8,7 @@ const Admission = require("../models/Admission");
 const HomeschoolPlan = require("../models/HomeschoolPlan"); // 🚨 Added Plan Database
 const authenticate = require("../middleware/authenticate");
 const sendAutoNotification = require("../utils/notify"); 
+const { DEFAULT_BASE_YEARLY_FEE, DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
 
 const {
   StandardCheckoutClient,
@@ -33,7 +34,7 @@ router.get("/active-plan", async (req, res) => {
     if (!plan) {
       plan = await HomeschoolPlan.create({ 
         planName: "Complete Homeschooling Program", 
-        baseYearlyFee: 700000 
+        baseYearlyFee: DEFAULT_BASE_YEARLY_FEE 
       });
     }
     
@@ -58,9 +59,13 @@ router.post("/create-order", authenticate, async (req, res) => {
 
     // 🚨 Fetch Live Price from Database
     const planConfig = await HomeschoolPlan.findOne({ isActive: true });
-    const BASE_YEARLY_FEE = planConfig ? planConfig.baseYearlyFee : 700000;
+    // Prefer the fee this family was quoted; fall back to the live plan price.
+    const BASE_YEARLY_FEE =
+      admission.stage3_Recommendation.quotedYearlyFee ||
+      (planConfig ? planConfig.baseYearlyFee : DEFAULT_BASE_YEARLY_FEE);
+    const maxScholarship = planConfig?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP;
 
-    const scholarship = admission.stage3_Recommendation.scholarshipPercent || 0;
+    const scholarship = clampScholarship(admission.stage3_Recommendation.scholarshipPercent, maxScholarship);
     const finalMonthlyFee = Math.round((BASE_YEARLY_FEE * (1 - scholarship / 100)) / 12);
     
     let finalAmountToCharge = 0;
@@ -154,6 +159,7 @@ router.get("/status/:orderId", async (req, res) => {
               "stage3_Recommendation.approvedByParent": true,
               "stage3_Recommendation.completedAt": new Date(),
               "stage4_ClassesBegin.status": "pending",
+              "stage4_ClassesBegin.refundWindowEndsAt": new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000)
             }
           },
           { new: true }
@@ -200,7 +206,12 @@ router.post("/webhook", async (req, res) => {
     const order = await Order.findOne({ orderId: payload.merchantOrderId });
 
     if (order && order.status === "PENDING") {
-      if (payload.state === "COMPLETED" || payload.code === "PAYMENT_SUCCESS") {
+      // 🔒 Never trust the webhook body: anyone can POST here. Confirm the
+      // order's real state with PhonePe before marking it paid.
+      const verified = await phonepeClient.getOrderStatus(order.orderId);
+      payload = { ...(verified || {}), ...(verified?.data || {}), state: verified?.state, merchantOrderId: order.orderId };
+
+      if (payload.state === "COMPLETED") {
         order.status = "SUCCESS";
         
         order.phonepeOrderId = payload.orderId || "N/A";
@@ -246,7 +257,7 @@ router.post("/webhook", async (req, res) => {
               "admissions-desk", "System"
             );
         }
-      } else {
+      } else if (payload.state === "FAILED") {
         order.status = "FAILED";
         await order.save();
       }
