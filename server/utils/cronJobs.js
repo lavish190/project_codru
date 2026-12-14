@@ -9,6 +9,7 @@ const Blog = require('../models/blogSchema');
 
 // 🚨 IMPORT YOUR NEW MODULAR PUBLISHERS HERE
 const { publishToLinkedIn } = require('./publishers');
+const { runBrochureFollowUps } = require('./brochureFollowUp');
 
 // ==========================================
 // HELPER: MARK AS NO-SHOW
@@ -160,6 +161,11 @@ const startAllCronJobs = (app) => {
     } catch (error) {
       console.error("Calendar Cron Job Error:", error);
     }
+  });
+
+  // 1B. BROCHURE WHATSAPP FOLLOW-UPS (Runs every 10 minutes; off unless BROCHURE_FOLLOWUP_ENABLED=true)
+  cron.schedule('*/10 * * * *', () => {
+    runBrochureFollowUps(app);
   });
 
   // 2. ATTENDANCE CHECKER (Runs every 30 minutes)

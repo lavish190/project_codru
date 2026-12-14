@@ -12,6 +12,9 @@ const Task = require('../models/Task');
 const authenticate = require("../middleware/authenticate"); // Import it
 const Template = require('../models/Template');
 const upload = multer({ storage: multer.memoryStorage() });
+const { sendWhatsAppTemplate } = require('../utils/whatsappSender');
+const { phoneVariants } = require('../utils/phone');
+const { handleFollowUpReply } = require('../utils/followUpReplies');
 
 // ==========================================
 // 1. GET: FETCH CHAT HISTORY
@@ -161,6 +164,11 @@ router.post('/webhook', async (req, res) => {
                     // Uses your live API domain!
                     mediaUrl = `${BASE_URL}/media/${msg.document.id}`;
                     msgText = msg.document.caption || msg.document.filename || "📄 Document";
+                } else if (msgType === "button") {
+                    // Quick-reply tap on a template message (e.g. "Book free call")
+                    msgText = msg.button?.text || msg.button?.payload || "[Button]";
+                } else if (msgType === "interactive") {
+                    msgText = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || "[Interactive reply]";
                 } else {
                     msgText = `[Unsupported message type: ${msgType}]`;
                 }
@@ -193,18 +201,28 @@ router.post('/webhook', async (req, res) => {
                     { upsert: true, new: true, setDefaultsOnInsert: true, strict: false }
                 );
 
+                // One CRM lead per person: match website/manual leads saved with or without country code
                 await Lead.findOneAndUpdate(
-                    { phoneNumber: fromNumber },
+                    { phoneNumber: { $in: phoneVariants(fromNumber) } },
                     {
                         $setOnInsert: {
+                            phoneNumber: fromNumber,
                             contactId: savedContact._id,
                             // 🚨 Fixed the variable bug from 'incomingNumber' to 'fromNumber'
                             name: savedContact.name || fromNumber,
                             status: 'New' // Instantly marks them as a New Lead!
-                        }
+                        },
+                        $addToSet: { sources: 'whatsapp' }
                     },
-                    { upsert: true, setDefaultsOnInsert: true }
+                    { upsert: true, setDefaultsOnInsert: true, sort: { createdAt: 1 } }
                 );
+
+                // Brochure follow-up: handle "Book free call" / "Ask a question" / "Not now" and stop the sequence
+                try {
+                    await handleFollowUpReply(req.app, fromNumber, msgText, msgType);
+                } catch (fuErr) {
+                    console.error("❌ Follow-up reply handling failed:", fuErr.message);
+                }
 
                 // 📣 BROADCAST TO UI
                 if (req.app.get("io")) {
@@ -367,109 +385,7 @@ router.post('/send-template', async (req, res) => {
             headerUrl = null 
         } = req.body;
 
-        const WHATSAPP_TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
-        const PHONE_NUMBER_ID = process.env.PHONE_NUMBER_ID;
-
-        const components = [];
-
-        // 1. DYNAMIC HEADER FIX
-        if (headerUrl && headerUrl.trim() !== "") {
-            let mediaType = "image"; // Default
-            const lowerUrl = headerUrl.toLowerCase();
-            
-            if (lowerUrl.match(/\.(pdf|doc|docx|ppt|pptx|xls|xlsx)$/i)) {
-                mediaType = "document";
-            } else if (lowerUrl.match(/\.(mp4|3gp|mov|avi)$/i)) {
-                mediaType = "video";
-            }
-
-            components.push({
-                type: "header",
-                parameters: [
-                    {
-                        type: mediaType,
-                        [mediaType]: { link: headerUrl }
-                    }
-                ]
-            });
-        }
-
-        // 2. BODY VARIABLES
-        if (variables.length > 0) {
-            components.push({
-                type: "body",
-                parameters: variables.map(text => ({
-                    type: "text",
-                    text: String(text)
-                }))
-            });
-        }
-
-        // 3. WHATSAPP FLOW FIX
-        // Look up the template in our DB to see if it's a Flow
-        const templateDoc = await Template.findOne({ metaName: templateName });
-
-        if (templateDoc && templateDoc.isFlow) {
-            components.push({
-                type: "button",
-                sub_type: "flow", // This is the exact keyword Meta demands
-                index: "0",       // Target the first button
-                parameters: [
-                    {
-                        type: "action",
-                        action: {
-                            // Meta demands a unique flow token per session
-                            flow_token: `crm_flow_${Date.now()}_${to}` 
-                        }
-                    }
-                ]
-            });
-        }
-
-        // 4. BUILD CLEAN PAYLOAD
-        const templatePayload = {
-            name: templateName,
-            language: { code: languageCode }
-        };
-        
-        // Only attach components if we actually have some (prevents empty array errors)
-        if (components.length > 0) {
-            templatePayload.components = components;
-        }
-
-        const payload = {
-            messaging_product: "whatsapp",
-            to: to,
-            type: "template",
-            template: templatePayload
-        };
-
-        // 5. SEND TO META
-        const response = await axios.post(
-            `https://graph.facebook.com/v18.0/${PHONE_NUMBER_ID}/messages`,
-            payload,
-            { 
-                headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}` },
-                // 🚨 AXIOS v1.16+ FIX: Safeguards variable arrays from strict length boundaries
-                maxBodyLength: Infinity,
-                maxContentLength: Infinity
-            }
-        );
-
-        // 6. SAVE TO DATABASE
-        const savedMessage = await Message.create({
-            wa_id: response.data.messages[0].id,
-            senderName: "System Template",
-            userNumber: to,
-            messageBody: `[Template: ${templateName}]`,
-            botNumberId: PHONE_NUMBER_ID,
-            messageType: 'template',
-            direction: 'outgoing',
-            status: 'sent',
-            timestamp: new Date()
-        });
-
-        if (req.app.get("io")) req.app.get("io").emit("whatsapp_message_update", savedMessage);
+        await sendWhatsAppTemplate({ app: req.app, to, templateName, languageCode, variables, headerUrl });
 
         res.status(200).json({ success: true });
 

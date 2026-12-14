@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 
 const leadSchema = new mongoose.Schema({
     contactId: { type: String, required: false },
+    // Canonical format: digits with country code, e.g. "919876543210" (see utils/phone.js)
     phoneNumber: { type: String, required: true },
     description: { type: String, default: "" },
     name: { type: String },
+    email: { type: String, default: "" },
     status: { 
         type: String, 
         enum: ['New', 'Contacted', 'Trial Scheduled', 'Converted', 'Lost'], 
@@ -12,7 +14,21 @@ const leadSchema = new mongoose.Schema({
     },
     assignedTo: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], // ✅ THIS IS AN ARRAY!
     notes: { type: String, default: "" },
-    conversionValue: { type: Number, default: 0 } // For tracking revenue later!
+    conversionValue: { type: Number, default: 0 }, // For tracking revenue later!
+
+    // 🔗 Where this person reached us from: 'whatsapp', 'website', 'manual'
+    sources: [{ type: String }],
+
+    // 📄 Website brochure requests (one PlanLead per plan requested)
+    plansRequested: [{ type: String }],
+    planLeadIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'PlanLead' }],
+    brochureViewCount: { type: Number, default: 0 },
+    lastBrochureViewAt: { type: Date, default: null },
+
+    // 💬 Latest automated follow-up state, for the CRM card
+    followUpStatus: { type: String, default: "" }
 }, { timestamps: true });
+
+leadSchema.index({ phoneNumber: 1 });
 
 module.exports = mongoose.model('Lead', leadSchema);

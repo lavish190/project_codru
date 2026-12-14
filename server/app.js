@@ -24,6 +24,8 @@ const transporter = require('./utils/transporter'); // Adjust the path if needed
 const paymentRoutes = require("./router/paymentRoutes");
 const PlanLead = require("./models/planLeadSchema");
 const { userBrochureTemplate, adminBrochureTemplate } = require("./utils/brochureTemplates");
+const { linkPlanLeadToCrm, recordBrochureView } = require("./utils/leadSync");
+const { normalizePhone } = require("./utils/phone");
 
 dotenv.config({ path: "./config.env" });
 const app = express();
@@ -2427,6 +2429,7 @@ app.post("/get-plan-details", async (req, res) => {
     const existingUser = await User.findOne({ email: cleanEmail });
 
     let customTrackingUrl = "";
+    const isNewLead = !lead;
 
     if (lead) {
       // ✅ Reuse existing tracking link
@@ -2437,8 +2440,8 @@ app.post("/get-plan-details", async (req, res) => {
       lead = new PlanLead({
         name,
         email: cleanEmail,
-        phone,
-        whatsapp: whatsapp || phone,
+        phone: normalizePhone(phone) || phone,
+        whatsapp: normalizePhone(whatsapp || phone) || whatsapp || phone,
         is_whatsapp,
         plan_interest,
         userId: existingUser ? existingUser._id : null
@@ -2452,6 +2455,13 @@ app.post("/get-plan-details", async (req, res) => {
       
       lead.trackingUrl = customTrackingUrl;
       await lead.save();
+    }
+
+    // 🔗 One CRM lead per person: link this website request to the WhatsApp CRM lead (matched by phone)
+    try {
+      await linkPlanLeadToCrm(lead);
+    } catch (crmErr) {
+      console.error("[Lead] CRM link failed:", crmErr.message);
     }
 
     // ----------------------------------------------------
@@ -2471,7 +2481,7 @@ app.post("/get-plan-details", async (req, res) => {
     const adminMailOptions = {
       from: process.env.EMAIL,
       to: process.env.EMAIL,
-      subject: `🔥 ${lead.isNew ? 'NEW LEAD' : 'REPEAT REQUEST'}: ${plan_interest} (${name})`,
+      subject: `🔥 ${isNewLead ? 'NEW LEAD' : 'REPEAT REQUEST'}: ${plan_interest} (${name})`,
       html: adminBrochureTemplate(name, plan_interest, phone, lead.whatsapp, lead.email, !!existingUser, customTrackingUrl)
     };
     transporter.sendMail(adminMailOptions, (err) => { if (err) console.error("Admin Email Error:", err); });
@@ -2595,15 +2605,13 @@ app.get("/api/view-pdf/:id", async (req, res) => {
     }
 
     // 2. Find the lead
-    const lead = await PlanLead.findById(id);
+    const lead = await PlanLead.findById(id).select("_id");
     if (!lead) {
       return res.status(404).send("Brochure link expired or not found.");
     }
 
-    // 3. Track the view! 
-    lead.viewCount = (lead.viewCount || 0) + 1;
-    lead.lastViewedAt = new Date();
-    await lead.save();
+    // 3. Track the view (refreshes within 30 minutes don't count). Never block the PDF on tracking.
+    recordBrochureView(lead._id, req.app).catch((err) => console.error("View tracking error:", err.message));
 
     // 4. 🚨 Master PDF File (No matter which plan they requested)
     const fileName = "Cute_Learning_through_Homeschooling.pdf";

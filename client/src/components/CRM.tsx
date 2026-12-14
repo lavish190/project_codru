@@ -4,7 +4,8 @@ import {
     KanbanSquare, CheckSquare, Search, Loader2, 
     MoreVertical, Phone, Clock, User as UserIcon, Calendar,
     Plus, Trash2, Edit2, Users, X, CheckCircle2, AlertCircle, GripVertical,
-    LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight
+    LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
+    Eye, FileText, MessageCircle
 } from 'lucide-react';
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
@@ -17,7 +18,71 @@ interface Lead {
     description?: string;
     assignedTo?: { _id: string, name: string, username: string, photo?: string }[];
     createdAt: string;
+    email?: string;
+    sources?: string[];
+    plansRequested?: string[];
+    brochureViewCount?: number;
+    lastBrochureViewAt?: string | null;
+    followUpStatus?: string;
 }
+
+const SOURCE_STYLES: Record<string, string> = {
+    website: "bg-sky-50 text-sky-600 border-sky-200",
+    whatsapp: "bg-emerald-50 text-emerald-600 border-emerald-200",
+    manual: "bg-slate-50 text-slate-500 border-slate-200",
+};
+
+const timeAgo = (iso?: string | null) => {
+    if (!iso) return "";
+    const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
+};
+
+// Website brochure requests, views and WhatsApp follow-up status on a lead card
+const LeadInsights = ({ lead }: { lead: Lead }) => {
+    const plans = lead.plansRequested || [];
+    const views = lead.brochureViewCount || 0;
+    const sources = lead.sources || [];
+    if (!plans.length && !views && !sources.length && !lead.followUpStatus) return null;
+
+    return (
+        <div className="mb-3 space-y-1.5">
+            {sources.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                    {sources.map(src => (
+                        <span key={src} className={`px-1.5 py-0.5 rounded border text-[9px] font-black uppercase tracking-wider ${SOURCE_STYLES[src] || SOURCE_STYLES.manual}`}>{src}</span>
+                    ))}
+                </div>
+            )}
+            {plans.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                    {plans.map(plan => (
+                        <span key={plan} className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-50 text-brand-orange border border-orange-100 text-[10px] font-bold">
+                            <FileText size={10} /> {plan}
+                        </span>
+                    ))}
+                </div>
+            )}
+            {plans.length > 0 && (
+                <div className={`flex items-center gap-1.5 text-[11px] font-semibold ${views > 0 ? 'text-brand-blue' : 'text-gray-400'}`} title="Brochure views (refreshes within 30 minutes count once)">
+                    <Eye size={12} />
+                    {views > 0
+                        ? <span>{views} brochure view{views === 1 ? '' : 's'} · last {timeAgo(lead.lastBrochureViewAt)}</span>
+                        : <span>Brochure not opened yet</span>}
+                </div>
+            )}
+            {lead.followUpStatus && (
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+                    <MessageCircle size={12} /> {lead.followUpStatus}
+                </div>
+            )}
+        </div>
+    );
+};
 
 interface Task {
     _id: string;
@@ -771,6 +836,8 @@ const CRM = () => {
                                                         <div className="flex items-center gap-1.5 text-xs text-brand-orange font-medium mb-3">
                                                             <Phone size={12} /> {lead.phoneNumber}
                                                         </div>
+
+                                                        <LeadInsights lead={lead} />
                                                         
                                                         {/* Footer: Date & Assigned Staff Avatars */}
                                                         <div className="flex justify-between items-center text-[10px] text-gray-400 font-bold pt-2 border-t border-gray-50 mt-auto">

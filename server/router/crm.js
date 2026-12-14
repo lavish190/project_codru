@@ -4,6 +4,7 @@ const User = require("../models/userSchema");
 const Lead = require('../models/Lead');
 const Task = require('../models/Task');
 const authenticate = require('../middleware/authenticate');
+const { normalizePhone } = require('../utils/phone');
 
 // Toggle CuTe Team Status
 router.put('/user/toggle-team/:username', async (req, res) => {
@@ -164,7 +165,7 @@ router.delete('/tasks/:id', async (req, res) => {
 router.post('/leads/manual', async (req, res) => {
     try {
         const { name, phoneNumber, status, description, assignedStaff } = req.body;
-        const cleanNum = String(phoneNumber).replace(/\D/g, "");
+        const cleanNum = normalizePhone(phoneNumber);
         
         // 🚨 NEW: Look up the Users by username to get their IDs
         let assignedUserIds = [];
@@ -179,6 +180,7 @@ router.post('/leads/manual', async (req, res) => {
             status: status || 'New',
             description: description || "",
             contactId: `manual_${Date.now()}`,
+            sources: ['manual'],
             assignedTo: assignedUserIds // 🚨 Save it to the database!
         });
         
@@ -198,7 +200,9 @@ router.delete('/leads/:id', async (req, res) => {
 
 router.put('/leads/:id', async (req, res) => {
     try {
-        const lead = await Lead.findByIdAndUpdate(req.params.id, req.body, { new: true })
+        // Tracking fields are maintained by the server; a stale edit form must not overwrite them
+        const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, ...updates } = req.body;
+        const lead = await Lead.findByIdAndUpdate(req.params.id, updates, { new: true })
                                .populate('assignedTo', 'name username photo');
         res.status(200).json(lead);
     } catch (error) { res.status(500).json({ error: "Failed" }); }
