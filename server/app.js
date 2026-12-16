@@ -162,11 +162,14 @@ app.use("/api/payment", paymentRoutes);
 
 let notifications = {};
 
-const oauth2Client = new google.auth.OAuth2(
+// A fresh Google OAuth client per login (A4). A shared client holding one user's
+// tokens could, under two simultaneous logins, read the other person's profile.
+const createGoogleOAuthClient = () => new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
   process.env.GOOGLE_REDIRECT_URI
 );
+const oauth2Client = createGoogleOAuthClient(); // only used to build the sign-in URL
 
 // ==========================================
 // GOOGLE CALENDAR API (SERVICE ACCOUNT)
@@ -680,11 +683,18 @@ app.get("/auth/google/callback", async (req, res) => {
   if (!code) return res.status(400).json({ error: "Code missing from Google" });
 
   try {
-    const { tokens } = await oauth2Client.getToken(code);
-    oauth2Client.setCredentials(tokens);
+    const loginClient = createGoogleOAuthClient();
+    const { tokens } = await loginClient.getToken(code);
+    loginClient.setCredentials(tokens);
 
-    const oauth2 = google.oauth2({ auth: oauth2Client, version: "v2" });
+    const oauth2 = google.oauth2({ auth: loginClient, version: "v2" });
     const { data } = await oauth2.userinfo.get(); 
+
+    // Google login and password login share one account, matched by email. Only link
+    // when Google says it has verified that email.
+    if (!data.email || data.verified_email === false) {
+      return res.redirect(`${process.env.FRONTEND_URL}/signin?error=email_not_verified`);
+    }
 
     let user = await User.findOne({ email: data.email });
     let isFirstTime = false; 
