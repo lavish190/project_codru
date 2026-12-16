@@ -47,6 +47,8 @@ const bookingSchema = new mongoose.Schema({
     enum: ["google_meet", "phone_call", "in_person"], 
     default: "google_meet" 
   },
+  // Set once the Meet attendance checker has looked at this call (so it asks the counselor only once)
+  attendanceChecked: { type: Boolean, default: false },
   completedBy: { 
     type: String, 
     enum: ["auto_attendance", "counselor_manual", "none"], 

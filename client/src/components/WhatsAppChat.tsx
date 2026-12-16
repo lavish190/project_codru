@@ -95,6 +95,14 @@ const extractDateFromText = (text: string): Date | null => {
 const cleanNum = (num: any) => String(num || "").replace(/\D/g, "");
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
 
+// Media is served through the staff-only proxy; <img>/<a> can't send headers, so pass the login token
+const withAuthToken = (url?: string) => {
+    if (!url || !url.includes("/media/")) return url;
+    const token = localStorage.getItem("jwtoken");
+    if (!token) return url;
+    return `${url}${url.includes("?") ? "&" : "?"}token=${encodeURIComponent(token)}`;
+};
+
 const WhatsAppChat: React.FC = () => {
     const [contacts, setContacts] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
@@ -383,6 +391,11 @@ const WhatsAppChat: React.FC = () => {
             });
         };
 
+        // Live inbox updates are only sent to verified staff sockets
+        const joinStaffRoom = () => socket.emit("join-staff", localStorage.getItem("jwtoken"));
+        joinStaffRoom();
+        socket.on("connect", joinStaffRoom);
+
         socket.on("whatsapp_message_update", handleNewMessage);
         socket.on("whatsapp_status_update", (updatedMsg: WhatsAppMessage) => {
             setMessages((prev) => prev.map(m => 
@@ -390,6 +403,7 @@ const WhatsAppChat: React.FC = () => {
             ));
         });
         return () => { 
+            socket.off("connect", joinStaffRoom);
             socket.off("whatsapp_message_update", handleNewMessage); 
             socket.off("whatsapp_status_update");
         };
@@ -816,12 +830,12 @@ const WhatsAppChat: React.FC = () => {
                                                                 {/* 🚨 MEDIA RENDERER */}
                                                                 {msg.messageType === 'image' && msg.mediaUrl && (
                                                                     <div className="mb-2 -mx-1 -mt-1 rounded-xl overflow-hidden bg-slate-100">
-                                                                        <img src={msg.mediaUrl} alt="Received Media" className="w-full h-auto object-cover max-h-64" />
+                                                                        <img src={withAuthToken(msg.mediaUrl)} alt="Received Media" className="w-full h-auto object-cover max-h-64" />
                                                                     </div>
                                                                 )}
                                                                 
                                                                 {msg.messageType === 'document' && msg.mediaUrl && (
-                                                                    <a href={msg.mediaUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-3 bg-blue-50 text-brand-blue rounded-xl font-bold hover:bg-blue-100 transition">
+                                                                    <a href={withAuthToken(msg.mediaUrl)} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-3 bg-blue-50 text-brand-blue rounded-xl font-bold hover:bg-blue-100 transition">
                                                                         📄 View Document
                                                                     </a>
                                                                 )}
@@ -864,12 +878,12 @@ const WhatsAppChat: React.FC = () => {
                                                                     {/* 🚨 OUTGOING MEDIA RENDERER */}
                                                                     {msg.messageType === 'image' && msg.mediaUrl && (
                                                                         <div className="mb-2 -mx-1 -mt-1 rounded-xl overflow-hidden bg-blue-900/30">
-                                                                            <img src={msg.mediaUrl} alt="Sent Media" className="w-full h-auto object-cover max-h-64" />
+                                                                            <img src={withAuthToken(msg.mediaUrl)} alt="Sent Media" className="w-full h-auto object-cover max-h-64" />
                                                                         </div>
                                                                     )}
                                                                     
                                                                     {msg.messageType === 'document' && msg.mediaUrl && (
-                                                                        <a href={msg.mediaUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-3 bg-white/20 text-white rounded-xl font-bold hover:bg-white/30 transition">
+                                                                        <a href={withAuthToken(msg.mediaUrl)} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-3 bg-white/20 text-white rounded-xl font-bold hover:bg-white/30 transition">
                                                                             📄 View Document
                                                                         </a>
                                                                     )}

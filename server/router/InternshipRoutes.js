@@ -11,7 +11,9 @@ const path = require("path");
 const Internship = require("../models/InternshipSchema");
 const User = require("../models/userSchema");
 const authenticate = require("../middleware/authenticate"); 
+const { requireAdmin } = require("../middleware/requireRole");
 const OTP = require("../models/otpSchema"); 
+const { checkOtp } = require("../utils/otp");
 const { toTitleCase } = require('../utils/formatters');
 const upload = multer({ storage: multer.memoryStorage() });
 const jwt = require("jsonwebtoken");
@@ -303,16 +305,14 @@ router.post("/submit-application", async (req, res) => {
 router.post("/verify-new-user-submit", async (req, res) => {
   try {
     const { formData, driveId, driveLink, otp, password } = req.body;
-    const email = formData.email.toLowerCase();
+    if (!formData?.email || !otp) return res.status(400).json({ error: "Email and OTP are required." });
+    const email = formData.email.toLowerCase().trim();
 
-    // 1. Verify OTP
-    const record = await OTP.findOne({ email });
-    if (!record || record.otp !== otp.toString()) {
-      return res.status(401).json({ error: "Invalid or expired OTP." });
+    // 1. Verify OTP (counts wrong tries; deleted after 5 or on success)
+    const check = await checkOtp(email, otp);
+    if (!check.ok) {
+      return res.status(401).json({ error: check.message });
     }
-
-    // 2. OTP is valid! Delete it.
-    await OTP.deleteMany({ email });
 
     // 3. Auto-generate a unique username (they can change it later)
     const baseUsername = email.split('@')[0];
@@ -466,7 +466,7 @@ router.get("/status", async (req, res) => {
 // ==========================================
 // ADMIN: APPROVE & SEND OFFER LETTER (WITH PDF)
 // ==========================================
-router.post("/admin/approve/:id", authenticate, async (req, res) => {
+router.post("/admin/approve/:id", authenticate, requireAdmin, async (req, res) => {
   try {
     // 1. Fetch first, DO NOT update status yet!
     const app = await Internship.findById(req.params.id);
@@ -503,7 +503,7 @@ router.post("/admin/approve/:id", authenticate, async (req, res) => {
 // ==========================================
 // ADMIN: COMPLETE & SEND CERTIFICATE
 // ==========================================
-router.post("/admin/complete/:id", authenticate, async (req, res) => {
+router.post("/admin/complete/:id", authenticate, requireAdmin, async (req, res) => {
   try {
     const { grade, rollNo, programCode, projectTitle, projectDescription, barcodeStr } = req.body;
     
@@ -545,7 +545,7 @@ router.post("/admin/complete/:id", authenticate, async (req, res) => {
 // ==========================================
 // ADMIN: REJECT & SEND NOTIFICATION
 // ==========================================
-router.post("/admin/reject/:id", authenticate, async (req, res) => {
+router.post("/admin/reject/:id", authenticate, requireAdmin, async (req, res) => {
   try {
     const { reason } = req.body; // 🚨 Capture the custom reason!
 
@@ -578,7 +578,7 @@ router.post("/admin/reject/:id", authenticate, async (req, res) => {
 // ==========================================
 // ADMIN: FETCH ALL APPLICATIONS
 // ==========================================
-router.get("/admin/all", authenticate, async (req, res) => {
+router.get("/admin/all", authenticate, requireAdmin, async (req, res) => {
   try {
     // Optionally: check if req.headers.authorization contains a valid admin token here
     
@@ -595,7 +595,7 @@ router.get("/admin/all", authenticate, async (req, res) => {
 // ==========================================
 // ADMIN: FETCH PROGRAM INDEXES
 // ==========================================
-router.get("/admin/program-indexes", authenticate, async (req, res) => {
+router.get("/admin/program-indexes", authenticate, requireAdmin, async (req, res) => {
   try {
     const indexes = await ProgramIndex.find().sort({ type: 1, code: 1 });
     res.status(200).json(indexes);
@@ -607,7 +607,7 @@ router.get("/admin/program-indexes", authenticate, async (req, res) => {
 // ==========================================
 // ADMIN: CREATE NEW PROGRAM INDEX
 // ==========================================
-router.post("/admin/program-indexes", authenticate, async (req, res) => {
+router.post("/admin/program-indexes", authenticate, requireAdmin, async (req, res) => {
   try {
     const { topic, type, code } = req.body;
     
@@ -625,7 +625,7 @@ router.post("/admin/program-indexes", authenticate, async (req, res) => {
 // ==========================================
 // ADMIN: UPDATE PRINT STATUS
 // ==========================================
-router.put("/admin/update-print-status/:id", authenticate, async (req, res) => {
+router.put("/admin/update-print-status/:id", authenticate, requireAdmin, async (req, res) => {
   try {
     const { printStatus } = req.body; // Expecting the exact string from frontend
 

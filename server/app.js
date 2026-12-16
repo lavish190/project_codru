@@ -8,6 +8,8 @@ const path = require("path");
 const { Server } = require("socket.io");
 const { google } = require("googleapis");
 const authenticate = require("./middleware/authenticate"); // Import it
+const { requireAdmin, isStaff, STAFF_ROOM } = require("./middleware/requireRole");
+const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const Post = require("./models/postSchema"); // Check if your path/filename is correct
 const User = require("./models/userSchema");
 const jwt = require("jsonwebtoken");
@@ -20,6 +22,7 @@ const Event = require("./models/eventSchema");
 const ConnectionRequest = require("./models/connectionRequestSchema");
 const adminOtpTemplate = require("./utils/adminOtpTemplate");
 const OTP = require("./models/otpSchema");
+const { generateOtp, checkOtp, bigBroOtpKey } = require("./utils/otp");
 const transporter = require('./utils/transporter'); // Adjust the path if needed
 const paymentRoutes = require("./router/paymentRoutes");
 const PlanLead = require("./models/planLeadSchema");
@@ -54,6 +57,17 @@ io.on("connection", (socket) => {
     socket.join(username); 
     console.log(`User ${username} joined their notification room!`);
   });
+
+  // WhatsApp inbox live updates: only for CuTe team / admins with a valid login token
+  socket.on("join-staff", async (token) => {
+    try {
+      const verified = jwt.verify(String(token || ""), process.env.TOKEN_SECRET);
+      const user = await User.findById(verified._id).select("isAdmin isCuTeTeam username").lean();
+      if (isStaff(user)) socket.join(STAFF_ROOM);
+    } catch (err) {
+      // Invalid or expired token: just don't join
+    }
+  });
 });
 
 // 2. THE SECRET SAUCE: Attach 'io' to the Express app!
@@ -74,7 +88,7 @@ const allowedOrigins = [
 // 1. THE WIRETAP: Log every incoming request before CORS touches it
 app.use((req, res, next) => {
   console.log(`\n--- NEW REQUEST ---`);
-  console.log(`Method/URL: ${req.method} ${req.url}`);
+  console.log(`Method/URL: ${req.method} ${req.url.replace(/([?&]token=)[^&]+/, "$1***")}`);
   console.log(`Origin Header: ${req.headers.origin}`);
   console.log(`Host Header: ${req.headers.host}`);
   next();
@@ -94,7 +108,8 @@ app.use(cors({
   },
   credentials: true
 }));
-app.use(express.json());
+// Keep the raw bytes so the WhatsApp webhook can check Meta's signature
+app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
 
 const port = process.env.PORT || 8080;
 // const HOST = "0.0.0.0";
@@ -148,6 +163,10 @@ const oauth2Client = new google.auth.OAuth2(
 // Global memory variables (place these outside your route so they persist)
 let cachedEvents = [];
 let lastFetchTime = 0;
+// Auto-heal may delete DB events only when the latest Google fetch worked,
+// and only events that existed before that fetch (A15).
+let lastFetchOk = false;
+let lastSuccessfulFetchAt = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
 app.post("/unlock-attachment", authenticate, async (req, res) => {
@@ -280,7 +299,10 @@ app.get("/calendar-events", authenticate, async (req, res) => {
 
         cachedEvents = allMappedEvents;
         lastFetchTime = currentTime;
+        lastFetchOk = true;
+        lastSuccessfulFetchAt = currentTime;
       } catch (googleErr) {
+        lastFetchOk = false;
         console.error("Google Fetch Failed, using existing cache:", googleErr.message);
       }
     }
@@ -323,8 +345,12 @@ app.get("/calendar-events", authenticate, async (req, res) => {
         );
 
         if (googleInstances.length === 0) {
-          // AUTO-HEAL: If within the 3-month fetch window but missing from Google, it was deleted externally!
-          if (isWithinFetchWindow) {
+          // AUTO-HEAL: If within the 3-month fetch window but missing from a fresh, successful
+          // Google fetch, it was deleted externally. If Google failed (or the event is newer than
+          // the fetch), keep it and show the DB copy instead.
+          const createdAtMs = dbEvent.createdAt ? new Date(dbEvent.createdAt).getTime() : Infinity;
+          const safeToHeal = lastFetchOk && createdAtMs < lastSuccessfulFetchAt;
+          if (isWithinFetchWindow && safeToHeal) {
             console.log(`🧹 Auto-healing: Deleting ghost event from DB (${dbEvent.title})`);
             await Event.findByIdAndDelete(dbEvent._id);
           } else {
@@ -1074,9 +1100,14 @@ app.get("/users", authenticate, async (req, res) => {
   }
 });
 
-app.delete("/user/:username", async (req, res) => {
+app.delete("/user/:username", authenticate, async (req, res) => {
   try {
     const { username } = req.params;
+
+    // Only the account owner or an admin may delete an account
+    if (req.user.username !== username && !req.user.isAdmin) {
+      return res.status(403).json({ error: "You can only delete your own account." });
+    }
 
     // 1. Find the user first so we have their exact _id, name, and email!
     const user = await User.findOne({ username });
@@ -1150,25 +1181,24 @@ app.delete("/user/:username", async (req, res) => {
 // ==========================================
 // BIG BRO: GENERATE ADMIN OTP
 // ==========================================
-app.post("/generate-otp-bro", async (req, res) => {
+app.post("/generate-otp-bro", authenticate, requireAdmin, async (req, res) => {
   try {
-    const { username, isAdmin } = req.body;
+    const { username } = req.body;
     
     const user = await User.findOne({ username });
     if (!user) {
       return res.status(404).send({ message: "User not found" });
     }
 
-    // Generate OTP
-    const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    const generatedOtp = generateOtp();
     
-    // 🚨 THE FIX: Save to DB! 
-    // Since this goes to the Master Admin, we save it under the Admin's email
-    await OTP.deleteMany({ email: process.env.EMAIL });
-    await OTP.create({ email: process.env.EMAIL, otp: generatedOtp });
+    // The code goes to the Master Admin inbox and is tied to this one target user
+    const otpKey = bigBroOtpKey(user.username);
+    await OTP.deleteMany({ email: otpKey });
+    await OTP.create({ email: otpKey, otp: generatedOtp });
 
-    // Define the specific action for the email
-    const actionText = !isAdmin
+    // Describe the real action from the database, not from the request
+    const actionText = !user.isAdmin
       ? `Granting Admin privileges to ${user.name} (@${user.username})`
       : `Revoking Admin privileges from ${user.name} (@${user.username})`;
 
@@ -1196,7 +1226,7 @@ app.post("/generate-otp-bro", async (req, res) => {
 // ==========================================
 // BIG BRO: VERIFY & TOGGLE ADMIN (Added 'authenticate' middleware!)
 // ==========================================
-app.post("/verify-bigbro", authenticate, async (req, res) => {
+app.post("/verify-bigbro", authenticate, requireAdmin, async (req, res) => {
   try {
     const { otp, username } = req.body;
 
@@ -1205,18 +1235,12 @@ app.post("/verify-bigbro", authenticate, async (req, res) => {
       return res.status(404).send({ message: "User not found" });
     }
 
-    // 🚨 THE FIX: Look up the Master Admin OTP in the database
-    const record = await OTP.findOne({ email: process.env.EMAIL });
-
-    if (!record) {
-      return res.status(401).send({ message: "OTP expired or not found. Please request a new one." });
+    const check = await checkOtp(bigBroOtpKey(user.username), otp);
+    if (!check.ok) {
+      return res.status(401).send({ message: check.message });
     }
 
-    // Check if OTP matches
-    if (record.otp === otp.toString()) {
-      
-      // 🚨 Clear the OTP from DB so it can't be reused!
-      await OTP.deleteMany({ email: process.env.EMAIL });
+    {
 
       // 1. Toggle the Admin Status
       user.isAdmin = !user.isAdmin;
@@ -1260,8 +1284,6 @@ app.post("/verify-bigbro", authenticate, async (req, res) => {
       });
 
       res.status(200).send({ message: "SUCCESS", isAdmin: user.isAdmin });
-    } else {
-      res.status(401).send({ message: "Invalid OTP" });
     }
   } catch (error) {
     console.error("Error in verification:", error);
@@ -1336,13 +1358,28 @@ app.put("/update-profile", authenticate, async (req, res) => {
       return res.status(404).json({ error: "User not found" });
     }
 
-    const updates = req.body;
+    const updates = req.body || {};
 
-    // We can now update everything naturally because it's just one Schema!
-    for (const key in updates) {
-      if (key !== '_id' && key !== 'email' && key !== 'isAdmin' && key !== 'username') {
-        user[key] = updates[key];
+    // Only the fields a user may edit on their own profile (Profile.tsx and the role picker).
+    // Admin flags, verification flags, team status, password, teacher assignment etc. are
+    // changed only through their own admin routes.
+    const EDITABLE_FIELDS = [
+      "name", "photo", "dob", "gender", "phone", "altPhone", "address",
+      "classSemester", "schoolCollege", "subjects",
+      "fatherName", "fatherOcc", "motherName", "motherOcc",
+      "declaration", "promoConsent",
+    ];
+    for (const key of EDITABLE_FIELDS) {
+      if (updates[key] !== undefined) user[key] = updates[key];
+    }
+
+    // Role picker: users choose how they use the app. Teacher powers still need admin
+    // approval (isVerifiedStaff), which this route can't set.
+    if (updates.role !== undefined && updates.role !== "") {
+      if (!SELF_SELECTABLE_ROLES.includes(updates.role)) {
+        return res.status(400).json({ error: "Invalid role." });
       }
+      user.role = updates.role;
     }
 
     const updatedUser = await user.save();

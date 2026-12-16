@@ -23,9 +23,12 @@ const postToMeta = (payload) =>
     }
   );
 
+const { STAFF_ROOM } = require("../middleware/requireRole");
+
 const broadcast = (app, event, data) => {
   const io = app && app.get && app.get("io");
-  if (io) io.emit(event, data);
+  // Inbox updates go only to staff sockets (see "join-staff" in app.js)
+  if (io) io.to(STAFF_ROOM).emit(event, data);
 };
 
 const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, senderName = "System Template" }) => {

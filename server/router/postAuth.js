@@ -3,6 +3,7 @@ const Post = require("../models/postSchema");
 const Blog = require("../models/blogSchema");
 const User = require("../models/userSchema");
 const authenticate = require("../middleware/authenticate");
+const { requireStaff } = require("../middleware/requireRole");
 const SocialConnection = require('../models/SocialConnection');
 const sendAutoNotification = require("../utils/notify");
 const { formatHtmlForLinkedIn } = require('../utils/formatters');
@@ -949,7 +950,7 @@ const promoteBlog = async ({ userId, blog, promoteOnCute, promoteOnLinkedIn }) =
 // ==========================================
 // 11. CREATE BLOG & TRIGGER CLOUDFLARE BUILD
 // ==========================================
-router.post("/blogs", authenticate, async (req, res) => {
+router.post("/blogs", authenticate, requireStaff, async (req, res) => {
   try {
     const { 
       title, summary, content, coverImage, category, authorName, cta, 
@@ -1051,7 +1052,7 @@ router.get("/blogs/export", async (req, res) => {
 // ==========================================
 // 13. GET ALL BLOGS FOR ADMIN MANAGEMENT
 // ==========================================
-router.get("/blogs/manage", authenticate, async (req, res) => {
+router.get("/blogs/manage", authenticate, requireStaff, async (req, res) => {
   try {
     const blogs = await Blog.find().sort({ createdAt: -1 });
     res.status(200).json(blogs);
@@ -1063,7 +1064,7 @@ router.get("/blogs/manage", authenticate, async (req, res) => {
 // ==========================================
 // 14. DELETE A BLOG
 // ==========================================
-router.delete("/blogs/:id", authenticate, async (req, res) => {
+router.delete("/blogs/:id", authenticate, requireStaff, async (req, res) => {
   try {
     await Blog.findByIdAndDelete(req.params.id);
     
@@ -1081,7 +1082,7 @@ router.delete("/blogs/:id", authenticate, async (req, res) => {
 // ==========================================
 // 15. UPDATE/EDIT A BLOG
 // ==========================================
-router.put("/blogs/:id", authenticate, async (req, res) => {
+router.put("/blogs/:id", authenticate, requireStaff, async (req, res) => {
   try {
     const blog = await Blog.findById(req.params.id);
     if (!blog) return res.status(404).json({ error: "Blog not found" });

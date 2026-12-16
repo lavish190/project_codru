@@ -5,6 +5,7 @@ const dotenv = require("dotenv");
 const platformAudit = require("../models/platformAuditSchema");
 const cookieParser = require("cookie-parser");
 const authenticate = require("../middleware/authenticate"); // Uncomment only if auth is required
+const { requireStaff } = require("../middleware/requireRole");
 const User = require("../models/userSchema");
 const multer = require('multer');
 const { plantformAuditTemplate } = require("../utils/platformAuditTemplate");
@@ -266,7 +267,7 @@ router.post("/b2b-lead", async (req, res) => {
 //     res.status(500).json({ error: "Failed to send bulk emails from the server." });
 //   }
 // });
-router.post("/send-bulk", async (req, res) => {
+router.post("/send-bulk", authenticate, requireStaff, async (req, res) => {
   const { recipientsData } = req.body;
 
   if (!recipientsData || !Array.isArray(recipientsData)) {

@@ -9,6 +9,7 @@ import {
 import { Button, TextField, Chip, Drawer, IconButton, Tabs, Tab, MenuItem, Select, FormControl, Autocomplete, Dialog } from "@mui/material";
 
 import RecommendationView from "./Admission/Stage3_Recommendation/RecommendationView";
+import { yearlyFeeForDuration } from "../utils/pricing";
 
 // --- Interfaces ---
 interface BookingRecord {
@@ -136,7 +137,9 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const [dossierSaveStatus, setDossierSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [hasEditedDossier, setHasEditedDossier] = useState(false);
 
-  const [BASE_YEARLY_FEE, setBaseYearlyFee] = useState(704411);
+  const [PLAN_BASE_YEARLY_FEE, setBaseYearlyFee] = useState(704411);
+  // Yearly fee for the selected hours/day (plan base fee is for 3 hrs/day); checkout uses the same rule
+  const BASE_YEARLY_FEE = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, classDuration);
   const [previewAdmission, setPreviewAdmission] = useState<any>(null);
 
   const [editClassModalOpen, setEditClassModalOpen] = useState(false);
@@ -456,7 +459,8 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
         
         const pct = data.admission.stage3_Recommendation?.scholarshipPercent || 0;
         setScholarshipPercent(pct);
-        setMonthlyFeeInput(Math.round((BASE_YEARLY_FEE * (1 - pct/100)) / 12).toString());
+        const loadedYearlyFee = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, data.admission.stage3_Recommendation?.classDuration || "2 Hours/Day");
+        setMonthlyFeeInput(Math.round((loadedYearlyFee * (1 - pct/100)) / 12).toString());
         
         // Reset Stage 4 Generator states on open
         setTeacherSearch("");
@@ -821,7 +825,14 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                         <div>
                           <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Class Duration</label>
                           <FormControl fullWidth size="small">
-                            <Select value={classDuration} onChange={(e) => { setHasEditedDossier(true); setClassDuration(e.target.value as string); }} sx={{ borderRadius: '10px', fontSize: '13px', fontWeight: 'bold', height: '40px' }}>
+                            <Select value={classDuration} onChange={(e) => {
+                              const newDuration = e.target.value as string;
+                              setHasEditedDossier(true);
+                              setClassDuration(newDuration);
+                              // Keep the scholarship %; show the monthly fee for the new hours/day
+                              const newYearly = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, newDuration);
+                              setMonthlyFeeInput(Math.round((newYearly * (1 - scholarshipPercent / 100)) / 12).toString());
+                            }} sx={{ borderRadius: '10px', fontSize: '13px', fontWeight: 'bold', height: '40px' }}>
                               <MenuItem value="1 Hour/Day">1 Hour/Day</MenuItem>
                               <MenuItem value="2 Hours/Day">2 Hours/Day</MenuItem>
                               <MenuItem value="3 Hours/Day">3 Hours/Day (Max)</MenuItem>
@@ -841,7 +852,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                           </div>
                           
                           <div className="flex justify-between items-center text-xs">
-                            <span className="text-slate-500 font-medium">Base Yearly Fee:</span>
+                            <span className="text-slate-500 font-medium">Base Yearly Fee ({classDuration}):</span>
                             <span className="font-bold text-slate-800">₹{BASE_YEARLY_FEE.toLocaleString('en-IN')}</span>
                           </div>
 

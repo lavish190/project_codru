@@ -80,7 +80,7 @@ export default function Navprofile({
 
       const dbRes = await fetch(`${import.meta.env.VITE_API}profile-edit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
         body: JSON.stringify({
           username: localStorage.getItem("Username"),
           photo: secureUrl, 

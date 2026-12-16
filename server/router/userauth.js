@@ -15,6 +15,11 @@ router.use(cookieParser());
 const User = require("../models/userSchema");
 const Counselor = require("../models/counselorSchema"); 
 const OTP = require("../models/otpSchema");
+const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
+const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
+// Fields safe to show other people
+const PUBLIC_USER_CARD_FIELDS = "_id name username photo role";
+const PUBLIC_PROFILE_FIELDS = "_id name username photo role isVerifiedStaff qualifications followers following posts createdAt";
 const Syllabus = require("../models/syllabusSchema");
 const authenticate = require("../middleware/authenticate");
 const { resetPasswordTemplate } = require("../utils/resetPasswordTemplate");
@@ -427,8 +432,8 @@ router.post("/register", async (req, res) => {
     phone,
     declaration,
     role,
-    ...rest
   } = req.body;
+  // Anything else in the body (isAdmin, isVerifiedStaff, isCuTeTeam, isEmailVerified...) is ignored.
 
   if (!name || !email || !password || !cpassword || !username) {
     return res.status(400).json({ error: "Empty field(s)." });
@@ -441,8 +446,13 @@ router.post("/register", async (req, res) => {
       return res.status(401).json({ error: "User already exists." });
     } else if (password !== cpassword) {
       return res.status(402).json({ error: "Passwords didn't match." });
+    } else if (role && !SELF_SELECTABLE_ROLES.includes(role)) {
+      return res.status(400).json({ error: "Invalid role." });
     } else {
-      
+      // Email counts as verified only if /verify-email succeeded for it in the last 5 minutes
+      const cleanEmail = String(email).toLowerCase().trim();
+      const verifiedMark = await OTP.findOneAndDelete({ email: emailVerifiedKey(cleanEmail) });
+
       const user = new User({
         photo,
         name,
@@ -453,7 +463,7 @@ router.post("/register", async (req, res) => {
         phone,
         declaration,
         role: role || "User",
-        ...rest,
+        isEmailVerified: !!verifiedMark,
       });
 
       await user.save();
@@ -597,9 +607,14 @@ router.post("/signin", async (req, res) => {
 });
 
 // POST route for admission form submission
-router.post("/admission/:username", async (req, res) => {
+router.post("/admission/:username", authenticate, async (req, res) => {
   const username = req.params.username;
   try {
+    // Only the student themselves or an admin may change these details
+    if (req.user.username !== username && !req.user.isAdmin) {
+      return res.status(403).json({ error: "You can only edit your own admission details." });
+    }
+
     const {
       name,
       email,
@@ -633,7 +648,7 @@ router.post("/admission/:username", async (req, res) => {
       (classorsem === "13" && !semorclg) ||
       !adddeclaration ||
       !classorsem ||
-      !chosensubs.length ||
+      !chosensubs?.length ||
       !schoolorcollege ||
       !fatherName ||
       !fatherOcc ||
@@ -647,8 +662,9 @@ router.post("/admission/:username", async (req, res) => {
     let existingStudent = await User.findOne({ username });
 
     if (existingStudent) {
-      // Update existing student record
-      existingStudent.email = email;
+      // Update existing student record. The login email is changed only by an admin,
+      // because "Forgot password" goes to it.
+      if (req.user.isAdmin) existingStudent.email = email;
       existingStudent.dob = dob;
       existingStudent.address = address;
       existingStudent.userphoto = userphoto;
@@ -672,6 +688,7 @@ router.post("/admission/:username", async (req, res) => {
         .status(200)
         .json({ message: "Student record updated successfully" });
     }
+    return res.status(404).json({ error: "Student not found" });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
@@ -872,8 +889,8 @@ router.post("/generate-otp", async (req, res) => {
     // This forces everything to lowercase and removes accidental spaces
     const cleanEmail = email.toLowerCase().trim();
 
-    // Generate a 4-digit OTP
-    const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    // Generate a 6-digit OTP
+    const generatedOtp = generateOtp();
     
     // 🚨 2. Use 'cleanEmail' for all database operations
     await OTP.deleteMany({ email: cleanEmail });
@@ -909,21 +926,20 @@ router.post("/verify-email", async (req, res) => {
     const { email, otp } = req.body; 
 
     // 🚨 1. NORMALIZE INPUTS
+    if (!email || !otp) return res.status(400).send({ error: "Email and OTP are required" });
     const cleanEmail = email.toLowerCase().trim();
-    const cleanOtp = otp.toString().trim();
 
-    // 🚨 2. Search using clean email AND sort to get the newest one!
-    const record = await OTP.findOne({ email: cleanEmail }).sort({ createdAt: -1 });
-
-    if (!record) {
-      return res.status(401).send({ error: "OTP expired or not found. Please resend." });
+    // 🚨 2. Check the newest code (counts wrong tries; deleted after 5 or on success)
+    const check = await checkOtp(cleanEmail, otp);
+    if (!check.ok) {
+      return res.status(401).send({ error: check.message });
     }
 
-    // Check if it matches exactly
-    if (record.otp === cleanOtp) {
-      
-      // Success! Delete it so it can't be used twice
-      await OTP.deleteMany({ email: cleanEmail });
+    // Remember for 5 minutes that this email passed, so /register can mark it verified
+    await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) });
+    await OTP.create({ email: emailVerifiedKey(cleanEmail), otp: "verified" });
+
+    {
 
       // 🚨 3. SMART HYDRATION: Check if this user already exists in the system
       const existingUser = await User.findOne({ email: cleanEmail });
@@ -946,9 +962,6 @@ router.post("/verify-email", async (req, res) => {
           existingUser: false 
         });
       }
-
-    } else {
-      res.status(401).send({ error: "Invalid OTP" });
     }
   } catch (err) {
     console.error("OTP Verify Error:", err);
@@ -964,13 +977,13 @@ router.post("/verify-otp-login", async (req, res) => {
     const { email, otp } = req.body; 
 
     // 🚨 1. NORMALIZE INPUTS
+    if (!email || !otp) return res.status(400).json({ error: "Email and OTP are required" });
     const cleanEmail = email.toLowerCase().trim();
-    const cleanOtp = otp.toString().trim();
 
-    // 🚨 2. Verify the OTP (Search with clean email and sort by newest)
-    const record = await OTP.findOne({ email: cleanEmail }).sort({ createdAt: -1 });
-    if (!record || record.otp !== cleanOtp) {
-      return res.status(401).json({ error: "Invalid or expired OTP. Please try again." });
+    // 🚨 2. Verify the OTP (counts wrong tries; deleted after 5 or on success)
+    const check = await checkOtp(cleanEmail, otp);
+    if (!check.ok) {
+      return res.status(401).json({ error: check.message });
     }
 
     // 3. Find the existing user in the database
@@ -979,8 +992,6 @@ router.post("/verify-otp-login", async (req, res) => {
       return res.status(404).json({ error: "Account not found." });
     }
 
-    // 4. OTP is valid! Delete it.
-    await OTP.deleteMany({ email: cleanEmail });
 
     // 5. Generate the JWT Token (Adjust this if you have a specific method on your User schema like user.generateAuthToken())
     const token = jwt.sign({ _id: user._id }, process.env.TOKEN_SECRET, { expiresIn: "7d" });
@@ -1004,11 +1015,12 @@ router.post("/verify-otp-login", async (req, res) => {
 });
 
 // Profile edit route
-router.post("/profile-edit", async (req, res) => {
+router.post("/profile-edit", authenticate, async (req, res) => {
   try {
-    const { username, phone, altphone, address, photo } = req.body;
+    const { phone, altphone, address, photo } = req.body;
 
-    let user = await User.findOne({ username });
+    // Always edit the logged-in user, never the username in the body
+    let user = await User.findById(req.userId);
     if (!user) {
       return res.status(400).json({ error: "User not found" });
     }
@@ -1020,7 +1032,9 @@ router.post("/profile-edit", async (req, res) => {
 
     await user.save();
 
-    res.status(200).json({ message: "Profile updated successfully", user });
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    res.status(200).json({ message: "Profile updated successfully", user: safeUser });
   } catch (error) {
     res.status(500).json({ error: "Internal server error" });
   }
@@ -1029,9 +1043,11 @@ router.post("/profile-edit", async (req, res) => {
 // Profile retrieval route
 router.get("/profile", authenticate, async (req, res) => {
   try {
-    const user = await User.findById(req.userId).populate({
-      path: "posts followers following", 
-    }).lean(); 
+    const user = await User.findById(req.userId)
+      .select("-password")
+      .populate("posts")
+      .populate({ path: "followers following", select: PUBLIC_USER_CARD_FIELDS })
+      .lean(); 
 
     if (!user) return res.status(400).json({ error: "User not found" });
 
@@ -1113,8 +1129,10 @@ router.get("/profile/:username", async (req, res) => {
   const { username } = req.params;
 
   try {
-    const user = await User.findOne({ username }).populate({
-      path: "followers following"})
+    // Public page: only what a visitor should see, never hashes, contact details or reports
+    const user = await User.findOne({ username })
+      .select(PUBLIC_PROFILE_FIELDS)
+      .populate({ path: "followers following", select: PUBLIC_USER_CARD_FIELDS })
       .populate({
         path: "posts", // IMPORTANT: Change this to "posts" if you renamed it in your userSchema.js!
         options: { sort: { createdAt: -1 } }

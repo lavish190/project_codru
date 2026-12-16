@@ -275,7 +275,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       const secureUrl = cloudinaryData.secure_url;
       const dbRes = await fetch(`${import.meta.env.VITE_API}profile-edit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
         body: JSON.stringify({ username: localStorage.getItem("Username"), photo: secureUrl }),
       });
       if (!dbRes.ok) throw new Error("Failed to update database");

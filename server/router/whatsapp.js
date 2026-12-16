@@ -10,6 +10,44 @@ const FormData = require('form-data');
 const Lead = require('../models/Lead');
 const Task = require('../models/Task');
 const authenticate = require("../middleware/authenticate"); // Import it
+const crypto = require('crypto');
+const { requireStaff, STAFF_ROOM } = require("../middleware/requireRole");
+
+// Inbox, contacts, templates and leads are for the CuTe team only
+const staffOnly = [authenticate, requireStaff];
+
+// <img>/<a> tags can't send headers, so the media proxy also accepts ?token=<jwt>
+const tokenFromQuery = (req, res, next) => {
+    if (!req.headers.authorization && typeof req.query.token === 'string') {
+        req.headers.authorization = `Bearer ${req.query.token}`;
+    }
+    next();
+};
+
+// Live inbox updates go only to staff sockets (see "join-staff" in app.js)
+const emitToStaff = (req, event, data) => {
+    const io = req.app && req.app.get("io");
+    if (io) io.to(STAFF_ROOM).emit(event, data);
+};
+
+// Meta signs every webhook POST with the app secret (X-Hub-Signature-256)
+let warnedNoAppSecret = false;
+const isValidMetaSignature = (req) => {
+    const secret = process.env.WHATSAPP_APP_SECRET;
+    if (!secret) {
+        if (!warnedNoAppSecret) {
+            console.warn("⚠️ WHATSAPP_APP_SECRET is not set: WhatsApp webhook signatures are NOT being checked.");
+            warnedNoAppSecret = true;
+        }
+        return true;
+    }
+    const header = req.get('x-hub-signature-256') || '';
+    if (!req.rawBody || !header.startsWith('sha256=')) return false;
+    const expected = 'sha256=' + crypto.createHmac('sha256', secret).update(req.rawBody).digest('hex');
+    const a = Buffer.from(header);
+    const b = Buffer.from(expected);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
 const Template = require('../models/Template');
 const upload = multer({ storage: multer.memoryStorage() });
 const { sendWhatsAppTemplate } = require('../utils/whatsappSender');
@@ -19,7 +57,7 @@ const { handleFollowUpReply } = require('../utils/followUpReplies');
 // ==========================================
 // 1. GET: FETCH CHAT HISTORY
 // ==========================================
-router.get('/chats/:userNumber', async (req, res) => {
+router.get('/chats/:userNumber', staffOnly, async (req, res) => {
     try {
         const { userNumber } = req.params;
         // We find messages where userNumber matches the student's phone
@@ -33,7 +71,7 @@ router.get('/chats/:userNumber', async (req, res) => {
 // ==========================================
 // 2. POST: SEND MANUAL REPLY
 // ==========================================
-router.post('/send', async (req, res) => {
+router.post('/send', staffOnly, async (req, res) => {
     try {
         // 1. Grab 'to' and 'messageBody' from the React frontend
         const { to, messageBody } = req.body; 
@@ -95,7 +133,7 @@ router.post('/send', async (req, res) => {
 
             // 5. Emit to UI via Socket
             if (req.app && req.app.get("io")) {
-                req.app.get("io").emit("whatsapp_message_update", savedMessage);
+                emitToStaff(req, "whatsapp_message_update", savedMessage);
             }
 
             // 6. Respond and STOP
@@ -126,6 +164,10 @@ router.get('/webhook', (req, res) => {
 // 4. POST: RECEIVE WEBHOOK
 // ==========================================
 router.post('/webhook', async (req, res) => {
+    if (!isValidMetaSignature(req)) {
+        console.warn("🚫 WhatsApp webhook rejected: bad or missing X-Hub-Signature-256");
+        return res.sendStatus(401);
+    }
     res.sendStatus(200); // Always tell Meta "Got it!" first
     const body = req.body;
 
@@ -227,7 +269,7 @@ router.post('/webhook', async (req, res) => {
                 // 📣 BROADCAST TO UI
                 if (req.app.get("io")) {
                     console.log(`[Socket] Broadcasting message from ${fromNumber}`);
-                    req.app.get("io").emit("whatsapp_message_update", savedMessage);
+                    emitToStaff(req, "whatsapp_message_update", savedMessage);
                 }
 
                 // SYSTEM NOTIFICATIONS
@@ -280,7 +322,7 @@ router.post('/webhook', async (req, res) => {
                 // 2. 📣 BROADCAST STATUS UPDATE TO UI
                 if (updatedMessage && req.app.get("io")) {
                     console.log(`[Status] Message ${status} at ${exactTime.toLocaleTimeString()}`);
-                    req.app.get("io").emit("whatsapp_status_update", updatedMessage);
+                    emitToStaff(req, "whatsapp_status_update", updatedMessage);
                 }
 
             } catch (e) {
@@ -293,7 +335,7 @@ router.post('/webhook', async (req, res) => {
 // ==========================================
 // 5. GET: MASTER CONTACT LIST (Unified)
 // ==========================================
-router.get('/contacts', async (req, res) => {
+router.get('/contacts', staffOnly, async (req, res) => {
     try {
         const contacts = await Contact.find({ isArchived: false })
                                       .sort({ lastSeen: -1 }) 
@@ -317,7 +359,7 @@ router.get('/contacts', async (req, res) => {
 // ==========================================
 // 6. POST: RESET UNREAD COUNT
 // ==========================================
-router.post('/contacts/reset-unread/:id', async (req, res) => {
+router.post('/contacts/reset-unread/:id', staffOnly, async (req, res) => {
     try {
         await Contact.findByIdAndUpdate(req.params.id, { 
             $set: { unreadCount: 0 } 
@@ -331,7 +373,7 @@ router.post('/contacts/reset-unread/:id', async (req, res) => {
 // ==========================================
 // 7. POST: MANUALLY ADD A NEW CONTACT
 // ==========================================
-router.post('/contacts', async (req, res) => {
+router.post('/contacts', staffOnly, async (req, res) => {
     try {
         const { name, phoneNumber } = req.body;
         
@@ -375,7 +417,7 @@ router.post('/contacts', async (req, res) => {
 // ==========================================
 // 6. POST: SEND TEMPLATE MESSAGE
 // ==========================================
-router.post('/send-template', async (req, res) => {
+router.post('/send-template', staffOnly, async (req, res) => {
     try {
         const { 
             to, 
@@ -398,7 +440,7 @@ router.post('/send-template', async (req, res) => {
 // ==========================================
 // 8. POST: SYNC TEMPLATES FROM META
 // ==========================================
-router.post('/templates/sync', async (req, res) => {
+router.post('/templates/sync', staffOnly, async (req, res) => {
     try {
         const WABA_ID = process.env.WABA_ID; // 🚨 Add this to your .env file!
         const TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
@@ -456,7 +498,7 @@ router.post('/templates/sync', async (req, res) => {
 // ==========================================
 // 9. GET: FETCH ONLY CONFIGURED TEMPLATES FOR UI
 // ==========================================
-router.get('/templates/ready', async (req, res) => {
+router.get('/templates/ready', staffOnly, async (req, res) => {
     try {
         // This ensures the Chat UI only gets templates you have set up!
         const templates = await Template.find({ isConfigured: true, metaStatus: 'APPROVED' }).sort({ createdAt: -1 });
@@ -466,14 +508,14 @@ router.get('/templates/ready', async (req, res) => {
     }
 });
 
-router.get('/templates', async (req, res) => {
+router.get('/templates', staffOnly, async (req, res) => {
     try {
         const templates = await Template.find({}).sort({ createdAt: -1 });
         res.status(200).json(templates);
     } catch (error) { res.status(500).json({ error: "Failed to load templates." }); }
 });
 
-router.post('/templates', async (req, res) => {
+router.post('/templates', staffOnly, async (req, res) => {
     try {
         const { displayName, metaName, language, headerImageUrl, buttonColor, variableCount, isVisible, sortOrder } = req.body;
         const savedTemplate = await Template.findOneAndUpdate(
@@ -494,7 +536,7 @@ router.post('/templates', async (req, res) => {
 // ==========================================
 // 10. GET: SECURE MEDIA PROXY
 // ==========================================
-router.get('/media/:mediaId', async (req, res) => {
+router.get('/media/:mediaId', tokenFromQuery, staffOnly, async (req, res) => {
     try {
         const { mediaId } = req.params;
         const TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
@@ -524,7 +566,7 @@ router.get('/media/:mediaId', async (req, res) => {
 // ==========================================
 // 2.5 POST: SEND MEDIA (Image/Document)
 // ==========================================
-router.post('/send-media', upload.single('file'), async (req, res) => {
+router.post('/send-media', staffOnly, upload.single('file'), async (req, res) => {
     try {
         const { to, messageBody, mediaType } = req.body; 
         const file = req.file;
@@ -613,7 +655,7 @@ router.post('/send-media', upload.single('file'), async (req, res) => {
         );
 
         // 5. Emit to UI
-        if (req.app.get("io")) req.app.get("io").emit("whatsapp_message_update", savedMessage);
+        if (req.app.get("io")) emitToStaff(req, "whatsapp_message_update", savedMessage);
 
         res.status(200).json(savedMessage);
 
@@ -626,7 +668,7 @@ router.post('/send-media', upload.single('file'), async (req, res) => {
 // ==========================================
 // UPDATE LEAD STATUS & NOTIFY
 // ==========================================
-router.put('/leads/:id/status', async (req, res) => {
+router.put('/leads/:id/status', staffOnly, async (req, res) => {
     try {
         const { status } = req.body;
         
@@ -665,7 +707,7 @@ router.put('/leads/:id/status', async (req, res) => {
 // ==========================================
 // FETCH LEAD BY PHONE NUMBER (With Auto-Heal for old contacts)
 // ==========================================
-router.get('/leads/:phoneNumber', async (req, res) => {
+router.get('/leads/:phoneNumber', staffOnly, async (req, res) => {
     try {
         const cleanNum = String(req.params.phoneNumber).replace(/\D/g, "");
         
@@ -698,7 +740,7 @@ router.get('/leads/:phoneNumber', async (req, res) => {
 // ==========================================
 // POST: CREATE NEW TASK
 // ==========================================
-router.post('/tasks', authenticate, async (req, res) => {
+router.post('/tasks', staffOnly, async (req, res) => {
     try {
         // Destructure priority from req.body
         const { title, description, dueDate, leadId, assignedStaff, addToCalendar, priority } = req.body;

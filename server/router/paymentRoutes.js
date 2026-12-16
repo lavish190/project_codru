@@ -7,8 +7,9 @@ const Order = require("../models/orderSchema");
 const Admission = require("../models/Admission"); 
 const HomeschoolPlan = require("../models/HomeschoolPlan"); // 🚨 Added Plan Database
 const authenticate = require("../middleware/authenticate");
+const { requireAdmin } = require("../middleware/requireRole");
 const sendAutoNotification = require("../utils/notify"); 
-const { DEFAULT_BASE_YEARLY_FEE, DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
+const { DEFAULT_BASE_YEARLY_FEE, DEFAULT_MAX_SCHOLARSHIP, clampScholarship, yearlyFeeForDuration } = require("../config/pricing");
 
 const {
   StandardCheckoutClient,
@@ -59,7 +60,9 @@ router.post("/create-order", authenticate, async (req, res) => {
 
     // 🚨 Fetch Live Price from Database
     const planConfig = await HomeschoolPlan.findOne({ isActive: true });
-    const BASE_YEARLY_FEE = planConfig ? planConfig.baseYearlyFee : DEFAULT_BASE_YEARLY_FEE;
+    const PLAN_BASE_YEARLY_FEE = planConfig ? planConfig.baseYearlyFee : DEFAULT_BASE_YEARLY_FEE;
+    // Price for the hours/day the counselor recommended (base fee is for 3 hrs/day)
+    const BASE_YEARLY_FEE = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, admission.stage3_Recommendation?.classDuration);
     const maxScholarship = planConfig?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP;
 
     const scholarship = clampScholarship(admission.stage3_Recommendation.scholarshipPercent, maxScholarship);
@@ -276,7 +279,7 @@ router.post("/webhook", async (req, res) => {
 // ==========================
 // 5. GET ALL PAYMENTS (Admin Dashboard)
 // ==========================
-router.get("/all-payments", async (req, res) => {
+router.get("/all-payments", authenticate, requireAdmin, async (req, res) => {
   try {
     const payments = await Order.find().sort({ createdAt: -1 }).populate('userId', 'name email');
     res.status(200).json({ success: true, payments });

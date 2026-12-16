@@ -149,7 +149,7 @@ const AdmissionPortal: React.FC = () => {
   };
 
   const handleVerifyOtp = async () => {
-    if (resumeOtp.length < 4) return setResumeError("Please enter the full OTP.");
+    if (resumeOtp.length < 6) return setResumeError("Please enter the full OTP.");
     setIsResuming(true);
     setResumeError("");
     
@@ -313,15 +313,15 @@ const AdmissionPortal: React.FC = () => {
                 <div className="space-y-4">
                   <input 
                     type="text" 
-                    placeholder="Enter 4-digit code"
-                    maxLength={4}
+                    placeholder="Enter 6-digit code"
+                    maxLength={6}
                     value={resumeOtp}
                     onChange={(e) => setResumeOtp(e.target.value.replace(/\D/g, ''))}
                     className="w-full bg-slate-50 border border-slate-200 px-4 py-3.5 rounded-xl font-black text-center tracking-[0.5em] text-xl outline-none focus:border-[#1765a4] transition"
                   />
                   <button 
                     onClick={handleVerifyOtp}
-                    disabled={isResuming || resumeOtp.length < 4}
+                    disabled={isResuming || resumeOtp.length < 6}
                     className="w-full bg-[#ed7f23] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-orange-500/20 active:scale-95 transition disabled:opacity-50 flex items-center justify-center"
                   >
                     {isResuming ? <Loader2 size={20} className="animate-spin" /> : "Verify & Resume"}

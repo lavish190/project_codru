@@ -323,7 +323,10 @@ function Admin() {
   const handleDelete = async (id: string, username: string) => {
     if (!window.confirm(`Permanently delete @${username}?`)) return;
     try {
-      const response = await fetch(`${import.meta.env.VITE_API}user/${username}`, { method: "DELETE" });
+      const response = await fetch(`${import.meta.env.VITE_API}user/${username}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+      });
       if (response.ok) {
         setUsers(users.filter((u) => u.id !== id));
         setAlertSeverity("success");
@@ -397,7 +400,7 @@ function Admin() {
     try {
       setWaitingAlert(true);
       const response = await fetch(`${import.meta.env.VITE_API}generate-otp-bro`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
         body: JSON.stringify({ username, isAdmin }),
       });
       setWaitingAlert(false);
@@ -737,7 +740,7 @@ function Admin() {
           <p className="text-sm text-gray-500 mb-8">Enter the code from your Admin Security Email to proceed.</p>
           
           <div className="flex justify-center gap-3">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input
                 key={index}
                 id={`otp-input-${index}`}
@@ -748,10 +751,10 @@ function Admin() {
                 autoFocus={index === 0}
                 onPaste={(e) => {
                   e.preventDefault();
-                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                   if (pasteData) {
                     setOtpValue(pasteData);
-                    if (pasteData.length === 4) handleOtpVerification(pasteData);
+                    if (pasteData.length === 6) handleOtpVerification(pasteData);
                   }
                 }}
                 onChange={(e) => {
@@ -763,12 +766,12 @@ function Admin() {
                   const newOtp = otpArray.join("");
                   setOtpValue(newOtp);
 
-                  if (val && index < 3) {
+                  if (val && index < 5) {
                     const nextInput = document.getElementById(`otp-input-${index + 1}`);
                     if (nextInput) nextInput.focus();
                   }
 
-                  if (newOtp.length === 4) {
+                  if (newOtp.length === 6) {
                     handleOtpVerification(newOtp);
                   }
                 }}
@@ -778,7 +781,7 @@ function Admin() {
                     if (prevInput) prevInput.focus();
                   }
                 }}
-                className="w-14 h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
+                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
               />
             ))}
           </div>

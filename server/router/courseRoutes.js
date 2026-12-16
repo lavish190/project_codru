@@ -66,7 +66,25 @@ router.post("/enroll-course", authenticate, async (req, res) => {
 router.put("/course/:courseId", authenticate, async (req, res) => {
   try {
     const { courseId } = req.params;
-    const { currentMilestone, mentorNote, projectName, status, portfolio, resources, endDate, studentAcceptedGraduation } = req.body;
+    let { currentMilestone, mentorNote, projectName, status, portfolio, resources, endDate, studentAcceptedGraduation } = req.body;
+
+    const course = await CourseEnrollment.findById(courseId).select("studentId teacherId status");
+    if (!course) return res.status(404).json({ error: "Course not found" });
+
+    const me = String(req.user._id);
+    const isCourseTeacher = course.teacherId && String(course.teacherId) === me;
+    const isCourseStudent = course.studentId && String(course.studentId) === me;
+
+    if (!req.user.isAdmin && !isCourseTeacher) {
+      if (!isCourseStudent) {
+        return res.status(403).json({ error: "You can only update your own courses." });
+      }
+      // Students may add to their project gallery and answer a graduation.
+      // Declining a graduation sends the course back to "active"; nothing else.
+      const decliningGraduation = status === "active" && course.status === "graduated";
+      currentMilestone = mentorNote = projectName = resources = undefined;
+      if (!decliningGraduation) { status = undefined; endDate = undefined; }
+    }
 
     const updatedCourse = await CourseEnrollment.findByIdAndUpdate(
       courseId,

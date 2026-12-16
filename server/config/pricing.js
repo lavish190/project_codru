@@ -12,4 +12,24 @@ const clampScholarship = (value, max = DEFAULT_MAX_SCHOLARSHIP) => {
   return Math.min(num, max);
 };
 
-module.exports = { DEFAULT_BASE_YEARLY_FEE, DEFAULT_MAX_SCHOLARSHIP, clampScholarship };
+// baseYearlyFee is the price for BASE_FEE_HOURS_PER_DAY hours a day (₹900/hr 1:1).
+// A family's fee scales with the hours/day the counselor recommends ("2 Hours/Day" etc.).
+// Must match client/src/utils/pricing.ts.
+const BASE_FEE_HOURS_PER_DAY = 3;
+
+const parseHoursPerDay = (classDuration) => {
+  const hours = parseFloat(String(classDuration ?? ""));
+  return Number.isFinite(hours) && hours > 0 && hours <= 8 ? hours : BASE_FEE_HOURS_PER_DAY;
+};
+
+const yearlyFeeForDuration = (baseYearlyFee, classDuration) =>
+  Math.round((baseYearlyFee * parseHoursPerDay(classDuration)) / BASE_FEE_HOURS_PER_DAY);
+
+module.exports = {
+  DEFAULT_BASE_YEARLY_FEE,
+  DEFAULT_MAX_SCHOLARSHIP,
+  BASE_FEE_HOURS_PER_DAY,
+  clampScholarship,
+  parseHoursPerDay,
+  yearlyFeeForDuration,
+};

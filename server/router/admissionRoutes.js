@@ -11,7 +11,8 @@ const User = require("../models/userSchema");
 const Counselor = require("../models/counselorSchema"); 
 const Booking = require("../models/bookingSchema");    
 const Event = require("../models/eventSchema");       
-const OTP = require("../models/otpSchema");           
+const OTP = require("../models/otpSchema");
+const { generateOtp } = require("../utils/otp");           
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
@@ -31,6 +32,36 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }
 });
+
+// ==========================================
+// DRIVE SHARING: children's documents are never "anyone with the link".
+// Each file is shared (view only) with the parent, active counselors and admins.
+// A grant that Google refuses (e.g. an email with no Google account) is skipped.
+// ==========================================
+const shareAdmissionFile = async (drive, fileId, parentEmail) => {
+  const counselors = await Counselor.find({ isActive: true }).select("user").lean();
+  const staff = await User.find({
+    $or: [{ isAdmin: true }, { _id: { $in: counselors.map((c) => c.user) } }],
+  }).select("email").lean();
+
+  const emails = new Set(
+    [parentEmail, ...staff.map((u) => u.email)]
+      .filter(Boolean)
+      .map((e) => String(e).toLowerCase().trim())
+  );
+
+  for (const emailAddress of emails) {
+    try {
+      await drive.permissions.create({
+        fileId,
+        sendNotificationEmail: false,
+        requestBody: { role: "reader", type: "user", emailAddress },
+      });
+    } catch (err) {
+      console.warn(`Drive share skipped for ${emailAddress}: ${err.message}`);
+    }
+  }
+};
 
 // 🔒 Every /api/counselor/* route is for admins and active counselors only.
 // Without this, any logged-in parent could edit admissions (e.g. their own
@@ -182,7 +213,7 @@ router.post("/api/start-admission", async (req, res) => {
     const cleanEmail = email.toLowerCase().trim();
     const existingUser = await User.findOne({ email: cleanEmail });
 
-    const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    const generatedOtp = generateOtp();
     await OTP.deleteMany({ email: cleanEmail });
     await OTP.create({ email: cleanEmail, otp: generatedOtp });
 
@@ -951,11 +982,8 @@ router.post("/api/assessment/upload-document", authenticate, upload.single("file
       fields: "id, webViewLink"
     });
 
-    // 5. Make file viewable for counselors
-    await drive.permissions.create({
-      fileId: driveResponse.data.id,
-      requestBody: { role: 'reader', type: 'anyone' }
-    });
+    // 5. Make file viewable for the parent, counselors and admins (not public)
+    await shareAdmissionFile(drive, driveResponse.data.id, parentEmail);
 
     res.status(200).json({ 
       message: "File uploaded successfully", 
@@ -986,7 +1014,30 @@ router.delete("/api/assessment/document/:fileId", authenticate, async (req, res)
     
     const drive = google.drive({ version: 'v3', auth });
 
-    // 2. Delete the file from Google Drive
+    // 2. Only a file that belongs to this parent may be deleted: either it is in their
+    //    saved documents, or it sits in their own folder (named after their email).
+    const ownsInAssessment = await Assessment.exists({ parent: req.user._id, "documents.driveFileId": fileId });
+    if (!ownsInAssessment) {
+      let inOwnFolder = false;
+      try {
+        const parentEmail = req.user.email.toLowerCase().trim();
+        const meta = await drive.files.get({ fileId, fields: "parents" });
+        for (const folderId of meta.data.parents || []) {
+          const folder = await drive.files.get({ fileId: folderId, fields: "name, parents" });
+          if (folder.data.name === parentEmail && (folder.data.parents || []).includes(process.env.GOOGLE_DRIVE_ADMISSIONS_FOLDER_ID)) {
+            inOwnFolder = true;
+            break;
+          }
+        }
+      } catch (lookupErr) {
+        console.log("Drive ownership lookup failed:", lookupErr.message);
+      }
+      if (!inOwnFolder) {
+        return res.status(403).json({ error: "You can only delete your own documents." });
+      }
+    }
+
+    // 3. Delete the file from Google Drive
     try {
       await drive.files.delete({ fileId: fileId });
     } catch (driveErr) {
@@ -1003,7 +1054,7 @@ router.delete("/api/assessment/document/:fileId", authenticate, async (req, res)
 
     res.status(200).json({ 
       message: "Document deleted successfully", 
-      documents: updatedAssessment.documents 
+      documents: updatedAssessment ? updatedAssessment.documents : []
     });
 
   } catch (error) {
@@ -1065,10 +1116,7 @@ router.post("/api/assessment/upload-test-answers", authenticate, upload.array("f
         fields: "id, webViewLink"
       });
 
-      await drive.permissions.create({
-        fileId: driveRes.data.id,
-        requestBody: { role: 'reader', type: 'anyone' }
-      });
+      await shareAdmissionFile(drive, driveRes.data.id, parentEmail);
 
       uploadedFiles.push({
         title: file.originalname,
@@ -1268,6 +1316,10 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
       { new: true }
     );
 
+    // The parent gets 7 days to book the plan review call, counted from the teacher's approval
+    const callDeadline = new Date();
+    callDeadline.setDate(callDeadline.getDate() + 7);
+
     // 2. Advance Admission Stage to 3 and save the entire custom plan!
     const admission = await Admission.findByIdAndUpdate(
       admissionId,
@@ -1275,6 +1327,8 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
         $set: {
           admissionStage: 3,
           "stage2_Assessment.status": "completed",
+          "stage3_Recommendation.status": "pending",
+          "stage3_Recommendation.callDeadline": callDeadline,
           // The new comprehensive Stage 3 Plan payload:
           "stage3_Recommendation.recommendedPathway": recommendedPathway,
           "stage3_Recommendation.classEquivalent": classEquivalent,
@@ -1305,24 +1359,29 @@ router.post("/api/assessment/complete-test", authenticate, async (req, res) => {
       { $set: { "liveTest.status": "completed" } }
     );
     
-    // 2. Set the Stage 3 scheduling deadline (7 days from now)
-    const callDeadline = new Date();
-    callDeadline.setDate(callDeadline.getDate() + 7);
+    // 2. Stage 3 stays locked: the teacher reviews the answers and the counselor
+    //    unlocks it through /api/counselor/complete-stage2 (plan, price, scholarship).
+    const admission = await Admission.findOne({ parent: req.user._id }).select("assignedCounselor");
 
-    // 3. Advance the main admission pipeline directly to Stage 3!
-    await Admission.findOneAndUpdate(
-      { parent: req.user._id },
-      { 
-        $set: { 
-          "stage2_Assessment.status": "completed",
-          admissionStage: 3,
-          "stage3_Recommendation.status": "pending",
-          "stage3_Recommendation.callDeadline": callDeadline
-        } 
-      }
-    );
+    // 3. Tell the counselor (or the admins, if none is assigned) that a review is waiting
+    try {
+      const reviewers = admission?.assignedCounselor
+        ? [admission.assignedCounselor]
+        : (await User.find({ isAdmin: true }).select("_id").lean()).map((u) => u._id);
+      await Promise.all(reviewers.map((id) =>
+        sendAutoNotification(
+          req.app,
+          id,
+          `📝 ${req.user.name || req.user.username} submitted their child's test answers. Please review and finish Stage 2.`,
+          "admissions-desk",
+          req.user.username
+        )
+      ));
+    } catch (notifyErr) {
+      console.error("Complete Test notify error:", notifyErr);
+    }
     
-    res.status(200).json({ message: "Test completed! Moving to Stage 3 scheduling." });
+    res.status(200).json({ message: "Answers submitted! The teacher will review them before Stage 3 opens." });
   } catch (error) {
     console.error("Complete Test Error:", error);
     res.status(500).json({ error: "Failed to complete test." });
@@ -2015,132 +2074,6 @@ router.put("/api/counselor/autosave-stage4/:admissionId", authenticate, async (r
   }
 });
 
-// ==========================================
-// 🛠️ BROWSER DEBUGGER: GCAL SYNC
-// URL FORMAT: http://localhost:5000/api/debug/calendar-sync/ADMISSION_ID/CLASS_ID
-// ==========================================
-router.get("/api/debug/calendar-sync/:admissionId/:classId", async (req, res) => {
-  const logs = [];
-  const log = (msg, data = null) => {
-    const text = data ? `${msg}\n${JSON.stringify(data, null, 2)}` : msg;
-    logs.push(text);
-    console.log(text);
-  };
-
-  try {
-    log(`🚀 STARTING GCAL SYNC DEBUGGER...`);
-    log(`Admission ID: ${req.params.admissionId}`);
-    log(`Class ID: ${req.params.classId}`);
-
-    // 1. Fetch Admission
-    const admission = await Admission.findById(req.params.admissionId);
-    if (!admission) return res.send(`<pre>${logs.join("\n\n")}</pre>`);
-    log(`✅ Found Admission. Parent ID: ${admission.parent}`);
-
-    // 2. Find Class
-    const targetClass = admission.stage4_ClassesBegin.scheduledClasses.find(c => c._id.toString() === req.params.classId);
-    if (!targetClass) {
-        log(`❌ Target class not found in admission record.`);
-        return res.send(`<pre>${logs.join("\n\n")}</pre>`);
-    }
-    log(`✅ Found Class in DB. Current DB Date: ${targetClass.date}`);
-
-    // 3. Find Master Event
-    if (!targetClass.eventId) {
-        log(`❌ Class has no eventId linked! Cannot sync to GCal.`);
-        return res.send(`<pre>${logs.join("\n\n")}</pre>`);
-    }
-    const masterEvent = await Event.findById(targetClass.eventId);
-    if (!masterEvent || !masterEvent.googleEventId) {
-        log(`❌ Master Event not found or missing googleEventId.`);
-        return res.send(`<pre>${logs.join("\n\n")}</pre>`);
-    }
-    log(`✅ Found Master Event. Google Event ID: ${masterEvent.googleEventId}`);
-
-    // 4. Connect to Google
-    const auth = new google.auth.JWT({
-      email: process.env.GOOGLE_CLIENT_EMAIL,
-      key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-      scopes: ['https://www.googleapis.com/auth/calendar'],
-      subject: 'admin@curiousteamlearning.com'
-    });
-    const calendar = google.calendar({ version: 'v3', auth });
-    log(`✅ Authenticated with Google API.`);
-
-    // 5. Fetch Instances
-    const instancesRes = await calendar.events.instances({
-      calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
-      eventId: masterEvent.googleEventId,
-    });
-    
-    const instances = instancesRes.data.items || [];
-    log(`✅ Fetched ${instances.length} instances from Google Calendar.`);
-
-    // Log what Google has so you can see it in the browser
-    const instanceLog = instances.map(inst => ({
-        id: inst.id,
-        originalStart: inst.originalStartTime?.dateTime,
-        currentStart: inst.start?.dateTime,
-        status: inst.status
-    }));
-    log(`🔍 GOOGLE CALENDAR INSTANCES:`, instanceLog);
-
-    // 6. Match Logic Test
-    const dbDateMs = new Date(targetClass.date).getTime();
-    log(`🎯 Target DB Date (ms): ${dbDateMs} (${new Date(targetClass.date).toISOString()})`);
-
-    let matchedInstance = null;
-    for (const inst of instances) {
-        const instStart = inst.originalStartTime?.dateTime || inst.start?.dateTime;
-        const instDateMs = new Date(instStart).getTime();
-        
-        if (instDateMs === dbDateMs) {
-            matchedInstance = inst;
-            log(`✅ MATCH FOUND! Google Calendar Instance ID: ${inst.id}`);
-            break;
-        }
-    }
-
-    if (!matchedInstance) {
-        log(`❌ NO EXACT MATCH FOUND.\nThe date in your database does not perfectly match any originalStartTime in Google Calendar.`);
-        
-        // Find the closest one to help you debug timezone shifts
-        const closest = instances.map(inst => {
-            const ms = new Date(inst.originalStartTime?.dateTime || inst.start?.dateTime).getTime();
-            return { id: inst.id, diffHours: (ms - dbDateMs) / (1000 * 60 * 60) };
-        }).sort((a,b) => Math.abs(a.diffHours) - Math.abs(b.diffHours))[0];
-        
-        log(`ℹ️ Closest instance is off by ${closest?.diffHours} hours.`);
-    } else {
-        // 7. Dummy Update to Test Google Write Permissions
-        log(`🔧 Testing Write Permission to Google Calendar...`);
-        
-        const newStartMs = new Date(matchedInstance.start.dateTime).getTime() + 60000; // Shift by 1 minute
-        const newStartStr = moment(newStartMs).tz('Asia/Kolkata').format("YYYY-MM-DDTHH:mm:ss");
-        
-        try {
-            await calendar.events.update({
-                calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
-                eventId: matchedInstance.id,
-                resource: {
-                    ...matchedInstance,
-                    start: { dateTime: newStartStr, timeZone: 'Asia/Kolkata' },
-                }
-            });
-            log(`✅ SUCCESS! We successfully executed a test update on Google Calendar.`);
-        } catch (updateErr) {
-            log(`❌ Failed to update instance in Google Calendar: ${updateErr.message}`);
-        }
-    }
-
-    // Render output looking like a terminal
-    res.send(`<pre style="font-family: monospace; font-size: 14px; background: #1e1e1e; color: #4ade80; padding: 20px; border-radius: 8px; line-height: 1.5; white-space: pre-wrap;">${logs.join("\n\n")}</pre>`);
-
-  } catch (error) {
-    log(`💥 FATAL ERROR: ${error.message}`);
-    res.status(500).send(`<pre style="font-family: monospace; font-size: 14px; background: #1e1e1e; color: #ef4444; padding: 20px; border-radius: 8px; line-height: 1.5; white-space: pre-wrap;">${logs.join("\n\n")}</pre>`);
-  }
-});
 
 // ==========================================
 // STAGE 5: TOGGLE ONBOARDING CHECKLIST
