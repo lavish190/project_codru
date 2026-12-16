@@ -242,15 +242,23 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
         throw new Error(errData?.error || `Failed to ${isEditMode ? "update" : "publish"} blog`);
       }
       
+      const resData = await response.json().catch(() => null);
+      const promo = resData?.promotion;
+      const promoNotes: string[] = [];
+      if (promo?.cute && promo.cute !== "skipped") promoNotes.push(`CuTe feed: ${promo.cute}`);
+      if (promo?.linkedin && promo.linkedin !== "skipped") promoNotes.push(`LinkedIn: ${promo.linkedin}${promo.linkedinError ? ` (${promo.linkedinError})` : ""}`);
+      const linkedInFailed = promo?.linkedin === "failed";
+
       // 🚨 3. ACCURATE SUCCESS MESSAGE
+      const baseMessage = scheduleConfig.isScheduled 
+        ? (isEditMode ? "Changes saved. Blog stays scheduled." : "Blog scheduled successfully!") 
+        : `Blog ${isEditMode ? "updated" : "published"}! Cloudflare is rebuilding.`;
       setAlert({ 
         show: true, 
-        message: scheduleConfig.isScheduled 
-          ? (isEditMode ? "Changes saved. Blog stays scheduled." : "Blog scheduled successfully!") 
-          : `Blog ${isEditMode ? "updated" : "published"}! Cloudflare is rebuilding.`, 
-        type: "success" 
+        message: promoNotes.length ? `${baseMessage} ${promoNotes.join(" · ")}` : baseMessage, 
+        type: linkedInFailed ? "error" : "success" 
       });
-      setTimeout(() => resetForm(), 1500);
+      setTimeout(() => resetForm(), linkedInFailed ? 4000 : 1500);
 
     } catch (error: any) {
       setAlert({ show: true, message: error.message || "Something went wrong", type: "error" });
