@@ -76,7 +76,7 @@ const ExpertConnect = ({ userData }: ExpertConnectProps) => {
     // 4. 🚨 SHARED SOCKET SETUP
     const username = localStorage.getItem("Username");
     if (username) {
-      socket.emit("join", username); // Ensure they are in their room
+      socket.emit("join", { username, token: localStorage.getItem("jwtoken") }); // Ensure they are in their room
       socket.on("force-refresh-circle", handleRefreshCircle);
     }
 

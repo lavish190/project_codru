@@ -8,7 +8,7 @@ const path = require("path");
 const { Server } = require("socket.io");
 const { google } = require("googleapis");
 const authenticate = require("./middleware/authenticate"); // Import it
-const { requireAdmin, isStaff, STAFF_ROOM } = require("./middleware/requireRole");
+const { requireAdmin, isStaff, isVerifiedTeacher, canManageStudent, PRIVATE_USER_FIELDS, STAFF_ROOM } = require("./middleware/requireRole");
 const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const Post = require("./models/postSchema"); // Check if your path/filename is correct
 const User = require("./models/userSchema");
@@ -53,9 +53,20 @@ const io = new Server(server, {
 });
 
 io.on("connection", (socket) => {
-  socket.on("join", (username) => {
-    socket.join(username); 
-    console.log(`User ${username} joined their notification room!`);
+  // Personal notification room. The client must send its login token; the room joined
+  // is always the token owner's own username, whatever username is claimed (A13).
+  socket.on("join", async (payload) => {
+    try {
+      const token = typeof payload === "object" && payload ? payload.token : null;
+      if (!token) return;
+      const verified = jwt.verify(String(token), process.env.TOKEN_SECRET);
+      const user = await User.findById(verified._id).select("username").lean();
+      if (!user) return;
+      socket.join(user.username);
+      console.log(`User ${user.username} joined their notification room!`);
+    } catch (err) {
+      // Invalid or expired token: don't join
+    }
   });
 
   // WhatsApp inbox live updates: only for CuTe team / admins with a valid login token
@@ -315,8 +326,13 @@ app.get("/calendar-events", authenticate, async (req, res) => {
     let targetEmail = req.user.email?.toLowerCase() || '';
     let localEvents = [];
 
-    if (userRole === 'teacher' && req.query.username) {
+    if (req.query.username && req.query.username !== currentUsername &&
+        (req.user.isAdmin || userRole === 'teacher')) {
       const targetStudent = await User.findOne({ username: req.query.username });
+      // Only the student's own verified teacher (or an admin) can see their calendar
+      if (targetStudent && !canManageStudent(req.user, targetStudent)) {
+        return res.status(403).json({ error: "You can only view your own students' calendars." });
+      }
       if (targetStudent) {
         targetEmail = targetStudent.email.toLowerCase();
         localEvents = await Event.find({ $or: [{ user: targetStudent._id }, { guests: targetStudent.username }] });
@@ -652,7 +668,8 @@ app.get("/auth/google/callback", async (req, res) => {
     const stateRaw = req.query.state;
     if (stateRaw) {
       const parsed = JSON.parse(Buffer.from(stateRaw, "base64").toString("utf8"));
-      callbackPort = parsed.callbackPort || "";
+      // Desktop app callback port: digits only, so it can't change the redirect host
+      callbackPort = /^\d{2,5}$/.test(String(parsed.callbackPort || "")) ? String(parsed.callbackPort) : "";
       source = parsed.source || "";
       returnTo = parsed.returnTo || "/";
     }
@@ -795,8 +812,17 @@ app.get("/auth/google/callback", async (req, res) => {
     };
 
     const baseURL = process.env.FRONTEND_URL.replace(/\/$/, ""); 
-    const safeReturnTo = returnTo.startsWith("/") ? returnTo : `/${returnTo}`;
-    const finalUrl = new URL(safeReturnTo, baseURL);
+    // Only ever send the token back to our own frontend (A5): "//evil.com" or
+    // "/\\evil.com" would otherwise make new URL() leave our domain.
+    let finalUrl;
+    try {
+      const candidate = String(returnTo || "/");
+      const relative = candidate.startsWith("/") ? candidate : `/${candidate}`;
+      finalUrl = new URL(relative, baseURL);
+      if (finalUrl.origin !== new URL(baseURL).origin) finalUrl = new URL("/", baseURL);
+    } catch (e) {
+      finalUrl = new URL("/", baseURL);
+    }
     
     finalUrl.searchParams.append("token", token);
     if (isFirstTime) {
@@ -1003,10 +1029,13 @@ app.put("/notifications/mark-read", authenticate, async (req, res) => {
 // PUSH NOTIFICATION (Permanent DB Version)
 // ==========================================
 // Line 389: Updated to use the Helper
-app.post("/notifications/push", authenticate, async (req, res) => {
+app.post("/notifications/push", authenticate, requireAdmin, async (req, res) => {
   const { usernames, message } = req.body;
 
   try {
+    if (!Array.isArray(usernames) || !message) {
+      return res.status(400).json({ error: "usernames (list) and message are required" });
+    }
     const users = await User.find({ username: { $in: usernames } });
     if (!users || users.length === 0) return res.json({ error: "Users not found" });
 
@@ -1297,6 +1326,13 @@ app.put("/update-report/:username", authenticate, async (req, res) => {
     console.log("Target Username:", req.params.username);
     console.log("Admin Triggering:", req.user.username);
 
+    // Only an admin or the student's verified teacher can add to a report
+    const reportTarget = await User.findOne({ username: req.params.username }).select("assignedTeacher");
+    if (!reportTarget) return res.status(404).json({ error: "Student not found." });
+    if (!canManageStudent(req.user, reportTarget)) {
+      return res.status(403).json({ error: "Only this student's verified teacher or an admin can edit the report." });
+    }
+
     // 1. Update the student
     const student = await User.findOneAndUpdate(
       { username: req.params.username },
@@ -1434,8 +1470,12 @@ app.get("/get-user-profile", authenticate, async (req, res) => {
     // Because of discriminators, if they are a Student, this already contains 
     // fatherName, subjects, address, etc.
     
-    // We send the entire user object back to React!
-    res.status(200).json(req.user);
+    // Send the user's own record, minus the password hash and push keys
+    const me = req.user.toObject();
+    delete me.password;
+    delete me.pushSubscriptions;
+    delete me.googleId;
+    res.status(200).json(me);
     
   } catch (error) {
     console.error("Error fetching profile:", error);
@@ -1444,11 +1484,11 @@ app.get("/get-user-profile", authenticate, async (req, res) => {
 });
 
 // Fetch all students for the Admin Dashboard
-app.get("/all-students", authenticate, async (req, res) => {
+app.get("/all-students", authenticate, requireAdmin, async (req, res) => {
   try {
     // We only want users whose role is exactly "Student"
     const students = await User.find({ role: "Student" })
-      .select("-password") // Don't send passwords to the frontend!
+      .select(PRIVATE_USER_FIELDS) // No hashes, push keys or notifications
       .lean(); // Makes the query faster and returns plain objects
 
     res.status(200).json(students);
@@ -1470,6 +1510,11 @@ app.get("/user-report/:username", authenticate, async (req, res) => {
     // 2. If they don't exist, send a 404
     if (!targetUser) {
       return res.status(404).json({ error: "Student not found in the database." });
+    }
+
+    // The student, their verified teacher, or an admin
+    if (req.user.username !== username && !canManageStudent(req.user, targetUser)) {
+      return res.status(403).json({ error: "You can't view this report." });
     }
 
     // 3. Send back their tasks array. 
@@ -1497,6 +1542,9 @@ app.delete("/delete-report-task/:username/:weekNumber", authenticate, async (req
     const user = await User.findOne({ username });
     if (!user) {
       return res.status(404).json({ error: "User not found" });
+    }
+    if (!canManageStudent(req.user, user)) {
+      return res.status(403).json({ error: "Only this student's verified teacher or an admin can edit the report." });
     }
 
     // 2. THE DELETE FIX: Use parseInt() so "3" === 3 becomes TRUE!
@@ -1545,6 +1593,9 @@ app.put("/edit-report-task/:username/:taskId", authenticate, async (req, res) =>
     if (!user) {
       return res.status(404).json({ error: "User not found." });
     }
+    if (!canManageStudent(req.user, user)) {
+      return res.status(403).json({ error: "Only this student's verified teacher or an admin can edit the report." });
+    }
 
     // 2. Update the task
     await User.updateOne(
@@ -1572,11 +1623,15 @@ app.put("/edit-report-task/:username/:taskId", authenticate, async (req, res) =>
 app.post("/check-username", async (req, res) => {
   try {
     const { username } = req.body;
-    
-    // Case-insensitive search for exact match
+    if (typeof username !== "string" || !username.trim() || username.length > 50) {
+      return res.status(400).json({ error: "Invalid username" });
+    }
+
+    // Case-insensitive search for exact match; escape the input so it is matched as text
+    const escaped = username.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existingUser = await User.findOne({ 
-      username: { $regex: new RegExp(`^${username}$`, "i") } 
-    });
+      username: { $regex: new RegExp(`^${escaped}$`, "i") } 
+    }).select("_id");
 
     if (existingUser) {
       return res.status(200).json({ available: false });
@@ -1603,6 +1658,17 @@ app.put("/assign-teacher", authenticate, async (req, res) => {
 
     if (student.role !== "Student" && student.role !== "student" && student.Role !== "Student" && student.Role !== "student") {
         return res.status(400).json({ error: "This user is not a student." });
+    }
+
+    // Admins can assign anyone. A verified teacher can only add a student to their own
+    // roster, and only a student who has no teacher yet.
+    if (!req.user.isAdmin) {
+      if (!isVerifiedTeacher(req.user) || teacherUsername !== req.user.username) {
+        return res.status(403).json({ error: "Only verified teachers can add students, and only to their own roster." });
+      }
+      if (student.assignedTeacher && student.assignedTeacher !== req.user.username) {
+        return res.status(409).json({ error: "This student already has a teacher. Please ask an admin to move them." });
+      }
     }
 
     // 2. Assign the teacher and save
@@ -1653,6 +1719,11 @@ app.put("/unassign-student", authenticate, async (req, res) => {
       return res.status(404).json({ error: "Student not found." });
     }
 
+    // Only an admin or the student's own teacher can remove them from a roster
+    if (!canManageStudent(req.user, student)) {
+      return res.status(403).json({ error: "You can only remove your own students." });
+    }
+
     // 🚨 Store the teacher's username BEFORE we erase it so we can ping them!
     const oldTeacherUsername = student.assignedTeacher;
 
@@ -1698,11 +1769,16 @@ app.get("/my-students/:teacherUsername", authenticate, async (req, res) => {
   try {
     const { teacherUsername } = req.params;
 
+    // A teacher sees only their own roster; admins can look at anyone's
+    if (!req.user.isAdmin && req.user.username !== teacherUsername) {
+      return res.status(403).json({ error: "You can only view your own students." });
+    }
+
     // Only find students who have this teacher's username in their assignedTeacher field
     const myStudents = await User.find({ 
         $or: [{ role: "Student" }, { role: "student" }, { Role: "Student" }, { Role: "student" }],
         assignedTeacher: teacherUsername 
-    });
+    }).select(PRIVATE_USER_FIELDS);
 
     res.status(200).json(myStudents);
   } catch (error) {
@@ -2325,6 +2401,13 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
 
     if (connection.status !== "accepted") {
       return res.status(403).json({ error: "You can only schedule meetings for accepted connections." });
+    }
+
+    // Only the two people in this connection can schedule on it
+    const isMember = [connection.sender?._id, connection.receiver?._id]
+      .some((id) => id && id.toString() === userId.toString());
+    if (!isMember) {
+      return res.status(403).json({ error: "You are not part of this connection." });
     }
 
     // Figure out who is scheduling (me) and who is the guest

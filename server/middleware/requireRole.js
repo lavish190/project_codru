@@ -11,7 +11,19 @@ const requireStaff = (req, res, next) => {
   return res.status(403).json({ error: "Team access required" });
 };
 
+// A teacher whose account an admin has approved (isVerifiedStaff)
+const isVerifiedTeacher = (user) =>
+  !!(user && String(user.role || "").toLowerCase() === "teacher" && user.isVerifiedStaff);
+
+// Admin, or the verified teacher this student is assigned to
+const canManageStudent = (user, student) =>
+  !!(user && student && (user.isAdmin ||
+    (isVerifiedTeacher(user) && student.assignedTeacher && student.assignedTeacher === user.username)));
+
+// Never sent to the browser
+const PRIVATE_USER_FIELDS = "-password -pushSubscriptions -notifications -googleId";
+
 // Socket.io room that only verified staff sockets join (WhatsApp inbox live updates)
 const STAFF_ROOM = "cute-staff";
 
-module.exports = { requireAdmin, requireStaff, isStaff, STAFF_ROOM };
+module.exports = { requireAdmin, requireStaff, isStaff, isVerifiedTeacher, canManageStudent, PRIVATE_USER_FIELDS, STAFF_ROOM };
