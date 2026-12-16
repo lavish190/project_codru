@@ -1026,7 +1026,36 @@ router.delete("/blogs/:id", authenticate, async (req, res) => {
 // ==========================================
 router.put("/blogs/:id", authenticate, async (req, res) => {
   try {
-    const updatedBlog = await Blog.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ error: "Blog not found" });
+
+    // Only copy editable fields (never status/slug/dates straight from the body)
+    const { title, summary, content, coverImage, category, authorName, cta, isScheduled, scheduledFor } = req.body;
+    if (title !== undefined) blog.title = title;
+    if (summary !== undefined) blog.summary = summary;
+    if (content !== undefined) blog.content = content;
+    if (coverImage !== undefined) blog.coverImage = coverImage;
+    if (category !== undefined) blog.category = category;
+    if (authorName !== undefined) blog.authorName = authorName;
+    if (cta !== undefined) blog.cta = cta;
+
+    // Scheduling: only a blog that is not live yet can be (re)scheduled.
+    // Editing a live blog never takes it off the site.
+    if (blog.status === "scheduled") {
+      const parsedDate = isScheduled && scheduledFor ? new Date(scheduledFor) : null;
+      if (parsedDate && !isNaN(parsedDate.getTime()) && parsedDate > new Date()) {
+        blog.scheduledFor = parsedDate;
+      } else if (isScheduled) {
+        return res.status(400).json({ error: "Please pick a future publish date and time." });
+      } else {
+        // Scheduling turned off: publish now
+        blog.status = "published";
+        blog.scheduledFor = null;
+        blog.publishedAt = new Date();
+      }
+    }
+
+    const updatedBlog = await blog.save();
     
     const cloudflareWebhookUrl = process.env.CLOUDFLARE_DEPLOY_WEBHOOK;
     if (cloudflareWebhookUrl) {

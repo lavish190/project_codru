@@ -12,9 +12,17 @@ interface CreateBlogProps {
   onEditComplete?: () => void; 
 }
 
+// datetime-local inputs need "YYYY-MM-DDTHH:mm" in the browser's local time, not UTC
+const toLocalInputValue = (date: Date) => {
+  const offsetMs = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
+};
+
 const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps) => {
   const navigate = useNavigate();
   const isEditMode = !!editBlogData;
+  // A blog that is still scheduled (not live yet) can have its publish time changed
+  const isEditingScheduled = isEditMode && editBlogData?.status === "scheduled";
   
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -76,6 +84,16 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
       setIsContentEmpty(!editBlogData.content);
       setAuthorName(editBlogData.authorName || "");
       setImagePreview(editBlogData.coverImage || null);
+
+      if (editBlogData.status === "scheduled") {
+        const when = editBlogData.scheduledFor ? new Date(editBlogData.scheduledFor) : null;
+        setScheduleConfig({
+          isScheduled: true,
+          time: when && !isNaN(when.getTime()) ? toLocalInputValue(when) : ""
+        });
+      } else {
+        setScheduleConfig({ isScheduled: false, time: "" });
+      }
       
       if (editBlogData.cta) {
         setCta({
@@ -160,6 +178,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
     if (scheduleConfig.isScheduled) {
       if (!scheduleConfig.time) {
         setAlert({ show: true, message: "Please select a publish date and time.", type: "error" });
+        setShowScheduleModal(true);
         return;
       }
       if (new Date(scheduleConfig.time) <= new Date()) {
@@ -218,13 +237,16 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
         }),
       });
 
-      if (!response.ok) throw new Error(`Failed to ${isEditMode ? "update" : "publish"} blog`);
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        throw new Error(errData?.error || `Failed to ${isEditMode ? "update" : "publish"} blog`);
+      }
       
       // 🚨 3. ACCURATE SUCCESS MESSAGE
       setAlert({ 
         show: true, 
         message: scheduleConfig.isScheduled 
-          ? "Blog scheduled successfully!" 
+          ? (isEditMode ? "Changes saved. Blog stays scheduled." : "Blog scheduled successfully!") 
           : `Blog ${isEditMode ? "updated" : "published"}! Cloudflare is rebuilding.`, 
         type: "success" 
       });
@@ -498,7 +520,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
                 {scheduleConfig.isScheduled && (
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-gray-500">Publish Date & Time</label>
-                    <input type="datetime-local" min={new Date().toISOString().slice(0, 16)} value={scheduleConfig.time} onChange={(e) => setScheduleConfig({ ...scheduleConfig, time: e.target.value })} className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-orange outline-none" />
+                    <input type="datetime-local" min={toLocalInputValue(new Date())} value={scheduleConfig.time} onChange={(e) => setScheduleConfig({ ...scheduleConfig, time: e.target.value })} className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-brand-orange outline-none" />
                   </div>
                 )}
               </div>
@@ -508,10 +530,10 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
             <div className={`shrink-0 flex items-stretch bg-brand-orange rounded-full transition-all divide-x divide-white/20 overflow-hidden ${isPublishing ? 'opacity-50 grayscale-[15%]' : 'shadow-md hover:shadow-lg hover:-translate-y-0.5'}`}>
               <button type="submit" disabled={isPublishing} className="text-white pl-5 pr-3 py-2.5 font-bold flex items-center gap-2 transition-colors disabled:cursor-not-allowed hover:bg-orange-600">
                 {isPublishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                <span>{scheduleConfig.isScheduled ? "Schedule Blog" : (isEditMode ? "Save Changes" : "Publish Article")}</span>
+                <span>{scheduleConfig.isScheduled ? (isEditMode ? "Save & Keep Scheduled" : "Schedule Blog") : (isEditingScheduled ? "Save & Publish Now" : (isEditMode ? "Save Changes" : "Publish Article"))}</span>
               </button>
               
-              {!isEditMode && (
+              {(!isEditMode || isEditingScheduled) && (
                 <button type="button" onClick={() => setShowScheduleModal(!showScheduleModal)} disabled={isPublishing} className={`text-white pr-4 pl-3 flex items-center justify-center transition-colors disabled:cursor-not-allowed ${showScheduleModal || scheduleConfig.isScheduled ? 'bg-orange-600' : 'hover:bg-orange-600'}`} title="Schedule Blog Options">
                   <Clock className="w-4 h-4" />
                 </button>

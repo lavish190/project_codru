@@ -156,7 +156,7 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
                       <td className="p-4">
                         <div className="flex items-center gap-1.5 text-xs text-gray-900 font-bold mb-1">
                           {blog.status === "scheduled" ? (
-                            <><Clock size={14} className="text-amber-500"/> {new Date(blog.scheduledFor).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}</>
+                            <><Clock size={14} className="text-amber-500"/> {(blog.scheduledFor ? new Date(blog.scheduledFor).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : "No date set")}</>
                           ) : (
                             <><Calendar size={14} className="text-brand-blue"/> {new Date(blog.publishedAt || blog.createdAt).toLocaleDateString()}</>
                           )}
@@ -210,7 +210,7 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
                       <span className="text-xs font-bold text-gray-900 flex items-center gap-1">
                         <Calendar size={12} className={blog.status === "scheduled" ? "text-amber-500" : "text-brand-blue"}/> 
                         {blog.status === "scheduled" 
-                          ? new Date(blog.scheduledFor).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })
+                          ? (blog.scheduledFor ? new Date(blog.scheduledFor).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : "No date set")
                           : new Date(blog.publishedAt || blog.createdAt).toLocaleDateString()
                         }
                       </span>
