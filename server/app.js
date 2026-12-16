@@ -1,6 +1,5 @@
 const express = require("express");
 const dotenv = require("dotenv");
-const bodyParser = require("body-parser");
 const startAllCronJobs = require('./utils/cronJobs');
 const cors = require("cors");
 const axios = require("axios");
@@ -96,42 +95,35 @@ const allowedOrigins = [
   "http://localhost:8788" 
 ].filter(Boolean); // Remove any undefined or empty values
 
-// 1. THE WIRETAP: Log every incoming request before CORS touches it
+// 1. Request log: one line per request, only when DEBUG_REQUESTS=true (A26)
+const DEBUG_REQUESTS = process.env.DEBUG_REQUESTS === "true";
 app.use((req, res, next) => {
-  console.log(`\n--- NEW REQUEST ---`);
-  console.log(`Method/URL: ${req.method} ${req.url.replace(/([?&]token=)[^&]+/, "$1***")}`);
-  console.log(`Origin Header: ${req.headers.origin}`);
-  console.log(`Host Header: ${req.headers.host}`);
+  if (DEBUG_REQUESTS) {
+    console.log(`[REQ] ${req.method} ${req.url.replace(/([?&]token=)[^&]+/, "$1***")} origin=${req.headers.origin || "-"}`);
+  }
   next();
 });
 
 // 2. Modify your CORS config to print the exact evaluation
 app.use(cors({
   origin: function (origin, callback) {
-    console.log(`[CORS EVALUATION] Checking origin: ${origin}`);
     if (!origin || allowedOrigins.includes(origin)) {
-      console.log(`[CORS SUCCESS] Allowed!`);
       callback(null, true);
     } else {
-      console.log(`[CORS REJECTED] Origin not found in allowed list.`);
+      console.log(`[CORS REJECTED] ${origin}`);
       callback(null, false);
     }
   },
   credentials: true
 }));
-// Keep the raw bytes so the WhatsApp webhook can check Meta's signature
-app.use(express.json({ verify: (req, res, buf) => { req.rawBody = buf; } }));
+// One JSON parser (A19). 15 MB fits blog posts with images; files go through
+// multipart uploads, not JSON. Raw bytes are kept for the WhatsApp webhook signature.
+app.use(express.json({ limit: "15mb", verify: (req, res, buf) => { req.rawBody = buf; } }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 const port = process.env.PORT || 8080;
 // const HOST = "0.0.0.0";
 
-app.use(express.json({ parameterLimit: "100000", limit: "500mb" }));
-app.use(bodyParser.json());
-app.use(
-  bodyParser.urlencoded({
-    extended: true,
-  })
-);
 
 
 // app.use(express.static(path.join(__dirname, "public")));
@@ -160,7 +152,6 @@ app.use(require('./router/socialAuth'));
 app.use("/internship",require("./router/InternshipRoutes.js"));
 app.use("/api/payment", paymentRoutes);
 
-let notifications = {};
 
 // A fresh Google OAuth client per login (A4). A shared client holding one user's
 // tokens could, under two simultaneous logins, read the other person's profile.
@@ -298,7 +289,8 @@ app.get("/calendar-events", authenticate, async (req, res) => {
               date: event.start?.dateTime || event.start?.date,
               meetLink: meetLink, 
               description: event.description || null,
-              attendees: event.attendees ? event.attendees.map(a => a.email.toLowerCase()) : [],
+              // Rooms/resources can have no email; skip them instead of crashing the fetch (A21)
+              attendees: (event.attendees || []).map(a => a.email && a.email.toLowerCase()).filter(Boolean),
               organizer: event.organizer?.email || "",
               status: event.status, // Needed to detect cancelled instances
               attachments: event.attachments ? event.attachments.map(att => ({ 
@@ -497,7 +489,9 @@ app.put("/calendar-events/:id", authenticate, async (req, res) => {
       return res.status(403).json({ error: "Unauthorized." });
     }
 
-    const updatedDate = new Date(date);
+    // A missing date keeps the current one; an invalid one is refused (A20)
+    const updatedDate = date ? new Date(date) : new Date(event.date);
+    if (isNaN(updatedDate.getTime())) return res.status(400).json({ error: "Invalid date." });
     const endDate = new Date(updatedDate.getTime() + 60 * 60 * 1000); 
 
     if (event.googleEventId) {
@@ -515,7 +509,7 @@ app.put("/calendar-events/:id", authenticate, async (req, res) => {
           eventId: eventId, // Passing the instance ID modifies only that instance
           sendUpdates: 'all',
           requestBody: {
-            summary: title,
+            summary: title || event.title,
             start: { dateTime: updatedDate.toISOString() },
             end: { dateTime: endDate.toISOString() }
           }
@@ -569,6 +563,7 @@ app.post("/calendar-events", authenticate, async (req, res) => {
     if (!title || !date) return res.status(400).json({ error: "Title and Date are required" });
 
     const eventDate = new Date(date);
+    if (isNaN(eventDate.getTime())) return res.status(400).json({ error: "Invalid date." });
     const eventEndDate = new Date(eventDate.getTime() + 60 * 60 * 1000); // 1 hour duration
 
     // 1. Fetch Guest Users ONCE for both Google Emails and Notifications
@@ -606,7 +601,7 @@ app.post("/calendar-events", authenticate, async (req, res) => {
 
     // 4. Create in Google FIRST (Removed timeZone to prevent UTC 'Z' conflicts)
     const googleEventReq = {
-      summary: `[${type.toUpperCase()}] ${title}`,
+      summary: type ? `[${String(type).toUpperCase()}] ${title}` : title,
       description: description || `Created via Platform by @${req.user.username || 'User'}`,
       start: { dateTime: eventDate.toISOString() }, 
       end: { dateTime: eventEndDate.toISOString() },
@@ -696,17 +691,20 @@ app.get("/auth/google/callback", async (req, res) => {
       return res.redirect(`${process.env.FRONTEND_URL}/signin?error=email_not_verified`);
     }
 
-    let user = await User.findOne({ email: data.email });
+    // Emails may have been saved with capitals at sign-up, so match case-insensitively (A24)
+    const googleEmail = String(data.email).toLowerCase().trim();
+    const emailPattern = new RegExp(`^${googleEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+    let user = await User.findOne({ email: emailPattern });
     let isFirstTime = false; 
 
     if (!user) {
       // BRAND NEW USER VIA GOOGLE (From File 1)
-      let baseUsername = data.email.split('@')[0]; 
+      let baseUsername = googleEmail.split('@')[0].replace(/[^a-z0-9._]/g, "") || "user"; 
       isFirstTime = true;
       
       user = new User({
         name: data.name,
-        email: data.email,
+        email: googleEmail,
         username: baseUsername,
         photo: data.picture,
         isEmailVerified: true,
@@ -715,12 +713,18 @@ app.get("/auth/google/callback", async (req, res) => {
         authProvider: "google"       
       });
 
-      try {
-        await user.save();
-      } catch (saveError) {
-        user.username = `${baseUsername}${Math.floor(Math.random() * 10000)}`;
-        await user.save();
+      // If the username is taken, try a few random suffixes before giving up (A24)
+      let saved = false;
+      for (let attempt = 0; attempt < 6 && !saved; attempt++) {
+        if (attempt > 0) user.username = `${baseUsername}${Math.floor(1000 + Math.random() * 90000)}`;
+        try {
+          await user.save();
+          saved = true;
+        } catch (saveError) {
+          if (saveError?.code !== 11000 || saveError?.keyPattern?.email) throw saveError;
+        }
       }
+      if (!saved) throw new Error("Could not find a free username");
 
       // NEW USER HANDSHAKE (Admin Notification + Welcome Email)
       if (isFirstTime) {
@@ -1453,23 +1457,6 @@ app.get("/get-tasks", authenticate, async (req, res) => {
   }
 });
 
-const cleanupOldNotifications = () => {
-  const oneDay = 24 * 60 * 60 * 1000;
-  const now = Date.now().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
-
-  for (const username in notifications) {
-    notifications[username] = notifications[username].filter((notification) => {
-      const notificationDate = new Date(notification.date).getTime();
-      return now - notificationDate < oneDay;
-    });
-
-    if (notifications[username].length === 0) {
-      delete notifications[username];
-    }
-  }
-};
-
-setInterval(cleanupOldNotifications, 60 * 60 * 1000);
 
 // Import your middleware if you haven't already at the top
 // const authenticate = require("./middleware/authenticate");
@@ -1898,9 +1885,11 @@ app.post("/admin/assign-student", authenticate, async (req, res) => {
     const teacher = await User.findOne({ username: teacherUsername });
     if (teacher) {
       await sendAutoNotification(
+        req.app,
         teacher._id,                   
         `🎓 The Admin has added a new student (@${studentUsername}) to your roster!`, 
-        "management" // Teleports teacher to the management panel
+        "management", // Teleports teacher to the management panel
+        req.user.username
       );
     }
 
@@ -2189,10 +2178,16 @@ app.put("/inbox/respond/:id", authenticate, async (req, res) => {
       return res.status(403).json({ error: "Unauthorized access" });
     }
 
-    request.status = status;
+    // Only a pending request can be answered (no re-accepting old or disconnected ones)
+    if (request.status !== "pending") {
+      return res.status(409).json({ error: `This request is already ${request.status}.` });
+    }
+
+    // "declined" is stored as "rejected" so the 7-day cooldown applies (A18)
+    request.status = finalStatus;
     await request.save();
 
-    if (status === "accepted") {
+    if (finalStatus === "accepted") {
       const io = req.app.get("io"); // Grab the Socket.io instance we attached earlier
       // Send a secret signal ONLY to the Parent who sent the request
       io.to(request.sender.username).emit("force-refresh-circle");
@@ -2200,7 +2195,7 @@ app.put("/inbox/respond/:id", authenticate, async (req, res) => {
 
     // Notify the Parent who sent it!
     const receiver = await User.findById(req.userId || req.user._id);
-    const message = status === "accepted" 
+    const message = finalStatus === "accepted" 
       ? `✅ ${receiver.name} accepted your connection request! Check your messages.` 
       : `ℹ️ ${receiver.name} politely declined your connection request at this time.`;
 
@@ -2390,6 +2385,7 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
   try {
     const { meetingDate } = req.body; // Only date comes from the frontend now
 
+    if (!meetingDate) return res.status(400).json({ error: "Please pick a meeting date and time." });
     if (meetingDate) {
       const parsedDate = new Date(meetingDate);
       if (isNaN(parsedDate.getTime())) {
@@ -2488,7 +2484,7 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
     // Drop an automated message into the chat so the user sees it instantly
     const automatedMessage = {
       sender: me._id,
-      text: `📅 I have scheduled a Google Meet for ${eventDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.`
+      text: `📅 I have scheduled a Google Meet for ${eventDate.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} (IST).`
     };
     connection.messages.push(automatedMessage);
     await connection.save();
@@ -2520,7 +2516,8 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
 
 // 🛡️ ANTI-SPAM: In-memory Rate Limiter
 const leadSpamCache = new Map();
-const SPAM_LIMIT = 3; // Max requests
+const SPAM_LIMIT = 3; // Max requests per email
+const SPAM_LIMIT_PER_IP = 8; // Max requests per IP (a family may ask for several plans)
 const SPAM_WINDOW = 15 * 60 * 1000; // 15 minutes
 
 app.post("/get-plan-details", async (req, res) => {
@@ -2533,25 +2530,28 @@ app.post("/get-plan-details", async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    const spamKey = `${clientIp}_${cleanEmail}`;
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || "").split(",")[0].trim();
 
-    // 2. 🛡️ ANTI-SPAM CHECK
+    // 2. 🛡️ ANTI-SPAM CHECK (A25): limit per email AND per IP, so changing the
+    //    email doesn't reset the counter
     const now = Date.now();
-    const spamRecord = leadSpamCache.get(spamKey);
-
-    if (spamRecord) {
-      if (now - spamRecord.firstRequest < SPAM_WINDOW) {
-        if (spamRecord.count >= SPAM_LIMIT) {
-          return res.status(429).json({ error: "Too many requests. Please check your email or try again later." });
-        }
-        spamRecord.count += 1;
-      } else {
-        // Window expired, reset
-        leadSpamCache.set(spamKey, { count: 1, firstRequest: now });
+    const overLimit = (key, limit) => {
+      const record = leadSpamCache.get(key);
+      if (!record || now - record.firstRequest >= SPAM_WINDOW) {
+        leadSpamCache.set(key, { count: 1, firstRequest: now });
+        return false;
       }
-    } else {
-      leadSpamCache.set(spamKey, { count: 1, firstRequest: now });
+      if (record.count >= limit) return true;
+      record.count += 1;
+      return false;
+    };
+    if (leadSpamCache.size > 5000) {
+      for (const [key, record] of leadSpamCache) {
+        if (now - record.firstRequest >= SPAM_WINDOW) leadSpamCache.delete(key);
+      }
+    }
+    if (overLimit(`email_${cleanEmail}`, SPAM_LIMIT) || overLimit(`ip_${clientIp}`, SPAM_LIMIT_PER_IP)) {
+      return res.status(429).json({ error: "Too many requests. Please check your email or try again later." });
     }
 
     // 3. 🛡️ DE-DUPLICATION CHECK & LINK GENERATION
@@ -2562,8 +2562,14 @@ app.post("/get-plan-details", async (req, res) => {
     const isNewLead = !lead;
 
     if (lead) {
-      // ✅ Reuse existing tracking link
+      // ✅ Reuse existing tracking link, but keep the newest contact number (A25)
       customTrackingUrl = lead.trackingUrl;
+      const newPhone = normalizePhone(phone) || phone;
+      const newWhatsapp = normalizePhone(whatsapp || phone) || whatsapp || phone;
+      if (newPhone && newPhone !== lead.phone) lead.phone = newPhone;
+      if (newWhatsapp && newWhatsapp !== lead.whatsapp) lead.whatsapp = newWhatsapp;
+      if (name && name !== lead.name) lead.name = name;
+      if (lead.isModified()) await lead.save();
       console.log(`[Lead] Re-sending existing brochure to ${cleanEmail}`);
     } else {
       // ✅ Brand new request!
