@@ -28,7 +28,7 @@ const CommentSchema = new mongoose.Schema(
 const DistributionSchema = new mongoose.Schema(
   {
     cute: {
-      status: { type: String, enum: ['posted', 'scheduled', 'failed'], default: 'posted' },
+      status: { type: String, enum: ['unselected', 'posted', 'scheduled', 'failed'], default: 'posted' },
       scheduledFor: { type: Date, default: null },
       publishedAt: { type: Date, default: null }
     },

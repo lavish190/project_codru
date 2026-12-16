@@ -7,6 +7,7 @@ const SocialConnection = require('../models/SocialConnection');
 const sendAutoNotification = require("../utils/notify");
 const { formatHtmlForLinkedIn } = require('../utils/formatters');
 const { uploadImageToLinkedIn } = require('../utils/linkedinHelper');
+const { publishToLinkedIn } = require('../utils/publishers/linkedinPublisher');
 const router = express.Router();
 const slugify = require('slugify');
 
@@ -820,6 +821,131 @@ router.get("/posts/export", async (req, res) => {
   }
 });
 
+
+// ==========================================
+// BLOG CROSS-PROMOTION (used by create AND edit)
+// ==========================================
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const buildBlogPromoContent = (blog) => {
+  const blogUrl = `https://curiousteamlearning.com/blog/${blog.slug}`;
+  return `<p>Excited to share our latest article: <strong>${blog.title}</strong></p><p></p><p>${blog.summary}</p><p></p><p>Read the full article here: <a href="${blogUrl}">${blogUrl}</a></p>`;
+};
+
+// Promo posts for this blog that have not gone out yet (feed or LinkedIn)
+const findPendingBlogPromos = (blog) => {
+  const urlPattern = escapeRegex(`/blog/${blog.slug}`);
+  return Post.find({
+    content: { $regex: urlPattern },
+    $or: [{ "distribution.cute.status": "scheduled" }, { "distribution.linkedin.status": "scheduled" }]
+  });
+};
+
+// When a scheduled blog's time changes (or it is published now), move its pending promos with it
+const syncPendingBlogPromos = async (blog) => {
+  const pending = await findPendingBlogPromos(blog);
+  const when = blog.status === "scheduled" && blog.scheduledFor ? blog.scheduledFor : new Date();
+  const content = buildBlogPromoContent(blog);
+  for (const post of pending) {
+    post.content = content;
+    if (blog.coverImage) post.images = [blog.coverImage];
+    if (post.distribution?.cute?.status === "scheduled") {
+      post.scheduledFor = when;
+      post.distribution.cute.scheduledFor = when;
+    }
+    if (post.distribution?.linkedin?.status === "scheduled") {
+      post.distribution.linkedin.scheduledFor = when;
+    }
+    post.markModified("distribution");
+    await post.save();
+  }
+  return pending;
+};
+
+// Posts the blog to the CuTe feed and/or LinkedIn: right away if the blog is live,
+// or at the blog's publish time if it is scheduled.
+const promoteBlog = async ({ userId, blog, promoteOnCute, promoteOnLinkedIn }) => {
+  const result = { cute: "skipped", linkedin: "skipped" };
+  if (!promoteOnCute && !promoteOnLinkedIn) return result;
+
+  const isScheduled = blog.status === "scheduled" && blog.scheduledFor;
+  const when = isScheduled ? blog.scheduledFor : null;
+  const content = buildBlogPromoContent(blog);
+  const images = blog.coverImage ? [blog.coverImage] : [];
+
+  // Don't create a second pending promo for the same blog: add the networks to the existing one
+  // (for a live blog, its pending promo was already moved to "now" and goes out within a minute)
+  {
+    const [existing] = await findPendingBlogPromos(blog);
+    if (existing) {
+      const due = when || new Date();
+      if (promoteOnCute && existing.distribution?.cute?.status !== "scheduled") {
+        existing.status = "scheduled";
+        existing.scheduledFor = due;
+        existing.distribution.cute = { status: "scheduled", scheduledFor: due };
+      }
+      if (promoteOnLinkedIn) {
+        existing.distribution.linkedin = { status: "scheduled", scheduledFor: due };
+      }
+      existing.markModified("distribution");
+      await existing.save();
+      const state = isScheduled ? "scheduled" : "posting within a minute";
+      return { cute: promoteOnCute ? state : "skipped", linkedin: promoteOnLinkedIn ? state : "skipped" };
+    }
+  }
+
+  // LinkedIn only, right now: post straight to LinkedIn, nothing goes in the CuTe feed
+  if (!promoteOnCute && !isScheduled) {
+    try {
+      await publishToLinkedIn({ userId, content, images });
+      result.linkedin = "posted";
+    } catch (err) {
+      console.error("LinkedIn Promotion Error:", err);
+      result.linkedin = "failed";
+      result.linkedinError = err.message;
+    }
+    return result;
+  }
+
+  const newPost = new Post({
+    userId,
+    content,
+    images,
+    // A LinkedIn-only scheduled promo stays hidden from the feed ("scheduled" with no feed date)
+    status: isScheduled || !promoteOnCute ? "scheduled" : "published",
+    scheduledFor: promoteOnCute ? when : null,
+    distribution: {
+      cute: promoteOnCute
+        ? { status: isScheduled ? "scheduled" : "posted", scheduledFor: when, publishedAt: isScheduled ? null : new Date() }
+        : { status: "unselected" },
+      linkedin: promoteOnLinkedIn
+        ? { status: isScheduled ? "scheduled" : "posted", scheduledFor: when }
+        : { status: "unselected" }
+    }
+  });
+  await newPost.save();
+  await User.findByIdAndUpdate(userId, { $push: { posts: newPost._id } });
+
+  result.cute = promoteOnCute ? (isScheduled ? "scheduled" : "posted") : "skipped";
+  result.linkedin = promoteOnLinkedIn ? (isScheduled ? "scheduled" : "posted") : "skipped";
+
+  if (promoteOnLinkedIn && !isScheduled) {
+    try {
+      await publishToLinkedIn(newPost);
+    } catch (err) {
+      console.error("LinkedIn Promotion Error:", err);
+      newPost.distribution.linkedin.status = "failed";
+      newPost.distribution.linkedin.errorLog = err.message;
+      newPost.markModified("distribution");
+      await newPost.save();
+      result.linkedin = "failed";
+      result.linkedinError = err.message;
+    }
+  }
+
+  return result;
+};
+
 // ==========================================
 // 11. CREATE BLOG & TRIGGER CLOUDFLARE BUILD
 // ==========================================
@@ -862,78 +988,9 @@ router.post("/blogs", authenticate, async (req, res) => {
     await newBlog.save();
 
     // 🚨 3. CROSS-PROMOTION LOGIC
-    if (promoteOnCute || promoteOnLinkedIn) {
-      const blogUrl = `https://curiousteamlearning.com/blog/${slug}`;
-      // Creates a clean text post for the feeds
-      const promoContent = `<p>Excited to share our latest article: <strong>${title}</strong></p><p></p><p>${summary}</p><p></p><p>Read the full article here: <a href="${blogUrl}">${blogUrl}</a></p>`;
-
-      const newPost = new Post({
-        userId: req.userId,
-        content: promoContent,
-        images: coverImage ? [coverImage] : [], // Use the blog cover as the social image!
-        status: status, 
-        scheduledFor: parsedDate, 
-        distribution: {
-          cute: promoteOnCute ? {
-            status: status === "scheduled" ? "scheduled" : "posted",
-            scheduledFor: parsedDate
-          } : { status: 'unselected' },
-          linkedin: promoteOnLinkedIn ? {
-            status: status === "scheduled" ? "scheduled" : "posted",
-            scheduledFor: parsedDate
-          } : { status: 'unselected' }
-        }
-      });
-
-      await newPost.save();
-      user.posts.push(newPost._id);
-      await user.save();
-
-      // IF INSTANT LINKEDIN POST:
-      if (promoteOnLinkedIn && status === "published") {
-        const connection = await SocialConnection.findOne({ userId: req.userId, provider: 'linkedin' });
-        if (connection && connection.accessToken) {
-          try {
-            let specificContent = {
-              "com.linkedin.ugc.ShareContent": {
-                shareCommentary: { text: formatHtmlForLinkedIn(promoContent) },
-                shareMediaCategory: "NONE" 
-              }
-            };
-
-            if (coverImage) {
-              const assetUrn = await uploadImageToLinkedIn(coverImage, connection.accessToken, connection.providerAccountId);
-              specificContent["com.linkedin.ugc.ShareContent"].shareMediaCategory = "IMAGE";
-              specificContent["com.linkedin.ugc.ShareContent"].media = [{ status: "READY", media: assetUrn }];
-            }
-
-            const linkedInRes = await fetch('https://api.linkedin.com/v2/ugcPosts', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${connection.accessToken}`,
-                'Content-Type': 'application/json',
-                'X-Restli-Protocol-Version': '2.0.0'
-              },
-              body: JSON.stringify({
-                author: connection.providerAccountId,
-                lifecycleState: 'PUBLISHED',
-                specificContent: specificContent,
-                visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' }
-              })
-            });
-
-            if (!linkedInRes.ok) {
-              const errData = await linkedInRes.json();
-              newPost.distribution.linkedin.status = 'failed';
-              newPost.distribution.linkedin.errorLog = errData.message;
-              await newPost.save();
-            }
-          } catch (err) {
-            console.error("LinkedIn Promotion Error:", err);
-          }
-        }
-      }
-    }
+    const promotion = await promoteBlog({
+      userId: req.userId, blog: newBlog, promoteOnCute, promoteOnLinkedIn
+    });
 
     // 4. CLOUDFLARE BUILD (If instant)
     if (status === "published") {
@@ -943,7 +1000,7 @@ router.post("/blogs", authenticate, async (req, res) => {
       }
     }
 
-    res.status(201).json({ message: status === "scheduled" ? "Blog scheduled successfully!" : "Blog published!", newBlog });
+    res.status(201).json({ message: status === "scheduled" ? "Blog scheduled successfully!" : "Blog published!", newBlog, promotion });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1026,14 +1083,50 @@ router.delete("/blogs/:id", authenticate, async (req, res) => {
 // ==========================================
 router.put("/blogs/:id", authenticate, async (req, res) => {
   try {
-    const updatedBlog = await Blog.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const blog = await Blog.findById(req.params.id);
+    if (!blog) return res.status(404).json({ error: "Blog not found" });
+
+    // Only copy editable fields (never status/slug/dates straight from the body)
+    const { title, summary, content, coverImage, category, authorName, cta, isScheduled, scheduledFor, promoteOnCute, promoteOnLinkedIn } = req.body;
+    const wasScheduled = blog.status === "scheduled";
+    if (title !== undefined) blog.title = title;
+    if (summary !== undefined) blog.summary = summary;
+    if (content !== undefined) blog.content = content;
+    if (coverImage !== undefined) blog.coverImage = coverImage;
+    if (category !== undefined) blog.category = category;
+    if (authorName !== undefined) blog.authorName = authorName;
+    if (cta !== undefined) blog.cta = cta;
+
+    // Scheduling: only a blog that is not live yet can be (re)scheduled.
+    // Editing a live blog never takes it off the site.
+    if (blog.status === "scheduled") {
+      const parsedDate = isScheduled && scheduledFor ? new Date(scheduledFor) : null;
+      if (parsedDate && !isNaN(parsedDate.getTime()) && parsedDate > new Date()) {
+        blog.scheduledFor = parsedDate;
+      } else if (isScheduled) {
+        return res.status(400).json({ error: "Please pick a future publish date and time." });
+      } else {
+        // Scheduling turned off: publish now
+        blog.status = "published";
+        blog.scheduledFor = null;
+        blog.publishedAt = new Date();
+      }
+    }
+
+    const updatedBlog = await blog.save();
+
+    // Keep any promos queued for this blog in step with its (new) publish time
+    if (wasScheduled) await syncPendingBlogPromos(updatedBlog);
+
+    // Post on socials if chosen: now for a live blog, at publish time for a scheduled one
+    const promotion = await promoteBlog({ userId: req.userId, blog: updatedBlog, promoteOnCute, promoteOnLinkedIn });
     
     const cloudflareWebhookUrl = process.env.CLOUDFLARE_DEPLOY_WEBHOOK;
     if (cloudflareWebhookUrl) {
       fetch(cloudflareWebhookUrl, { method: "POST" }).catch(console.error);
     }
     
-    res.status(200).json({ message: "Blog updated! Rebuilding site...", updatedBlog });
+    res.status(200).json({ message: "Blog updated! Rebuilding site...", updatedBlog, promotion });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
