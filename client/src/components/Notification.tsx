@@ -76,7 +76,7 @@ const Notification = ({
     fetchNotifications();
 
     // 1. Tell the shared socket who you are
-    socket.emit("join", username);
+    socket.emit("join", { username, token: localStorage.getItem("jwtoken") });
 
     // 2. Define the function (We need to name it so we can cleanly remove it later)
     const handleNewNotification = (notification: any) => {

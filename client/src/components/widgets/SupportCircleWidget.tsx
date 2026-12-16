@@ -35,7 +35,7 @@ const SupportCircleWidget = () => {
     // 3. Live Socket Sync
     const username = localStorage.getItem("Username");
     if (username) {
-      socket.emit("join", username);
+      socket.emit("join", { username, token: localStorage.getItem("jwtoken") });
       socket.on("force-refresh-circle", handleRefreshCircle);
     }
 

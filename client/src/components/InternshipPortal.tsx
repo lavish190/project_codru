@@ -377,7 +377,7 @@ const InternshipPortal = () => {
   const handleNewUserSetupSubmit = async () => {
     if (newPassword !== confirmPassword) return alert("Passwords do not match!");
     if (newPassword.length < 6) return alert("Password must be at least 6 characters.");
-    if (otpValue.length !== 4) return alert("Please enter the 4-digit OTP.");
+    if (otpValue.length !== 6) return alert("Please enter the 6-digit OTP.");
 
     try {
       const res = await fetch(`${import.meta.env.VITE_API}internship/verify-new-user-submit`, {
@@ -978,12 +978,12 @@ const InternshipPortal = () => {
           </div>
           <h3 className="text-2xl font-display font-bold text-brand-blue mb-2">Account Found!</h3>
           <p className="text-gray-500 mb-8 text-sm max-w-62.5">
-            This email is already registered. We've sent a 4-digit code to securely log you in: <br/>
+            This email is already registered. We've sent a 6-digit code to securely log you in: <br/>
             <span className="font-bold text-gray-700">{tempExtractedData?.email}</span>
           </p>
           
           <div className="flex justify-center gap-3">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input
                 key={index}
                 id={`otp-input-${index}`}
@@ -994,10 +994,10 @@ const InternshipPortal = () => {
                 autoFocus={index === 0}
                 onPaste={(e) => {
                   e.preventDefault();
-                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                   if (pasteData) {
                     setOtpValue(pasteData);
-                    if (pasteData.length === 4) handleOtpSubmit(pasteData);
+                    if (pasteData.length === 6) handleOtpSubmit(pasteData);
                   }
                 }}
                 onChange={(e) => {
@@ -1009,12 +1009,12 @@ const InternshipPortal = () => {
                   const newOtp = otpArray.join("");
                   setOtpValue(newOtp);
 
-                  if (val && index < 3) {
+                  if (val && index < 5) {
                     const nextInput = document.getElementById(`otp-input-${index + 1}`);
                     if (nextInput) nextInput.focus();
                   }
 
-                  if (newOtp.length === 4) {
+                  if (newOtp.length === 6) {
                     handleOtpSubmit(newOtp);
                   }
                 }}
@@ -1024,7 +1024,7 @@ const InternshipPortal = () => {
                     if (prevInput) prevInput.focus();
                   }
                 }}
-                className="w-14 h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
+                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
               />
             ))}
           </div>
@@ -1073,7 +1073,7 @@ const InternshipPortal = () => {
           </p>
           
           <div className="flex justify-center gap-3 mb-6">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input
                 key={`new-user-otp-${index}`}
                 id={`new-user-otp-${index}`}
@@ -1091,7 +1091,7 @@ const InternshipPortal = () => {
                   const newOtp = otpArray.join("");
                   setOtpValue(newOtp);
 
-                  if (val && index < 3) {
+                  if (val && index < 5) {
                     const nextInput = document.getElementById(`new-user-otp-${index + 1}`);
                     if (nextInput) nextInput.focus();
                   }
@@ -1102,7 +1102,7 @@ const InternshipPortal = () => {
                     if (prevInput) prevInput.focus();
                   }
                 }}
-                className="w-12 h-12 md:w-14 md:h-14 text-center text-xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-orange focus:bg-orange-50 transition-all shadow-sm"
+                className="w-10 h-11 md:w-12 md:h-14 text-center text-xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-orange focus:bg-orange-50 transition-all shadow-sm"
               />
             ))}
           </div>

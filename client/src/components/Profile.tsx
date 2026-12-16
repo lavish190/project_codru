@@ -134,7 +134,16 @@ const Profile = () => {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify(formData)
+        // Send only the fields this form edits, so nothing newer on the account
+        // (notifications, followers, tasks...) is overwritten with stale data
+        body: JSON.stringify({
+          name: formData.name, photo: formData.photo, dob: formData.dob, gender: formData.gender,
+          phone: formData.phone, altPhone: formData.altPhone, address: formData.address,
+          classSemester: formData.classSemester, schoolCollege: formData.schoolCollege,
+          subjects: formData.subjects, fatherName: formData.fatherName, fatherOcc: formData.fatherOcc,
+          motherName: formData.motherName, motherOcc: formData.motherOcc,
+          declaration: formData.declaration, promoConsent: formData.promoConsent,
+        })
       });
 
       if (res.ok) {

@@ -6,6 +6,7 @@ import {
   BookOpen, ShieldCheck, Sparkles, CreditCard, RefreshCw, BrainCircuit, Phone, HeartHandshake, Compass
 } from "lucide-react";
 import { TextField, Button, Autocomplete } from "@mui/material";
+import { yearlyFeeForDuration } from "../../../utils/pricing";
 
 const SUPPORTED_TIMEZONES = typeof (Intl as any).supportedValuesOf === "function" 
   ? (Intl as any).supportedValuesOf('timeZone') 
@@ -288,7 +289,8 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
   // VIEW 3: THE REVEAL & PAYMENT 
   // ==========================================
   const scholarship = stage3Data.scholarshipPercent || 0;
-  const yearlyFee: number = BASE_YEARLY_FEE;
+  // Price for the recommended hours/day (the plan's base fee is for 3 hrs/day); same as checkout
+  const yearlyFee: number = yearlyFeeForDuration(BASE_YEARLY_FEE, stage3Data.classDuration);
   
   // Base values
   const baseMonthly = Math.round(yearlyFee / 12);

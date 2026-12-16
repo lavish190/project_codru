@@ -113,8 +113,7 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
     try {
       const response = await fetch(`${import.meta.env.VITE_API}user/${username}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: userData.Role }),
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
       });
       if (response.ok) {
         localStorage.clear();

@@ -4,10 +4,23 @@ const User = require("../models/userSchema");
 const Lead = require('../models/Lead');
 const Task = require('../models/Task');
 const authenticate = require('../middleware/authenticate');
+const { requireAdmin, requireStaff, isStaff } = require('../middleware/requireRole');
+
+// CRM leads and tasks are for the CuTe team only
+const staffOnly = [authenticate, requireStaff];
+
+// A task can be changed by staff, or by a person it is assigned to
+const canTouchTask = async (req, res) => {
+    const task = await Task.findById(req.params.id).select('assignedTo');
+    if (!task) { res.status(404).json({ error: "Task not found." }); return null; }
+    const mine = (task.assignedTo || []).some(id => String(id) === String(req.user._id));
+    if (!isStaff(req.user) && !mine) { res.status(403).json({ error: "Access denied." }); return null; }
+    return task;
+};
 const { normalizePhone } = require('../utils/phone');
 
 // Toggle CuTe Team Status
-router.put('/user/toggle-team/:username', async (req, res) => {
+router.put('/user/toggle-team/:username', authenticate, requireAdmin, async (req, res) => {
     try {
         const user = await User.findOne({ username: req.params.username });
         if (!user) return res.status(404).json({ error: "User not found" });
@@ -25,7 +38,7 @@ router.put('/user/toggle-team/:username', async (req, res) => {
 });
 
 // Fetch all CuTe Team Members
-router.get('/team', async (req, res) => {
+router.get('/team', authenticate, async (req, res) => {
     try {
         const team = await User.find({ isCuTeTeam: true }).select('name username photo _id');
         res.status(200).json(team);
@@ -58,9 +71,10 @@ router.get('/leads', authenticate, async (req, res) => { // 🚨 Added authentic
 // ==========================================
 // PUT: REORDER TASKS
 // ==========================================
-router.put('/tasks/reorder', async (req, res) => {
+router.put('/tasks/reorder', staffOnly, async (req, res) => {
     try {
         const { taskIds } = req.body; // Array of IDs in the new order
+        if (!Array.isArray(taskIds)) return res.status(400).json({ error: "taskIds must be a list." });
         
         // Update the sortOrder field for each task concurrently
         const updatePromises = taskIds.map((id, index) => 
@@ -80,6 +94,7 @@ router.put('/tasks/reorder', async (req, res) => {
 // ==========================================
 router.put('/tasks/:id', authenticate, async (req, res) => { // 🚨 Added authenticate middleware
     try {
+        if (!(await canTouchTask(req, res))) return;
         // 🚨 Added assignedTo and leadId to the destructuring
         const { title, description, dueDate, priority, assignedTo, leadId } = req.body;
         
@@ -133,8 +148,9 @@ router.get('/tasks', authenticate, async (req, res) => {
 // ==========================================
 // PUT: TOGGLE TASK STATUS
 // ==========================================
-router.put('/tasks/:id/status', async (req, res) => {
+router.put('/tasks/:id/status', authenticate, async (req, res) => {
     try {
+        if (!(await canTouchTask(req, res))) return;
         const { status } = req.body;
         const updatedTask = await Task.findByIdAndUpdate(
             req.params.id,
@@ -150,7 +166,7 @@ router.put('/tasks/:id/status', async (req, res) => {
 // ==========================================
 // DELETE: REMOVE A TASK
 // ==========================================
-router.delete('/tasks/:id', async (req, res) => {
+router.delete('/tasks/:id', staffOnly, async (req, res) => {
     try {
         await Task.findByIdAndDelete(req.params.id);
         res.status(200).json({ message: "Task deleted successfully" });
@@ -162,7 +178,7 @@ router.delete('/tasks/:id', async (req, res) => {
 // ==========================================
 // POST: MANUAL LEAD CREATION
 // ==========================================
-router.post('/leads/manual', async (req, res) => {
+router.post('/leads/manual', staffOnly, async (req, res) => {
     try {
         const { name, phoneNumber, status, description, assignedStaff } = req.body;
         const cleanNum = normalizePhone(phoneNumber);
@@ -191,14 +207,14 @@ router.post('/leads/manual', async (req, res) => {
     }
 });
 
-router.delete('/leads/:id', async (req, res) => {
+router.delete('/leads/:id', staffOnly, async (req, res) => {
     try {
         await Lead.findByIdAndDelete(req.params.id);
         res.status(200).json({ message: "Lead deleted" });
     } catch (error) { res.status(500).json({ error: "Failed" }); }
 });
 
-router.put('/leads/:id', async (req, res) => {
+router.put('/leads/:id', staffOnly, async (req, res) => {
     try {
         // Tracking fields are maintained by the server; a stale edit form must not overwrite them
         const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, ...updates } = req.body;

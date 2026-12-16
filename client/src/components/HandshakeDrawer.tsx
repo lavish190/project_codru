@@ -35,7 +35,7 @@ const HandshakeDrawer = () => {
 
     // 🚨 SHARED SOCKET SETUP
     if (username) {
-      socket.emit("join", username); // Make sure they are in their room
+      socket.emit("join", { username, token: localStorage.getItem("jwtoken") }); // Make sure they are in their room
 
       const handleNewRequest = () => {
         console.log("⚡ Socket signal received! You have a new request.");

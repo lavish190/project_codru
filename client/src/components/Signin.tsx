@@ -349,10 +349,10 @@ function Signin({ setUserData }: SigninProps) {
             </div>
           ) : (
             <div className="w-full flex flex-col items-center">
-              <p className="text-gray-500 mb-8 text-sm">We've sent a 4-digit code to <br/><span className="font-bold text-gray-700">{otpEmail}</span></p>
+              <p className="text-gray-500 mb-8 text-sm">We've sent a 6-digit code to <br/><span className="font-bold text-gray-700">{otpEmail}</span></p>
               
               <div className="flex justify-center gap-3">
-                {[0, 1, 2, 3].map((index) => (
+                {[0, 1, 2, 3, 4, 5].map((index) => (
                   <input
                     key={index}
                     id={`login-otp-input-${index}`}
@@ -363,10 +363,10 @@ function Signin({ setUserData }: SigninProps) {
                     autoFocus={index === 0}
                     onPaste={(e) => {
                       e.preventDefault();
-                      const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+                      const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                       if (pasteData) {
                         setOtp(pasteData);
-                        if (pasteData.length === 4) handleVerifyLoginOtp(pasteData);
+                        if (pasteData.length === 6) handleVerifyLoginOtp(pasteData);
                       }
                     }}
                     onChange={(e) => {
@@ -378,12 +378,12 @@ function Signin({ setUserData }: SigninProps) {
                       const newOtp = otpArray.join("");
                       setOtp(newOtp);
 
-                      if (val && index < 3) {
+                      if (val && index < 5) {
                         const nextInput = document.getElementById(`login-otp-input-${index + 1}`);
                         if (nextInput) nextInput.focus();
                       }
 
-                      if (newOtp.length === 4) {
+                      if (newOtp.length === 6) {
                         handleVerifyLoginOtp(newOtp);
                       }
                     }}
@@ -393,7 +393,7 @@ function Signin({ setUserData }: SigninProps) {
                         if (prevInput) prevInput.focus();
                       }
                     }}
-                    className="w-14 h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
+                    className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
                   />
                 ))}
               </div>

@@ -1,8 +1,10 @@
 const express = require("express");
 const Course = require("../models/courseSchema");
 const router = express.Router();
+const authenticate = require("../middleware/authenticate");
+const { requireAdmin } = require("../middleware/requireRole");
 
-router.post("/add-subject", async (req, res) => {
+router.post("/add-subject", authenticate, requireAdmin, async (req, res) => {
   const { section, subjectID } = req.body;
 
   if (!section || !subjectID) {
@@ -35,7 +37,7 @@ router.post("/add-subject", async (req, res) => {
   }
 });
 
-router.post("/add-price", async (req, res) => {
+router.post("/add-price", authenticate, requireAdmin, async (req, res) => {
   const { section, subjectID, durationValue, durationUnit, price } = req.body;
 
   if (!section || !subjectID || !durationValue || !durationUnit || !price) {
@@ -77,7 +79,7 @@ router.post("/add-price", async (req, res) => {
   }
 });
 
-router.post("/delete-subject", async (req, res) => {
+router.post("/delete-subject", authenticate, requireAdmin, async (req, res) => {
   const { section, subjectID } = req.body;
 
   if (!section || !subjectID) {
@@ -117,7 +119,7 @@ router.post("/delete-subject", async (req, res) => {
   }
 });
 
-router.post("/delete-price", async (req, res) => {
+router.post("/delete-price", authenticate, requireAdmin, async (req, res) => {
   const { section, subjectID, durationValue, durationUnit } = req.body;
 
   if (!section || !subjectID || !durationValue || !durationUnit) {

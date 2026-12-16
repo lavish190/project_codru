@@ -26,7 +26,9 @@ const PaymentHistory = () => {
             ? import.meta.env.VITE_API 
             : `${import.meta.env.VITE_API}/`;
 
-        const response = await axios.get(`${apiUrl}api/payment/all-payments`);
+        const response = await axios.get(`${apiUrl}api/payment/all-payments`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("jwtoken")}` },
+        });
 
         if (response.data.success) {
           setPayments(response.data.payments);

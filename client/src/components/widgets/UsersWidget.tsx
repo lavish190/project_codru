@@ -120,7 +120,10 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
   const handleDelete = async (id: string, username: string) => {
     if (!window.confirm(`Permanently delete @${username}?`)) return;
     try {
-      const response = await fetch(`${import.meta.env.VITE_API}user/${username}`, { method: "DELETE" });
+      const response = await fetch(`${import.meta.env.VITE_API}user/${username}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+      });
       if (response.ok) {
         setUsersList(prev => prev.filter((u) => u._id !== id));
         showToast("User deleted permanently.", "success");
@@ -135,7 +138,7 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
       setWaitingAlert(true);
       const response = await fetch(`${import.meta.env.VITE_API}generate-otp-bro`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
         body: JSON.stringify({ username, isAdmin }),
       });
       setWaitingAlert(false);
@@ -322,7 +325,7 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
           <p className="text-xs text-gray-500 mb-6 px-4">Enter the code from your Admin Security Email to proceed with modifying clearance levels.</p>
           
           <div className="flex justify-center gap-3">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input
                 key={index}
                 id={`otp-input-${index}`}
@@ -333,11 +336,11 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
                 autoFocus={index === 0}
                 onPaste={(e) => {
                   e.preventDefault();
-                  // Handle pasting a 4-digit code
-                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+                  // Handle pasting a 6-digit code
+                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                   if (pasteData) {
                     setOtpValue(pasteData);
-                    if (pasteData.length === 4) handleOtpVerification(pasteData);
+                    if (pasteData.length === 6) handleOtpVerification(pasteData);
                   }
                 }}
                 onChange={(e) => {
@@ -351,13 +354,13 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
                   setOtpValue(newOtp);
 
                   // Auto-advance focus
-                  if (val && index < 3) {
+                  if (val && index < 5) {
                     const nextInput = document.getElementById(`otp-input-${index + 1}`);
                     if (nextInput) nextInput.focus();
                   }
 
                   // Auto-submit when exactly 4 digits are typed
-                  if (newOtp.length === 4) {
+                  if (newOtp.length === 6) {
                     handleOtpVerification(newOtp);
                   }
                 }}
@@ -368,7 +371,7 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
                     if (prevInput) prevInput.focus();
                   }
                 }}
-                className="w-14 h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
+                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
               />
             ))}
           </div>

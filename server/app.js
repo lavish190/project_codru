@@ -1,6 +1,5 @@
 const express = require("express");
 const dotenv = require("dotenv");
-const bodyParser = require("body-parser");
 const startAllCronJobs = require('./utils/cronJobs');
 const cors = require("cors");
 const axios = require("axios");
@@ -8,6 +7,8 @@ const path = require("path");
 const { Server } = require("socket.io");
 const { google } = require("googleapis");
 const authenticate = require("./middleware/authenticate"); // Import it
+const { requireAdmin, isStaff, isVerifiedTeacher, canManageStudent, PRIVATE_USER_FIELDS, STAFF_ROOM } = require("./middleware/requireRole");
+const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const Post = require("./models/postSchema"); // Check if your path/filename is correct
 const User = require("./models/userSchema");
 const jwt = require("jsonwebtoken");
@@ -20,6 +21,7 @@ const Event = require("./models/eventSchema");
 const ConnectionRequest = require("./models/connectionRequestSchema");
 const adminOtpTemplate = require("./utils/adminOtpTemplate");
 const OTP = require("./models/otpSchema");
+const { generateOtp, checkOtp, bigBroOtpKey } = require("./utils/otp");
 const transporter = require('./utils/transporter'); // Adjust the path if needed
 const paymentRoutes = require("./router/paymentRoutes");
 const PlanLead = require("./models/planLeadSchema");
@@ -50,9 +52,31 @@ const io = new Server(server, {
 });
 
 io.on("connection", (socket) => {
-  socket.on("join", (username) => {
-    socket.join(username); 
-    console.log(`User ${username} joined their notification room!`);
+  // Personal notification room. The client must send its login token; the room joined
+  // is always the token owner's own username, whatever username is claimed (A13).
+  socket.on("join", async (payload) => {
+    try {
+      const token = typeof payload === "object" && payload ? payload.token : null;
+      if (!token) return;
+      const verified = jwt.verify(String(token), process.env.TOKEN_SECRET);
+      const user = await User.findById(verified._id).select("username").lean();
+      if (!user) return;
+      socket.join(user.username);
+      console.log(`User ${user.username} joined their notification room!`);
+    } catch (err) {
+      // Invalid or expired token: don't join
+    }
+  });
+
+  // WhatsApp inbox live updates: only for CuTe team / admins with a valid login token
+  socket.on("join-staff", async (token) => {
+    try {
+      const verified = jwt.verify(String(token || ""), process.env.TOKEN_SECRET);
+      const user = await User.findById(verified._id).select("isAdmin isCuTeTeam username").lean();
+      if (isStaff(user)) socket.join(STAFF_ROOM);
+    } catch (err) {
+      // Invalid or expired token: just don't join
+    }
   });
 });
 
@@ -71,41 +95,35 @@ const allowedOrigins = [
   "http://localhost:8788" 
 ].filter(Boolean); // Remove any undefined or empty values
 
-// 1. THE WIRETAP: Log every incoming request before CORS touches it
+// 1. Request log: one line per request, only when DEBUG_REQUESTS=true (A26)
+const DEBUG_REQUESTS = process.env.DEBUG_REQUESTS === "true";
 app.use((req, res, next) => {
-  console.log(`\n--- NEW REQUEST ---`);
-  console.log(`Method/URL: ${req.method} ${req.url}`);
-  console.log(`Origin Header: ${req.headers.origin}`);
-  console.log(`Host Header: ${req.headers.host}`);
+  if (DEBUG_REQUESTS) {
+    console.log(`[REQ] ${req.method} ${req.url.replace(/([?&]token=)[^&]+/, "$1***")} origin=${req.headers.origin || "-"}`);
+  }
   next();
 });
 
 // 2. Modify your CORS config to print the exact evaluation
 app.use(cors({
   origin: function (origin, callback) {
-    console.log(`[CORS EVALUATION] Checking origin: ${origin}`);
     if (!origin || allowedOrigins.includes(origin)) {
-      console.log(`[CORS SUCCESS] Allowed!`);
       callback(null, true);
     } else {
-      console.log(`[CORS REJECTED] Origin not found in allowed list.`);
+      console.log(`[CORS REJECTED] ${origin}`);
       callback(null, false);
     }
   },
   credentials: true
 }));
-app.use(express.json());
+// One JSON parser (A19). 15 MB fits blog posts with images; files go through
+// multipart uploads, not JSON. Raw bytes are kept for the WhatsApp webhook signature.
+app.use(express.json({ limit: "15mb", verify: (req, res, buf) => { req.rawBody = buf; } }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 const port = process.env.PORT || 8080;
 // const HOST = "0.0.0.0";
 
-app.use(express.json({ parameterLimit: "100000", limit: "500mb" }));
-app.use(bodyParser.json());
-app.use(
-  bodyParser.urlencoded({
-    extended: true,
-  })
-);
 
 
 // app.use(express.static(path.join(__dirname, "public")));
@@ -134,13 +152,15 @@ app.use(require('./router/socialAuth'));
 app.use("/internship",require("./router/InternshipRoutes.js"));
 app.use("/api/payment", paymentRoutes);
 
-let notifications = {};
 
-const oauth2Client = new google.auth.OAuth2(
+// A fresh Google OAuth client per login (A4). A shared client holding one user's
+// tokens could, under two simultaneous logins, read the other person's profile.
+const createGoogleOAuthClient = () => new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
   process.env.GOOGLE_REDIRECT_URI
 );
+const oauth2Client = createGoogleOAuthClient(); // only used to build the sign-in URL
 
 // ==========================================
 // GOOGLE CALENDAR API (SERVICE ACCOUNT)
@@ -148,6 +168,10 @@ const oauth2Client = new google.auth.OAuth2(
 // Global memory variables (place these outside your route so they persist)
 let cachedEvents = [];
 let lastFetchTime = 0;
+// Auto-heal may delete DB events only when the latest Google fetch worked,
+// and only events that existed before that fetch (A15).
+let lastFetchOk = false;
+let lastSuccessfulFetchAt = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
 app.post("/unlock-attachment", authenticate, async (req, res) => {
@@ -265,7 +289,8 @@ app.get("/calendar-events", authenticate, async (req, res) => {
               date: event.start?.dateTime || event.start?.date,
               meetLink: meetLink, 
               description: event.description || null,
-              attendees: event.attendees ? event.attendees.map(a => a.email.toLowerCase()) : [],
+              // Rooms/resources can have no email; skip them instead of crashing the fetch (A21)
+              attendees: (event.attendees || []).map(a => a.email && a.email.toLowerCase()).filter(Boolean),
               organizer: event.organizer?.email || "",
               status: event.status, // Needed to detect cancelled instances
               attachments: event.attachments ? event.attachments.map(att => ({ 
@@ -280,7 +305,10 @@ app.get("/calendar-events", authenticate, async (req, res) => {
 
         cachedEvents = allMappedEvents;
         lastFetchTime = currentTime;
+        lastFetchOk = true;
+        lastSuccessfulFetchAt = currentTime;
       } catch (googleErr) {
+        lastFetchOk = false;
         console.error("Google Fetch Failed, using existing cache:", googleErr.message);
       }
     }
@@ -293,8 +321,13 @@ app.get("/calendar-events", authenticate, async (req, res) => {
     let targetEmail = req.user.email?.toLowerCase() || '';
     let localEvents = [];
 
-    if (userRole === 'teacher' && req.query.username) {
+    if (req.query.username && req.query.username !== currentUsername &&
+        (req.user.isAdmin || userRole === 'teacher')) {
       const targetStudent = await User.findOne({ username: req.query.username });
+      // Only the student's own verified teacher (or an admin) can see their calendar
+      if (targetStudent && !canManageStudent(req.user, targetStudent)) {
+        return res.status(403).json({ error: "You can only view your own students' calendars." });
+      }
       if (targetStudent) {
         targetEmail = targetStudent.email.toLowerCase();
         localEvents = await Event.find({ $or: [{ user: targetStudent._id }, { guests: targetStudent.username }] });
@@ -323,8 +356,12 @@ app.get("/calendar-events", authenticate, async (req, res) => {
         );
 
         if (googleInstances.length === 0) {
-          // AUTO-HEAL: If within the 3-month fetch window but missing from Google, it was deleted externally!
-          if (isWithinFetchWindow) {
+          // AUTO-HEAL: If within the 3-month fetch window but missing from a fresh, successful
+          // Google fetch, it was deleted externally. If Google failed (or the event is newer than
+          // the fetch), keep it and show the DB copy instead.
+          const createdAtMs = dbEvent.createdAt ? new Date(dbEvent.createdAt).getTime() : Infinity;
+          const safeToHeal = lastFetchOk && createdAtMs < lastSuccessfulFetchAt;
+          if (isWithinFetchWindow && safeToHeal) {
             console.log(`🧹 Auto-healing: Deleting ghost event from DB (${dbEvent.title})`);
             await Event.findByIdAndDelete(dbEvent._id);
           } else {
@@ -452,7 +489,9 @@ app.put("/calendar-events/:id", authenticate, async (req, res) => {
       return res.status(403).json({ error: "Unauthorized." });
     }
 
-    const updatedDate = new Date(date);
+    // A missing date keeps the current one; an invalid one is refused (A20)
+    const updatedDate = date ? new Date(date) : new Date(event.date);
+    if (isNaN(updatedDate.getTime())) return res.status(400).json({ error: "Invalid date." });
     const endDate = new Date(updatedDate.getTime() + 60 * 60 * 1000); 
 
     if (event.googleEventId) {
@@ -470,7 +509,7 @@ app.put("/calendar-events/:id", authenticate, async (req, res) => {
           eventId: eventId, // Passing the instance ID modifies only that instance
           sendUpdates: 'all',
           requestBody: {
-            summary: title,
+            summary: title || event.title,
             start: { dateTime: updatedDate.toISOString() },
             end: { dateTime: endDate.toISOString() }
           }
@@ -524,6 +563,7 @@ app.post("/calendar-events", authenticate, async (req, res) => {
     if (!title || !date) return res.status(400).json({ error: "Title and Date are required" });
 
     const eventDate = new Date(date);
+    if (isNaN(eventDate.getTime())) return res.status(400).json({ error: "Invalid date." });
     const eventEndDate = new Date(eventDate.getTime() + 60 * 60 * 1000); // 1 hour duration
 
     // 1. Fetch Guest Users ONCE for both Google Emails and Notifications
@@ -561,7 +601,7 @@ app.post("/calendar-events", authenticate, async (req, res) => {
 
     // 4. Create in Google FIRST (Removed timeZone to prevent UTC 'Z' conflicts)
     const googleEventReq = {
-      summary: `[${type.toUpperCase()}] ${title}`,
+      summary: type ? `[${String(type).toUpperCase()}] ${title}` : title,
       description: description || `Created via Platform by @${req.user.username || 'User'}`,
       start: { dateTime: eventDate.toISOString() }, 
       end: { dateTime: eventEndDate.toISOString() },
@@ -626,7 +666,8 @@ app.get("/auth/google/callback", async (req, res) => {
     const stateRaw = req.query.state;
     if (stateRaw) {
       const parsed = JSON.parse(Buffer.from(stateRaw, "base64").toString("utf8"));
-      callbackPort = parsed.callbackPort || "";
+      // Desktop app callback port: digits only, so it can't change the redirect host
+      callbackPort = /^\d{2,5}$/.test(String(parsed.callbackPort || "")) ? String(parsed.callbackPort) : "";
       source = parsed.source || "";
       returnTo = parsed.returnTo || "/";
     }
@@ -637,23 +678,33 @@ app.get("/auth/google/callback", async (req, res) => {
   if (!code) return res.status(400).json({ error: "Code missing from Google" });
 
   try {
-    const { tokens } = await oauth2Client.getToken(code);
-    oauth2Client.setCredentials(tokens);
+    const loginClient = createGoogleOAuthClient();
+    const { tokens } = await loginClient.getToken(code);
+    loginClient.setCredentials(tokens);
 
-    const oauth2 = google.oauth2({ auth: oauth2Client, version: "v2" });
+    const oauth2 = google.oauth2({ auth: loginClient, version: "v2" });
     const { data } = await oauth2.userinfo.get(); 
 
-    let user = await User.findOne({ email: data.email });
+    // Google login and password login share one account, matched by email. Only link
+    // when Google says it has verified that email.
+    if (!data.email || data.verified_email === false) {
+      return res.redirect(`${process.env.FRONTEND_URL}/signin?error=email_not_verified`);
+    }
+
+    // Emails may have been saved with capitals at sign-up, so match case-insensitively (A24)
+    const googleEmail = String(data.email).toLowerCase().trim();
+    const emailPattern = new RegExp(`^${googleEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+    let user = await User.findOne({ email: emailPattern });
     let isFirstTime = false; 
 
     if (!user) {
       // BRAND NEW USER VIA GOOGLE (From File 1)
-      let baseUsername = data.email.split('@')[0]; 
+      let baseUsername = googleEmail.split('@')[0].replace(/[^a-z0-9._]/g, "") || "user"; 
       isFirstTime = true;
       
       user = new User({
         name: data.name,
-        email: data.email,
+        email: googleEmail,
         username: baseUsername,
         photo: data.picture,
         isEmailVerified: true,
@@ -662,12 +713,18 @@ app.get("/auth/google/callback", async (req, res) => {
         authProvider: "google"       
       });
 
-      try {
-        await user.save();
-      } catch (saveError) {
-        user.username = `${baseUsername}${Math.floor(Math.random() * 10000)}`;
-        await user.save();
+      // If the username is taken, try a few random suffixes before giving up (A24)
+      let saved = false;
+      for (let attempt = 0; attempt < 6 && !saved; attempt++) {
+        if (attempt > 0) user.username = `${baseUsername}${Math.floor(1000 + Math.random() * 90000)}`;
+        try {
+          await user.save();
+          saved = true;
+        } catch (saveError) {
+          if (saveError?.code !== 11000 || saveError?.keyPattern?.email) throw saveError;
+        }
       }
+      if (!saved) throw new Error("Could not find a free username");
 
       // NEW USER HANDSHAKE (Admin Notification + Welcome Email)
       if (isFirstTime) {
@@ -769,8 +826,17 @@ app.get("/auth/google/callback", async (req, res) => {
     };
 
     const baseURL = process.env.FRONTEND_URL.replace(/\/$/, ""); 
-    const safeReturnTo = returnTo.startsWith("/") ? returnTo : `/${returnTo}`;
-    const finalUrl = new URL(safeReturnTo, baseURL);
+    // Only ever send the token back to our own frontend (A5): "//evil.com" or
+    // "/\\evil.com" would otherwise make new URL() leave our domain.
+    let finalUrl;
+    try {
+      const candidate = String(returnTo || "/");
+      const relative = candidate.startsWith("/") ? candidate : `/${candidate}`;
+      finalUrl = new URL(relative, baseURL);
+      if (finalUrl.origin !== new URL(baseURL).origin) finalUrl = new URL("/", baseURL);
+    } catch (e) {
+      finalUrl = new URL("/", baseURL);
+    }
     
     finalUrl.searchParams.append("token", token);
     if (isFirstTime) {
@@ -977,10 +1043,13 @@ app.put("/notifications/mark-read", authenticate, async (req, res) => {
 // PUSH NOTIFICATION (Permanent DB Version)
 // ==========================================
 // Line 389: Updated to use the Helper
-app.post("/notifications/push", authenticate, async (req, res) => {
+app.post("/notifications/push", authenticate, requireAdmin, async (req, res) => {
   const { usernames, message } = req.body;
 
   try {
+    if (!Array.isArray(usernames) || !message) {
+      return res.status(400).json({ error: "usernames (list) and message are required" });
+    }
     const users = await User.find({ username: { $in: usernames } });
     if (!users || users.length === 0) return res.json({ error: "Users not found" });
 
@@ -1074,9 +1143,14 @@ app.get("/users", authenticate, async (req, res) => {
   }
 });
 
-app.delete("/user/:username", async (req, res) => {
+app.delete("/user/:username", authenticate, async (req, res) => {
   try {
     const { username } = req.params;
+
+    // Only the account owner or an admin may delete an account
+    if (req.user.username !== username && !req.user.isAdmin) {
+      return res.status(403).json({ error: "You can only delete your own account." });
+    }
 
     // 1. Find the user first so we have their exact _id, name, and email!
     const user = await User.findOne({ username });
@@ -1150,25 +1224,24 @@ app.delete("/user/:username", async (req, res) => {
 // ==========================================
 // BIG BRO: GENERATE ADMIN OTP
 // ==========================================
-app.post("/generate-otp-bro", async (req, res) => {
+app.post("/generate-otp-bro", authenticate, requireAdmin, async (req, res) => {
   try {
-    const { username, isAdmin } = req.body;
+    const { username } = req.body;
     
     const user = await User.findOne({ username });
     if (!user) {
       return res.status(404).send({ message: "User not found" });
     }
 
-    // Generate OTP
-    const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    const generatedOtp = generateOtp();
     
-    // 🚨 THE FIX: Save to DB! 
-    // Since this goes to the Master Admin, we save it under the Admin's email
-    await OTP.deleteMany({ email: process.env.EMAIL });
-    await OTP.create({ email: process.env.EMAIL, otp: generatedOtp });
+    // The code goes to the Master Admin inbox and is tied to this one target user
+    const otpKey = bigBroOtpKey(user.username);
+    await OTP.deleteMany({ email: otpKey });
+    await OTP.create({ email: otpKey, otp: generatedOtp });
 
-    // Define the specific action for the email
-    const actionText = !isAdmin
+    // Describe the real action from the database, not from the request
+    const actionText = !user.isAdmin
       ? `Granting Admin privileges to ${user.name} (@${user.username})`
       : `Revoking Admin privileges from ${user.name} (@${user.username})`;
 
@@ -1196,7 +1269,7 @@ app.post("/generate-otp-bro", async (req, res) => {
 // ==========================================
 // BIG BRO: VERIFY & TOGGLE ADMIN (Added 'authenticate' middleware!)
 // ==========================================
-app.post("/verify-bigbro", authenticate, async (req, res) => {
+app.post("/verify-bigbro", authenticate, requireAdmin, async (req, res) => {
   try {
     const { otp, username } = req.body;
 
@@ -1205,18 +1278,12 @@ app.post("/verify-bigbro", authenticate, async (req, res) => {
       return res.status(404).send({ message: "User not found" });
     }
 
-    // 🚨 THE FIX: Look up the Master Admin OTP in the database
-    const record = await OTP.findOne({ email: process.env.EMAIL });
-
-    if (!record) {
-      return res.status(401).send({ message: "OTP expired or not found. Please request a new one." });
+    const check = await checkOtp(bigBroOtpKey(user.username), otp);
+    if (!check.ok) {
+      return res.status(401).send({ message: check.message });
     }
 
-    // Check if OTP matches
-    if (record.otp === otp.toString()) {
-      
-      // 🚨 Clear the OTP from DB so it can't be reused!
-      await OTP.deleteMany({ email: process.env.EMAIL });
+    {
 
       // 1. Toggle the Admin Status
       user.isAdmin = !user.isAdmin;
@@ -1260,8 +1327,6 @@ app.post("/verify-bigbro", authenticate, async (req, res) => {
       });
 
       res.status(200).send({ message: "SUCCESS", isAdmin: user.isAdmin });
-    } else {
-      res.status(401).send({ message: "Invalid OTP" });
     }
   } catch (error) {
     console.error("Error in verification:", error);
@@ -1274,6 +1339,13 @@ app.put("/update-report/:username", authenticate, async (req, res) => {
     console.log("--- STARTING UPDATE REPORT ---");
     console.log("Target Username:", req.params.username);
     console.log("Admin Triggering:", req.user.username);
+
+    // Only an admin or the student's verified teacher can add to a report
+    const reportTarget = await User.findOne({ username: req.params.username }).select("assignedTeacher");
+    if (!reportTarget) return res.status(404).json({ error: "Student not found." });
+    if (!canManageStudent(req.user, reportTarget)) {
+      return res.status(403).json({ error: "Only this student's verified teacher or an admin can edit the report." });
+    }
 
     // 1. Update the student
     const student = await User.findOneAndUpdate(
@@ -1336,13 +1408,28 @@ app.put("/update-profile", authenticate, async (req, res) => {
       return res.status(404).json({ error: "User not found" });
     }
 
-    const updates = req.body;
+    const updates = req.body || {};
 
-    // We can now update everything naturally because it's just one Schema!
-    for (const key in updates) {
-      if (key !== '_id' && key !== 'email' && key !== 'isAdmin' && key !== 'username') {
-        user[key] = updates[key];
+    // Only the fields a user may edit on their own profile (Profile.tsx and the role picker).
+    // Admin flags, verification flags, team status, password, teacher assignment etc. are
+    // changed only through their own admin routes.
+    const EDITABLE_FIELDS = [
+      "name", "photo", "dob", "gender", "phone", "altPhone", "address",
+      "classSemester", "schoolCollege", "subjects",
+      "fatherName", "fatherOcc", "motherName", "motherOcc",
+      "declaration", "promoConsent",
+    ];
+    for (const key of EDITABLE_FIELDS) {
+      if (updates[key] !== undefined) user[key] = updates[key];
+    }
+
+    // Role picker: users choose how they use the app. Teacher powers still need admin
+    // approval (isVerifiedStaff), which this route can't set.
+    if (updates.role !== undefined && updates.role !== "") {
+      if (!SELF_SELECTABLE_ROLES.includes(updates.role)) {
+        return res.status(400).json({ error: "Invalid role." });
       }
+      user.role = updates.role;
     }
 
     const updatedUser = await user.save();
@@ -1370,23 +1457,6 @@ app.get("/get-tasks", authenticate, async (req, res) => {
   }
 });
 
-const cleanupOldNotifications = () => {
-  const oneDay = 24 * 60 * 60 * 1000;
-  const now = Date.now().toLocaleString("en-US", { timeZone: "Asia/Kolkata" });
-
-  for (const username in notifications) {
-    notifications[username] = notifications[username].filter((notification) => {
-      const notificationDate = new Date(notification.date).getTime();
-      return now - notificationDate < oneDay;
-    });
-
-    if (notifications[username].length === 0) {
-      delete notifications[username];
-    }
-  }
-};
-
-setInterval(cleanupOldNotifications, 60 * 60 * 1000);
 
 // Import your middleware if you haven't already at the top
 // const authenticate = require("./middleware/authenticate");
@@ -1397,8 +1467,12 @@ app.get("/get-user-profile", authenticate, async (req, res) => {
     // Because of discriminators, if they are a Student, this already contains 
     // fatherName, subjects, address, etc.
     
-    // We send the entire user object back to React!
-    res.status(200).json(req.user);
+    // Send the user's own record, minus the password hash and push keys
+    const me = req.user.toObject();
+    delete me.password;
+    delete me.pushSubscriptions;
+    delete me.googleId;
+    res.status(200).json(me);
     
   } catch (error) {
     console.error("Error fetching profile:", error);
@@ -1407,11 +1481,11 @@ app.get("/get-user-profile", authenticate, async (req, res) => {
 });
 
 // Fetch all students for the Admin Dashboard
-app.get("/all-students", authenticate, async (req, res) => {
+app.get("/all-students", authenticate, requireAdmin, async (req, res) => {
   try {
     // We only want users whose role is exactly "Student"
     const students = await User.find({ role: "Student" })
-      .select("-password") // Don't send passwords to the frontend!
+      .select(PRIVATE_USER_FIELDS) // No hashes, push keys or notifications
       .lean(); // Makes the query faster and returns plain objects
 
     res.status(200).json(students);
@@ -1433,6 +1507,11 @@ app.get("/user-report/:username", authenticate, async (req, res) => {
     // 2. If they don't exist, send a 404
     if (!targetUser) {
       return res.status(404).json({ error: "Student not found in the database." });
+    }
+
+    // The student, their verified teacher, or an admin
+    if (req.user.username !== username && !canManageStudent(req.user, targetUser)) {
+      return res.status(403).json({ error: "You can't view this report." });
     }
 
     // 3. Send back their tasks array. 
@@ -1460,6 +1539,9 @@ app.delete("/delete-report-task/:username/:weekNumber", authenticate, async (req
     const user = await User.findOne({ username });
     if (!user) {
       return res.status(404).json({ error: "User not found" });
+    }
+    if (!canManageStudent(req.user, user)) {
+      return res.status(403).json({ error: "Only this student's verified teacher or an admin can edit the report." });
     }
 
     // 2. THE DELETE FIX: Use parseInt() so "3" === 3 becomes TRUE!
@@ -1508,6 +1590,9 @@ app.put("/edit-report-task/:username/:taskId", authenticate, async (req, res) =>
     if (!user) {
       return res.status(404).json({ error: "User not found." });
     }
+    if (!canManageStudent(req.user, user)) {
+      return res.status(403).json({ error: "Only this student's verified teacher or an admin can edit the report." });
+    }
 
     // 2. Update the task
     await User.updateOne(
@@ -1535,11 +1620,15 @@ app.put("/edit-report-task/:username/:taskId", authenticate, async (req, res) =>
 app.post("/check-username", async (req, res) => {
   try {
     const { username } = req.body;
-    
-    // Case-insensitive search for exact match
+    if (typeof username !== "string" || !username.trim() || username.length > 50) {
+      return res.status(400).json({ error: "Invalid username" });
+    }
+
+    // Case-insensitive search for exact match; escape the input so it is matched as text
+    const escaped = username.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existingUser = await User.findOne({ 
-      username: { $regex: new RegExp(`^${username}$`, "i") } 
-    });
+      username: { $regex: new RegExp(`^${escaped}$`, "i") } 
+    }).select("_id");
 
     if (existingUser) {
       return res.status(200).json({ available: false });
@@ -1566,6 +1655,17 @@ app.put("/assign-teacher", authenticate, async (req, res) => {
 
     if (student.role !== "Student" && student.role !== "student" && student.Role !== "Student" && student.Role !== "student") {
         return res.status(400).json({ error: "This user is not a student." });
+    }
+
+    // Admins can assign anyone. A verified teacher can only add a student to their own
+    // roster, and only a student who has no teacher yet.
+    if (!req.user.isAdmin) {
+      if (!isVerifiedTeacher(req.user) || teacherUsername !== req.user.username) {
+        return res.status(403).json({ error: "Only verified teachers can add students, and only to their own roster." });
+      }
+      if (student.assignedTeacher && student.assignedTeacher !== req.user.username) {
+        return res.status(409).json({ error: "This student already has a teacher. Please ask an admin to move them." });
+      }
     }
 
     // 2. Assign the teacher and save
@@ -1616,6 +1716,11 @@ app.put("/unassign-student", authenticate, async (req, res) => {
       return res.status(404).json({ error: "Student not found." });
     }
 
+    // Only an admin or the student's own teacher can remove them from a roster
+    if (!canManageStudent(req.user, student)) {
+      return res.status(403).json({ error: "You can only remove your own students." });
+    }
+
     // 🚨 Store the teacher's username BEFORE we erase it so we can ping them!
     const oldTeacherUsername = student.assignedTeacher;
 
@@ -1661,11 +1766,16 @@ app.get("/my-students/:teacherUsername", authenticate, async (req, res) => {
   try {
     const { teacherUsername } = req.params;
 
+    // A teacher sees only their own roster; admins can look at anyone's
+    if (!req.user.isAdmin && req.user.username !== teacherUsername) {
+      return res.status(403).json({ error: "You can only view your own students." });
+    }
+
     // Only find students who have this teacher's username in their assignedTeacher field
     const myStudents = await User.find({ 
         $or: [{ role: "Student" }, { role: "student" }, { Role: "Student" }, { Role: "student" }],
         assignedTeacher: teacherUsername 
-    });
+    }).select(PRIVATE_USER_FIELDS);
 
     res.status(200).json(myStudents);
   } catch (error) {
@@ -1775,9 +1885,11 @@ app.post("/admin/assign-student", authenticate, async (req, res) => {
     const teacher = await User.findOne({ username: teacherUsername });
     if (teacher) {
       await sendAutoNotification(
+        req.app,
         teacher._id,                   
         `🎓 The Admin has added a new student (@${studentUsername}) to your roster!`, 
-        "management" // Teleports teacher to the management panel
+        "management", // Teleports teacher to the management panel
+        req.user.username
       );
     }
 
@@ -2066,10 +2178,16 @@ app.put("/inbox/respond/:id", authenticate, async (req, res) => {
       return res.status(403).json({ error: "Unauthorized access" });
     }
 
-    request.status = status;
+    // Only a pending request can be answered (no re-accepting old or disconnected ones)
+    if (request.status !== "pending") {
+      return res.status(409).json({ error: `This request is already ${request.status}.` });
+    }
+
+    // "declined" is stored as "rejected" so the 7-day cooldown applies (A18)
+    request.status = finalStatus;
     await request.save();
 
-    if (status === "accepted") {
+    if (finalStatus === "accepted") {
       const io = req.app.get("io"); // Grab the Socket.io instance we attached earlier
       // Send a secret signal ONLY to the Parent who sent the request
       io.to(request.sender.username).emit("force-refresh-circle");
@@ -2077,7 +2195,7 @@ app.put("/inbox/respond/:id", authenticate, async (req, res) => {
 
     // Notify the Parent who sent it!
     const receiver = await User.findById(req.userId || req.user._id);
-    const message = status === "accepted" 
+    const message = finalStatus === "accepted" 
       ? `✅ ${receiver.name} accepted your connection request! Check your messages.` 
       : `ℹ️ ${receiver.name} politely declined your connection request at this time.`;
 
@@ -2267,6 +2385,7 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
   try {
     const { meetingDate } = req.body; // Only date comes from the frontend now
 
+    if (!meetingDate) return res.status(400).json({ error: "Please pick a meeting date and time." });
     if (meetingDate) {
       const parsedDate = new Date(meetingDate);
       if (isNaN(parsedDate.getTime())) {
@@ -2288,6 +2407,13 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
 
     if (connection.status !== "accepted") {
       return res.status(403).json({ error: "You can only schedule meetings for accepted connections." });
+    }
+
+    // Only the two people in this connection can schedule on it
+    const isMember = [connection.sender?._id, connection.receiver?._id]
+      .some((id) => id && id.toString() === userId.toString());
+    if (!isMember) {
+      return res.status(403).json({ error: "You are not part of this connection." });
     }
 
     // Figure out who is scheduling (me) and who is the guest
@@ -2358,7 +2484,7 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
     // Drop an automated message into the chat so the user sees it instantly
     const automatedMessage = {
       sender: me._id,
-      text: `📅 I have scheduled a Google Meet for ${eventDate.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.`
+      text: `📅 I have scheduled a Google Meet for ${eventDate.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} (IST).`
     };
     connection.messages.push(automatedMessage);
     await connection.save();
@@ -2390,7 +2516,8 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
 
 // 🛡️ ANTI-SPAM: In-memory Rate Limiter
 const leadSpamCache = new Map();
-const SPAM_LIMIT = 3; // Max requests
+const SPAM_LIMIT = 3; // Max requests per email
+const SPAM_LIMIT_PER_IP = 8; // Max requests per IP (a family may ask for several plans)
 const SPAM_WINDOW = 15 * 60 * 1000; // 15 minutes
 
 app.post("/get-plan-details", async (req, res) => {
@@ -2403,25 +2530,28 @@ app.post("/get-plan-details", async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    const spamKey = `${clientIp}_${cleanEmail}`;
+    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || "").split(",")[0].trim();
 
-    // 2. 🛡️ ANTI-SPAM CHECK
+    // 2. 🛡️ ANTI-SPAM CHECK (A25): limit per email AND per IP, so changing the
+    //    email doesn't reset the counter
     const now = Date.now();
-    const spamRecord = leadSpamCache.get(spamKey);
-
-    if (spamRecord) {
-      if (now - spamRecord.firstRequest < SPAM_WINDOW) {
-        if (spamRecord.count >= SPAM_LIMIT) {
-          return res.status(429).json({ error: "Too many requests. Please check your email or try again later." });
-        }
-        spamRecord.count += 1;
-      } else {
-        // Window expired, reset
-        leadSpamCache.set(spamKey, { count: 1, firstRequest: now });
+    const overLimit = (key, limit) => {
+      const record = leadSpamCache.get(key);
+      if (!record || now - record.firstRequest >= SPAM_WINDOW) {
+        leadSpamCache.set(key, { count: 1, firstRequest: now });
+        return false;
       }
-    } else {
-      leadSpamCache.set(spamKey, { count: 1, firstRequest: now });
+      if (record.count >= limit) return true;
+      record.count += 1;
+      return false;
+    };
+    if (leadSpamCache.size > 5000) {
+      for (const [key, record] of leadSpamCache) {
+        if (now - record.firstRequest >= SPAM_WINDOW) leadSpamCache.delete(key);
+      }
+    }
+    if (overLimit(`email_${cleanEmail}`, SPAM_LIMIT) || overLimit(`ip_${clientIp}`, SPAM_LIMIT_PER_IP)) {
+      return res.status(429).json({ error: "Too many requests. Please check your email or try again later." });
     }
 
     // 3. 🛡️ DE-DUPLICATION CHECK & LINK GENERATION
@@ -2432,8 +2562,14 @@ app.post("/get-plan-details", async (req, res) => {
     const isNewLead = !lead;
 
     if (lead) {
-      // ✅ Reuse existing tracking link
+      // ✅ Reuse existing tracking link, but keep the newest contact number (A25)
       customTrackingUrl = lead.trackingUrl;
+      const newPhone = normalizePhone(phone) || phone;
+      const newWhatsapp = normalizePhone(whatsapp || phone) || whatsapp || phone;
+      if (newPhone && newPhone !== lead.phone) lead.phone = newPhone;
+      if (newWhatsapp && newWhatsapp !== lead.whatsapp) lead.whatsapp = newWhatsapp;
+      if (name && name !== lead.name) lead.name = name;
+      if (lead.isModified()) await lead.save();
       console.log(`[Lead] Re-sending existing brochure to ${cleanEmail}`);
     } else {
       // ✅ Brand new request!

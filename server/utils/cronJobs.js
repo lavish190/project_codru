@@ -3,6 +3,7 @@ const { google } = require("googleapis");
 const Event = require('../models/eventSchema'); 
 const Booking = require("../models/bookingSchema");
 const User = require("../models/userSchema");
+const Admission = require("../models/Admission");
 const sendAutoNotification = require('./notify');
 const Post = require('../models/postSchema');
 const Blog = require('../models/blogSchema');
@@ -12,15 +13,70 @@ const { publishToLinkedIn } = require('./publishers');
 const { runBrochureFollowUps } = require('./brochureFollowUp');
 
 // ==========================================
-// HELPER: MARK AS NO-SHOW
+// HELPER: ATTENDANCE NOT CONFIRMED
+// The Meet API can miss people (joined by phone, from another Google account,
+// under a nickname...), so a call is never marked "missed" automatically.
+// The counselor is asked once to confirm it by hand on the Admissions Desk.
 // ==========================================
-const markAsNoShow = async (booking, app) => {
-  booking.status = "missed";
+const askCounselorToConfirm = async (booking, app) => {
+  booking.attendanceChecked = true;
   await booking.save();
 
+  if (!booking.counselor) return;
+  const parentName = booking.parent?.name || booking.parent?.username || "the parent";
   await sendAutoNotification(
-    app, booking.parent._id,
-    `📅 We missed you! Please reschedule your Discovery Call to continue admissions.`,
+    app, booking.counselor,
+    `🕵️ We couldn't confirm from Google Meet that ${parentName} joined "${booking.title || "the call"}". Please mark it as completed or missed.`,
+    "admissions-desk", "System"
+  );
+};
+
+// Meet codes look like abc-defg-hij. Fallback links (plain meet.google.com) have none.
+const getMeetCode = (link) => {
+  const match = String(link || "").match(/meet\.google\.com\/([a-z]{3}-[a-z]{4}-[a-z]{3})/i);
+  return match ? match[1].toLowerCase() : null;
+};
+
+const normalizeName = (name) => String(name || "").toLowerCase().replace(/\s+/g, " ").trim();
+
+// Does this Meet participant look like the booking's parent?
+const isParentParticipant = (participant, parent) => {
+  if (!parent) return false;
+  const parentEmail = String(parent.email || "").toLowerCase().trim();
+  const parentName = normalizeName(parent.name);
+
+  const guestEmail = String(participant.signedinUser?.user?.email || "").toLowerCase().trim();
+  if (guestEmail && parentEmail && guestEmail === parentEmail) return true;
+
+  const guestName = normalizeName(
+    participant.signedinUser?.displayName || participant.anonymousUser?.displayName
+  );
+  if (!guestName || parentName.length < 3) return false;
+  return guestName.includes(parentName) || (guestName.length >= 3 && parentName.includes(guestName));
+};
+
+// Discovery call attended: open Stage 2 on the parent's Admission (not on the User)
+const unlockStage2AfterDiscovery = async (booking, app) => {
+  const parentId = booking.parent._id;
+  const admission = await Admission.findOne({ parent: parentId }).select("admissionStage assignedCounselor");
+
+  if (admission && admission.admissionStage > 1) return; // already past Stage 1
+
+  const update = {
+    admissionStage: 2,
+    "stage1_Discovery.completedAt": new Date(),
+  };
+  if (!admission?.assignedCounselor && booking.counselor) update.assignedCounselor = booking.counselor;
+
+  if (admission) {
+    await Admission.updateOne({ _id: admission._id }, { $set: update });
+  } else {
+    await Admission.create({ parent: parentId, ...update });
+  }
+
+  await sendAutoNotification(
+    app, parentId,
+    `🎉 Discovery Call complete! Step 2: Assessment is now unlocked.`,
     "admission-portal", "System"
   );
 };
@@ -37,8 +93,9 @@ const checkAttendanceAndUnlockStep2 = async (app) => {
 
     const pendingCalls = await Booking.find({
       status: "scheduled",
+      attendanceChecked: { $ne: true },
       date: { $lte: bufferTime, $gte: twoDaysAgo } 
-    }).populate("parent").populate("counselor");
+    }).populate({ path: "parent", model: User, select: "name username email" });
 
     if (pendingCalls.length === 0) return;
 
@@ -52,21 +109,15 @@ const checkAttendanceAndUnlockStep2 = async (app) => {
     const meet = google.meet({ version: 'v2', auth });
 
     for (const booking of pendingCalls) {
-      if (!booking.meetLink) continue;
-      const meetCode = booking.meetLink.split('.com/')[1];
-      if (!meetCode) continue;
+      const meetCode = getMeetCode(booking.meetLink);
+      if (!meetCode || !booking.parent) continue; // no real Meet link: the counselor marks it by hand
 
       try {
         const recordsRes = await meet.conferenceRecords.list({
-          filter: `space='spaces/${meetCode}'`
+          filter: `space.meeting_code = "${meetCode}"`
         });
 
         const records = recordsRes.data.conferenceRecords || [];
-        if (records.length === 0) {
-          await markAsNoShow(booking, app);
-          continue;
-        }
-
         let parentAttended = false;
 
         for (const record of records) {
@@ -75,45 +126,30 @@ const checkAttendanceAndUnlockStep2 = async (app) => {
           });
 
           const participants = participantsRes.data.participants || [];
-          
-          for (const p of participants) {
-            const guestEmail = p.signedinUser?.user?.email?.toLowerCase();
-            const guestName = p.anonymousUser?.displayName?.toLowerCase();
-
-            if (
-              (guestEmail && booking.email && guestEmail === booking.email.toLowerCase()) ||
-              (guestName && booking.parentName && guestName.includes(booking.parentName.toLowerCase()))
-            ) {
-              parentAttended = true;
-              break;
-            }
+          if (participants.some((p) => isParentParticipant(p, booking.parent))) {
+            parentAttended = true;
+            break;
           }
-          if (parentAttended) break;
         }
 
         if (parentAttended) {
-          console.log(`✅ [ATTENDED] Parent ${booking.parentName} verified via Google Meet API.`);
+          console.log(`✅ [ATTENDED] ${booking.parent.name} verified via Google Meet API (${booking.type}).`);
           
           booking.status = "completed";
+          booking.completedBy = "auto_attendance";
+          booking.attendanceChecked = true;
           await booking.save();
 
-          const parent = booking.parent; 
-          if (parent && parent.admissionStage === 1) {
-            parent.admissionStage = 2;
-            await parent.save();
-
-            await sendAutoNotification(
-              app, parent._id,
-              `🎉 Discovery Call complete! Step 2: Assessment is now unlocked.`,
-              "admission-portal", "System"
-            );
+          if (!booking.type || booking.type === "discovery_call") {
+            await unlockStage2AfterDiscovery(booking, app);
           }
         } else {
-          console.log(`❌ [NO-SHOW] Parent ${booking.parentName} did not join.`);
-          await markAsNoShow(booking, app);
+          console.log(`❔ [UNCONFIRMED] ${booking.parent.name} not found in Meet records; asking the counselor.`);
+          await askCounselorToConfirm(booking, app);
         }
 
       } catch (meetApiError) {
+        // API trouble is not a no-show: leave the booking for the next run
         console.error(`Error checking Meet API for booking ${booking._id}:`, meetApiError.message);
       }
     }

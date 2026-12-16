@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const otpSchema = new mongoose.Schema({
   email: { type: String, required: true },
   otp: { type: String, required: true },
+  attempts: { type: Number, default: 0 }, // wrong tries; the code is deleted after MAX_OTP_ATTEMPTS
   createdAt: { type: Date, default: Date.now, expires: 300 } // Auto-deletes after 5 mins!
 });
 

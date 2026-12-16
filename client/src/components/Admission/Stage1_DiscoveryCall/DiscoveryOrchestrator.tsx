@@ -263,7 +263,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
   };
 
   const handleNewUserSubmit = async () => {
-    if (otpValue.length !== 4 || newPassword.length < 6) return alert("Check OTP and Password.");
+    if (otpValue.length !== 6 || newPassword.length < 6) return alert("Check OTP and Password.");
     try {
       const otpRes = await fetch(`${import.meta.env.VITE_API}verify-email`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: formData.email, otp: otpValue }),
@@ -494,7 +494,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Welcome Back!</h3>
           <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b>{formData.email}</b> to verify and book.</p>
           <div className="flex justify-center gap-3 mb-6">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input key={index} id={`otp-${index}`} type="text" maxLength={1} value={otpValue[index] || ""}
                 onChange={(e) => {
                   const val = e.target.value.replace(/\D/g, "");
@@ -502,10 +502,10 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
                   otpArray[index] = val;
                   const newOtp = otpArray.join("");
                   setOtpValue(newOtp);
-                  if (val && index < 3) document.getElementById(`otp-${index + 1}`)?.focus();
-                  if (newOtp.length === 4) handleExistingUserOtp(newOtp);
+                  if (val && index < 5) document.getElementById(`otp-${index + 1}`)?.focus();
+                  if (newOtp.length === 6) handleExistingUserOtp(newOtp);
                 }}
-                className="w-14 h-14 text-center text-2xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#1765a4]"
+                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#1765a4]"
               />
             ))}
           </div>
@@ -518,14 +518,14 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Create Parent Account</h3>
           <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b>{formData.email}</b> and set a password.</p>
           <div className="flex justify-center gap-3 mb-6">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input key={`new-${index}`} id={`new-otp-${index}`} type="text" maxLength={1} value={otpValue[index] || ""}
                 onChange={(e) => {
                   const val = e.target.value.replace(/\D/g, "");
                   const otpArray = otpValue.split("");
                   otpArray[index] = val;
                   setOtpValue(otpArray.join(""));
-                  if (val && index < 3) document.getElementById(`new-otp-${index + 1}`)?.focus();
+                  if (val && index < 5) document.getElementById(`new-otp-${index + 1}`)?.focus();
                 }}
                 className="w-12 h-12 text-center text-xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#ed7f23]"
               />

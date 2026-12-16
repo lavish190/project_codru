@@ -139,7 +139,7 @@ const CommunicationPortal = () => {
     window.addEventListener('refresh-communication-circle', handleRefreshCircle);
 
     if (username) {
-      socket.emit("join", username); 
+      socket.emit("join", { username, token: localStorage.getItem("jwtoken") }); 
 
       const handleSocketSignal = () => {
         console.log("⚡ Socket signal received! Updating chat list.");

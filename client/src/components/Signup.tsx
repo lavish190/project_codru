@@ -414,10 +414,10 @@ function Signup() {
         <div className="p-8 text-center flex flex-col items-center">
           <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4"><Email className="text-brand-blue" fontSize="large" /></div>
           <h3 className="text-2xl font-display font-bold text-brand-blue mb-2">Verify Your Email</h3>
-          <p className="text-gray-500 mb-8 text-sm max-w-62.5">We've sent a 4-digit code to <br/><span className="font-bold text-gray-700">{value.email}</span></p>
+          <p className="text-gray-500 mb-8 text-sm max-w-62.5">We've sent a 6-digit code to <br/><span className="font-bold text-gray-700">{value.email}</span></p>
           
           <div className="flex justify-center gap-3">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input
                 key={index}
                 id={`otp-input-${index}`}
@@ -428,10 +428,10 @@ function Signup() {
                 autoFocus={index === 0}
                 onPaste={(e) => {
                   e.preventDefault();
-                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                   if (pasteData) {
                     setValue(prev => ({ ...prev, otp: pasteData }));
-                    if (pasteData.length === 4) handleOtpComplete(pasteData);
+                    if (pasteData.length === 6) handleOtpComplete(pasteData);
                   }
                 }}
                 onChange={(e) => {
@@ -443,12 +443,12 @@ function Signup() {
                   const newOtp = otpArray.join("");
                   setValue(prev => ({ ...prev, otp: newOtp }));
 
-                  if (val && index < 3) {
+                  if (val && index < 5) {
                     const nextInput = document.getElementById(`otp-input-${index + 1}`);
                     if (nextInput) nextInput.focus();
                   }
 
-                  if (newOtp.length === 4) {
+                  if (newOtp.length === 6) {
                     handleOtpComplete(newOtp);
                   }
                 }}
@@ -458,7 +458,7 @@ function Signup() {
                     if (prevInput) prevInput.focus();
                   }
                 }}
-                className="w-14 h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
+                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-brand-blue bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:bg-blue-50 transition-all shadow-sm"
               />
             ))}
           </div>

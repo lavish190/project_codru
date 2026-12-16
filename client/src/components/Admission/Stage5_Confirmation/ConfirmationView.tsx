@@ -689,10 +689,10 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
         <div className="p-8 text-center flex flex-col items-center">
           <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4"><Mail className="text-[#1765a4]" size={32} /></div>
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Verify Student Email</h3>
-          <p className="text-gray-500 mb-8 text-sm max-w-62.5">We've sent a 4-digit code to <br/><span className="font-bold text-gray-700">{studentEmail}</span></p>
+          <p className="text-gray-500 mb-8 text-sm max-w-62.5">We've sent a 6-digit code to <br/><span className="font-bold text-gray-700">{studentEmail}</span></p>
           
           <div className="flex justify-center gap-3">
-            {[0, 1, 2, 3].map((index) => (
+            {[0, 1, 2, 3, 4, 5].map((index) => (
               <input
                 key={index}
                 id={`otp-input-${index}`}
@@ -703,10 +703,10 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                 autoFocus={index === 0}
                 onPaste={(e) => {
                   e.preventDefault();
-                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+                  const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                   if (pasteData) {
                     setOtp(pasteData);
-                    if (pasteData.length === 4) handleOtpComplete(pasteData);
+                    if (pasteData.length === 6) handleOtpComplete(pasteData);
                   }
                 }}
                 onChange={(e) => {
@@ -718,12 +718,12 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                   const newOtp = otpArray.join("");
                   setOtp(newOtp);
 
-                  if (val && index < 3) {
+                  if (val && index < 5) {
                     const nextInput = document.getElementById(`otp-input-${index + 1}`);
                     if (nextInput) nextInput.focus();
                   }
 
-                  if (newOtp.length === 4) handleOtpComplete(newOtp);
+                  if (newOtp.length === 6) handleOtpComplete(newOtp);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Backspace" && !otp[index] && index > 0) {
@@ -731,7 +731,7 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                     if (prevInput) prevInput.focus();
                   }
                 }}
-                className="w-14 h-14 text-center text-2xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#1765a4] focus:bg-blue-50 transition-all shadow-sm"
+                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#1765a4] focus:bg-blue-50 transition-all shadow-sm"
               />
             ))}
           </div>
