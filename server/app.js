@@ -131,7 +131,6 @@ const port = process.env.PORT || 8080;
 require("./db/conn.js");
 const Enquiry = require("./models/enquirySchema.js");
 const ContactInfo = require("./models/trainingSchema");
-const BotEnroll = require("./models/botEnrollSchema");
 const Blog = require("./models/postSchema.js");
 const Course = require("./models/courseSchema");
 const CourseEnrollment = require("./models/courseEnrollmentSchema");
@@ -853,64 +852,7 @@ app.get("/auth/google/callback", async (req, res) => {
   }
 });
 
-app.post('/botenroll', async (req, res) => {
-  const formData = req.body;
-
-  // Validate required fields
-  if (!formData.name || !formData.age || !formData.email || !formData.countryCode || !formData.phone || !formData.course || !formData.duration) {
-    return res.status(400).json({ error: 'All required fields must be provided' });
-  }
-
-  try {
-    // Save the form data to the database
-    const newEnrollment = new BotEnroll({
-      name: formData.name,
-      age: formData.age,
-      email: formData.email,
-      countryCode: formData.countryCode,
-      phone: formData.phone,
-      course: formData.course,
-      duration: formData.duration,
-      idea: formData.idea, // Optional field
-    });
-
-    await newEnrollment.save(); // Save to the database
-    console.log("Bot enrollment saved successfully");
-
-    // Send an email notification
-    const mailOptions = {
-      from: process.env.EMAIL,
-      replyTo: formData.email,
-      to: process.env.EMAIL,
-      subject: `Bot Enrollment Form Submission from ${formData.name}`,
-      text: `
-        New Enrollment in Robotics Course. Please check:
-
-        Name: ${formData.name}
-        Age: ${formData.age}
-        Email: ${formData.email}
-        CountryCode: ${formData.countryCode}
-        Phone: ${formData.phone}
-        Course: ${formData.course}
-        Duration: ${formData.duration}
-        Idea: ${formData.idea || "No additional message provided"}
-      `,
-    };
-
-    transporter.sendMail(mailOptions, (error, info) => {
-      if (error) {
-        console.error("Error sending email:", error);
-        return res.status(500).json({ error: "Error sending email notification" });
-      } else {
-        console.log("Email sent: " + info.response);
-        return res.status(200).json({ message: "Enrollment saved and email sent successfully" });
-      }
-    });
-  } catch (error) {
-    console.error("Error saving bot enrollment:", error);
-    return res.status(500).json({ error: "Error saving bot enrollment" });
-  }
-});
+// /botenroll (old robotics course enrolment form) was removed (A22).
 app.post("/contactus", async (req, res) => {
   try {
     // 1. Extract the exact fields from your frontend form
