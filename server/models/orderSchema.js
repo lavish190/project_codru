@@ -5,7 +5,7 @@ const orderSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     planId: { type: String, required: true },
     amount: { type: Number, required: true },
-    status: { type: String, enum: ['PENDING', 'SUCCESS', 'FAILED'], default: 'PENDING' },
+    status: { type: String, enum: ['PENDING', 'SUCCESS', 'FAILED', 'CANCELLED', 'EXPIRED'], default: 'PENDING' },
     
     // Core Transaction IDs
     phonepeOrderId: { type: String },       

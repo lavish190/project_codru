@@ -213,8 +213,9 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
       });
       const data = await res.json();
       if (res.ok) {
-        if (data.isExistingUser) setShowOtpModal(true);
-        else setShowNewUserModal(true);
+        // Same step for everyone: prove the email first (AD18)
+        setOtpValue("");
+        setShowOtpModal(true);
       } else alert(data.error || "Failed to process details.");
     } catch (error) { alert("Network error."); } 
     finally { setIsSubmitting(false); }
@@ -244,31 +245,35 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
         setShowOtpModal(false);
         setShowNewUserModal(false);
         setIsConfirmed(true);
-      } else alert("Failed to book slot. It may have just been taken!");
+      } else alert(data.error || "Failed to book slot. It may have just been taken!");
     } catch (error) { alert("Booking error."); } 
     finally { setIsSubmitting(false); }
   };
 
-  const handleExistingUserOtp = async (finalOtp: string) => {
+  // Existing account -> logged in and booked. New email -> ask for a password next.
+  const handleOtpEntered = async (finalOtp: string) => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API}verify-otp-login`, {
+      const res = await fetch(`${import.meta.env.VITE_API}api/verify-admission-otp`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: formData.email, otp: finalOtp }),
       });
       const data = await res.json();
-      if (res.ok) {
+      if (!res.ok) {
+        setOtpValue("");
+        return alert(data.error || "Invalid code.");
+      }
+      if (data.token) {
         localStorage.setItem("jwtoken", data.token);
         executeBooking(data.token);
-      } else alert("Invalid OTP.");
+      } else if (data.needsAccount) {
+        setShowOtpModal(false);
+        setShowNewUserModal(true);
+      }
     } catch (error) { alert("Verification failed."); }
   };
 
   const handleNewUserSubmit = async () => {
-    if (otpValue.length !== 6 || newPassword.length < 6) return alert("Check OTP and Password.");
+    if (newPassword.length < 6) return alert("Please choose a password of at least 6 characters.");
     try {
-      const otpRes = await fetch(`${import.meta.env.VITE_API}verify-email`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: formData.email, otp: otpValue }),
-      });
-      if (!otpRes.ok) return alert("Invalid OTP.");
       const regRes = await fetch(`${import.meta.env.VITE_API}register`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -491,7 +496,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
       <Dialog open={showOtpModal} onClose={() => setShowOtpModal(false)} slotProps={{ paper: { style: { borderRadius: '24px', padding: '10px' } } }}>
         <div className="p-8 text-center flex flex-col items-center">
           <Mail className="w-12 h-12 text-[#1765a4] mb-4" />
-          <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Welcome Back!</h3>
+          <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Check Your Email</h3>
           <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b>{formData.email}</b> to verify and book.</p>
           <div className="flex justify-center gap-3 mb-6">
             {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -503,7 +508,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
                   const newOtp = otpArray.join("");
                   setOtpValue(newOtp);
                   if (val && index < 5) document.getElementById(`otp-${index + 1}`)?.focus();
-                  if (newOtp.length === 6) handleExistingUserOtp(newOtp);
+                  if (newOtp.length === 6) handleOtpEntered(newOtp);
                 }}
                 className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#1765a4]"
               />
@@ -516,25 +521,11 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
         <div className="p-8 text-center flex flex-col items-center w-full max-w-sm">
           <Lock className="w-12 h-12 text-[#ed7f23] mb-4" />
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Create Parent Account</h3>
-          <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b>{formData.email}</b> and set a password.</p>
-          <div className="flex justify-center gap-3 mb-6">
-            {[0, 1, 2, 3, 4, 5].map((index) => (
-              <input key={`new-${index}`} id={`new-otp-${index}`} type="text" maxLength={1} value={otpValue[index] || ""}
-                onChange={(e) => {
-                  const val = e.target.value.replace(/\D/g, "");
-                  const otpArray = otpValue.split("");
-                  otpArray[index] = val;
-                  setOtpValue(otpArray.join(""));
-                  if (val && index < 5) document.getElementById(`new-otp-${index + 1}`)?.focus();
-                }}
-                className="w-12 h-12 text-center text-xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#ed7f23]"
-              />
-            ))}
-          </div>
+          <p className="text-gray-500 mb-6 text-sm">Your email <b>{formData.email}</b> is verified. Set a password for your parent account.</p>
           <input type="password" placeholder="Create Password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
             className="w-full pl-4 py-3 mb-6 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-[#1765a4]" />
           <Button onClick={handleNewUserSubmit} variant="contained" fullWidth sx={{ backgroundColor: '#ed7f23', borderRadius: '12px', padding: '12px', fontWeight: 'bold', textTransform: 'none' }}>
-            Verify & Book Call
+            Create Account & Book Call
           </Button>
         </div>
       </Dialog>

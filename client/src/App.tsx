@@ -4,8 +4,10 @@ import {
   Routes,
   useLocation,
   Navigate,
+  useNavigate,
   useSearchParams
 } from "react-router-dom";
+import { openNotificationLink, markNotificationRead } from "./utils/notificationLinks";
 
 import { registerSW } from 'virtual:pwa-register';
 
@@ -105,6 +107,31 @@ function App() {
     useState(false);
 
   const location = useLocation();
+  const navigateTo = useNavigate();
+
+  // Device (push) notification tapped while the app is open: sw.js hands the link
+  // here, so it opens exactly like a click on the bell
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "open-notification") return;
+      markNotificationRead(event.data.notifId);
+      openNotificationLink(event.data.link, navigateTo);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [navigateTo]);
+
+  // App opened from a device notification: mark that notification read
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const notifId = params.get("notif");
+    if (!notifId) return;
+    markNotificationRead(notifId);
+    params.delete("notif");
+    const rest = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+  }, []);
 
   const isAuth =
     !!localStorage.getItem("jwtoken");

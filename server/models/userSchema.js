@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema({
   dob: { type: String }, 
   gender: { type: String, default: "male" },
   phone: { type: String },
+  timeZone: { type: String }, // IANA zone last sent by the browser (e.g. "Asia/Kolkata")
   altPhone: { type: String },
   address: { type: String },
   declaration: { type: Boolean, default: false },
@@ -24,6 +25,8 @@ const userSchema = new mongoose.Schema({
   isAdmin: { type: Boolean, default: false },
   role: { type: String, default: "User" }, 
   isBanned: { type: Boolean, default: false },
+  // Bumped when the password changes; login tokens with an older version stop working (U10)
+  tokenVersion: { type: Number, default: 0 },
   socialOverride: { type: Boolean, default: false }, // 🚨 NEW: Admin toggle for student social media access
 
   // ==========================================

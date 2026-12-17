@@ -17,6 +17,7 @@ export interface WhatsAppMessage {
     deliveredAt?: string;
     readAt?: string;
     mediaUrl?: string;
+    errorMessage?: string;
 }
 
 // Super basic NLP date parser
@@ -453,7 +454,9 @@ const WhatsAppChat: React.FC = () => {
                 setSelectedFile(tempFile);
                 if (tempFile.type.startsWith('image/')) setFilePreviewUrl(URL.createObjectURL(tempFile));
             }
-            showToast("Failed to send message.", "error");
+            // e.g. outside WhatsApp's 24-hour window: the server says to send a template
+            const serverError = (error as any)?.response?.data?.error;
+            showToast(serverError || "Failed to send message.", "error");
         }
     };
 
@@ -914,7 +917,7 @@ const WhatsAppChat: React.FC = () => {
                                                                     {msg.status === 'failed' && (
                                                                         <>
                                                                             <span className="w-1 h-1 bg-rose-500 rounded-full"></span>
-                                                                            <span className="text-rose-500">Failed</span>
+                                                                            <span className="text-rose-500" title={msg.errorMessage || undefined}>Failed{msg.errorMessage ? `: ${msg.errorMessage}` : ""}</span>
                                                                         </>
                                                                     )}
                                                                 </div>

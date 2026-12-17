@@ -144,7 +144,7 @@ const SyllabusWidget: React.FC<SyllabusWidgetProps> = ({ data, user }) => {
   const handleNavigate = () => {
     localStorage.setItem("currentView", "syllabus");
     localStorage.setItem("activeTab", "Syllabus Tracker");
-    navigate('/dashboard/syllabus');
+    navigate('/dashboard', { state: { targetView: 'syllabus' } });
   };
 
   // Determine which data array to render circles for

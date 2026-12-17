@@ -10,8 +10,18 @@ import { Button, TextField, Chip, Drawer, IconButton, Tabs, Tab, MenuItem, Selec
 
 import RecommendationView from "./Admission/Stage3_Recommendation/RecommendationView";
 import { yearlyFeeForDuration } from "../utils/pricing";
+import { browserTimeZone, classEndDate, formatClassTimeRange, formatTime, isValidTimeZone, localDateKey, localTimeKey, parseDateKey, timeZoneLabel, zonedWallClockToDate } from "../utils/time";
 
 // --- Interfaces ---
+// Start of a parent's reschedule request. New requests hold the exact UTC start;
+// older ones only kept the day (as UTC midnight) plus the parent's typed time.
+const requestedStartOf = (req: any): Date => {
+  if (req?.timeZone) return new Date(req.requestedDate);
+  const d = new Date(req?.requestedDate);
+  const [h, m] = String(req?.requestedStartTime || "00:00").split(":").map(Number);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h || 0, m || 0);
+};
+
 interface BookingRecord {
   _id: string;
   parentName: string;
@@ -34,7 +44,7 @@ interface AdmissionRecord {
   _id: string;
   admissionStage: number;
   leadDetails?: { childAge?: number; currentSchooling?: string };
-  parent?: { _id: string; name: string; email: string; phone: string; username: string };
+  parent?: { _id: string; name: string; email: string; phone: string; username: string; timeZone?: string };
   assignedCounselor?: { _id: string; name: string; username: string };
   stage1_Discovery?: { booking?: any; counselorSummary?: string };
   stage2_Assessment?: {
@@ -67,6 +77,7 @@ interface AdmissionRecord {
     scheduledClasses?: any[];
     studentName?: string;
     preferredStartTime?: string;
+    preferredTimeZone?: string;
     preferredEndTime?: string;
     additionalNotes?: string;
   };
@@ -94,6 +105,18 @@ const STAGE_METADATA = [
 ];
 
 const MAX_SCHOLARSHIP = 48;
+
+
+// Hours/day the counselor can recommend (fee scales with hours; see utils/pricing.ts)
+const CLASS_DURATION_OPTIONS = [
+  { value: "1 Hour/Day", label: "1 Hour/Day (only if the parent asks)" },
+  { value: "1.5 Hours/Day", label: "1.5 Hours/Day (recommended minimum)" },
+  { value: "2 Hours/Day", label: "2 Hours/Day" },
+  { value: "2.5 Hours/Day", label: "2.5 Hours/Day" },
+  { value: "3 Hours/Day", label: "3 Hours/Day" },
+  { value: "3.5 Hours/Day", label: "3.5 Hours/Day" },
+  { value: "4 Hours/Day", label: "4 Hours/Day" },
+];
 
 const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const [viewMode, setViewMode] = useState<"schedule" | "pipeline">("schedule");
@@ -140,6 +163,10 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const [PLAN_BASE_YEARLY_FEE, setBaseYearlyFee] = useState(704411);
   // Yearly fee for the selected hours/day (plan base fee is for 3 hrs/day); checkout uses the same rule
   const BASE_YEARLY_FEE = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, classDuration);
+  // The family's own zone (saved from their browser), shown next to class times when it differs
+  const parentZone = activeDossierData?.admission?.parent?.timeZone;
+  // (compare clock readings, so aliases like Asia/Calcutta = Asia/Kolkata don't count as different)
+  const familyTimeZone = isValidTimeZone(parentZone) && formatTime(new Date(), parentZone) !== formatTime(new Date()) ? parentZone : null;
   const [previewAdmission, setPreviewAdmission] = useState<any>(null);
 
   const [editClassModalOpen, setEditClassModalOpen] = useState(false);
@@ -174,8 +201,8 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
           });
           if (res.ok) {
             const data = await res.json();
-            // Filter to only show users who are Teachers or Admins
-            setTeacherSearchResults(data.filter((u: any) => u.role === "Teacher" || u.isAdmin));
+            // Only verified (admin-approved) teachers and admins can teach a family's classes
+            setTeacherSearchResults(data.filter((u: any) => u.canTeach));
           }
         } catch (error) {
           console.error("Teacher search failed:", error);
@@ -191,11 +218,12 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const computedSchedule = useMemo(() => {
     if (!classesStartDate) return [];
     const schedule: Date[] = [];
-    let currentDate = new Date(classesStartDate);
+    // Local days (new Date("YYYY-MM-DD") would be UTC midnight, a day early in the Americas)
+    let currentDate = parseDateKey(classesStartDate);
     
     while (schedule.length < 10) {
       const day = currentDate.getDay();
-      const dateString = currentDate.toISOString().split('T')[0];
+      const dateString = localDateKey(currentDate);
       
       // Skip Weekends (0 = Sun, 6 = Sat) AND any explicitly marked holidays
       if (day !== 0 && day !== 6 && !holidays.includes(dateString)) {
@@ -207,7 +235,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   }, [classesStartDate, holidays]);
 
   const handleAddHoliday = (date: Date) => {
-    const dStr = date.toISOString().split('T')[0];
+    const dStr = localDateKey(date);
     if (!holidays.includes(dStr)) setHolidays([...holidays, dStr]);
   };
 
@@ -369,6 +397,9 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
       if (res.ok) {
         setEditClassModalOpen(false);
         openDossier(activeDossierData!.admission._id, "admission"); // Refresh dossier
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to update class");
       }
     } catch (err) { alert("Failed to update class"); }
     finally { setSavingId(null); }
@@ -468,13 +499,25 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
         setHolidays([]);
         if (data.admission.stage4_ClassesBegin?.classesStartDate) {
           const d = new Date(data.admission.stage4_ClassesBegin.classesStartDate);
-          setClassesStartDate(d.toISOString().split('T')[0]); 
+          setClassesStartDate(localDateKey(d)); 
         } else {
           setClassesStartDate("");
         }
         
         // 🚨 HYDRATE THE CLASS TIME FROM PARENT'S PREFERENCES
-        setClassTime(data.admission.stage4_ClassesBegin?.preferredStartTime || "10:00");
+        // The parent typed it in their own zone; turn it into this counselor's local time
+        {
+          const s4 = data.admission.stage4_ClassesBegin;
+          const pref = s4?.preferredStartTime;
+          const prefZone = s4?.preferredTimeZone;
+          let localPref = pref || "10:00";
+          if (pref && isValidTimeZone(prefZone)) {
+            const onDay = s4?.classesStartDate ? localDateKey(new Date(s4.classesStartDate)) : localDateKey(new Date());
+            const real = zonedWallClockToDate(onDay, pref, prefZone);
+            if (real) localPref = localTimeKey(real);
+          }
+          setClassTime(localPref);
+        }
         setS4MeetLink(data.admission.stage4_ClassesBegin?.meetLink || "");
         setFeeWarning("");
         setHasEditedDossier(false); 
@@ -553,7 +596,8 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
       if (res.ok) {
         openDossier(admissionId, "admission"); // Instantly refresh the dossier
       } else {
-        alert("Failed to generate schedule.");
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to generate schedule.");
       }
     } catch (err) { 
       alert("Network error."); 
@@ -667,7 +711,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                            b.type === "recommendation_call" ? "Stage 3: Plan Review" : "Stage 1: Discovery Call"}
                         </p>
                       </div>
-                      <Chip label={b.time} size="small" className="shrink-0" sx={{ bgcolor: '#fdf8f4', color: '#ed7f23', fontWeight: 'bold' }} icon={<Clock size={12}/>} />
+                      <Chip label={b.date ? formatTime(new Date(b.date)) : b.time} size="small" className="shrink-0" sx={{ bgcolor: '#fdf8f4', color: '#ed7f23', fontWeight: 'bold' }} icon={<Clock size={12}/>} />
                     </div>
                     {b.meetLink && <a href={b.meetLink} target="_blank" rel="noreferrer" className="mt-2 flex items-center justify-center gap-2 w-full py-2 bg-blue-50 hover:bg-blue-100 text-[#1765a4] text-xs font-bold rounded-lg transition shrink-0"><Video size={14}/> Join Google Meet</a>}
                   </div>
@@ -758,7 +802,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                           {b.type === "discovery_call" ? "Stage 1: Discovery Call" : 
                            b.type === "assessment_test" ? "Stage 2: Live Test" : "Stage 3: Plan Review"}
                         </span>
-                        <span className="text-[#1765a4] shrink-0 ml-2">{new Date(b.date).toLocaleDateString()} at {b.time}</span>
+                        <span className="text-[#1765a4] shrink-0 ml-2">{new Date(b.date).toLocaleDateString()} at {formatTime(new Date(b.date))}</span>
                       </div>
                       <p className="text-xs text-slate-500 mb-3 flex items-center gap-2">Status: <span className="uppercase font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">{b.status}</span></p>
                       <div className="flex flex-wrap gap-2">
@@ -833,9 +877,13 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                               const newYearly = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, newDuration);
                               setMonthlyFeeInput(Math.round((newYearly * (1 - scholarshipPercent / 100)) / 12).toString());
                             }} sx={{ borderRadius: '10px', fontSize: '13px', fontWeight: 'bold', height: '40px' }}>
-                              <MenuItem value="1 Hour/Day">1 Hour/Day</MenuItem>
-                              <MenuItem value="2 Hours/Day">2 Hours/Day</MenuItem>
-                              <MenuItem value="3 Hours/Day">3 Hours/Day (Max)</MenuItem>
+                              {/* 1.5 hrs/day is the recommended minimum; 1 hr only if the parent asks. More than 3 is allowed. */}
+                              {CLASS_DURATION_OPTIONS.map((opt) => (
+                                <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                              ))}
+                              {!CLASS_DURATION_OPTIONS.some((opt) => opt.value === classDuration) && (
+                                <MenuItem value={classDuration}>{classDuration}</MenuItem>
+                              )}
                             </Select>
                           </FormControl>
                         </div>
@@ -983,7 +1031,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                         height="36px"
                         borderColor="#e2e8f0"
                         onChange={(newDate) => {
-                          if (newDate) setClassesStartDate(newDate.split("T")[0]);
+                          if (newDate) setClassesStartDate(localDateKey(new Date(newDate)));
                           else setClassesStartDate("");
                         }} 
                       />
@@ -998,6 +1046,13 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                         onChange={(e) => setClassTime(e.target.value)} 
                         sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', height: '36px', bgcolor: 'white' } }} 
                       />
+                      <span className="block text-[10px] font-semibold text-slate-500 mt-1">
+                        Your time ({timeZoneLabel()})
+                        {familyTimeZone && classesStartDate && classTime && (() => {
+                          const real = zonedWallClockToDate(classesStartDate, classTime, browserTimeZone());
+                          return real ? ` · family: ${formatTime(real, familyTimeZone)} ${timeZoneLabel(real, familyTimeZone)}` : "";
+                        })()}
+                      </span>
                     </div>
                   </div>
 
@@ -1027,7 +1082,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                              {holidays.map(h => (
                                <Chip 
                                  key={h} 
-                                 label={new Date(h).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} 
+                                 label={parseDateKey(h).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} 
                                  size="small" 
                                  onDelete={() => handleRemoveHoliday(h)} 
                                  sx={{ bgcolor: '#fee2e2', color: '#dc2626', fontWeight: 'bold', fontSize: '10px', height: '22px', '& .MuiChip-deleteIcon': { color: '#dc2626', fontSize: '14px' } }} 
@@ -1069,27 +1124,23 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                           onClick={() => {
                             setEditingClass(cls);
                             
+                            // Times are shown and edited in this counselor's own zone;
+                            // the server turns them into UTC (AD6).
+                            const classStart = new Date(cls.date);
+                            const durationMs = classEndDate(cls).getTime() - classStart.getTime();
                             if (isPending) {
-                              // 1. Pre-fill with parent's requested date and start time
-                              setEditDate(new Date(cls.rescheduleRequest.requestedDate).toLocaleDateString('en-CA'));
-                              setEditStartTime(cls.rescheduleRequest.requestedStartTime);
-                              
-                              // 2. Smart auto-calculate the new end time based on the original class duration
-                              const [origH, origM] = cls.startTime.split(":").map(Number);
-                              const [endH, endM] = cls.endTime.split(":").map(Number);
-                              const durationMins = (endH * 60 + endM) - (origH * 60 + origM);
-                              
-                              const [reqH, reqM] = cls.rescheduleRequest.requestedStartTime.split(":").map(Number);
-                              const totalNewMins = reqH * 60 + reqM + durationMins;
-                              
-                              const newEndH = Math.floor(totalNewMins / 60) % 24;
-                              const newEndM = totalNewMins % 60;
-                              setEditEndTime(`${String(newEndH).padStart(2, '0')}:${String(newEndM).padStart(2, '0')}`);
+                              // 1. Pre-fill with the parent's requested slot. New requests hold the exact
+                              //    UTC start; older ones only kept the day + the parent's typed time.
+                              const reqStart = requestedStartOf(cls.rescheduleRequest);
+                              setEditDate(localDateKey(reqStart));
+                              setEditStartTime(localTimeKey(reqStart));
+                              // 2. Keep the original class length
+                              setEditEndTime(localTimeKey(new Date(reqStart.getTime() + durationMs)));
                             } else {
                               // Default: Pre-fill with current scheduled date and time
-                              setEditDate(new Date(cls.date).toLocaleDateString('en-CA'));
-                              setEditStartTime(cls.startTime);
-                              setEditEndTime(cls.endTime);
+                              setEditDate(localDateKey(classStart));
+                              setEditStartTime(localTimeKey(classStart));
+                              setEditEndTime(localTimeKey(classEndDate(cls)));
                             }
                             
                             setEditClassModalOpen(true);
@@ -1101,7 +1152,10 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                             {isPending && <span className="text-[8px] font-black bg-orange-500 text-white px-1.5 py-0.5 rounded uppercase">Parent Request</span>}
                           </div>
                           <span className="block text-xs font-bold text-slate-800">{new Date(cls.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-                          <span className="block text-[10px] font-bold text-[#1765a4]">{cls.startTime} - {cls.endTime}</span>
+                          <span className="block text-[10px] font-bold text-[#1765a4]">{formatClassTimeRange(cls)}</span>
+                          {familyTimeZone && (
+                            <span className="block text-[9px] font-semibold text-slate-500">Family: {formatClassTimeRange(cls, familyTimeZone)}</span>
+                          )}
                         </div>
                       );
                     })}
@@ -1303,15 +1357,19 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
           <div className="bg-orange-50 p-3 rounded-xl border border-orange-200 mb-5 text-sm">
             <span className="block text-[10px] font-black text-orange-500 uppercase tracking-widest mb-1">Parent Request</span>
             <p className="text-slate-700 font-medium mb-1"><strong>Reason:</strong> {editingClass.rescheduleRequest.reason}</p>
-            <p className="text-[#ed7f23] font-bold">Requested: {new Date(editingClass.rescheduleRequest.requestedDate).toLocaleDateString()} at {editingClass.rescheduleRequest.requestedStartTime}</p>
+            <p className="text-[#ed7f23] font-bold">Requested: {requestedStartOf(editingClass.rescheduleRequest).toLocaleDateString()} at {formatTime(requestedStartOf(editingClass.rescheduleRequest))} ({timeZoneLabel(requestedStartOf(editingClass.rescheduleRequest))})</p>
           </div>
         )}
 
         {editStartTime && editEndTime && (parseInt(editEndTime.replace(":", "")) <= parseInt(editStartTime.replace(":", ""))) && (
-          <div className="bg-red-50 text-red-600 text-xs font-bold p-2 rounded-lg mb-3 flex items-center gap-2">
-            <AlertTriangle size={14}/> End time must be after start time.
+          <div className="bg-amber-50 text-amber-700 text-xs font-bold p-2 rounded-lg mb-3 flex items-center gap-2">
+            <AlertTriangle size={14}/> This class ends after midnight (next day).
           </div>
         )}
+
+        <p className="text-[11px] font-semibold text-slate-500 -mt-2 mb-3">
+          Times are in your time zone ({timeZoneLabel()}). The family sees them in their own time.
+        </p>
 
         <div className="flex flex-col gap-4 mb-6">
           <TextField 
@@ -1343,10 +1401,11 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                  // 🚨 Auto-Calculate End Time based on duration
                  if (newStart) {
                    const durationStr = activeDossierData?.admission?.stage3_Recommendation?.classDuration || "1 Hour";
-                   const durationHours = parseInt(durationStr.match(/\d+/)?.[0] || "1");
+                   const durationHours = parseFloat(durationStr);
+                   const durationMinutes = Math.round((Number.isFinite(durationHours) && durationHours > 0 && durationHours <= 8 ? durationHours : 1) * 60);
                    const [h, m] = newStart.split(":").map(Number);
-                   const newEndH = (h + durationHours) % 24;
-                   setEditEndTime(`${String(newEndH).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+                   const endTotal = (h * 60 + m + durationMinutes) % (24 * 60);
+                   setEditEndTime(`${String(Math.floor(endTotal / 60)).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`);
                  }
                }} 
                slotProps={{ inputLabel: { shrink: true } }} 
@@ -1361,7 +1420,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                value={editEndTime} 
                onChange={(e) => setEditEndTime(e.target.value)} 
                /* 🚨 Visual error state if invalid */
-               error={editStartTime && editEndTime ? parseInt(editEndTime.replace(":", "")) <= parseInt(editStartTime.replace(":", "")) : false}
+               error={editStartTime && editEndTime ? editEndTime === editStartTime : false}
                slotProps={{ inputLabel: { shrink: true } }} 
                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} 
              />
@@ -1373,7 +1432,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
           <Button 
             onClick={handleUpdateSingleClass} 
             /* 🚨 Disable if saving OR if time logic is mathematically backwards/equal */
-            disabled={savingId === editingClass?._id || !editStartTime || !editEndTime || parseInt(editEndTime.replace(":", "")) <= parseInt(editStartTime.replace(":", ""))} 
+            disabled={savingId === editingClass?._id || !editStartTime || !editEndTime || editEndTime === editStartTime} 
             variant="contained" 
             fullWidth 
             sx={{ bgcolor: '#1765a4', borderRadius: '12px', fontWeight: 'bold', textTransform: 'none', boxShadow: 'none' }}

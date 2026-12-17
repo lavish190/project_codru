@@ -4,6 +4,7 @@ import {
   CalendarX2, User, Mail, LogOut, Loader2, AlertTriangle, UserPlus, PlayCircle
 } from "lucide-react";
 import { Button, Dialog, TextField } from "@mui/material";
+import { classEndDate, formatClassTimeRange, formatTime, localDateKey, localTimeKey, timeZoneLabel } from "../../../utils/time";
 
 const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) => {
   const stage4 = admissionData?.stage4_ClassesBegin || {};
@@ -39,9 +40,7 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
     let lastClassTime = 0;
 
     scheduledClasses.forEach((cls: any) => {
-      const [endH, endM] = cls.endTime.split(":").map(Number);
-      const classEnd = new Date(cls.date);
-      classEnd.setHours(endH + 1, endM, 0, 0); // 🚨 End time + 1 hour buffer
+      const classEnd = new Date(classEndDate(cls).getTime() + 60 * 60000); // End time + 1 hour buffer
 
       if (now < classEnd.getTime()) {
         remaining++;
@@ -96,7 +95,7 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
 
   const handleEnrollAnother = () => {
     // Navigates to the discovery call booking page or restarts admission state
-    window.location.href = "/admissions"; 
+    window.location.href = "/homeschool-application";
   };
 
   // ==========================================
@@ -182,9 +181,7 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
               const isPending = cls.rescheduleRequest?.isPending;
               
               // 🚨 Check if the class is completely over (Date + End Time + 1 Hour Buffer)
-              const [endH, endM] = cls.endTime.split(":").map(Number);
-              const classEnd = new Date(cls.date);
-              classEnd.setHours(endH + 1, endM, 0, 0);
+              const classEnd = new Date(classEndDate(cls).getTime() + 60 * 60000);
               const isPast = new Date().getTime() > classEnd.getTime(); 
 
               return (
@@ -194,8 +191,8 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
                     if (isPast) return; 
                     if (!isPending) {
                       setSelectedClass(cls);
-                      setReqDate(d.toLocaleDateString('en-CA'));
-                      setReqTime(cls.startTime);
+                      setReqDate(localDateKey(d));
+                      setReqTime(localTimeKey(d));
                       setRescheduleModalOpen(true);
                     }
                   }}
@@ -213,7 +210,7 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
                     {d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                   </span>
                   <span className={`block text-[11px] font-bold mt-0.5 ${isPast ? 'text-slate-400' : 'text-[#1765a4]'}`}>
-                    {cls.startTime} - {cls.endTime}
+                    {formatClassTimeRange(cls)}
                   </span>
                   {isPending && !isPast && (
                     <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px] flex flex-col items-center justify-center rounded-xl border border-orange-200">
@@ -322,7 +319,7 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
         
         {selectedClass && (
           <p className="text-sm font-medium text-slate-500 mb-5 pb-4 border-b border-slate-100">
-            Currently scheduled for <strong className="text-[#1765a4]">{new Date(selectedClass.date).toLocaleDateString()}</strong> at <strong className="text-[#1765a4]">{selectedClass.startTime}</strong>.
+            Currently scheduled for <strong className="text-[#1765a4]">{new Date(selectedClass.date).toLocaleDateString()}</strong> at <strong className="text-[#1765a4]">{formatTime(new Date(selectedClass.date))}</strong> ({timeZoneLabel(new Date(selectedClass.date))}). Pick the new time in your own time zone.
           </p>
         )}
         

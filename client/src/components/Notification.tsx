@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { socket } from '../socket';
 import { Bell, Loader2, CheckCheck, X } from "lucide-react";
 import { useNavigate } from "react-router-dom"; 
+import { openNotificationLink } from "../utils/notificationLinks";
 
 interface NotificationProps {
   closeNotification: () => void;
@@ -97,6 +98,16 @@ const Notification = ({
     };
 }, [username]);
 
+  // A notification opened from the device (push) is marked read here too
+  useEffect(() => {
+    const onRead = (e: any) => {
+      const id = e.detail?.notifId;
+      if (id) setNotifications((prev) => prev.map(n => n._id === id ? { ...n, isRead: true } : n));
+    };
+    window.addEventListener("notification-read", onRead);
+    return () => window.removeEventListener("notification-read", onRead);
+  }, []);
+
   // 4. Handle Single Click
   const handleNotificationClick = async (notifId: string, rawLink?: string) => {
     // Instantly hide it from the dropdown
@@ -114,35 +125,8 @@ const Notification = ({
 
     if (rawLink) {
       closeNotification(); // Close the popup first
-      
-      // 🚨 FIX: Clean the link just like we do in sw.js
-      const pathWord = rawLink.replace(/^\//, '').toLowerCase();
-      
-      const dashboardViews = [
-        "schedule", "syllabus", "profile", "settings", "my-posts", 
-        "saved-posts", "report", "management", "my-courses", "whatsapp-crm"
-      ];
-
-      if (pathWord.startsWith("portal")) {
-        const parts = pathWord.split(":");
-        const chatId = parts.length > 1 ? parts[1] : null;
-
-        // Fire the event
-        window.dispatchEvent(new CustomEvent('open-communication-portal', {
-          detail: { connectionId: chatId } 
-        }));
-
-        return; // EJECT!
-      }
-      
-      if (dashboardViews.includes(pathWord)) {
-        // If it's a dashboard view, use the React Router state navigation
-        navigate("/dashboard", { state: { targetView: pathWord } }); 
-      } else {
-        // If it's a standard absolute path (e.g., /about), just navigate normally
-        const absolutePath = rawLink.startsWith('/') ? rawLink : `/${rawLink}`;
-        navigate(absolutePath); 
-      }
+      // Same rules as device notifications (utils/notificationLinks.ts)
+      openNotificationLink(rawLink, navigate);
     }
   };
 

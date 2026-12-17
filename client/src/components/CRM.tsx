@@ -333,7 +333,10 @@ const CRM = () => {
             setShowLeadModal(false);
             setNewLeadData({ name: '', phoneNumber: '', status: 'New', description: '', assignedStaff: [] });
             showToast("Lead added successfully!", "success");
-        } catch (error) { showToast("Failed to create lead.", "error"); }
+        } catch (error) {
+            // 409 = a lead with this number already exists (with or without +91)
+            showToast((error as any)?.response?.data?.error || "Failed to create lead.", "error");
+        }
         finally { setIsSaving(false); }
     };
 

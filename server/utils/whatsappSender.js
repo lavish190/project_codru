@@ -8,12 +8,11 @@ const Message = require("../models/Message");
 const Contact = require("../models/Contact");
 const Template = require("../models/Template");
 
-const GRAPH_VERSION = "v20.0";
-const getPhoneNumberId = () => process.env.PHONE_NUMBER_ID || "1049944734868137";
+const { GRAPH_BASE, getPhoneNumberId } = require("./metaGraph");
 
 const postToMeta = (payload) =>
   axios.post(
-    `https://graph.facebook.com/${GRAPH_VERSION}/${getPhoneNumberId()}/messages`,
+    `${GRAPH_BASE}/${getPhoneNumberId()}/messages`,
     payload,
     {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}` },
@@ -31,7 +30,19 @@ const broadcast = (app, event, data) => {
   if (io) io.to(STAFF_ROOM).emit(event, data);
 };
 
-const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, senderName = "System Template" }) => {
+// Keeps the inbox chat list in step: the inbox lists contacts, so every send must
+// create/update the contact, or a first message to a new number has no chat (FU4).
+const touchContact = (to, lastMessage, contactName) =>
+  Contact.findOneAndUpdate(
+    { phoneNumber: to },
+    {
+      $set: { lastMessage, lastSeen: new Date() },
+      ...(contactName ? { $setOnInsert: { name: contactName } } : {})
+    },
+    { upsert: true, new: true, strict: false }
+  );
+
+const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, senderName = "System Template", contactName = null }) => {
   const components = [];
 
   // 1. DYNAMIC HEADER
@@ -76,6 +87,11 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
     status: "sent",
     timestamp: new Date()
   });
+  try {
+    await touchContact(to, `[Template: ${templateName}]`, contactName);
+  } catch (err) {
+    console.error("[WhatsApp] Contact update failed:", err.message);
+  }
   broadcast(app, "whatsapp_message_update", savedMessage);
 
   return { wa_id, message: savedMessage };
@@ -97,11 +113,7 @@ const sendWhatsAppText = async ({ app, to, body, senderName = "Sales Bot" }) => 
     status: "sent"
   });
 
-  await Contact.findOneAndUpdate(
-    { phoneNumber: to },
-    { $set: { lastMessage: body, lastSeen: new Date() } },
-    { upsert: true, new: true, strict: false }
-  );
+  await touchContact(to, body);
   broadcast(app, "whatsapp_message_update", savedMessage);
 
   return { wa_id, message: savedMessage };

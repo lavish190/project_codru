@@ -94,17 +94,20 @@ const admissionSchema = new mongoose.Schema({
     
     // 🚨 UPGRADED: Granular 10-Day Tracking
     scheduledClasses: [{
-      date: { type: Date },
-      startTime: { type: String },
+      date: { type: Date }, // class start, UTC
+      endDate: { type: Date }, // class end, UTC
+      startTime: { type: String }, // "HH:mm" wall clock in timeZone below (display only)
       endTime: { type: String },
+      timeZone: { type: String }, // zone the times were entered in
       eventId: { type: mongoose.Schema.Types.ObjectId, ref: "Event" }, // Links directly to Calendar
       status: { type: String, enum: ["scheduled", "completed", "cancelled"], default: "scheduled" },
       // Individual Reschedule Requests
       rescheduleRequest: {
         isPending: { type: Boolean, default: false },
         reason: { type: String, default: "" },
-        requestedDate: { type: Date },
-        requestedStartTime: { type: String, default: "" }
+        requestedDate: { type: Date }, // requested start, UTC
+        requestedStartTime: { type: String, default: "" }, // "HH:mm" in timeZone below
+        timeZone: { type: String }
       }
     }],
     
@@ -112,6 +115,7 @@ const admissionSchema = new mongoose.Schema({
     studentName: { type: String, default: "" },
     preferredStartTime: { type: String, default: "" },
     preferredEndTime: { type: String, default: "" },
+    preferredTimeZone: { type: String },
     additionalNotes: { type: String, default: "" },
     
     refundWindowEndsAt: { type: Date },
@@ -132,6 +136,7 @@ const admissionSchema = new mongoose.Schema({
     enrollmentFormCompleted: { type: Boolean, default: false },
     documentsVerified: { type: Boolean, default: false },
     studentProfileCreated: { type: Boolean, default: false },
+    studentUser: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // the child's account, linked by the parent
     internalOnboardingDone: { type: Boolean, default: false },
     confirmedAt: { type: Date }
   },

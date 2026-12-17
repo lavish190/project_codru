@@ -34,6 +34,7 @@ export interface RecommendationViewProps {
 const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: initialData, onComplete, previewMode = false }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isRescheduling, setIsRescheduling] = useState(false); // AD11: parent moves the plan review call
   const [submittingPlan, setSubmittingPlan] = useState<"monthly" | "yearly" | null>(null);
   const [localAdmissionData, setLocalAdmissionData] = useState(initialData);
   const [BASE_YEARLY_FEE, setBaseYearlyFee] = useState(704411); 
@@ -84,7 +85,10 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
 
   const fetchAvailableSlots = async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API}api/available-slots`);
+      // With the token, only the family's own counselor's free times are listed
+      const res = await fetch(`${import.meta.env.VITE_API}api/available-slots`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("jwtoken")}` }
+      });
       if (res.ok) setAvailableUTCSlots(await res.json() || []);
     } catch (error) { console.error(error); }
   };
@@ -98,9 +102,11 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
         body: JSON.stringify({ date: selectedSlotObj.toISOString() })
       });
       if (res.ok) {
+        setIsRescheduling(false);
         await refreshAdmissionState();
       } else {
-        alert("Failed to book slot.");
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to book slot.");
       }
     } catch (err) { alert("Network error."); } finally { setIsSubmitting(false); }
   };
@@ -116,6 +122,10 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
       const data = await res.json();
       if (res.ok && data.success && data.redirectUrl) {
         window.location.href = data.redirectUrl;
+      } else if (data.alreadyPaid) {
+        // An earlier payment (e.g. another tab) went through; show Stage 4
+        alert(data.message || "Your payment has already been received.");
+        window.location.reload();
       } else {
         alert("Payment initialization failed.");
       }
@@ -183,7 +193,7 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
   if (isLoading) return <div className="flex justify-center py-20"><Loader2 className="w-10 h-10 text-[#1765a4] animate-spin" /></div>;
 
   // 🚨 If previewMode is true, bypass VIEW 1 and VIEW 2 entirely!
-  if (status === "pending" && !previewMode) {
+  if ((status === "pending" || isRescheduling) && !previewMode) {
     const daysLeft = Math.ceil((maxSelectableDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
     return (
       <div className="max-w-3xl mx-auto bg-white p-6 md:p-10 rounded-3xl shadow-xl border border-gray-100 animate-fade-in-up">
@@ -233,8 +243,13 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
           </AnimatePresence>
 
           <Button onClick={handleBookCall} disabled={isSubmitting || !selectedDate || !selectedSlotObj} variant="contained" fullWidth endIcon={isSubmitting ? <Loader2 className="animate-spin" /> : <ArrowRight />} sx={{ backgroundColor: '#1765a4', borderRadius: '14px', padding: '14px', fontSize: '1.1rem', fontWeight: 'bold', textTransform: 'none' }}>
-            {isSubmitting ? "Processing..." : "Confirm & Schedule Call"}
+            {isSubmitting ? "Processing..." : isRescheduling ? "Move My Call to This Time" : "Confirm & Schedule Call"}
           </Button>
+          {isRescheduling && (
+            <button type="button" onClick={() => { setIsRescheduling(false); setSelectedSlotObj(null); }} className="w-full mt-3 text-sm font-bold text-slate-500 hover:text-slate-700">
+              Keep my current time
+            </button>
+          )}
         </div>
       </div>
     );
@@ -279,6 +294,11 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
             <a href={isReadyToJoin ? booking.meetLink : "#"} target={isReadyToJoin ? "_blank" : "_self"} onClick={(e) => { if (!isReadyToJoin) e.preventDefault(); }} className={`flex items-center justify-center gap-2 w-full max-w-sm py-4 rounded-xl font-bold text-lg transition-all duration-300 ${isReadyToJoin ? "bg-[#1765a4] text-white shadow-lg hover:-translate-y-1" : "bg-gray-100 text-gray-400 cursor-not-allowed"}`}>
               {isReadyToJoin ? <Video className="w-6 h-6" /> : <VideoOff className="w-6 h-6" />} Join Google Meet
             </a>
+          )}
+          {!isPast && !isReadyToJoin && (
+            <button type="button" onClick={() => { setIsRescheduling(true); fetchAvailableSlots(); }} className="mt-4 text-sm font-bold text-[#1765a4] hover:underline">
+              Need a different time? Pick another slot
+            </button>
           )}
         </div>
       </div>

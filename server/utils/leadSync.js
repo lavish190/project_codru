@@ -7,9 +7,12 @@ const PlanLead = require("../models/planLeadSchema");
 const User = require("../models/userSchema");
 const sendAutoNotification = require("./notify");
 const { normalizePhone, phoneVariants } = require("./phone");
+const { withKeyLock } = require("./keyLock");
 
 // A refresh (or the PDF viewer's repeat range requests) within this window is not a new view
 const VIEW_DEDUPE_MS = 30 * 60 * 1000;
+// Repeat views tell the team at most this often (the view count still goes up every time)
+const REPEAT_VIEW_ALERT_MS = 24 * 60 * 60 * 1000;
 
 // Find or create the CRM lead for a brochure request and link the two records.
 const linkPlanLeadToCrm = async (planLead) => {
@@ -18,21 +21,31 @@ const linkPlanLeadToCrm = async (planLead) => {
   const variants = [...new Set([...phoneVariants(waNumber), ...phoneVariants(callNumber)])];
   if (variants.length === 0) return null;
 
-  let lead = await Lead.findOne({ phoneNumber: { $in: variants } }).sort({ createdAt: 1 });
+  const findLead = () => Lead.findOne({ phoneNumber: { $in: variants } }).sort({ createdAt: 1 });
+  let lead = await findLead();
+  let created = false;
 
   if (!lead) {
-    lead = await Lead.create({
-      name: planLead.name,
-      phoneNumber: waNumber || callNumber,
-      email: planLead.email,
-      status: "New",
-      contactId: `website_${planLead._id}`,
-      description: `Requested the ${planLead.plan_interest} brochure on the website.`,
-      sources: ["website"],
-      plansRequested: [planLead.plan_interest],
-      planLeadIds: [planLead._id]
+    // Two requests at once (e.g. two brochure requests) must not both create a lead (FU6):
+    // only one creates it under the lock; the other then finds it.
+    lead = await withKeyLock(`crm-lead:${waNumber || callNumber}`, async () => {
+      const existing = await findLead();
+      if (existing) return existing;
+      created = true;
+      return Lead.create({
+        name: planLead.name,
+        phoneNumber: waNumber || callNumber,
+        email: planLead.email,
+        status: "New",
+        contactId: `website_${planLead._id}`,
+        description: `Requested the ${planLead.plan_interest} brochure on the website.`,
+        sources: ["website"],
+        plansRequested: [planLead.plan_interest],
+        planLeadIds: [planLead._id]
+      });
     });
-  } else {
+  }
+  if (!created) {
     const update = {
       $addToSet: {
         sources: "website",
@@ -99,8 +112,21 @@ const recordBrochureView = async (planLeadId, app) => {
     console.error("[LeadSync] CRM view update failed:", err.message);
   }
 
-  // Let the team know someone is reading right now
+  // Let the team know someone is reading right now. The first view always alerts;
+  // repeat views alert at most once a day per brochure request (FU9).
   try {
+    let alert = isFirstView;
+    if (!alert) {
+      const dayAgo = new Date(now.getTime() - REPEAT_VIEW_ALERT_MS);
+      const claimed = await PlanLead.updateOne(
+        { _id: planLead._id, $or: [{ lastViewAlertAt: null }, { lastViewAlertAt: { $lte: dayAgo } }] },
+        { $set: { lastViewAlertAt: now } }
+      );
+      alert = claimed.modifiedCount === 1;
+    } else {
+      await PlanLead.updateOne({ _id: planLead._id }, { $set: { lastViewAlertAt: now } });
+    }
+    if (!alert) return { counted: true, isFirstView, planLead };
     const admins = await User.find({ isAdmin: true }).select("_id");
     const message = isFirstView
       ? `📖 ${planLead.name} just opened the ${planLead.plan_interest} brochure`
@@ -143,8 +169,9 @@ const markDiscoveryCallBooked = async ({ phone, email, date }) => {
     { $or: crmOr, status: { $in: ["New", "Contacted"] } },
     { $set: { status: "Trial Scheduled" } }
   );
+  // Only open leads get the note; Converted (enrolled) and Lost leads keep theirs (FU7)
   await Lead.updateMany(
-    { $or: crmOr },
+    { $or: crmOr, status: "Trial Scheduled" },
     { $set: { followUpStatus: `Discovery call booked${when ? ` for ${when}` : ""}` } }
   );
 };

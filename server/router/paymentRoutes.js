@@ -25,6 +25,131 @@ const phonepeClient = StandardCheckoutClient.getInstance(
 );
 
 // ==========================
+// SHARED: apply PhonePe's verified order state (status page, webhook and re-check job)
+// ==========================
+const PENDING_ORDER_RECHECK_AFTER_MS = 5 * 60 * 1000; // give the parent time to pay first
+const PENDING_ORDER_EXPIRE_AFTER_MS = 24 * 60 * 60 * 1000; // PhonePe checkout links don't live this long
+// Orders that may still turn into a payment (CANCELLED = replaced by a newer "Pay" click)
+const OPEN_ORDER_STATES = ["PENDING", "CANCELLED", "EXPIRED"];
+
+const paymentFieldsFrom = (statusResponse) => {
+  const dataObj = { ...(statusResponse || {}), ...(statusResponse?.data || {}) };
+  const pDetails = dataObj.paymentDetails && dataObj.paymentDetails.length > 0 ? dataObj.paymentDetails[0] : {};
+  const splitInst = pDetails.splitInstruments && pDetails.splitInstruments.length > 0 ? pDetails.splitInstruments[0] : {};
+  const rail = splitInst.rail || {};
+  const instrument = splitInst.instrument || dataObj.paymentInstrument || {};
+  const transactionId = pDetails.transactionId || dataObj.transactionId || "N/A";
+  let utr = rail.utr || rail.bankTransactionId || instrument.utr || instrument.bankTransactionId || transactionId;
+  if (utr === "<utr>") utr = transactionId;
+  return {
+    phonepeOrderId: dataObj.orderId || "N/A",
+    phonepeTransactionId: transactionId,
+    paymentMode: pDetails.paymentMode || instrument.type || "UNKNOWN",
+    paymentInstrumentType: rail.type || instrument.type || "UNKNOWN",
+    vpa: rail.vpa && rail.vpa !== "<vpa>" ? rail.vpa : "N/A",
+    accountType: instrument.accountType || "N/A",
+    ifsc: instrument.ifsc || "N/A",
+    bankReference: utr,
+  };
+};
+
+// Returns the order after applying the state. Only one caller can move an order out of
+// PENDING (atomic claim), so the admission is advanced and the counselor notified once.
+const applyOrderState = async (orderId, statusResponse, app, source = "status") => {
+  const state = statusResponse?.state;
+  if (state === "COMPLETED") {
+    // Money taken is the truth: a CANCELLED/EXPIRED order (replaced by a newer click)
+    // that the parent still paid in an old tab is recorded too.
+    const order = await Order.findOneAndUpdate(
+      { orderId, status: { $in: OPEN_ORDER_STATES } },
+      { $set: { status: "SUCCESS", ...paymentFieldsFrom(statusResponse) } },
+      { new: true }
+    );
+    if (!order) return Order.findOne({ orderId }); // someone else already finished it
+
+    // Advance to Stage 4. The refund window is the first 5 class days, so it is set when
+    // the counselor builds the class schedule, not from the payment date (PAY3).
+    const updatedAdmission = await Admission.findOneAndUpdate(
+      { parent: order.userId, admissionStage: 3 },
+      {
+        $set: {
+          admissionStage: 4,
+          "stage3_Recommendation.feePaid": true,
+          "stage3_Recommendation.transactionRef": order.orderId,
+          "stage3_Recommendation.approvedByParent": true,
+          "stage3_Recommendation.completedAt": new Date(),
+          "stage4_ClassesBegin.status": "pending",
+        },
+        $unset: { "stage4_ClassesBegin.refundWindowEndsAt": "" },
+      },
+      { new: true }
+    );
+
+    if (!updatedAdmission) {
+      // Already enrolled: this is a second payment (e.g. two tabs). Tell the team to refund it.
+      const existing = await Admission.findOne({ parent: order.userId }).select("assignedCounselor stage3_Recommendation.transactionRef");
+      console.warn(`Extra payment ${order.orderId} for user ${order.userId} (enrolled with ${existing?.stage3_Recommendation?.transactionRef || "none"})`);
+      if (existing?.assignedCounselor && app && app.get("io")) {
+        await sendAutoNotification(
+          app, existing.assignedCounselor,
+          `⚠️ Extra payment of ₹${order.amount} received from ${order.studentName} (order ${order.orderId}). They were already enrolled, so this one needs a refund.`,
+          "admissions-desk", "System"
+        ).catch((e) => console.error("Payment notification failed:", e.message));
+      }
+      return order;
+    }
+
+    if (updatedAdmission.assignedCounselor && app && app.get("io")) {
+      const via = source === "status" ? "" : ` (${source === "webhook" ? "background sync" : "auto re-check"})`;
+      await sendAutoNotification(
+        app, updatedAdmission.assignedCounselor,
+        `🎉 Payment Received${via}! ${order.studentName} has enrolled and entered Stage 4.`,
+        "admissions-desk", "System"
+      ).catch((e) => console.error("Payment notification failed:", e.message));
+    }
+    return order;
+  }
+  if (state === "FAILED") {
+    return Order.findOneAndUpdate({ orderId, status: { $in: OPEN_ORDER_STATES } }, { $set: { status: "FAILED" } }, { new: true })
+      .then((o) => o || Order.findOne({ orderId }));
+  }
+  return Order.findOne({ orderId });
+};
+
+// Ask PhonePe about this user's (or everyone's) open orders. Old ones PhonePe still calls
+// pending are closed as EXPIRED so they don't stay PENDING forever.
+const recheckPendingOrders = async ({ userId = null, app = null, minAgeMs = PENDING_ORDER_RECHECK_AFTER_MS, limit = 50 } = {}) => {
+  // PENDING orders, plus replaced (CANCELLED) ones from the last day in case an old tab was paid
+  const query = {
+    createdAt: { $lte: new Date(Date.now() - minAgeMs) },
+    $or: [
+      { status: "PENDING" },
+      { status: "CANCELLED", createdAt: { $gte: new Date(Date.now() - PENDING_ORDER_EXPIRE_AFTER_MS) } },
+    ],
+  };
+  if (userId) query.userId = userId;
+  const orders = await Order.find(query).sort({ createdAt: 1 }).limit(limit);
+  let completed = 0;
+  for (const order of orders) {
+    try {
+      const statusResponse = await phonepeClient.getOrderStatus(order.orderId);
+      const updated = await applyOrderState(order.orderId, statusResponse, app, "recheck");
+      if (updated?.status === "SUCCESS") completed++;
+      else if (updated?.status === "PENDING" && Date.now() - new Date(order.createdAt).getTime() > PENDING_ORDER_EXPIRE_AFTER_MS) {
+        await Order.updateOne({ _id: order._id, status: "PENDING" }, { $set: { status: "EXPIRED" } });
+      }
+    } catch (err) {
+      // PhonePe doesn't know an order that never reached checkout; close it after a day
+      if (Date.now() - new Date(order.createdAt).getTime() > PENDING_ORDER_EXPIRE_AFTER_MS) {
+        await Order.updateOne({ _id: order._id, status: "PENDING" }, { $set: { status: "EXPIRED" } });
+      }
+      console.error(`Order re-check failed for ${order.orderId}:`, err.message || err);
+    }
+  }
+  return { checked: orders.length, completed };
+};
+
+// ==========================
 // 1. GET ACTIVE PLAN (For React UI Calculation)
 // ==========================
 router.get("/active-plan", async (req, res) => {
@@ -54,6 +179,9 @@ router.post("/create-order", authenticate, async (req, res) => {
     const { billingCycle } = req.body; 
     
     const admission = await Admission.findOne({ parent: req.user._id });
+    if (admission && admission.admissionStage > 3) {
+      return res.status(409).json({ success: false, alreadyPaid: true, message: "Your payment has already been received." });
+    }
     if (!admission || admission.admissionStage !== 3) {
       return res.status(400).json({ success: false, message: "Invalid admission stage." });
     }
@@ -79,7 +207,17 @@ router.post("/create-order", authenticate, async (req, res) => {
       planIdString = "ADMISSION_YEARLY";
     }
 
-    const merchantOrderId = "ORDER_" + Date.now();
+    // PAY3: don't pile up a new PENDING order on every click. First ask PhonePe about this
+    // parent's open orders (any age): one may already be paid, e.g. in another tab.
+    await recheckPendingOrders({ userId: req.user._id, app: req.app, minAgeMs: 0, limit: 10 });
+    const freshAdmission = await Admission.findOne({ parent: req.user._id }).select("admissionStage");
+    if (freshAdmission?.admissionStage !== 3) {
+      return res.status(409).json({ success: false, alreadyPaid: true, message: "Your payment has already been received." });
+    }
+    // Older open orders for this parent are replaced by the new one
+    await Order.updateMany({ userId: req.user._id, status: "PENDING" }, { $set: { status: "CANCELLED" } });
+
+    const merchantOrderId = "ORDER_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6).toUpperCase();
 
     const newOrder = new Order({
       orderId: merchantOrderId,
@@ -130,62 +268,11 @@ router.get("/status/:orderId", authenticate, async (req, res) => {
     }
 
     const statusResponse = await phonepeClient.getOrderStatus(orderId);
+    const updatedOrder = OPEN_ORDER_STATES.includes(order.status)
+      ? await applyOrderState(orderId, statusResponse, req.app, "status")
+      : order;
 
-    if (order && order.status === "PENDING") {
-      if (statusResponse.state === "COMPLETED") {
-        order.status = "SUCCESS";
-        
-        const dataObj = statusResponse.data || statusResponse || {};
-        const pDetails = dataObj.paymentDetails && dataObj.paymentDetails.length > 0 ? dataObj.paymentDetails[0] : {};
-        const splitInst = pDetails.splitInstruments && pDetails.splitInstruments.length > 0 ? pDetails.splitInstruments[0] : {};
-        const rail = splitInst.rail || {};
-        const instrument = splitInst.instrument || dataObj.paymentInstrument || {};
-
-        order.phonepeOrderId = dataObj.orderId || "N/A";
-        order.phonepeTransactionId = pDetails.transactionId || dataObj.transactionId || "N/A";
-        order.paymentMode = pDetails.paymentMode || instrument.type || "UNKNOWN";
-        order.paymentInstrumentType = rail.type || instrument.type || "UNKNOWN";
-        order.vpa = rail.vpa !== "<vpa>" ? rail.vpa : "N/A";
-        order.accountType = instrument.accountType || "N/A";
-        order.ifsc = instrument.ifsc || "N/A";
-        
-        let extractedUtr = rail.utr || rail.bankTransactionId || instrument.utr || instrument.bankTransactionId || order.phonepeTransactionId;
-        order.bankReference = extractedUtr;
-
-        await order.save();
-
-        // Advance to Stage 4
-        const updatedAdmission = await Admission.findOneAndUpdate(
-          { parent: order.userId },
-          {
-            $set: {
-              admissionStage: 4,
-              "stage3_Recommendation.feePaid": true,
-              "stage3_Recommendation.transactionRef": order.orderId,
-              "stage3_Recommendation.approvedByParent": true,
-              "stage3_Recommendation.completedAt": new Date(),
-              "stage4_ClassesBegin.status": "pending",
-              "stage4_ClassesBegin.refundWindowEndsAt": new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000)
-            }
-          },
-          { new: true }
-        );
-
-        if (updatedAdmission && updatedAdmission.assignedCounselor && req.app && req.app.get("io")) {
-            await sendAutoNotification(
-              req.app, updatedAdmission.assignedCounselor, 
-              `🎉 Payment Received! ${order.studentName} has enrolled and entered Stage 4.`, 
-              "admissions-desk", "System"
-            );
-        }
-
-      } else if (statusResponse.state === "FAILED") {
-        order.status = "FAILED";
-        await order.save();
-      }
-    }
-
-    res.json({ success: true, state: statusResponse.state || order.status, order });
+    res.json({ success: true, state: statusResponse.state || updatedOrder.status, order: updatedOrder });
   } catch (error) {
     console.error("Status Check Error:", error);
     res.status(500).json({ success: false, message: "Status Check Failed" });
@@ -211,62 +298,11 @@ router.post("/webhook", async (req, res) => {
 
     const order = await Order.findOne({ orderId: payload.merchantOrderId });
 
-    if (order && order.status === "PENDING") {
+    if (order && OPEN_ORDER_STATES.includes(order.status)) {
       // 🔒 Never trust the webhook body: anyone can POST here. Confirm the
       // order's real state with PhonePe before marking it paid.
       const verified = await phonepeClient.getOrderStatus(order.orderId);
-      payload = { ...(verified || {}), ...(verified?.data || {}), state: verified?.state, merchantOrderId: order.orderId };
-
-      if (payload.state === "COMPLETED") {
-        order.status = "SUCCESS";
-        
-        order.phonepeOrderId = payload.orderId || "N/A";
-        const pDetails = payload.paymentDetails && payload.paymentDetails.length > 0 ? payload.paymentDetails[0] : {};
-        order.paymentMode = pDetails.paymentMode || "UNKNOWN";
-        order.phonepeTransactionId = pDetails.transactionId || payload.transactionId || "N/A";
-
-        const splitInst = pDetails.splitInstruments && pDetails.splitInstruments.length > 0 ? pDetails.splitInstruments[0] : {};
-        const rail = splitInst.rail || {};
-        const instrument = splitInst.instrument || {};
-
-        order.paymentInstrumentType = rail.type || instrument.type || "UNKNOWN";
-        order.vpa = rail.vpa !== "<vpa>" ? rail.vpa : "N/A";
-        order.accountType = instrument.accountType || "N/A";
-        order.ifsc = instrument.ifsc || "N/A";
-
-        let extractedUtr = rail.utr || rail.bankTransactionId || instrument.bankTransactionId || "N/A";
-        if (extractedUtr === "<utr>") extractedUtr = order.phonepeTransactionId; 
-        order.bankReference = extractedUtr;
-
-        await order.save();
-
-        const updatedAdmission = await Admission.findOneAndUpdate(
-          { parent: order.userId },
-          {
-            $set: {
-              admissionStage: 4,
-              "stage3_Recommendation.feePaid": true,
-              "stage3_Recommendation.transactionRef": order.orderId,
-              "stage3_Recommendation.approvedByParent": true,
-              "stage3_Recommendation.completedAt": new Date(),
-              "stage4_ClassesBegin.status": "pending",
-              "stage4_ClassesBegin.refundWindowEndsAt": new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000) 
-            }
-          },
-          { new: true }
-        );
-
-        if (updatedAdmission && updatedAdmission.assignedCounselor && req.app && req.app.get("io")) {
-            await sendAutoNotification(
-              req.app, updatedAdmission.assignedCounselor, 
-              `🎉 Payment Received (Background Sync)! ${order.studentName} has enrolled and entered Stage 4.`, 
-              "admissions-desk", "System"
-            );
-        }
-      } else if (payload.state === "FAILED") {
-        order.status = "FAILED";
-        await order.save();
-      }
+      await applyOrderState(order.orderId, verified, req.app, "webhook");
     }
 
     res.status(200).send("OK");
@@ -290,3 +326,4 @@ router.get("/all-payments", authenticate, requireAdmin, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.recheckPendingOrders = recheckPendingOrders;

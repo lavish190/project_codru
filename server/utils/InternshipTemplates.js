@@ -91,8 +91,8 @@ const completionEmailTemplate = (app) => {
   const topic = app.programDetails.topic;
   const type = app.programDetails.type || "Internship";
   const duration = app.programDetails.durationDays;
-  const startDate = dayjs(app.programDetails.startDate).format("DD MMM YYYY");
-  const endDate = dayjs(app.programDetails.endDate).format("DD MMM YYYY");
+  const startDate = dayjs(app.programDetails.startDate).tz("Asia/Kolkata").format("DD MMM YYYY");
+  const endDate = dayjs(app.programDetails.endDate).tz("Asia/Kolkata").format("DD MMM YYYY");
   const displayType = type.charAt(0).toUpperCase() + type.slice(1);
 
   return `

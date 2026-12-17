@@ -342,6 +342,7 @@ export default function PostCard({
             </div>
             <input 
               id="comment-input" 
+              maxLength={2000}
               type="text" 
               placeholder={isLoggedIn ? "Add a cute comment..." : "Log in to comment..."} 
               value={commentText} 

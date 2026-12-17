@@ -11,6 +11,9 @@ const sendAutoNotification = require("./notify");
 const { sendWhatsAppText } = require("./whatsappSender");
 const { phoneVariants } = require("./phone");
 
+// The same button tap within this window doesn't send the reply or alert again
+const REPEAT_REPLY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 // Exact phrases (after cleaning) that count even when typed as a normal message
 const INTENTS = {
   book: ["book free call", "book a free call", "yes book a call", "book a call", "मुफ़्त कॉल बुक करें", "मुफ्त कॉल बुक करें"],
@@ -103,6 +106,18 @@ const handleFollowUpReply = async (app, fromNumber, text, msgType) => {
   }
 
   if (!intent) return;
+
+  // Repeat "Book a free call" / "Ask a question" taps within a day get no second reply
+  // and no second team alert (FU3). The claim is atomic, so two quick taps send one.
+  if (intent === "book" || intent === "question") {
+    const field = intent === "book" ? "followUp.lastBookReplyAt" : "followUp.lastQuestionReplyAt";
+    const dayAgo = new Date(now.getTime() - REPEAT_REPLY_WINDOW_MS);
+    const claimed = await PlanLead.updateMany(
+      { _id: { $in: ids }, $or: [{ [field]: null }, { [field]: { $lte: dayAgo } }] },
+      { $set: { [field]: now } }
+    );
+    if (claimed.modifiedCount === 0) return { intent, at: now, repeated: true };
+  }
 
   // 3. Instant answer (free-form is allowed: the parent just opened the 24-hour window)
   try {

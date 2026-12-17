@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
+import { openNotificationLink } from "../utils/notificationLinks";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Bell, BellOff, ArrowRight, CheckCheck, Loader2, AlertTriangle } from "lucide-react";
@@ -89,8 +90,11 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
       });
 
       if (response.ok) {
+        // Other devices are signed out; this device gets a fresh login token
+        const data = await response.json().catch(() => ({}));
+        if (data.token) localStorage.setItem("jwtoken", data.token);
         setAlertSeverity("success");
-        setAlertMessage("Password changed successfully!");
+        setAlertMessage("Password changed. Other devices have been signed out.");
         setShowAlert(true);
         setCurrentPassword("");
         setNewPassword("");
@@ -290,31 +294,8 @@ const NotificationSettings = ({ userData, setUserData }: SettingsPanelProps) => 
     });
   } catch (error) { console.error(error); }
 
-  if (link) {
-    const absoluteLink = link.startsWith('/') ? link : `/${link}`;
-    const pathWord = absoluteLink.replace('/', '').toLowerCase();
-    
-    const dashboardViews = [
-      "schedule", "syllabus", "profile", "settings", "my-posts", 
-      "saved-posts", "report", "management", "my-courses"
-    ];
-    if (pathWord.startsWith("portal")) {
-        const parts = pathWord.split(":");
-        const chatId = parts.length > 1 ? parts[1] : null;
-
-        window.dispatchEvent(new CustomEvent('open-communication-portal', {
-          detail: { connectionId: chatId } 
-        }));
-
-        return; 
-      }
-    
-    if (dashboardViews.includes(pathWord)) {
-      navigate("/dashboard", { state: { targetView: pathWord } }); 
-    } else {
-      navigate(absoluteLink); 
-    }
-  }
+  // Same rules as the bell and device notifications (utils/notificationLinks.ts)
+  if (link) openNotificationLink(link, navigate);
 };
 
   const urlBase64ToUint8Array = (base64String: string) => {

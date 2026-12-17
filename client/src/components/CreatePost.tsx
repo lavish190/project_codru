@@ -257,6 +257,13 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
       });
 
       const newUrls = await Promise.all(uploadPromises);
+
+      // Record that these uploads are ours, so only we can delete them later
+      fetch(`${import.meta.env.VITE_API}posts/images/claim`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+        body: JSON.stringify({ urls: newUrls })
+      }).catch((err) => console.error("Image claim failed", err));
       
       setImageUrls((prev) => {
         const updated = [...prev, ...newUrls];
@@ -301,8 +308,9 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
     });
   };
 
-  const clearDraft = () => {
-    deleteImagesFromCloudinary(imageUrls); 
+  // keepImages: true after a successful post (the images now belong to the post)
+  const clearDraft = (keepImages: boolean = false) => {
+    if (keepImages !== true) deleteImagesFromCloudinary(imageUrls); 
     localStorage.removeItem(DRAFT_KEY);
     localStorage.removeItem(SCHEDULE_DRAFT_KEY);
     localStorage.removeItem(LINKEDIN_DRAFT_KEY); 
@@ -406,7 +414,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
 
       if (!response.ok) throw new Error("Failed to create post");
 
-      clearDraft();
+      clearDraft(true);
       setIsExpanded(false);
       setAlert({ show: true, message: scheduleConfig.isScheduled ? "Post scheduled successfully!" : "Post shared successfully!", type: "success" });
       onPostCreated();
@@ -539,7 +547,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
 
       <div className="flex items-center gap-3 sm:gap-4 relative justify-end">
         {hasDraft && (
-          <button type="button" onClick={clearDraft} className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors whitespace-nowrap">
+          <button type="button" onClick={() => clearDraft()} className="text-xs font-bold text-gray-400 hover:text-red-500 transition-colors whitespace-nowrap">
             Clear Draft
           </button>
         )}
@@ -601,7 +609,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
             {hasDraft && (
               <button 
                 type="button" 
-                onClick={clearDraft} 
+                onClick={() => clearDraft()} 
                 className="absolute bottom-2 right-2 sm:hidden bg-white border border-gray-200 text-gray-400 hover:text-red-500 p-1.5 rounded-lg shadow-sm transition-colors z-10"
                 title="Clear Draft"
               >

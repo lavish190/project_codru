@@ -27,6 +27,10 @@ const messageSchema = new mongoose.Schema({
     mediaUrl: { 
         type: String 
     },
+    // Why WhatsApp failed to deliver (from the status webhook), e.g. the 24-hour window closed
+    errorMessage: {
+        type: String
+    },
     direction: { 
         type: String, 
         enum: ['incoming', 'outgoing'], 

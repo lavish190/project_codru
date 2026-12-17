@@ -19,6 +19,7 @@ const CommunicationPortal = () => {
   const [messageText, setMessageText] = useState("");
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const pendingChatRef = useRef<string | null>(null);
 
   // Scheduling States
   const [showScheduleMenu, setShowScheduleMenu] = useState(false);
@@ -104,17 +105,22 @@ const CommunicationPortal = () => {
   useEffect(() => {
     const handleOpenPortal = (e: any) => {
       setIsOpen(true); 
-      
+      (window as any).__cutePendingPortal = null;
+
       if (e.detail && e.detail.connectionId) {
+        pendingChatRef.current = e.detail.connectionId;
         setCircle((currentCircle) => {
           const targetUser = currentCircle.find(u => u.connectionId === e.detail.connectionId);
-          if (targetUser) setActiveChat(targetUser);
+          if (targetUser) { setActiveChat(targetUser); pendingChatRef.current = null; }
           return currentCircle;
         });
       }
     };
 
     window.addEventListener('open-communication-portal', handleOpenPortal);
+    // A notification asked to open the chat before this bubble had loaded
+    const pending = (window as any).__cutePendingPortal;
+    if (pending) handleOpenPortal({ detail: pending });
     return () => window.removeEventListener('open-communication-portal', handleOpenPortal);
   }, []);
 
@@ -124,7 +130,15 @@ const CommunicationPortal = () => {
       const res = await fetch(`${import.meta.env.VITE_API}expert-connect/my-circle`, {
         headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` }
       });
-      if (res.ok) setCircle(await res.json());
+      if (res.ok) {
+        const list = await res.json();
+        setCircle(list);
+        // Open the chat a notification pointed to, once the list has loaded
+        if (pendingChatRef.current) {
+          const targetUser = list.find((u: any) => u.connectionId === pendingChatRef.current);
+          if (targetUser) { setActiveChat(targetUser); pendingChatRef.current = null; }
+        }
+      }
     } catch (err) { console.error(err); }
   };
   useEffect(() => { fetchCircle(); }, [isOpen]);

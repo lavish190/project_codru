@@ -21,7 +21,10 @@ const phoneVariants = (raw) => {
   const normalized = normalizePhone(raw);
   if (!normalized) return [];
   const variants = new Set([normalized]);
-  if (normalized.length > 10) variants.add(normalized.slice(-10));
+  // Only Indian numbers were ever saved without their country code, so the bare
+  // 10-digit form is matched only for +91. A UK or US number never matches an
+  // Indian one that happens to end in the same 10 digits (FU5).
+  if (normalized.length === 12 && normalized.startsWith(DEFAULT_COUNTRY_CODE)) variants.add(normalized.slice(-10));
   return [...variants];
 };
 

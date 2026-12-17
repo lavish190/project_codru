@@ -22,6 +22,8 @@ const socialConnectionSchema = new mongoose.Schema({
   },
   refreshToken: String,
   tokenExpiresAt: Date, 
+  tokenIssuedAt: Date,
+  expiryWarningsSent: { type: [String], default: [] }, // "7d", "1d", "expired" reminders already sent
   
   // 🚨 NEW: Facebook Pages Support
   defaultPageId: {

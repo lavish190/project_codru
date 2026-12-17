@@ -2,6 +2,7 @@ const express = require("express");
 const CourseEnrollment = require("../models/courseEnrollmentSchema");
 const User = require("../models/userSchema");
 const authenticate = require("../middleware/authenticate"); // Double check this path!
+const { isVerifiedTeacher, canManageStudent } = require("../middleware/requireRole");
 const router = express.Router();
 
 // ==========================================
@@ -12,9 +13,17 @@ router.get("/my-courses", authenticate, async (req, res) => {
     let targetUserId = req.user._id;
     
 
-    if (req.query.username && req.user.role === 'Teacher') {
-      const student = await User.findOne({ username: req.query.username });
+    // CO2: seeing another student's courses is company work, so it needs an admin, the
+    // verified teacher assigned to that student, or a verified teacher of one of their courses.
+    // A self-chosen "Teacher" role is not enough.
+    if (req.query.username && req.query.username !== req.user.username) {
+      const student = await User.findOne({ username: req.query.username }).select("_id assignedTeacher");
       if (!student) return res.status(404).json({ error: "Student not found" });
+      const teachesThem = isVerifiedTeacher(req.user) &&
+        await CourseEnrollment.exists({ studentId: student._id, teacherId: req.user._id });
+      if (!canManageStudent(req.user, student) && !teachesThem) {
+        return res.status(403).json({ error: "Only this student's verified teacher can see their courses." });
+      }
       targetUserId = student._id;
     }
 
@@ -35,8 +44,9 @@ router.get("/my-courses", authenticate, async (req, res) => {
 router.post("/enroll-course", authenticate, async (req, res) => {
   try {
     // 🚨 FIXED: Capital 'Teacher'
-    if (req.user.role !== 'Teacher' && !req.user.isAdmin) {
-      return res.status(403).json({ error: "Unauthorized access" });
+    // CO2: enrolling a student is company work: verified (admin-approved) teachers only
+    if (!isVerifiedTeacher(req.user) && !req.user.isAdmin) {
+      return res.status(403).json({ error: "Only verified CuTe teachers can enroll students." });
     }
 
     const { studentUsername, courseName, level, projectName } = req.body;

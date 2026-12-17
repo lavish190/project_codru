@@ -29,6 +29,8 @@ const planLeadSchema = new mongoose.Schema({
     viewCount: { type: Number, default: 0 },
     firstViewedAt: { type: Date, default: null },
     lastViewedAt: { type: Date, default: null },
+    // Last time the team was alerted about a view (repeat views alert once a day)
+    lastViewAlertAt: { type: Date, default: null },
 
     // 💬 Automated WhatsApp follow-up state
     followUp: {
@@ -37,6 +39,9 @@ const planLeadSchema = new mongoose.Schema({
         optedOut: { type: Boolean, default: false },
         // stopped = parent replied, booked, or the lead moved on in the CRM
         stoppedReason: { type: String, default: null },
+        // Last instant reply per button intent, so repeat taps get one reply + alert a day (FU3)
+        lastBookReplyAt: { type: Date, default: null },
+        lastQuestionReplyAt: { type: Date, default: null },
         messages: { type: [followUpMessageSchema], default: [] }
     }
 }, { timestamps: true });

@@ -328,7 +328,7 @@ const SyllabusExplorer = ({ userData }: { userData: any }) => {
               ? `You need an account to view and import ${routeUsername}'s learning path into your own tracker.` 
               : 'Please log in to build, share, and explore community syllabus trackers.'}
           </p>
-          <button onClick={() => navigate('/login')} className="w-full bg-brand-blue text-white font-black py-4 rounded-xl shadow-lg shadow-blue-500/20 hover:scale-[1.02] active:scale-95 transition-all">
+          <button onClick={() => navigate('/signin')} className="w-full bg-brand-blue text-white font-black py-4 rounded-xl shadow-lg shadow-blue-500/20 hover:scale-[1.02] active:scale-95 transition-all">
             Log In or Sign Up
           </button>
         </div>

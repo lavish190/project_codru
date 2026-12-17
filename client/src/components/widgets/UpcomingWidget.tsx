@@ -230,7 +230,7 @@ const UpcomingWidget = ({ data }: { data: any }) => {
                         Add Google Meet
                     </label>
                     <div className="flex items-center gap-2">
-                        <button onClick={() => navigate('/calendar')} className="text-[9px] font-bold text-brand-blue hover:underline mr-2">Full Options</button>
+                        <button onClick={() => navigate('/dashboard', { state: { targetView: 'schedule' } })} className="text-[9px] font-bold text-brand-blue hover:underline mr-2">Full Options</button>
                         <button onClick={handleQuickAdd} disabled={isSaving || !newEventTitle.trim() || !newEventDate} className="bg-brand-orange text-white flex items-center gap-1 text-[10px] font-bold px-3 py-1.5 rounded-lg hover:bg-orange-600 transition disabled:opacity-50">
                             {isSaving ? <Loader2 size={12} className="animate-spin" /> : "Save"}
                         </button>

@@ -176,7 +176,8 @@ const processLead = async (app, planLead, now, config) => {
       // including the Hindi-text one), not the language of the text itself
       languageCode: config.templateLangCode,
       variables: [firstName, planLead.plan_interest],
-      senderName: "Brochure Follow-up"
+      senderName: "Brochure Follow-up",
+      contactName: planLead.name
     });
 
     await PlanLead.updateOne(

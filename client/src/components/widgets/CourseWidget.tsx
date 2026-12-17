@@ -130,7 +130,7 @@ const CourseWidget: React.FC<CourseWidgetProps> = ({ user }) => {
         
         {courses.length > 0 && (
           <button 
-            onClick={() => navigate('/my-courses')} 
+            onClick={() => navigate('/dashboard', { state: { targetView: 'my-courses' } })} 
             className="text-[10px] font-bold text-brand-blue hover:text-blue-700 transition-colors flex items-center gap-1 shrink-0 whitespace-nowrap"
           >
               Full Portfolio <ExternalLink size={10} className="mb-0.5" />
@@ -195,7 +195,7 @@ const CourseWidget: React.FC<CourseWidgetProps> = ({ user }) => {
               return (
                 <div 
                   key={course._id} 
-                  onClick={() => navigate('/my-courses')}
+                  onClick={() => navigate('/dashboard', { state: { targetView: 'my-courses' } })}
                   className={`bg-white rounded-2xl border p-4 shadow-sm hover:shadow-md transition-all cursor-pointer group ${isPendingGraduation ? 'border-amber-200 bg-linear-to-br from-white to-amber-50/30' : theme.border}`}
                 >
                   {/* Header Row */}

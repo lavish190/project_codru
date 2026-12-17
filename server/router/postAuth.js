@@ -4,12 +4,49 @@ const Blog = require("../models/blogSchema");
 const User = require("../models/userSchema");
 const authenticate = require("../middleware/authenticate");
 const { requireStaff } = require("../middleware/requireRole");
-const SocialConnection = require('../models/SocialConnection');
 const sendAutoNotification = require("../utils/notify");
-const { formatHtmlForLinkedIn } = require('../utils/formatters');
-const { uploadImageToLinkedIn } = require('../utils/linkedinHelper');
-const { publishToLinkedIn } = require('../utils/publishers/linkedinPublisher');
+const { publishToLinkedIn, deleteFromLinkedIn } = require('../utils/publishers/linkedinPublisher');
+const UploadedImage = require("../models/uploadedImageSchema");
+const {
+  isCloudinaryConfigured, warnNotConfigured, publicIdFromUrl, getImageResource, destroyImage
+} = require("../utils/cloudinary");
 const router = express.Router();
+
+const MAX_COMMENT_LENGTH = 2000;
+const SCHEDULE_GRACE_MS = 60 * 1000; // a time up to 1 minute in the past counts as "now"
+
+// Deletes post images from Cloudinary, but only ones this user uploaded (claimed)
+// and that no other post or blog cover still uses. Never throws.
+const cleanupPostImages = async (urls, ownerId, { excludePostId } = {}) => {
+  const result = { deleted: [], skipped: [] };
+  const list = [...new Set((urls || []).filter((u) => typeof u === "string"))].slice(0, 20);
+  if (list.length === 0) return result;
+  if (!isCloudinaryConfigured()) {
+    warnNotConfigured();
+    result.skipped = list;
+    return result;
+  }
+  for (const url of list) {
+    try {
+      const publicId = publicIdFromUrl(url);
+      if (!publicId) { result.skipped.push(url); continue; }
+      const claim = await UploadedImage.findOne({ publicId });
+      if (!claim || claim.userId.toString() !== ownerId.toString()) { result.skipped.push(url); continue; }
+      const usedElsewhere = await Post.exists({
+        images: url,
+        ...(excludePostId ? { _id: { $ne: excludePostId } } : {})
+      }) || await Blog.exists({ coverImage: url }) || await User.exists({ photo: url });
+      if (usedElsewhere) { result.skipped.push(url); continue; }
+      await destroyImage(publicId);
+      await UploadedImage.deleteOne({ _id: claim._id });
+      result.deleted.push(url);
+    } catch (err) {
+      console.error("Cloudinary Cleanup Error:", err.message);
+      result.skipped.push(url);
+    }
+  }
+  return result;
+};
 const slugify = require('slugify');
 
 // ==========================================
@@ -62,61 +99,17 @@ router.post("/posts", authenticate, async (req, res) => {
 
     // --- 4. LINKEDIN CROSS-POSTING LOGIC (Instant Post) ---
     if (distribution?.linkedin?.status === 'posted') {
-      const connection = await SocialConnection.findOne({ userId: req.userId, provider: 'linkedin' });
-      
-      if (connection && connection.accessToken) {
-        const plainTextContent = formatHtmlForLinkedIn(content);
-        
-        // 🚨 UPDATED PAYLOAD GENERATOR
-        let specificContent = {
-          "com.linkedin.ugc.ShareContent": {
-            shareCommentary: { text: plainTextContent },
-            shareMediaCategory: "NONE" 
-          }
-        };
-
-        try {
-          // 🚨 NEW IMAGE PROCESSING LOGIC
-          if (images && images.length > 0) {
-            console.log(`Processing ${images.length} instant images for LinkedIn...`);
-            const uploadPromises = images.map(url => uploadImageToLinkedIn(url, connection.accessToken, connection.providerAccountId));
-            const assetUrns = await Promise.all(uploadPromises);
-
-            specificContent["com.linkedin.ugc.ShareContent"].shareMediaCategory = "IMAGE";
-            specificContent["com.linkedin.ugc.ShareContent"].media = assetUrns.map(urn => ({
-              status: "READY",
-              media: urn
-            }));
-          }
-
-          // 🚨 EXISTING POST LOGIC
-          const linkedInRes = await fetch('https://api.linkedin.com/v2/ugcPosts', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${connection.accessToken}`,
-              'Content-Type': 'application/json',
-              'X-Restli-Protocol-Version': '2.0.0'
-            },
-            body: JSON.stringify({
-              author: connection.providerAccountId,
-              lifecycleState: 'PUBLISHED',
-              specificContent: specificContent,
-              visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' }
-            })
-          });
-
-          if (!linkedInRes.ok) {
-            const errData = await linkedInRes.json();
-            console.error("LinkedIn Post Failed:", errData);
-            
-            newPost.distribution.linkedin.status = 'failed';
-            newPost.distribution.linkedin.errorLog = errData.message || "API Error";
-            await newPost.save();
-          }
-        } catch (linkedinErr) {
-          console.error("Error communicating with LinkedIn API:", linkedinErr);
-        }
+      try {
+        const urn = await publishToLinkedIn(newPost);
+        newPost.distribution.linkedin.publishedAt = new Date();
+        newPost.distribution.linkedin.postUrn = urn || null;
+      } catch (linkedinErr) {
+        console.error("LinkedIn Post Failed:", linkedinErr.message);
+        newPost.distribution.linkedin.status = 'failed';
+        newPost.distribution.linkedin.errorLog = linkedinErr.message || "API Error";
       }
+      newPost.markModified('distribution');
+      await newPost.save();
     }
 
     // 3. PING CLOUDFLARE IF INSTANTLY PUBLISHED
@@ -239,6 +232,61 @@ router.get("/posts", authenticate, async (req, res) => {
 });
 
 // ==========================================
+// POST IMAGES: CLAIM (right after upload) AND DELETE ORPHANS
+// Declared before /posts/:postId so "images" is never read as a post id.
+// ==========================================
+const CLAIM_WINDOW_MS = 30 * 60 * 1000; // only images uploaded in the last 30 minutes can be claimed
+
+router.post("/posts/images/claim", authenticate, async (req, res) => {
+  try {
+    const urls = Array.isArray(req.body?.urls) ? req.body.urls.slice(0, 9) : [];
+    if (urls.length === 0) return res.status(400).json({ message: "No URLs provided" });
+    if (!isCloudinaryConfigured()) {
+      warnNotConfigured();
+      return res.status(200).json({ claimed: [], skipped: urls, configured: false });
+    }
+
+    const claimed = [];
+    const skipped = [];
+    for (const url of urls) {
+      const publicId = publicIdFromUrl(url);
+      if (!publicId) { skipped.push(url); continue; }
+      const existing = await UploadedImage.findOne({ publicId });
+      if (existing) {
+        (existing.userId.toString() === req.userId.toString() ? claimed : skipped).push(url);
+        continue;
+      }
+      const resource = await getImageResource(publicId);
+      const uploadedAt = resource?.created_at ? new Date(resource.created_at).getTime() : 0;
+      if (!uploadedAt || Date.now() - uploadedAt > CLAIM_WINDOW_MS) { skipped.push(url); continue; }
+      try {
+        await UploadedImage.create({ publicId, url, userId: req.userId });
+        claimed.push(url);
+      } catch (e) {
+        if (e.code !== 11000) throw e;
+        skipped.push(url); // someone else claimed it a moment earlier
+      }
+    }
+    res.status(200).json({ claimed, skipped, configured: true });
+  } catch (err) {
+    console.error("Image Claim Error:", err);
+    res.status(500).json({ error: "Failed to record images" });
+  }
+});
+
+router.delete("/posts/images", authenticate, async (req, res) => {
+  try {
+    const urls = Array.isArray(req.body?.urls) ? req.body.urls.slice(0, 9) : [];
+    if (urls.length === 0) return res.status(400).json({ message: "No URLs provided" });
+    const result = await cleanupPostImages(urls, req.userId);
+    res.status(200).json(result);
+  } catch (err) {
+    console.error("Cloudinary Cleanup Error:", err);
+    res.status(500).json({ error: "Failed to delete images" });
+  }
+});
+
+// ==========================================
 // 3. DELETE A POST
 // ==========================================
 router.delete("/posts/:postId", authenticate, async (req, res) => {
@@ -256,11 +304,19 @@ router.delete("/posts/:postId", authenticate, async (req, res) => {
     await Post.findByIdAndDelete(postId);
     
     // Remove from user's posts array
-    const user = await User.findById(req.userId);
-    if (user) {
-      user.posts = user.posts.filter((id) => id.toString() !== postId);
-      await user.save();
-    }
+    await User.updateOne({ _id: req.userId }, { $pull: { posts: post._id } });
+
+    // Clean up copies in the background: the LinkedIn post and the uploaded images
+    (async () => {
+      try {
+        if (post.distribution?.linkedin?.postUrn) {
+          await deleteFromLinkedIn({ userId: post.userId, postUrn: post.distribution.linkedin.postUrn });
+        }
+        await cleanupPostImages(post.images, post.userId, { excludePostId: post._id });
+      } catch (cleanupErr) {
+        console.error("Post cleanup error:", cleanupErr.message);
+      }
+    })();
     
     return res.status(200).json({ message: "Post deleted successfully" });
   } catch (err) {
@@ -282,21 +338,29 @@ router.post("/posts/:postId/like", authenticate, async (req, res) => {
     if (!user) return res.status(404).json({ error: "User not found" });
     const userId = user._id;
 
-    const post = await Post.findById(postId);
-    if (!post) return res.status(404).json({ error: "Post not found" });
+    if (!/^[0-9a-fA-F]{24}$/.test(postId)) return res.status(404).json({ error: "Post not found" });
 
-    // 2. Safe Comparison
-    const hasLiked = post.likedBy.some((id) => id.toString() === userId.toString());
-
-    if (hasLiked) {
-      post.likes = Math.max(0, post.likes - 1);
-      post.likedBy.pull(userId);
-    } else {
-      post.likes++;
-      post.likedBy.push(userId);
+    // 2. Atomic toggle: like if not liked yet, otherwise unlike.
+    // Each update only matches in the right state, so two clicks at once can't lose a like.
+    let hasLiked = false;
+    let post = await Post.findOneAndUpdate(
+      { _id: postId, likedBy: { $ne: userId } },
+      { $push: { likedBy: userId }, $inc: { likes: 1 } },
+      { new: true }
+    );
+    if (!post) {
+      post = await Post.findOneAndUpdate(
+        { _id: postId, likedBy: userId },
+        { $pull: { likedBy: userId }, $inc: { likes: -1 } },
+        { new: true }
+      );
+      if (!post) return res.status(404).json({ error: "Post not found" });
+      hasLiked = true;
+      // keep the counter equal to the real number of likes
+      if (post.likes !== post.likedBy.length) {
+        await Post.updateOne({ _id: postId }, { $set: { likes: post.likedBy.length } });
+      }
     }
-
-    await post.save();
     
     // 3. 🚨 TRIGGER THE CENTRALIZED NOTIFICATION
     // Only notify if they LIKED it AND they aren't liking their own post
@@ -377,11 +441,16 @@ router.get("/saved-posts/ids", authenticate, async (req, res) => {
 router.post("/posts/:postId/comments", authenticate, async (req, res) => {
   try {
     const { postId } = req.params;
-    const { text, parentId } = req.body; 
+    const { parentId } = req.body;
+    const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
 
     if (!text) return res.status(400).json({ error: "Text is required" });
+    if (text.length > MAX_COMMENT_LENGTH) {
+      return res.status(400).json({ error: `Comments can be up to ${MAX_COMMENT_LENGTH} characters.` });
+    }
+    if (!/^[0-9a-fA-F]{24}$/.test(postId)) return res.status(404).json({ error: "Post not found" });
 
-    const post = await Post.findById(postId);
+    const post = await Post.findById(postId).select("userId comments._id comments.user comments.replies._id");
     if (!post) return res.status(404).json({ error: "Post not found" });
 
     // We need the sender for both the notification message and the Audit Log
@@ -390,9 +459,7 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
 
     const newComment = {
       user: req.userId,
-      text: text,
-      likes: 0,
-      dislikes: 0,
+      text,
       likedBy: [],
       dislikedBy: [],
       replies: []
@@ -402,37 +469,30 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
     let notificationMessage = "";
 
     if (parentId) {
-      // 1. Handle REPLIES (Recursive Search)
-      const findAndPush = (comments) => {
-        for (let comment of comments) {
-          if (comment._id.toString() === parentId.toString()) {
-            comment.replies.push(newComment);
-            return comment; 
-          }
-          if (comment.replies && comment.replies.length > 0) {
-            const found = findAndPush(comment.replies);
-            if (found) return found;
-          }
-        }
-        return null;
-      };
+      // 1. Handle REPLIES. Replies go one level deep for now (like Instagram):
+      // a reply to a reply joins the same top-level comment's thread.
+      const pid = String(parentId);
+      const topLevel = post.comments.find((c) =>
+        c._id.toString() === pid || (c.replies || []).some((r) => r._id && r._id.toString() === pid)
+      );
+      if (!topLevel) return res.status(404).json({ error: "Parent comment not found" });
 
-      const parentComment = findAndPush(post.comments);
-      if (!parentComment) return res.status(404).json({ error: "Parent comment not found" });
+      const updated = await Post.updateOne(
+        { _id: postId, "comments._id": topLevel._id },
+        { $push: { "comments.$.replies": newComment } }
+      );
+      if (updated.matchedCount === 0) return res.status(404).json({ error: "Parent comment not found" });
 
-      recipientId = parentComment.user;
+      recipientId = topLevel.user;
       notificationMessage = `💬 ${sender.name} replied to your comment!`;
 
     } else {
       // 2. Handle TOP-LEVEL COMMENTS
-      post.comments.push(newComment);
+      await Post.updateOne({ _id: postId }, { $push: { comments: newComment } });
       
       recipientId = post.userId;
       notificationMessage = `📝 ${sender.name} commented on your post!`;
     }
-
-    post.markModified('comments');
-    await post.save();
 
     // 3. 🚨 TRIGGER THE STANDARDIZED NOTIFICATION
     // Notify only if there's a recipient AND they aren't notifying themselves
@@ -442,7 +502,7 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
         req.app,               // Socket.io instance
         recipientId,           // Who gets it? (Post owner or Comment owner)
         notificationMessage,   // Dynamic message
-        `posts/${postId}`,     // Link to the post
+        `post/${postId}`,     // Link to the post
         sender.username        // 🕵️‍♂️ Audit Log: Who triggered the comment?
       );
 
@@ -472,33 +532,119 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
 router.put("/posts/:postId", authenticate, async (req, res) => {
   try {
     const { postId } = req.params;
-    
-    // Extract all editable fields, including the new distribution object
-    const { content, status, scheduledFor, distribution } = req.body;
-    
-    const user = await User.findOne({ username: req.username });
+    if (!/^[0-9a-fA-F]{24}$/.test(postId)) return res.status(404).json({ message: "Post not found" });
+
+    // The client says what the user wants (text, feed time, LinkedIn on/off and time).
+    // The server works out the statuses, so an edit can't fake "posted" or post twice.
+    const { content } = req.body;
+    const distribution = req.body.distribution || {};
+
     const post = await Post.findById(postId);
-    
     if (!post) return res.status(404).json({ message: "Post not found" });
 
     // Security check: Only the author can edit
-    if (post.userId.toString() !== user._id.toString()) {
+    if (post.userId.toString() !== req.userId.toString()) {
       return res.status(403).json({ message: "Unauthorized to edit this post" });
     }
 
-    // Update fields dynamically
-    if (content !== undefined) post.content = content;
-    if (status !== undefined) post.status = status;
-    if (scheduledFor !== undefined) post.scheduledFor = scheduledFor;
-    
-    // 🚨 Save the complex split-scheduling object!
-    if (distribution !== undefined) {
-      post.distribution = distribution;
+    if (content !== undefined) {
+      if (typeof content !== "string") return res.status(400).json({ error: "Invalid content" });
+      const hasText = content.replace(/<[^>]*>/g, "").trim().length > 0;
+      if (!hasText && (!post.images || post.images.length === 0)) {
+        return res.status(400).json({ error: "Post must contain text or an image." });
+      }
+      post.content = content;
     }
 
+    const now = Date.now();
+    const parseTime = (value) => {
+      if (value === undefined || value === null || value === "") return null;
+      const d = new Date(value);
+      return isNaN(d.getTime()) ? "invalid" : d;
+    };
+    const isFuture = (d) => d.getTime() > now;
+    const isTooOld = (d) => d.getTime() < now - SCHEDULE_GRACE_MS;
+
+    if (!post.distribution) post.distribution = {};
+    let publishedToFeedNow = false;
+
+    // --- CuTe feed ---
+    const cuteState = post.distribution.cute?.status || (post.status === "scheduled" ? "scheduled" : "posted");
+    const cuteTime = parseTime(distribution.cute?.scheduledFor !== undefined ? distribution.cute.scheduledFor : req.body.scheduledFor);
+    if (cuteTime === "invalid") return res.status(400).json({ error: "Invalid schedule time" });
+
+    if (cuteState !== "unselected") {
+      if (post.status === "scheduled") {
+        if (cuteTime && isFuture(cuteTime)) {
+          post.scheduledFor = cuteTime;
+          post.distribution.cute = { status: "scheduled", scheduledFor: cuteTime, publishedAt: null };
+        } else if (cuteTime && isTooOld(cuteTime)) {
+          return res.status(400).json({ error: "Please pick a time in the future." });
+        } else {
+          // no time (or "now"): publish to the feed right away
+          post.status = "published";
+          post.scheduledFor = null;
+          post.createdAt = new Date();
+          post.distribution.cute = { status: "posted", scheduledFor: null, publishedAt: new Date() };
+          publishedToFeedNow = true;
+        }
+      } else if (cuteTime && isFuture(cuteTime)) {
+        // a live post turned back into a scheduled one
+        post.status = "scheduled";
+        post.scheduledFor = cuteTime;
+        post.distribution.cute = { status: "scheduled", scheduledFor: cuteTime, publishedAt: null };
+      }
+      // a live post with no new future time stays as it is
+    }
+
+    // --- LinkedIn ---
+    const li = post.distribution.linkedin || { status: "unselected" };
+    const liState = li.status || "unselected";
+    const liIn = distribution.linkedin;
+    let postToLinkedInNow = false;
+
+    if (liIn !== undefined && liState !== "posted") { // already on LinkedIn: never post it again
+      const wantsLinkedIn = Boolean(liIn && liIn.status && liIn.status !== "unselected");
+      if (!wantsLinkedIn) {
+        if (liState === "scheduled" || liState === "failed") {
+          post.distribution.linkedin = { status: "unselected", scheduledFor: null, publishedAt: null, errorLog: null, postUrn: null };
+        }
+      } else {
+        const liTime = parseTime(liIn.scheduledFor);
+        if (liTime === "invalid") return res.status(400).json({ error: "Invalid LinkedIn time" });
+        if (liTime && isFuture(liTime)) {
+          post.distribution.linkedin = { status: "scheduled", scheduledFor: liTime, publishedAt: null, errorLog: null, postUrn: null };
+        } else if (liTime && isTooOld(liTime) && liState !== "failed") {
+          return res.status(400).json({ error: "Please pick a LinkedIn time in the future." });
+        } else if (liState === "unselected" || liState === "scheduled") {
+          // newly turned on, or moved to "now": really post it (below), don't just mark it
+          postToLinkedInNow = true;
+        }
+        // a failed LinkedIn post stays failed unless a new future time is picked
+      }
+    }
+
+    if (postToLinkedInNow) {
+      try {
+        const urn = await publishToLinkedIn(post);
+        post.distribution.linkedin = { status: "posted", scheduledFor: null, publishedAt: new Date(), errorLog: null, postUrn: urn || null };
+      } catch (linkedinErr) {
+        console.error("LinkedIn Edit Post Failed:", linkedinErr.message);
+        post.distribution.linkedin = { status: "failed", scheduledFor: null, publishedAt: null, errorLog: linkedinErr.message || "API Error", postUrn: null };
+      }
+    }
+
+    post.markModified("distribution");
     await post.save();
+
+    if (publishedToFeedNow) {
+      const cloudflareWebhookUrl = process.env.CLOUDFLARE_DEPLOY_WEBHOOK;
+      if (cloudflareWebhookUrl) fetch(cloudflareWebhookUrl, { method: "POST" }).catch(console.error);
+    }
+
     res.status(200).json(post);
   } catch (err) {
+    console.error("Post Edit Error:", err);
     res.status(500).json({ error: err.message });
   }
 });
@@ -588,63 +734,78 @@ router.get("/saved-posts", authenticate, async (req, res) => {
 
 // Example for Comment Like/Dislike Toggle
 // ==========================================
-// LIKE / UNLIKE A COMMENT
+// LIKE / UNLIKE A COMMENT (top-level comments and their replies)
 // ==========================================
+// Atomic toggle: $addToSet / $pull on just that comment, so votes at the same time can't
+// overwrite each other. Returns the post (with the comment) or null.
+const toggleCommentLike = async (commentId, userId, postId) => {
+  if (!/^[0-9a-fA-F]{24}$/.test(String(commentId))) return null;
+  const base = postId ? { _id: postId } : {};
+  const top = await Post.findOne({ ...base, "comments._id": commentId }).select("_id comments._id comments.likedBy");
+  if (top) {
+    const c = top.comments.find((x) => x._id.toString() === String(commentId));
+    const liked = (c.likedBy || []).some((id) => id.toString() === userId.toString());
+    await Post.updateOne(
+      { _id: top._id },
+      liked ? { $pull: { "comments.$[c].likedBy": userId } } : { $addToSet: { "comments.$[c].likedBy": userId } },
+      { arrayFilters: [{ "c._id": c._id }] }
+    );
+    return top._id;
+  }
+  const withReply = await Post.findOne({ ...base, "comments.replies._id": commentId }).select("_id comments.replies._id comments.replies.likedBy");
+  if (withReply) {
+    let reply = null;
+    for (const c of withReply.comments) {
+      reply = (c.replies || []).find((r) => r._id && r._id.toString() === String(commentId));
+      if (reply) break;
+    }
+    const liked = (reply?.likedBy || []).some((id) => id.toString() === userId.toString());
+    await Post.updateOne(
+      { _id: withReply._id },
+      liked ? { $pull: { "comments.$[].replies.$[r].likedBy": userId } } : { $addToSet: { "comments.$[].replies.$[r].likedBy": userId } },
+      { arrayFilters: [{ "r._id": reply._id }] }
+    );
+    return withReply._id;
+  }
+  return null;
+};
+
+const findCommentIn = (list, commentId) => {
+  for (const c of list || []) {
+    if (c._id && c._id.toString() === String(commentId)) return c;
+    const found = findCommentIn(c.replies, commentId);
+    if (found) return found;
+  }
+  return null;
+};
+
+// Used by PostCard (expects the post's comments back)
+router.post("/posts/:postId/comments/:commentId/like", authenticate, async (req, res) => {
+  try {
+    const { postId, commentId } = req.params;
+    if (!/^[0-9a-fA-F]{24}$/.test(postId)) return res.status(404).json({ error: "Post not found" });
+    const found = await toggleCommentLike(commentId, req.userId, postId);
+    if (!found) return res.status(404).json({ error: "Comment not found" });
+    const updatedPost = await Post.findById(postId).populate({
+      path: 'comments',
+      populate: { path: 'user replies.user', select: 'name username photo' }
+    });
+    res.status(200).json({ comments: updatedPost.comments });
+  } catch (err) {
+    console.error("VOTE ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Older endpoint (kept for compatibility): returns the comment's likes
 router.post("/comment/:commentId/vote", authenticate, async (req, res) => {
   try {
     const { commentId } = req.params;
-    const userId = req.userId; // Securely get ID from the token
-
-    // 1. Find the post containing this comment
-    const post = await Post.findOne({
-      $or: [
-        { "comments._id": commentId },
-        { "comments.replies._id": commentId }
-      ]
-    });
-
-    if (!post) return res.status(404).json({ error: "Comment not found" });
-
-    // 2. Recursive finder to locate the exact comment
-    const findComment = (list) => {
-      for (let c of list) {
-        if (c._id.toString() === commentId) return c;
-        if (c.replies && c.replies.length > 0) {
-          const found = findComment(c.replies);
-          if (found) return found;
-        }
-      }
-      return null;
-    };
-
-    const target = findComment(post.comments);
-    if (!target) return res.status(404).json({ error: "Target comment not found" });
-
-    // 3. THE FIX: Safe Comparison for ObjectIds
-    // This correctly checks if the user has already liked it
-    const hasLiked = target.likedBy.some(id => id.toString() === userId.toString());
-
-    if (hasLiked) {
-      // UNLIKE: Filter the user out of the array
-      target.likedBy = target.likedBy.filter(id => id.toString() !== userId.toString());
-    } else {
-      // LIKE: Add the user to the array
-      target.likedBy.push(userId);
-    }
-
-    // 4. Update the actual number counter!
-    target.likes = target.likedBy.length;
-
-    // 5. Force Mongoose to save the nested data
-    post.markModified('comments');
-    await post.save();
-
-    // Send back the updated numbers
-    res.status(200).json({ 
-      likes: target.likes, 
-      likedBy: target.likedBy 
-    });
-    
+    const postId = await toggleCommentLike(commentId, req.userId);
+    if (!postId) return res.status(404).json({ error: "Comment not found" });
+    const post = await Post.findById(postId).select("comments");
+    const target = findCommentIn(post.comments, commentId);
+    res.status(200).json({ likes: target?.likedBy?.length || 0, likedBy: target?.likedBy || [] });
   } catch (err) {
     console.error("VOTE ERROR:", err);
     res.status(500).json({ error: err.message });
@@ -709,41 +870,18 @@ router.delete("/posts/:postId/comments/:commentId", authenticate, async (req, re
 });
 
 // ==========================================
-// DELETE ORPHANED CLOUDINARY IMAGES
-// ==========================================
-router.delete("/posts/images", authenticate, async (req, res) => {
-  try {
-    const { urls } = req.body;
-    if (!urls || urls.length === 0) return res.status(400).json({ message: "No URLs provided" });
-
-    const deletePromises = urls.map(async (url) => {
-      // Cloudinary URLs look like: https://res.cloudinary.com/name/image/upload/v1234/folder/image.jpg
-      // This regex extracts 'folder/image' (the exact public_id needed for deletion)
-      const match = url.match(/\/v\d+\/(.+)\.[a-z]+$/i);
-      if (match && match[1]) {
-        return cloudinary.uploader.destroy(match[1]);
-      }
-    });
-
-    await Promise.all(deletePromises);
-    res.status(200).json({ message: "Images successfully purged from Cloudinary" });
-  } catch (err) {
-    console.error("Cloudinary Cleanup Error:", err);
-    res.status(500).json({ error: "Failed to delete images" });
-  }
-});
-
-// ==========================================
 // SEARCH / EXPLORE ROUTE
 // GET /api/search?q=keyword
 // ==========================================
 router.get("/search", authenticate, async (req, res) => {
   try {
-    const { q } = req.query;
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
     if (!q) return res.status(200).json({ users: [], posts: [] });
 
     // 1. Clean the search term (remove # if they searched for a hashtag specifically)
-    const searchTerm = q.replace(/^#/, '');
+    // and escape it, so characters like "(" are searched as text, not regex code.
+    const searchTerm = escapeRegex(q.replace(/^#/, ''));
+    if (!searchTerm) return res.status(200).json({ users: [], posts: [] });
 
     // 2. Search Users (Matches name or username)
     const users = await User.find({
@@ -807,7 +945,7 @@ router.get("/posts/export", async (req, res) => {
         authorName: post.userId?.name,
         authorUsername: post.userId?.username,
         authorPhoto: post.userId?.photo,
-        date: post.createdAt.toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
+        date: (post.createdAt || post._id.getTimestamp()).toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
         likes: post.likes
       };
     }));
@@ -932,7 +1070,11 @@ const promoteBlog = async ({ userId, blog, promoteOnCute, promoteOnLinkedIn }) =
 
   if (promoteOnLinkedIn && !isScheduled) {
     try {
-      await publishToLinkedIn(newPost);
+      const urn = await publishToLinkedIn(newPost);
+      newPost.distribution.linkedin.publishedAt = new Date();
+      newPost.distribution.linkedin.postUrn = urn || null;
+      newPost.markModified("distribution");
+      await newPost.save();
     } catch (err) {
       console.error("LinkedIn Promotion Error:", err);
       newPost.distribution.linkedin.status = "failed";

@@ -29,7 +29,10 @@ const eventSchema = new mongoose.Schema({
   
   // Notification Fields
   reminderMinutes: { type: Number, default: 15 }, 
-  reminderSent: { type: Boolean, default: false }
+  reminderSent: { type: Boolean, default: false },
+  // Recurring classes: every class start time, and the ones already reminded
+  occurrences: { type: [Date], default: undefined },
+  remindedOccurrences: { type: [Date], default: [] }
 }, { timestamps: true }); // Adding timestamps is a great habit so you know when it was created!
 
 const Event = mongoose.model("EVENT", eventSchema);
