@@ -21,6 +21,7 @@ const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const PUBLIC_USER_CARD_FIELDS = "_id name username photo role";
 const PUBLIC_PROFILE_FIELDS = "_id name username photo role isVerifiedStaff qualifications followers following posts createdAt";
 const Syllabus = require("../models/syllabusSchema");
+const { isVerifiedTeacher } = require("../middleware/requireRole");
 const authenticate = require("../middleware/authenticate");
 const { resetPasswordTemplate } = require("../utils/resetPasswordTemplate");
 const otpTemplate = require("../utils/otpTemplate"); // Ensure this path is correct
@@ -1266,10 +1267,15 @@ router.get("/search-users", async (req, res) => {
         { name: { $regex: query, $options: "i" } }
       ]
     })
-    .select("name username photo role") // Only send what we need for the search results
+    .select("name username photo role isVerifiedStaff isAdmin") // Only send what we need for the search results
     .limit(8);
 
-    res.status(200).json(users);
+    // canTeach = may be assigned to CuTe classes (verified teacher or admin). The raw
+    // admin/verification flags stay on the server.
+    res.status(200).json(users.map((u) => ({
+      _id: u._id, name: u.name, username: u.username, photo: u.photo, role: u.role,
+      canTeach: isVerifiedTeacher(u) || !!u.isAdmin,
+    })));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

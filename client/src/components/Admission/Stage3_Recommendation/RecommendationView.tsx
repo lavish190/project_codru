@@ -116,6 +116,10 @@ const RecommendationView: React.FC<RecommendationViewProps> = ({ admissionData: 
       const data = await res.json();
       if (res.ok && data.success && data.redirectUrl) {
         window.location.href = data.redirectUrl;
+      } else if (data.alreadyPaid) {
+        // An earlier payment (e.g. another tab) went through; show Stage 4
+        alert(data.message || "Your payment has already been received.");
+        window.location.reload();
       } else {
         alert("Payment initialization failed.");
       }

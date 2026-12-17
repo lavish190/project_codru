@@ -52,6 +52,10 @@ const PaymentHistory = () => {
         return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">Failed</span>;
       case "PENDING":
         return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-brand-orange">Pending</span>;
+      case "CANCELLED":
+        return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700">Replaced</span>;
+      case "EXPIRED":
+        return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700">Expired</span>;
       default:
         return <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700">{status}</span>;
     }

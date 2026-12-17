@@ -12,13 +12,14 @@ const Counselor = require("../models/counselorSchema");
 const Booking = require("../models/bookingSchema");    
 const Event = require("../models/eventSchema");       
 const OTP = require("../models/otpSchema");
-const { generateOtp } = require("../utils/otp");           
+const { generateOtp, emailVerifiedKey } = require("../utils/otp");           
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
 const HomeschoolPlan = require("../models/HomeschoolPlan");
 const { markDiscoveryCallBooked } = require("../utils/leadSync");
 const requireCounselor = require("../middleware/requireCounselor");
+const { isVerifiedTeacher } = require("../middleware/requireRole");
 const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
 const tzUtil = require("../utils/timezone");
 
@@ -1540,7 +1541,10 @@ router.post("/api/parent/request-refund", authenticate, async (req, res) => {
     const admission = await Admission.findOne({ parent: req.user._id });
     if (!admission || admission.admissionStage !== 4) return res.status(400).json({ error: "Invalid stage." });
 
-    if (new Date() > new Date(admission.stage4_ClassesBegin.refundWindowEndsAt)) {
+    // No window yet = classes haven't been scheduled, so nothing has been taught: a refund
+    // can still be asked for. Once scheduled, the window closes when the 5th class ends.
+    const windowEnd = admission.stage4_ClassesBegin.refundWindowEndsAt;
+    if (windowEnd && new Date() > new Date(windowEnd)) {
         return res.status(400).json({ error: "Comfort Guarantee window has expired." });
     }
 
@@ -1573,6 +1577,10 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
     if (!admission || !admission.parent) return res.status(404).json({ error: "Admission not found." });
     const teacher = await User.findOne({ username: teacherUsername });
     if (!teacher) return res.status(404).json({ error: "Teacher not found." });
+    // CO2: only an admin-approved teacher (or admin) may teach a family's classes
+    if (!isVerifiedTeacher(teacher) && !teacher.isAdmin) {
+      return res.status(400).json({ error: "This teacher isn't verified yet. Approve them in Admin first." });
+    }
     const parent = admission.parent;
 
     // Start date, time and holidays are wall clock in the counselor's time zone (sent by
@@ -1692,7 +1700,8 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
     admission.stage4_ClassesBegin.assignedClassroomId = teacherUsername; 
     admission.stage4_ClassesBegin.classesStartDate = validDates[0];
     // Map the 10 dates to local schema just so the UI has them immediately before sync finishes
-    admission.stage4_ClassesBegin.refundWindowEndsAt = validDates[4]; // 5th Day
+    // Full refund window = the first 5 class days: ends when the 5th class ends (PAY3)
+    admission.stage4_ClassesBegin.refundWindowEndsAt = classEnd(validDates[4]);
     admission.stage4_ClassesBegin.status = "started";
     admission.stage4_ClassesBegin.meetLink = sharedMeetLink; 
 
@@ -1909,7 +1918,8 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
     if (admission.stage4_ClassesBegin.scheduledClasses.length > 0) {
       admission.stage4_ClassesBegin.classesStartDate = admission.stage4_ClassesBegin.scheduledClasses[0].date;
       if (admission.stage4_ClassesBegin.scheduledClasses.length >= 5) {
-         admission.stage4_ClassesBegin.refundWindowEndsAt = admission.stage4_ClassesBegin.scheduledClasses[4].date;
+         const fifth = admission.stage4_ClassesBegin.scheduledClasses[4];
+         admission.stage4_ClassesBegin.refundWindowEndsAt = fifth.endDate || fifth.date;
       }
     }
     
@@ -2186,32 +2196,64 @@ router.post("/api/parent/create-student-account", authenticate, async (req, res)
   const { name, username, email, password, dob } = req.body;
   const parentId = req.userId || req.user._id;
 
-  if (!email) return res.status(400).json({ error: "Email is required." });
+  if (!email || typeof email !== "string") return res.status(400).json({ error: "Email is required." });
 
   try {
     const parentUser = await User.findById(parentId);
     if (!parentUser) return res.status(404).json({ error: "Parent account not found." });
-    if (email.toLowerCase() === parentUser.email.toLowerCase()) {
+    const cleanEmail = email.toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: "Please enter a valid email." });
+    }
+    if (cleanEmail === String(parentUser.email || "").toLowerCase()) {
        return res.status(400).json({ error: "Please use an email distinct from your Parent account." });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
-    const existingStudent = await User.findOne({ email: cleanEmail });
+    // Only a parent with an admission in progress (classes stage or later) can add a student
+    const parentAdmission = await Admission.findOne({ parent: parentId }).select("admissionStage stage5_Confirmation.studentUser");
+    if (!parentAdmission || parentAdmission.admissionStage < 4) {
+      return res.status(400).json({ error: "Student accounts are created after enrollment." });
+    }
 
-    // 1 & 2. Handle Smart Link or Create New User
+    // AD7: the parent must have just verified this email with the OTP sent to it (the form's
+    // "Verify" step). That proves the family controls the inbox before we create or link it.
+    const verifiedMark = await OTP.findOne({ email: emailVerifiedKey(cleanEmail) });
+    if (!verifiedMark) {
+      return res.status(403).json({
+        error: "Please verify the student's email with the code we send to it (it's valid for 5 minutes), then try again.",
+        needsEmailVerification: true,
+      });
+    }
+
+    const existingStudent = await User.findOne({ email: cleanEmail });
+    let studentUser;
+
+    // 1 & 2. Link an existing account (AD7: only after the email OTP, never a staff account) or create one
     if (existingStudent) {
-      if (!existingStudent.role.includes("Student")) {
-         existingStudent.role = "Student"; 
-         await existingStudent.save();
+      const isCounselor = await Counselor.exists({ user: existingStudent._id });
+      const isProtected = existingStudent.isAdmin || existingStudent.isCuTeTeam || existingStudent.isVerifiedStaff ||
+        isCounselor || ["teacher", "parent"].includes(String(existingStudent.role || "").toLowerCase());
+      if (isProtected) {
+        return res.status(409).json({ error: "This email belongs to a teacher, parent or staff account and can't be used as a student. Please use the child's own email." });
       }
+      // The form asks for a new password for the child; set it (same proof as a password reset)
+      if (typeof password === "string" && password.length >= 6) existingStudent.password = password;
+      if (String(existingStudent.role || "") !== "Student") existingStudent.role = "Student";
+      existingStudent.isEmailVerified = true;
+      await existingStudent.save();
+      studentUser = existingStudent;
     } else {
+      if (!name || !username || typeof password !== "string" || password.length < 6) {
+        return res.status(400).json({ error: "Name, username and a password of at least 6 characters are required." });
+      }
       const usernameExist = await User.findOne({ username });
-      if (usernameExist) return res.status(401).json({ error: "Username already exists." });
+      if (usernameExist) return res.status(409).json({ error: "Username already exists." });
 
       const newStudent = new User({
         name, username, email: cleanEmail, password, dob, role: "Student", isEmailVerified: true
       });
       await newStudent.save();
+      studentUser = newStudent;
 
       try {
         const admins = await User.find({ isAdmin: true });
@@ -2232,13 +2274,16 @@ router.post("/api/parent/create-student-account", authenticate, async (req, res)
       } catch (err) {}
     }
 
+    await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) }); // one use
+
     // 3. Update Admission Stage 5 Checklist AND populate the Stage 4 Classes
     const admission = await Admission.findOneAndUpdate(
       { parent: parentId },
       { 
         $set: { 
           "stage5_Confirmation.enrollmentFormCompleted": true,
-          "stage5_Confirmation.studentProfileCreated": true
+          "stage5_Confirmation.studentProfileCreated": true,
+          "stage5_Confirmation.studentUser": studentUser._id // the student is now tied to this family's admission
         } 
       },
       { new: true }

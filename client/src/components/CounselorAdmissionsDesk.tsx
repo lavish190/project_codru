@@ -189,8 +189,8 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
           });
           if (res.ok) {
             const data = await res.json();
-            // Filter to only show users who are Teachers or Admins
-            setTeacherSearchResults(data.filter((u: any) => u.role === "Teacher" || u.isAdmin));
+            // Only verified (admin-approved) teachers and admins can teach a family's classes
+            setTeacherSearchResults(data.filter((u: any) => u.canTeach));
           }
         } catch (error) {
           console.error("Teacher search failed:", error);
@@ -385,6 +385,9 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
       if (res.ok) {
         setEditClassModalOpen(false);
         openDossier(activeDossierData!.admission._id, "admission"); // Refresh dossier
+      } else {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to update class");
       }
     } catch (err) { alert("Failed to update class"); }
     finally { setSavingId(null); }
@@ -581,7 +584,8 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
       if (res.ok) {
         openDossier(admissionId, "admission"); // Instantly refresh the dossier
       } else {
-        alert("Failed to generate schedule.");
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to generate schedule.");
       }
     } catch (err) { 
       alert("Network error."); 

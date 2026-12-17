@@ -136,6 +136,7 @@ const admissionSchema = new mongoose.Schema({
     enrollmentFormCompleted: { type: Boolean, default: false },
     documentsVerified: { type: Boolean, default: false },
     studentProfileCreated: { type: Boolean, default: false },
+    studentUser: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // the child's account, linked by the parent
     internalOnboardingDone: { type: Boolean, default: false },
     confirmedAt: { type: Date }
   },

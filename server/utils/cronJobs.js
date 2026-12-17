@@ -255,6 +255,18 @@ const startAllCronJobs = (app) => {
   // 1b. LINKEDIN CONNECTION EXPIRY REMINDERS (daily, 10:00 IST)
   cron.schedule('30 4 * * *', () => { remindLinkedInExpiry(app); });
 
+  // 1c. PAYMENT RE-CHECK (every 10 min, PAY3): if the parent closed the tab and PhonePe's
+  // webhook never arrived, ask PhonePe directly. Paid -> Stage 4; old unpaid -> EXPIRED.
+  cron.schedule('*/10 * * * *', async () => {
+    try {
+      const { recheckPendingOrders } = require('../router/paymentRoutes');
+      const result = await recheckPendingOrders({ app });
+      if (result.completed) console.log(`💳 Payment re-check: ${result.completed} payment(s) completed`);
+    } catch (err) {
+      console.error("Payment re-check error:", err.message || err);
+    }
+  });
+
   // 2. ATTENDANCE CHECKER (Runs every 30 minutes)
   cron.schedule('*/30 * * * *', () => {
     checkAttendanceAndUnlockStep2(app);

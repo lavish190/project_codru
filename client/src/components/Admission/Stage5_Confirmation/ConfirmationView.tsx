@@ -260,6 +260,8 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
       if (!res.ok) {
         const data = await res.json();
         setIsSubmittingEnrollment(false);
+        // The email check expired (5 minutes): show the Verify button again
+        if (data.needsEmailVerification) setIsEmailVerified(false);
         return showAlert("Enrollment Failed", data.error || "Failed to finalize student account.", "error");
       }
 
