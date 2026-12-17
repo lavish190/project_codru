@@ -51,6 +51,7 @@ const isValidMetaSignature = (req) => {
 const Template = require('../models/Template');
 const upload = multer({ storage: multer.memoryStorage() });
 const { sendWhatsAppTemplate } = require('../utils/whatsappSender');
+const { GRAPH_BASE, getPhoneNumberId } = require('../utils/metaGraph');
 const { phoneVariants } = require('../utils/phone');
 const { handleFollowUpReply } = require('../utils/followUpReplies');
 
@@ -80,12 +81,12 @@ router.post('/send', staffOnly, async (req, res) => {
             return res.status(400).json({ error: "Phone number and message are required." });
         }
 
-        const botNumberId = "1049944734868137"; 
+        const botNumberId = getPhoneNumberId();
 
         // 2. Send via Meta API
         const response = await axios({
             method: "POST",
-            url: `https://graph.facebook.com/v19.0/${botNumberId}/messages`,
+            url: `${GRAPH_BASE}/${botNumberId}/messages`,
             data: {
                 messaging_product: "whatsapp",
                 to: to,
@@ -447,7 +448,7 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
 
         // 1. Fetch all templates from Meta
         const metaResponse = await axios.get(
-            `https://graph.facebook.com/v19.0/${WABA_ID}/message_templates`,
+            `${GRAPH_BASE}/${WABA_ID}/message_templates`,
             { headers: { Authorization: `Bearer ${TOKEN}` } }
         );
 
@@ -542,7 +543,7 @@ router.get('/media/:mediaId', tokenFromQuery, staffOnly, async (req, res) => {
         const TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 
         // 1. Ask Meta for the true download URL using the Media ID
-        const metaResponse = await axios.get(`https://graph.facebook.com/v19.0/${mediaId}`, {
+        const metaResponse = await axios.get(`${GRAPH_BASE}/${mediaId}`, {
             headers: { Authorization: `Bearer ${TOKEN}` }
         });
         
@@ -575,7 +576,7 @@ router.post('/send-media', staffOnly, upload.single('file'), async (req, res) =>
             return res.status(400).json({ error: "Phone number and file are required." });
         }
 
-        const botNumberId = process.env.PHONE_NUMBER_ID || "1049944734868137"; 
+        const botNumberId = getPhoneNumberId();
         const TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 
         // 1. Upload File to Meta's Encrypted Vault
@@ -585,7 +586,7 @@ router.post('/send-media', staffOnly, upload.single('file'), async (req, res) =>
         formData.append('messaging_product', 'whatsapp');
 
         const mediaUploadRes = await axios.post(
-            `https://graph.facebook.com/v19.0/${botNumberId}/media`,
+            `${GRAPH_BASE}/${botNumberId}/media`,
             formData,
             { 
                 headers: { ...formData.getHeaders(), Authorization: `Bearer ${TOKEN}` },
@@ -615,7 +616,7 @@ router.post('/send-media', staffOnly, upload.single('file'), async (req, res) =>
         }
 
         const response = await axios.post(
-            `https://graph.facebook.com/v19.0/${botNumberId}/messages`,
+            `${GRAPH_BASE}/${botNumberId}/messages`,
             payload,
             { 
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
