@@ -2597,7 +2597,31 @@ app.post("/get-plan-details", async (req, res) => {
 
     // 🔗 One CRM lead per person: link this website request to the WhatsApp CRM lead (matched by phone)
     try {
-      await linkPlanLeadToCrm(lead);
+      const crmLead = await linkPlanLeadToCrm(lead);
+      // FU2: "Not now" moves a lead to Lost. A new brochure request later is fresh interest,
+      // so the lead reopens as New and the follow-ups can run again for this request.
+      if (crmLead && crmLead.status === "Lost") {
+        const CrmLead = require("./models/Lead");
+        await CrmLead.updateOne(
+          { _id: crmLead._id, status: "Lost" },
+          { $set: { status: "New", followUpStatus: `Requested the ${plan_interest} brochure again` } }
+        );
+        if (!isNewLead) {
+          await PlanLead.updateOne(
+            { _id: lead._id },
+            {
+              $set: {
+                firstViewedAt: null,
+                lastViewedAt: null,
+                "followUp.stage": 0,
+                "followUp.optedOut": false,
+                "followUp.stoppedReason": null,
+                "followUp.messages": []
+              }
+            }
+          );
+        }
+      }
     } catch (crmErr) {
       console.error("[Lead] CRM link failed:", crmErr.message);
     }
@@ -2620,7 +2644,8 @@ app.post("/get-plan-details", async (req, res) => {
       from: process.env.EMAIL,
       to: process.env.EMAIL,
       subject: `🔥 ${isNewLead ? 'NEW LEAD' : 'REPEAT REQUEST'}: ${plan_interest} (${name})`,
-      html: adminBrochureTemplate(name, plan_interest, phone, lead.whatsapp, lead.email, !!existingUser, customTrackingUrl)
+      // The team gets a preview link that isn't counted as the parent opening the brochure (FU1)
+      html: adminBrochureTemplate(name, plan_interest, phone, lead.whatsapp, lead.email, !!existingUser, `${customTrackingUrl}${customTrackingUrl.includes("?") ? "&" : "?"}preview=1`)
     };
     transporter.sendMail(adminMailOptions, (err) => { if (err) console.error("Admin Email Error:", err); });
 
@@ -2749,7 +2774,10 @@ app.get("/api/view-pdf/:id", async (req, res) => {
     }
 
     // 3. Track the view (refreshes within 30 minutes don't count). Never block the PDF on tracking.
-    recordBrochureView(lead._id, req.app).catch((err) => console.error("View tracking error:", err.message));
+    // Team previews (?preview=1, from the team's email) are not the parent's view (FU1).
+    if (req.query.preview !== "1") {
+      recordBrochureView(lead._id, req.app).catch((err) => console.error("View tracking error:", err.message));
+    }
 
     // 4. 🚨 Master PDF File (No matter which plan they requested)
     const fileName = "Cute_Learning_through_Homeschooling.pdf";

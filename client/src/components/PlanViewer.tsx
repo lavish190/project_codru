@@ -178,7 +178,9 @@ const PlanViewer = () => {
     );
   }
 
-  const securePdfUrl = `https://api.curiousteamlearning.com/api/view-pdf/${id}`;
+  // Team preview links (from the "new brochure request" email) carry ?preview=1 and are not counted as the parent's view
+  const isTeamPreview = new URLSearchParams(window.location.search).get("preview") === "1";
+  const securePdfUrl = `https://api.curiousteamlearning.com/api/view-pdf/${id}${isTeamPreview ? "?preview=1" : ""}`;
   const basePdfWidth = Math.min(containerWidth * 0.95, 800);
 
   // Calculate Custom Scrollbar visual positions
