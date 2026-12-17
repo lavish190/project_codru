@@ -106,6 +106,18 @@ const STAGE_METADATA = [
 
 const MAX_SCHOLARSHIP = 48;
 
+
+// Hours/day the counselor can recommend (fee scales with hours; see utils/pricing.ts)
+const CLASS_DURATION_OPTIONS = [
+  { value: "1 Hour/Day", label: "1 Hour/Day (only if the parent asks)" },
+  { value: "1.5 Hours/Day", label: "1.5 Hours/Day (recommended minimum)" },
+  { value: "2 Hours/Day", label: "2 Hours/Day" },
+  { value: "2.5 Hours/Day", label: "2.5 Hours/Day" },
+  { value: "3 Hours/Day", label: "3 Hours/Day" },
+  { value: "3.5 Hours/Day", label: "3.5 Hours/Day" },
+  { value: "4 Hours/Day", label: "4 Hours/Day" },
+];
+
 const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const [viewMode, setViewMode] = useState<"schedule" | "pipeline">("schedule");
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
@@ -865,9 +877,13 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                               const newYearly = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, newDuration);
                               setMonthlyFeeInput(Math.round((newYearly * (1 - scholarshipPercent / 100)) / 12).toString());
                             }} sx={{ borderRadius: '10px', fontSize: '13px', fontWeight: 'bold', height: '40px' }}>
-                              <MenuItem value="1 Hour/Day">1 Hour/Day</MenuItem>
-                              <MenuItem value="2 Hours/Day">2 Hours/Day</MenuItem>
-                              <MenuItem value="3 Hours/Day">3 Hours/Day (Max)</MenuItem>
+                              {/* 1.5 hrs/day is the recommended minimum; 1 hr only if the parent asks. More than 3 is allowed. */}
+                              {CLASS_DURATION_OPTIONS.map((opt) => (
+                                <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>
+                              ))}
+                              {!CLASS_DURATION_OPTIONS.some((opt) => opt.value === classDuration) && (
+                                <MenuItem value={classDuration}>{classDuration}</MenuItem>
+                              )}
                             </Select>
                           </FormControl>
                         </div>
@@ -1385,10 +1401,11 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
                  // 🚨 Auto-Calculate End Time based on duration
                  if (newStart) {
                    const durationStr = activeDossierData?.admission?.stage3_Recommendation?.classDuration || "1 Hour";
-                   const durationHours = parseInt(durationStr.match(/\d+/)?.[0] || "1");
+                   const durationHours = parseFloat(durationStr);
+                   const durationMinutes = Math.round((Number.isFinite(durationHours) && durationHours > 0 && durationHours <= 8 ? durationHours : 1) * 60);
                    const [h, m] = newStart.split(":").map(Number);
-                   const newEndH = (h + durationHours) % 24;
-                   setEditEndTime(`${String(newEndH).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+                   const endTotal = (h * 60 + m + durationMinutes) % (24 * 60);
+                   setEditEndTime(`${String(Math.floor(endTotal / 60)).padStart(2, '0')}:${String(endTotal % 60).padStart(2, '0')}`);
                  }
                }} 
                slotProps={{ inputLabel: { shrink: true } }} 

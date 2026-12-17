@@ -144,8 +144,7 @@ const AssessmentForm: React.FC<Stage2Props> = ({ admissionData, onComplete }) =>
 
       if (successfulUploads.length > 0) {
         const updatedDocs = [...documents, ...successfulUploads];
-        setDocuments(updatedDocs);
-        await fetch(`${import.meta.env.VITE_API}api/assessment/auto-save`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ documents: updatedDocs, currentStep: step }) });
+        setDocuments(updatedDocs); // the server already saved each upload
       }
     } catch (err) { alert("Network error during upload."); } finally { setUploadingDoc(false); e.target.value = ""; }
   };

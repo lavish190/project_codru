@@ -116,4 +116,4 @@ const syncBookingMeetLinks = async (app, { calendar = calendarClient(), limit = 
   return { checked: bookings.length, linked, created };
 };
 
-module.exports = { syncBookingMeetLinks, hasRealMeetLink, meetLinkFrom, FALLBACK_LINK };
+module.exports = { syncBookingMeetLinks, hasRealMeetLink, meetLinkFrom, calendarClient, FALLBACK_LINK };

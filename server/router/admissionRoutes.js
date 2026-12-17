@@ -5,6 +5,7 @@ const multer = require("multer");
 const { Readable } = require("stream");
 const { google } = require("googleapis");
 const bcrypt = require("bcrypt");
+const mongoose = require("mongoose");
 
 // Import Mongoose Models
 const User = require("../models/userSchema");
@@ -12,7 +13,10 @@ const Counselor = require("../models/counselorSchema");
 const Booking = require("../models/bookingSchema");    
 const Event = require("../models/eventSchema");       
 const OTP = require("../models/otpSchema");
-const { generateOtp, emailVerifiedKey } = require("../utils/otp");           
+const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
+const jwt = require("jsonwebtoken");
+const slots = require("../utils/bookingSlots");
+const { calendarClient } = require("../utils/bookingCalendarSync");           
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
@@ -69,6 +73,14 @@ const shareAdmissionFile = async (drive, fileId, parentEmail) => {
 // Without this, any logged-in parent could edit admissions (e.g. their own
 // scholarship %) by calling these endpoints directly.
 router.use("/api/counselor", authenticate, requireCounselor);
+
+// AD17: a malformed id is a missing record (404), not a server error
+router.param("admissionId", (req, res, next, id) =>
+  mongoose.isValidObjectId(id) ? next() : res.status(404).json({ error: "Admission not found." })
+);
+router.param("classId", (req, res, next, id) =>
+  mongoose.isValidObjectId(id) ? next() : res.status(404).json({ error: "Class not found." })
+);
 
 // ==========================================
 // 1. COUNSELOR: GET OWN SCHEDULE & BOOKINGS
@@ -134,20 +146,136 @@ router.put("/api/counselor/schedule", authenticate, async (req, res) => {
 });
 
 // ==========================================
+// SHARED: BOOK ONE COUNSELOR SLOT (AD10 / AD11)
+// ==========================================
+// Optional login for public routes: the user, or null (never rejects)
+const optionalUser = async (req) => {
+  try {
+    const header = req.headers.authorization || "";
+    if (!header.startsWith("Bearer ")) return null;
+    const verified = jwt.verify(header.split(" ")[1], process.env.TOKEN_SECRET);
+    return await User.findById(verified._id).select("_id username").lean();
+  } catch {
+    return null;
+  }
+};
+
+const FALLBACK_MEET_LINK = "https://meet.google.com";
+
+/**
+ * Books the first free slot among `candidates` ({ counselorDoc, user }) at `date`:
+ * the counselor must work at that time, the slot must be free, and a short lock
+ * stops two parents taking it at once. Then creates the Google event (Google emails the
+ * invites), the counselor's platform calendar entry, and cancels the parent's earlier
+ * upcoming bookings of the same type (a new booking = a reschedule).
+ * Returns { booking, user } or null when no candidate is free.
+ */
+const bookCounselorSlot = async ({ parentId, candidates, date, lengthMinutes, type, title, summary, description, parentEmail, guests, eventColor, reminderMinutes, skipWorkingCheck = false }) => {
+  const endDate = new Date(date.getTime() + lengthMinutes * 60 * 1000);
+  let booking = null;
+  let chosen = null;
+
+  for (const candidate of candidates) {
+    if (!candidate.user) continue;
+    if (!skipWorkingCheck && candidate.counselorDoc && !slots.isCounselorWorkingAt(candidate.counselorDoc, date)) continue;
+    const ids = slots.counselorIdsOf(candidate.counselorDoc, candidate.user._id);
+    if (await slots.isSlotTaken(ids, date)) continue;
+
+    const attendees = [parentEmail, candidate.user.email].filter(Boolean);
+    const lock = await slots.withSlotLock(candidate.user._id, date, async () => {
+      if (await slots.isSlotTaken(ids, date)) return null; // re-check while holding the lock
+      return Booking.create({
+        parent: parentId,
+        counselor: candidate.user._id,
+        date,
+        endDate,
+        time: moment(date).tz("Asia/Kolkata").format("HH:mm"),
+        title,
+        description,
+        meetLink: FALLBACK_MEET_LINK,
+        status: "scheduled",
+        type,
+        // Kept until Google has the event, so the sync job can retry (AD9)
+        calendarRetry: { summary: summary(candidate.user), description, attendees },
+      });
+    });
+    if (lock.locked && lock.result) {
+      booking = lock.result;
+      chosen = candidate;
+      break;
+    }
+  }
+  if (!booking) return null;
+
+  // Google Calendar (company calendar; parent and counselor are guests)
+  try {
+    const calendar = calendarClient();
+    if (calendar) {
+      const googleRes = await calendar.events.insert({
+        calendarId: process.env.GOOGLE_CALENDAR_ID || "primary",
+        resource: {
+          summary: summary(chosen.user),
+          description,
+          start: { dateTime: date.toISOString(), timeZone: "Asia/Kolkata" },
+          end: { dateTime: endDate.toISOString(), timeZone: "Asia/Kolkata" },
+          attendees: booking.calendarRetry.attendees.map((email) => ({ email })),
+          conferenceData: { createRequest: { requestId: Math.random().toString(36).substring(7), conferenceSolutionKey: { type: "hangoutsMeet" } } },
+        },
+        sendUpdates: "all",
+        conferenceDataVersion: 1,
+      });
+      booking.meetLink = googleRes.data.hangoutLink || FALLBACK_MEET_LINK;
+      booking.googleEventId = googleRes.data.id;
+      booking.htmlLink = googleRes.data.htmlLink;
+      booking.calendarRetry = undefined;
+      await booking.save();
+    }
+  } catch (gErr) {
+    console.error(`Google Calendar insert failed for ${type} (sync job will retry):`, gErr.message || gErr);
+  }
+
+  await Event.create({
+    title,
+    date,
+    type: "meeting",
+    color: eventColor,
+    ...(reminderMinutes ? { reminderMinutes } : {}),
+    user: chosen.user._id,
+    googleEventId: booking.googleEventId,
+    meetLink: booking.meetLink,
+    htmlLink: booking.htmlLink,
+    guests,
+  });
+
+  // AD11: the new booking replaces the parent's earlier upcoming one(s) of this type
+  const older = await Booking.find({ parent: parentId, type, status: "scheduled", _id: { $ne: booking._id }, date: { $gt: new Date() } });
+  for (const old of older) await slots.cancelBooking(old);
+
+  return { booking, user: chosen.user };
+};
+
+// ==========================================
 // 2. PUBLIC: GET ALL AVAILABLE SLOTS (SMART FILTER)
 // ==========================================
 router.get("/api/available-slots", async (req, res) => {
   try {
-    const activeCounselors = await Counselor.find({ isActive: true });
+    // After the discovery call a family books with its own counselor, so a logged-in
+    // parent past Stage 1 sees only that counselor's free times (matches the booking checks).
+    let counselorQuery = { isActive: true };
+    const viewer = await optionalUser(req);
+    if (viewer) {
+      const adm = await Admission.findOne({ parent: viewer._id }).select("assignedCounselor admissionStage").lean();
+      if (adm?.assignedCounselor && adm.admissionStage >= 2) counselorQuery = { user: adm.assignedCounselor };
+    }
+    const activeCounselors = await Counselor.find(counselorQuery);
     
     const now = new Date();
     const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
     
     const existingBookings = await Booking.find({
       date: { $gte: now,$lte: thirtyDaysFromNow },
-      status: { $nin: ["cancelled", "missed"] }
+      status: { $nin: slots.FREE_STATUSES }
     });
-
     const globalAvailableSlots = new Set();
     const nowUTC = moment.utc();
 
@@ -204,6 +332,9 @@ router.get("/api/available-slots", async (req, res) => {
 // ==========================================
 // 3. START ADMISSION (GENERATE OTP)
 // ==========================================
+// AD18: the answer is the same whether or not the email has an account. The parent
+// proves the email with the code first (/api/verify-admission-otp), and only then
+// learns whether to log in or create a password.
 router.post("/api/start-admission", async (req, res) => {
   try {
     const { parentName, email, phone } = req.body;
@@ -212,14 +343,12 @@ router.post("/api/start-admission", async (req, res) => {
       return res.status(400).json({ error: "Missing required fields." });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
-    const existingUser = await User.findOne({ email: cleanEmail });
+    const cleanEmail = String(email).toLowerCase().trim();
 
     const generatedOtp = generateOtp();
     await OTP.deleteMany({ email: cleanEmail });
     await OTP.create({ email: cleanEmail, otp: generatedOtp });
 
-    // 🚨 FIX: Removed 'req.' so it uses the globally imported transporter!
     if (transporter) {
       const mailOptions = {
         from: process.env.EMAIL,
@@ -230,27 +359,47 @@ router.post("/api/start-admission", async (req, res) => {
                  <p>Your verification code to schedule the discovery call is: <strong style="font-size: 20px; letter-spacing: 2px;">${generatedOtp}</strong></p>
                </div>`,
       };
-      
-      // 🚨 FIX: Removed 'req.' here as well
-      transporter.sendMail(mailOptions, (error, info) => {
-        if (error) {
-            console.error("Error sending Admission OTP:", error);
-        } else {
-            console.log(`✅ OTP sent successfully to ${cleanEmail}`);
-        }
+      transporter.sendMail(mailOptions, (error) => {
+        if (error) console.error("Error sending Admission OTP:", error);
       });
     } else {
         console.error("Transporter is not defined! Check your import.");
     }
 
-    res.status(200).json({ 
-      success: true, 
-      isExistingUser: !!existingUser 
-    });
+    res.status(200).json({ success: true });
 
   } catch (error) {
     console.error("Admission Start Error:", error);
     res.status(500).json({ error: "Server error starting admission." });
+  }
+});
+
+// ==========================================
+// 3b. VERIFY ADMISSION CODE (LOG IN, OR ALLOW SIGN-UP)
+// ==========================================
+// Existing account -> logged in. New email -> marked verified for 5 minutes so /register
+// creates the account as email-verified.
+router.post("/api/verify-admission-otp", async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    if (!email || !otp) return res.status(400).json({ error: "Email and code are required." });
+    const cleanEmail = String(email).toLowerCase().trim();
+
+    const check = await checkOtp(cleanEmail, otp);
+    if (!check.ok) return res.status(401).json({ error: check.message });
+
+    const user = await User.findOne({ email: cleanEmail }).select("_id");
+    if (user) {
+      const token = jwt.sign({ _id: user._id }, process.env.TOKEN_SECRET, { expiresIn: "7d" });
+      return res.status(200).json({ needsAccount: false, token });
+    }
+
+    await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) });
+    await OTP.create({ email: emailVerifiedKey(cleanEmail), otp: "verified" });
+    res.status(200).json({ needsAccount: true });
+  } catch (error) {
+    console.error("Verify admission code error:", error);
+    res.status(500).json({ error: "Server error." });
   }
 });
 
@@ -260,134 +409,55 @@ router.post("/api/start-admission", async (req, res) => {
 router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
   try {
     const { date, description, title, parentName, phone, email, childAge, currentSchooling } = req.body; 
-    const meetingDateUTC = new Date(date);
-    const meetingEndDateUTC = new Date(meetingDateUTC.getTime() + 30 * 60 * 1000); 
+    const meetingDateUTC = slots.parseSlotDate(date);
+    if (!meetingDateUTC) {
+      return res.status(400).json({ error: "Please pick a valid time in the next 30 days." });
+    }
+
+    // Past Stage 1 the discovery call is done; booking another must not reset the admission
+    const currentAdmission = await Admission.findOne({ parent: req.user._id }).select("admissionStage");
+    if (currentAdmission && currentAdmission.admissionStage > 1) {
+      return res.status(409).json({ error: "Your discovery call is already done. Please message your counselor to set up another call." });
+    }
+
+    // Same time as the call they already have: nothing to change
+    const sameCall = await Booking.findOne({ parent: req.user._id, type: "discovery_call", status: "scheduled", date: meetingDateUTC });
+    if (sameCall) {
+      return res.status(200).json({ message: "Booking confirmed", meetLink: sameCall.meetLink });
+    }
 
     const activeCounselors = await Counselor.find({ isActive: true })
       .sort({ priority: 1 })
-      .populate({ 
-        path: "user", 
-        model: User, 
-        select: "name email username _id" 
-      });
-    
-    let assignedCounselor = null;
+      .populate({ path: "user", model: User, select: "name email username _id" });
 
-    for (const counselor of activeCounselors) {
-      if (!counselor.user) continue;
-      const tz = counselor.timeZone || 'Asia/Kolkata';
-      const localMoment = moment(meetingDateUTC).tz(tz);
-      const localDateStr = localMoment.format("YYYY-MM-DD");
-      const localTimeStr = localMoment.format("HH:mm");
-      const dayOfWeek = localMoment.day();
+    const notes = `**New Discovery Call Booked!**\n\n**Parent:** ${parentName}\n**Email:** ${email}\n**Phone:** ${phone}\n**Child's Age:** ${childAge}\n**Schooling:** ${currentSchooling}\n\n**Additional Notes:** ${description || 'None'}`;
+    const booked = await bookCounselorSlot({
+      parentId: req.user._id,
+      candidates: activeCounselors.map((c) => ({ counselorDoc: c, user: c.user })),
+      date: meetingDateUTC,
+      lengthMinutes: 30,
+      type: "discovery_call",
+      title: title || `Discovery Call: ${parentName}`,
+      summary: (counselorUser) => `[DISCOVERY CALL] ${parentName} & ${counselorUser.name}`,
+      description: notes,
+      parentEmail: email,
+      guests: [req.user.username],
+      eventColor: "bg-brand-orange",
+      reminderMinutes: 10,
+    });
 
-      let isWorking = false;
-      const override = counselor.dateOverrides?.find(o => o.date === localDateStr);
-      
-      if (override) {
-        isWorking = override.slots.includes(localTimeStr);
-      } else {
-        const baseDay = counselor.baseAvailability?.find(b => b.dayOfWeek === dayOfWeek);
-        if (baseDay) {
-          isWorking = baseDay.slots.includes(localTimeStr);
-        }
-      }
-
-      if (isWorking) {
-        const existingBooking = await Booking.findOne({
-          counselor: counselor.user._id,
-          date: meetingDateUTC, 
-          status: { $ne: "cancelled" }
-        });
-
-        if (!existingBooking) {
-          assignedCounselor = counselor;
-          break; 
-        }
-      }
-    }
-
-    if (!assignedCounselor) {
+    if (!booked) {
       return res.status(400).json({ error: "Sorry, this slot was just booked by someone else. Please select another time." });
     }
+    const { booking: newBooking, user: assignedCounselorUser } = booked;
 
-    // Google Calendar Integration
-    let realMeetLink = "https://meet.google.com"; // Fallback
-    let googleEventId = null;
-    let googleHtmlLink = "";
-
-    try {
-      if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
-        const auth = new google.auth.JWT({
-          email: process.env.GOOGLE_CLIENT_EMAIL,
-          key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-          scopes: ['https://www.googleapis.com/auth/calendar'],
-          subject: 'admin@curiousteamlearning.com'
-        });
-        const calendar = google.calendar({ version: 'v3', auth });
-
-        const googleEventReq = {
-          summary: `[DISCOVERY CALL] ${parentName} & ${assignedCounselor.user.name}`,
-          description: `**New Discovery Call Booked!**\n\n**Parent:** ${parentName}\n**Email:** ${email}\n**Phone:** ${phone}\n**Child's Age:** ${childAge}\n**Schooling:** ${currentSchooling}\n\n**Additional Notes:** ${description || 'None'}`,
-          start: { dateTime: meetingDateUTC.toISOString(), timeZone: 'Asia/Kolkata' },
-          end: { dateTime: meetingEndDateUTC.toISOString(), timeZone: 'Asia/Kolkata' },
-          attendees: [
-            { email: email },
-            { email: assignedCounselor.user.email }
-          ],
-          conferenceData: {
-            createRequest: {
-              requestId: Math.random().toString(36).substring(7),
-              conferenceSolutionKey: { type: "hangoutsMeet" }
-            }
-          }
-        };
-
-        const googleRes = await calendar.events.insert({
-          calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
-          resource: googleEventReq,
-          sendUpdates: 'all', 
-          conferenceDataVersion: 1 
-        });
-
-        realMeetLink = googleRes.data.hangoutLink || realMeetLink;
-        googleEventId = googleRes.data.id;
-        googleHtmlLink = googleRes.data.htmlLink;
-      }
-    } catch (gErr) {
-      console.error("Google Calendar Insert Error (Continuing with local booking):", gErr);
-    }
-
-    // A. Save Booking Document (🚨 REMOVED lead data from here!)
-    const newBooking = new Booking({
-      parent: req.user._id, 
-      counselor: assignedCounselor.user._id,
-      date: meetingDateUTC,
-      time: moment(meetingDateUTC).tz('Asia/Kolkata').format("HH:mm"), 
-      title: title || `Discovery Call: ${parentName}`,
-      description,
-      meetLink: realMeetLink,
-      googleEventId: googleEventId || undefined,
-      htmlLink: googleHtmlLink || undefined,
-      endDate: meetingEndDateUTC,
-      // Google failed: keep what's needed so the sync job can create the event later (AD9)
-      calendarRetry: googleEventId ? undefined : {
-        summary: `[DISCOVERY CALL] ${parentName} & ${assignedCounselor.user.name}`,
-        description: `**New Discovery Call Booked!**\n\n**Parent:** ${parentName}\n**Email:** ${email}\n**Phone:** ${phone}\n**Child's Age:** ${childAge}\n**Schooling:** ${currentSchooling}\n\n**Additional Notes:** ${description || 'None'}`,
-        attendees: [email, assignedCounselor.user.email].filter(Boolean),
-      },
-      status: "scheduled",
-      type: "discovery_call" // 🚨 Explicitly flags this as a Discovery Call
-    });
-    await newBooking.save();
-
-    // B. Sync Unified Admission Record (🚨 ADDED leadDetails here!)
+    // Sync Unified Admission Record
     await Admission.findOneAndUpdate(
       { parent: req.user._id },
       {
         $set: {
           admissionStage: 1,
-          assignedCounselor: assignedCounselor.user._id,
+          assignedCounselor: assignedCounselorUser._id,
           "stage1_Discovery.booking": newBooking._id,
           "leadDetails.childAge": childAge,
           "leadDetails.currentSchooling": currentSchooling
@@ -396,40 +466,25 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
       { upsert: true, new: true }
     );
 
-    // C. Save Platform Calendar Event
-    const newPlatformEvent = new Event({
-      title: `Discovery Call: ${parentName}`, 
-      date: meetingDateUTC, 
-      type: "meeting", 
-      color: "bg-brand-orange", 
-      reminderMinutes: 10, 
-      user: assignedCounselor.user._id, 
-      googleEventId: googleEventId,
-      meetLink: realMeetLink, 
-      htmlLink: googleHtmlLink,
-      guests: [req.user.username]
-    });
-    await newPlatformEvent.save();
-
-    // D. In-App Notification
+    // In-App Notification
     if (req.app && req.app.get("io")) {
        await sendAutoNotification(
          req.app,
-         assignedCounselor.user._id, 
+         assignedCounselorUser._id, 
          `📞 New Discovery Call! You have been matched with ${parentName}.`, 
          "schedule",
          "System"
        );
     }
 
-    // E. CRM: move the lead to "Trial Scheduled" and stop automated brochure follow-ups
+    // CRM: move the lead to "Trial Scheduled" and stop automated brochure follow-ups
     try {
       await markDiscoveryCallBooked({ phone: phone || req.user.phone, email: email || req.user.email, date: meetingDateUTC });
     } catch (crmErr) {
       console.error("CRM booking sync failed:", crmErr.message);
     }
 
-    res.status(200).json({ message: "Booking confirmed", meetLink: realMeetLink });
+    res.status(200).json({ message: "Booking confirmed", meetLink: newBooking.meetLink });
 
   } catch (error) {
     console.error("Failed to assign counselor and create meet:", error);
@@ -642,23 +697,8 @@ router.get("/api/my-discovery-call", authenticate, async (req, res) => {
 });
 
 // ==========================================
-// 10. FETCH BOOKED SLOTS
-// ==========================================
-router.get("/api/booked-slots", async (req, res) => {
-  try {
-    const today = new Date();
-    const upcomingEvents = await Event.find({ 
-      date: { $gte: today },
-      type: "meeting"
-    }).select("date"); 
-
-    const bookedIsoStrings = upcomingEvents.map(event => event.date.toISOString());
-    res.status(200).json(bookedIsoStrings);
-  } catch (error) {
-    console.error("Error fetching booked slots:", error);
-    res.status(500).json({ error: "Failed to fetch slots" });
-  }
-});
+// 10. (removed) GET /api/booked-slots listed every upcoming meeting time to anyone and
+// nothing used it (AD18). Free times come from /api/available-slots.
 
 // ==========================================
 // 11. ADMIN: TOGGLE COUNSELOR PRIVILEGES
@@ -758,19 +798,27 @@ router.get("/api/assessment-progress", authenticate, async (req, res) => {
 // ==========================================
 router.put("/api/assessment/auto-save", authenticate, async (req, res) => {
   try {
-    const { currentStep, questionnaire, documents } = req.body;
+    const { currentStep, questionnaire } = req.body;
+    // AD12: documents are added/removed only by the upload and delete routes, and the
+    // parent can only move between the form steps (1-2). Step 3 opens via submit-form.
+    const assessment = await Assessment.findOne({ parent: req.user._id });
+    if (!assessment) return res.status(404).json({ error: "No assessment found. Please reload the page." });
 
-    const assessment = await Assessment.findOneAndUpdate(
-      { parent: req.user._id },
-      { 
-        $set: { 
-          currentStep: currentStep || 1,
-          ...(questionnaire && { questionnaire }),
-          ...(documents && { documents })
-        } 
-      },
-      { new: true, upsert: true }
-    );
+    if (!assessment.liveTest?.deadline) {
+      const step = parseInt(currentStep, 10);
+      if (step === 1 || step === 2) assessment.currentStep = step;
+      if (questionnaire && typeof questionnaire === "object") {
+        const q = assessment.questionnaire || {};
+        for (const key of ["learningStyle", "struggles", "timeCommitment", "techReady", "internetConnection"]) {
+          if (typeof questionnaire[key] === "string") q[key] = questionnaire[key].slice(0, 5000);
+        }
+        if (Array.isArray(questionnaire.strengths)) {
+          q.strengths = questionnaire.strengths.filter((x) => typeof x === "string").slice(0, 50);
+        }
+        assessment.questionnaire = q;
+      }
+      await assessment.save();
+    }
 
     res.status(200).json({ message: "Progress saved", assessment });
   } catch (error) {
@@ -784,12 +832,20 @@ router.put("/api/assessment/auto-save", authenticate, async (req, res) => {
 // ==========================================
 router.post("/api/assessment/submit-form", authenticate, async (req, res) => {
   try {
+    const existing = await Assessment.findOne({ parent: req.user._id });
+    if (!existing) return res.status(404).json({ error: "No assessment found. Please reload the page." });
+
+    // AD12: submitting again keeps the first deadline (the 7 days don't restart)
+    if (existing.liveTest?.deadline) {
+      return res.status(200).json({ message: "Form already submitted.", assessment: existing });
+    }
+
     // 1. Set the deadline to exactly 7 days from right now
     const deadlineDate = new Date();
     deadlineDate.setDate(deadlineDate.getDate() + 7);
 
     const assessment = await Assessment.findOneAndUpdate(
-      { parent: req.user._id },
+      { _id: existing._id, "liveTest.deadline": null },
       { 
         $set: { 
           currentStep: 3, 
@@ -798,15 +854,18 @@ router.post("/api/assessment/submit-form", authenticate, async (req, res) => {
       },
       { new: true }
     );
+    if (!assessment) {
+      return res.status(200).json({ message: "Form already submitted.", assessment: await Assessment.findById(existing._id) });
+    }
 
     // 2. Update pipeline status
-    await Admission.findOneAndUpdate(
+    const admission = await Admission.findOneAndUpdate(
       { parent: req.user._id },
-      { $set: { "stage2_Assessment.status": "questionnaire_done" } }
+      { $set: { "stage2_Assessment.status": "questionnaire_done" } },
+      { new: true }
     );
 
     // 3. Notify the assigned Counselor (Optional)
-    const admission = await Admission.findOne({ parent: req.user._id });
     if (admission?.assignedCounselor && req.app && req.app.get("io")) {
        await sendAutoNotification(
          req.app, admission.assignedCounselor, 
@@ -825,113 +884,73 @@ router.post("/api/assessment/submit-form", authenticate, async (req, res) => {
 // ==========================================
 // STAGE 2: BOOK LIVE TEST (GOOGLE MEET)
 // ==========================================
+// Booking again before the test replaces the earlier booking (reschedule, AD11).
 router.post("/api/assessment/book-live-test", authenticate, async (req, res) => {
   try {
-    const { date } = req.body;
-    const meetingDateUTC = new Date(date);
-    const meetingEndDateUTC = new Date(meetingDateUTC.getTime() + 45 * 60 * 1000); // 45 min test
+    const meetingDateUTC = slots.parseSlotDate(req.body.date);
+    if (!meetingDateUTC) {
+      return res.status(400).json({ error: "Please pick a valid time in the future." });
+    }
 
     // 1. Get their existing Admission & Counselor
-    const admission = await Admission.findOne({ parent: req.user._id }).populate("assignedCounselor");
+    const admission = await Admission.findOne({ parent: req.user._id });
     if (!admission || !admission.assignedCounselor) {
       return res.status(400).json({ error: "No counselor assigned. Please contact support." });
     }
+    if (admission.admissionStage !== 2) {
+      return res.status(400).json({ error: "The live test can only be booked during Stage 2." });
+    }
     
-    // Check if they missed the 7-day deadline to click "book"
     const assessment = await Assessment.findOne({ parent: req.user._id });
-    if (assessment.liveTest.deadline && new Date() > new Date(assessment.liveTest.deadline)) {
+    if (!assessment || !assessment.liveTest?.deadline) {
+      return res.status(400).json({ error: "Please submit the assessment form first." });
+    }
+    if (assessment.liveTest.status === "completed") {
+      return res.status(400).json({ error: "The live test is already done." });
+    }
+    // Check if they missed the 7-day deadline to click "book"
+    if (new Date() > new Date(assessment.liveTest.deadline)) {
       return res.status(400).json({ error: "Your 7-day window has expired. Your application has been discarded. Please contact support." });
     }
-
-    // 🚨 NEW: Check if the CHOSEN MEETING DATE is beyond the 7-day window
-    if (assessment.liveTest.deadline && meetingDateUTC > new Date(assessment.liveTest.deadline)) {
+    if (meetingDateUTC > new Date(assessment.liveTest.deadline)) {
       return res.status(400).json({ error: "The test date must be scheduled within your 7-day window." });
     }
 
-    const assignedCounselorUser = await User.findById(admission.assignedCounselor);
+    const sameTest = await Booking.findOne({ parent: req.user._id, type: "assessment_test", status: "scheduled", date: meetingDateUTC });
+    if (sameTest) {
+      return res.status(200).json({ message: "Test Scheduled successfully!", meetLink: sameTest.meetLink });
+    }
 
-    // 2. Double-check Counselor availability to prevent double-booking
-    const existingBooking = await Booking.findOne({
-      counselor: admission.assignedCounselor,
+    const counselorUser = await User.findById(admission.assignedCounselor).select("name email username _id");
+    const counselorDoc = await Counselor.findOne({ user: admission.assignedCounselor });
+
+    const notes = `**Stage 2 Live Baseline Test**\n\nParent: ${req.user.name}\nEmail: ${req.user.email}\nPhone: ${req.user.phone}`;
+    const booked = await bookCounselorSlot({
+      parentId: req.user._id,
+      candidates: [{ counselorDoc, user: counselorUser }],
       date: meetingDateUTC,
-      status: { $ne: "cancelled" }
+      lengthMinutes: 45,
+      type: "assessment_test",
+      title: `Live Test: ${req.user.name}`,
+      summary: (u) => `[LIVE TEST] ${req.user.name} & ${u.name}`,
+      description: notes,
+      parentEmail: req.user.email,
+      guests: [req.user.username],
+      eventColor: "bg-blue-500",
     });
-
-    if (existingBooking) {
+    if (!booked) {
       return res.status(400).json({ error: "This slot was just taken. Please select another." });
     }
 
-    // 3. Create Google Meet (Same logic as Stage 1)
-    let realMeetLink = "https://meet.google.com";
-    let googleEventId = null;
-    let googleHtmlLink = "";
-
-    try {
-      if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
-        const auth = new google.auth.JWT({
-          email: process.env.GOOGLE_CLIENT_EMAIL,
-          key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-          scopes: ['https://www.googleapis.com/auth/calendar'],
-          subject: 'admin@curiousteamlearning.com'
-        });
-        const calendar = google.calendar({ version: 'v3', auth });
-
-        const googleRes = await calendar.events.insert({
-          calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
-          resource: {
-            summary: `[LIVE TEST] ${req.user.name} & ${assignedCounselorUser.name}`,
-            description: `**Stage 2 Live Baseline Test**\n\nParent: ${req.user.name}\nEmail: ${req.user.email}\nPhone: ${req.user.phone}`,
-            start: { dateTime: meetingDateUTC.toISOString(), timeZone: 'Asia/Kolkata' },
-            end: { dateTime: meetingEndDateUTC.toISOString(), timeZone: 'Asia/Kolkata' },
-            attendees: [{ email: req.user.email }, { email: assignedCounselorUser.email }],
-            conferenceData: { createRequest: { requestId: Math.random().toString(36).substring(7), conferenceSolutionKey: { type: "hangoutsMeet" } } }
-          },
-          sendUpdates: 'all', conferenceDataVersion: 1
-        });
-        realMeetLink = googleRes.data.hangoutLink || realMeetLink;
-        googleEventId = googleRes.data.id;
-        googleHtmlLink = googleRes.data.htmlLink;
-      }
-    } catch (gErr) { console.error("Google Meet Error:", gErr); }
-
-    // 4. Save Booking (Notice type is "assessment_test")
-    const newBooking = new Booking({
-      parent: req.user._id,
-      counselor: admission.assignedCounselor,
-      date: meetingDateUTC,
-      time: moment(meetingDateUTC).tz('Asia/Kolkata').format("HH:mm"),
-      title: `Live Test: ${req.user.name}`,
-      meetLink: realMeetLink,
-      googleEventId: googleEventId || undefined,
-      htmlLink: googleHtmlLink || undefined,
-      endDate: meetingEndDateUTC,
-      calendarRetry: googleEventId ? undefined : {
-        summary: `[LIVE TEST] ${req.user.name} & ${assignedCounselorUser.name}`,
-        description: `**Stage 2 Live Baseline Test**\n\nParent: ${req.user.name}\nEmail: ${req.user.email}\nPhone: ${req.user.phone}`,
-        attendees: [req.user.email, assignedCounselorUser.email].filter(Boolean),
-      },
-      status: "scheduled",
-      type: "assessment_test" // 🚨 Differentiates from Discovery Call
-    });
-    await newBooking.save();
-
-    // 5. Update Assessment & Admission pipelines
-    assessment.liveTest.booking = newBooking._id;
+    // Update Assessment & Admission pipelines
+    assessment.liveTest.booking = booked.booking._id;
     assessment.liveTest.status = "scheduled";
     await assessment.save();
 
     admission.stage2_Assessment.status = "test_scheduled";
     await admission.save();
 
-    // 6. Platform Calendar Event
-    await Event.create({
-      title: `Live Test: ${req.user.name}`,
-      date: meetingDateUTC, type: "meeting", color: "bg-blue-500", // Blue for tests
-      user: admission.assignedCounselor,
-      googleEventId, meetLink: realMeetLink, htmlLink: googleHtmlLink, guests: [req.user.username]
-    });
-
-    res.status(200).json({ message: "Test Scheduled successfully!", meetLink: realMeetLink });
+    res.status(200).json({ message: "Test Scheduled successfully!", meetLink: booked.booking.meetLink });
 
   } catch (error) {
     console.error("Test Booking Error:", error);
@@ -945,6 +964,13 @@ router.post("/api/assessment/book-live-test", authenticate, async (req, res) => 
 router.post("/api/assessment/upload-document", authenticate, upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded." });
+
+    // The server records each upload on the assessment (AD12: the client can't edit the list)
+    const ownAssessment = await Assessment.findOne({ parent: req.user._id }).select("documents");
+    if (!ownAssessment) return res.status(404).json({ error: "No assessment found. Please reload the page." });
+    if ((ownAssessment.documents || []).length >= 10) {
+      return res.status(400).json({ error: "Max 10 documents allowed." });
+    }
 
     // 1. Authenticate with Google Drive (Impersonating Admin)
     const auth = new google.auth.JWT({
@@ -1003,6 +1029,11 @@ router.post("/api/assessment/upload-document", authenticate, upload.single("file
 
     // 5. Make file viewable for the parent, counselors and admins (not public)
     await shareAdmissionFile(drive, driveResponse.data.id, parentEmail);
+
+    await Assessment.updateOne(
+      { _id: ownAssessment._id },
+      { $push: { documents: { title: String(req.file.originalname || "Document").slice(0, 200), fileUrl: driveResponse.data.webViewLink, driveFileId: driveResponse.data.id } } }
+    );
 
     res.status(200).json({ 
       message: "File uploaded successfully", 
@@ -1174,6 +1205,9 @@ router.post("/api/assessment/upload-test-answers", authenticate, upload.array("f
 router.get("/api/counselor/dossier/:identifier", authenticate, async (req, res) => {
   try {
     const identifier = req.params.identifier;
+    if (!mongoose.isValidObjectId(identifier)) {
+      return res.status(404).json({ error: "Admission record not found." });
+    }
 
     // 1. First, try to find the record assuming the ID is an Admission ID (Pipeline View)
     let admission = await Admission.findById(identifier)
@@ -1192,6 +1226,10 @@ router.get("/api/counselor/dossier/:identifier", authenticate, async (req, res) 
     // 3. If STILL not found, then it truly doesn't exist
     if (!admission) {
       return res.status(404).json({ error: "Admission record not found." });
+    }
+
+    if (!admission.parent) {
+      return res.status(404).json({ error: "This admission's parent account no longer exists." });
     }
 
     const relatedBookings = await Booking.find({ parent: admission.parent._id })
@@ -1235,30 +1273,9 @@ router.get("/api/counselor/admissions", authenticate, async (req, res) => {
   }
 });
 
-// ==========================================
-// COUNSELOR: GENERIC STAGE ADVANCEMENT
-// ==========================================
-router.put("/api/counselor/advance-stage/:admissionId", authenticate, async (req, res) => {
-  try {
-    const { nextStage, stageData } = req.body;
-
-    const admission = await Admission.findByIdAndUpdate(
-      req.params.admissionId,
-      {
-        $set: {
-          admissionStage: nextStage,
-          ...stageData
-        }
-      },
-      { new: true }
-    );
-
-    res.status(200).json({ message: `Advanced to stage ${nextStage}`, admission });
-  } catch (error) {
-    console.error("Advance Stage Error:", error);
-    res.status(500).json({ error: "Failed to advance stage." });
-  }
-});
+// AD16: the old PUT /api/counselor/advance-stage/:admissionId copied any request fields
+// into the admission (skipping the 48% scholarship cap and the payment step). Nothing
+// used it, so it was removed; each stage has its own checked route.
 
 // ==========================================
 // COUNSELOR: AUTO-SAVE DOSSIER DRAFT (STAGE 3)
@@ -1297,6 +1314,7 @@ router.put("/api/counselor/autosave-dossier/:admissionId", authenticate, async (
       },
       { new: true }
     );
+    if (!updatedAdmission) return res.status(404).json({ error: "Admission not found." });
 
     res.status(200).json({ message: "Dossier autosaved securely.", admission: updatedAdmission });
   } catch (error) {
@@ -1319,6 +1337,9 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
       workingPlan,
       scholarshipPercent
     } = req.body;
+    if (!mongoose.isValidObjectId(admissionId) || !(await Admission.exists({ _id: admissionId }))) {
+      return res.status(404).json({ error: "Admission not found." });
+    }
 
     const plan = await HomeschoolPlan.findOne({ isActive: true });
     const safeScholarship = clampScholarship(scholarshipPercent, plan?.maxScholarshipAllowed ?? DEFAULT_MAX_SCHOLARSHIP);
@@ -1409,113 +1430,58 @@ router.post("/api/assessment/complete-test", authenticate, async (req, res) => {
 // ==========================================
 // STAGE 3: PARENT SCHEDULES RECOMMENDATION CALL
 // ==========================================
+// Booking again before the call replaces the earlier booking (reschedule, AD11).
 router.post("/api/parent/book-recommendation-call", authenticate, async (req, res) => {
   try {
     const { date } = req.body;
     if (!date) return res.status(400).json({ error: "Missing meeting date." });
+    const meetingDateUTC = slots.parseSlotDate(date);
+    if (!meetingDateUTC) return res.status(400).json({ error: "Please pick a valid time in the future." });
 
-    const meetingDateUTC = new Date(date);
-    const meetingEndDateUTC = new Date(meetingDateUTC.getTime() + 45 * 60 * 1000); 
-
-    const admission = await Admission.findOne({ parent: req.user._id }).populate({ 
-      path: "assignedCounselor", model: User 
-    });
-    
+    const admission = await Admission.findOne({ parent: req.user._id });
     if (!admission || !admission.assignedCounselor) {
       return res.status(400).json({ error: "No counselor assigned." });
     }
-
-    // 🚨 AUTO-HEAL: If you already booked a slot but the UI didn't update, this catches it and fixes the UI instantly!
-    const orphanedBooking = await Booking.findOne({
-      parent: req.user._id,
-      type: "recommendation_call",
-      status: "scheduled"
-    }).sort({ createdAt: -1 });
-
-    if (orphanedBooking) {
-      console.log("🩹 Auto-healing triggered! Linking your hidden booking to the UI...");
-      await Admission.findOneAndUpdate(
-        { parent: req.user._id },
-        { 
-          $set: { 
-            "stage3_Recommendation.booking": orphanedBooking._id,
-            "stage3_Recommendation.status": "call_scheduled"
-          } 
-        }
-      );
-      return res.status(200).json({ message: "Call scheduled successfully! (Recovered)" });
+    if (admission.admissionStage !== 3) {
+      return res.status(400).json({ error: "The plan review call can only be booked during Stage 3." });
+    }
+    if (admission.stage3_Recommendation?.status === "call_completed") {
+      return res.status(400).json({ error: "Your plan review call is already done." });
     }
 
-    const counselorId = admission.assignedCounselor._id || admission.assignedCounselor;
-    const counselorName = admission.assignedCounselor.name || "Counselor";
-    const counselorEmail = admission.assignedCounselor.email || "";
+    const sameCall = await Booking.findOne({ parent: req.user._id, type: "recommendation_call", status: "scheduled", date: meetingDateUTC });
+    if (sameCall) {
+      await Admission.updateOne(
+        { _id: admission._id },
+        { $set: { "stage3_Recommendation.booking": sameCall._id, "stage3_Recommendation.status": "call_scheduled" } }
+      );
+      return res.status(200).json({ message: "Call scheduled successfully!" });
+    }
 
-    // Check if the slot is taken
-    const existingBooking = await Booking.findOne({
-      counselor: counselorId,
+    const counselorUser = await User.findById(admission.assignedCounselor).select("name email username _id");
+    const counselorDoc = await Counselor.findOne({ user: admission.assignedCounselor });
+    const parentName = req.user.name || "Parent";
+
+    const booked = await bookCounselorSlot({
+      parentId: req.user._id,
+      candidates: [{ counselorDoc, user: counselorUser }],
       date: meetingDateUTC,
-      status: { $ne: "cancelled" }
+      lengthMinutes: 45,
+      type: "recommendation_call",
+      title: `Plan Review: ${parentName}`,
+      summary: (u) => `[PLAN REVIEW] ${parentName} & ${u.name || "Counselor"}`,
+      description: `Plan review call with ${parentName} (${req.user.email || ""})`,
+      parentEmail: req.user.email,
+      guests: [req.user.username || "Parent"],
+      eventColor: "bg-purple-500",
     });
-    
-    if (existingBooking) return res.status(400).json({ error: "This slot was just taken. Please select another." });
+    if (!booked) return res.status(400).json({ error: "This slot was just taken. Please select another." });
 
-    let realMeetLink = "https://meet.google.com";
-    let googleEventId = null;
-    let googleHtmlLink = "";
-
-    try {
-      if (process.env.GOOGLE_CLIENT_EMAIL && process.env.GOOGLE_PRIVATE_KEY) {
-        const auth = new google.auth.JWT({
-          email: process.env.GOOGLE_CLIENT_EMAIL,
-          key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-          scopes: ['https://www.googleapis.com/auth/calendar'],
-          subject: 'admin@curiousteamlearning.com'
-        });
-        const calendar = google.calendar({ version: 'v3', auth });
-        const googleRes = await calendar.events.insert({
-          calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
-          resource: {
-            summary: `[PLAN REVIEW] ${req.user.name || 'Parent'} & ${counselorName}`,
-            start: { dateTime: meetingDateUTC.toISOString(), timeZone: 'Asia/Kolkata' },
-            end: { dateTime: meetingEndDateUTC.toISOString(), timeZone: 'Asia/Kolkata' },
-            attendees: [{ email: req.user.email }, { email: counselorEmail }],
-            conferenceData: { createRequest: { requestId: Math.random().toString(36).substring(7), conferenceSolutionKey: { type: "hangoutsMeet" } } }
-          },
-          sendUpdates: 'all',
-          conferenceDataVersion: 1
-        });
-        if (googleRes.data.hangoutLink) realMeetLink = googleRes.data.hangoutLink;
-        googleEventId = googleRes.data.id;
-        googleHtmlLink = googleRes.data.htmlLink;
-      }
-    } catch (gErr) { console.error("Meet generation error:", gErr.message); }
-
-    const newBooking = new Booking({
-      parent: req.user._id, counselor: counselorId, date: meetingDateUTC,
-      time: moment(meetingDateUTC).tz('Asia/Kolkata').format("HH:mm"),
-      title: `Plan Review: ${req.user.name || 'Parent'}`,
-      meetLink: realMeetLink, status: "scheduled", type: "recommendation_call",
-      googleEventId: googleEventId || undefined,
-      htmlLink: googleHtmlLink || undefined,
-      endDate: meetingEndDateUTC,
-      calendarRetry: googleEventId ? undefined : {
-        summary: `[PLAN REVIEW] ${req.user.name || 'Parent'} & ${counselorName}`,
-        attendees: [req.user.email, counselorEmail].filter(Boolean),
-      },
-    });
-    await newBooking.save();
-
-    await Event.create({
-      title: `Plan Review: ${req.user.name || 'Parent'}`,
-      date: meetingDateUTC, type: "meeting", color: "bg-purple-500",
-      user: counselorId, googleEventId, meetLink: realMeetLink, htmlLink: googleHtmlLink, guests: [req.user.username || 'Parent']
-    });
-
-    await Admission.findOneAndUpdate(
-      { parent: req.user._id },
+    await Admission.updateOne(
+      { _id: admission._id },
       { 
         $set: { 
-          "stage3_Recommendation.booking": newBooking._id,
+          "stage3_Recommendation.booking": booked.booking._id,
           "stage3_Recommendation.status": "call_scheduled"
         } 
       }
@@ -1544,6 +1510,7 @@ router.put("/api/counselor/complete-stage3-call/:admissionId", authenticate, asy
       },
       { new: true }
     );
+    if (!admission) return res.status(404).json({ error: "Admission not found." });
 
     // Optional: Update the specific Booking document to 'completed' as well
     if (admission.stage3_Recommendation.booking) {
@@ -1606,6 +1573,14 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
       return res.status(400).json({ error: "This teacher isn't verified yet. Approve them in Admin first." });
     }
     const parent = admission.parent;
+
+    // AD14: generating again replaces the old schedule, but only before classes begin
+    // (after that, move single classes instead so the taught ones stay on record)
+    const oldClasses = admission.stage4_ClassesBegin?.scheduledClasses || [];
+    if (oldClasses.some((c) => c.status === "completed" || new Date(c.date) <= new Date())) {
+      return res.status(409).json({ error: "Classes have already begun. Move single classes instead of making a new schedule." });
+    }
+    const oldEventIds = [...new Set(oldClasses.map((c) => c.eventId && String(c.eventId)).filter(Boolean))];
 
     // Start date, time and holidays are wall clock in the counselor's time zone (sent by
     // the browser). Every class is saved as UTC; Google gets the same zone so the
@@ -1740,6 +1715,27 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
     }));
     
     await admission.save();
+
+    // AD14: remove the replaced schedule from Google (guests are told) and the calendars
+    if (oldEventIds.length > 0) {
+      try {
+        const oldEvents = await Event.find({ _id: { $in: oldEventIds } });
+        const calendar = calendarClient();
+        for (const ev of oldEvents) {
+          if (ev.googleEventId && calendar) {
+            try {
+              await calendar.events.delete({ calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary', eventId: ev.googleEventId, sendUpdates: 'all' });
+            } catch (gErr) {
+              const code = gErr?.code || gErr?.response?.status;
+              if (code !== 404 && code !== 410) console.error("Old schedule Google delete failed:", gErr.message);
+            }
+          }
+        }
+        await Event.deleteMany({ _id: { $in: oldEventIds } });
+      } catch (cleanErr) {
+        console.error("Old schedule cleanup failed:", cleanErr.message);
+      }
+    }
     
     // ==========================================
     // 🚨 EXPERT-CONNECT: AUTO-LINK PARENT & TEACHER
@@ -2062,6 +2058,7 @@ router.put("/api/counselor/complete-stage4/:admissionId", authenticate, async (r
             { $set: { admissionStage: 5, "stage4_ClassesBegin.status": "completed" } },
             { new: true }
         );
+        if (!admission) return res.status(404).json({ error: "Admission not found." });
         res.status(200).json({ message: "Moved to Stage 5: Confirmation!", admission });
     } catch (error) {
         res.status(500).json({ error: "Failed to complete Stage 4." });
@@ -2101,17 +2098,19 @@ router.put("/api/parent/stage4-preferences", authenticate, async (req, res) => {
 router.put("/api/counselor/autosave-stage4/:admissionId", authenticate, async (req, res) => {
   try {
     const { classesStartDate, meetLink } = req.body;
-    
-    const admission = await Admission.findByIdAndUpdate(
-      req.params.admissionId,
-      {
-        $set: {
-          "stage4_ClassesBegin.classesStartDate": classesStartDate ? new Date(classesStartDate) : undefined,
-          "stage4_ClassesBegin.meetLink": meetLink
-        }
-      },
-      { new: true }
-    );
+
+    // AD15: only the fields that were sent are changed
+    const update = {};
+    if (classesStartDate !== undefined) {
+      const d = classesStartDate ? new Date(classesStartDate) : null;
+      if (d && Number.isNaN(d.getTime())) return res.status(400).json({ error: "Invalid start date." });
+      update["stage4_ClassesBegin.classesStartDate"] = d;
+    }
+    if (meetLink !== undefined) update["stage4_ClassesBegin.meetLink"] = String(meetLink || "").trim();
+    if (Object.keys(update).length === 0) return res.status(200).json({ message: "Nothing to save." });
+
+    const admission = await Admission.findByIdAndUpdate(req.params.admissionId, { $set: update }, { new: true });
+    if (!admission) return res.status(404).json({ error: "Admission not found." });
     res.status(200).json({ message: "Stage 4 autosaved securely." });
   } catch (error) {
     res.status(500).json({ error: "Failed to autosave stage 4." });
@@ -2142,9 +2141,10 @@ router.put("/api/counselor/stage5-checklist/:admissionId", authenticate, async (
     const updatePath = `stage5_Confirmation.${field}`;
     const admission = await Admission.findByIdAndUpdate(
       req.params.admissionId,
-      { $set: { [updatePath]: value } },
+      { $set: { [updatePath]: !!value } },
       { new: true }
     );
+    if (!admission) return res.status(404).json({ error: "Admission not found." });
 
     res.status(200).json({ message: "Checklist updated securely.", admission });
   } catch (error) {
@@ -2159,9 +2159,10 @@ router.put("/api/counselor/stage5-checklist/:admissionId", authenticate, async (
 router.put("/api/counselor/complete-stage5/:admissionId", authenticate, async (req, res) => {
   try {
     const admission = await Admission.findById(req.params.admissionId);
+    if (!admission) return res.status(404).json({ error: "Admission not found." });
     
     // Ensure all checklist items are true before allowing advancement
-    const s5 = admission.stage5_Confirmation;
+    const s5 = admission.stage5_Confirmation || {};
     if (!s5.documentsVerified || !s5.enrollmentFormCompleted || !s5.internalOnboardingDone || !s5.studentProfileCreated) {
       return res.status(400).json({ error: "Please complete all onboarding checklist items first." });
     }
@@ -2392,6 +2393,7 @@ router.put("/api/counselor/complete-stage6/:admissionId", authenticate, async (r
             },
             { new: true }
         );
+        if (!admission) return res.status(404).json({ error: "Admission not found." });
         res.status(200).json({ message: "Induction complete! Student is fully enrolled.", admission });
     } catch (error) {
         res.status(500).json({ error: "Failed to complete Stage 6." });
