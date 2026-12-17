@@ -255,6 +255,18 @@ const startAllCronJobs = (app) => {
   // 1b. LINKEDIN CONNECTION EXPIRY REMINDERS (daily, 10:00 IST)
   cron.schedule('30 4 * * *', () => { remindLinkedInExpiry(app); });
 
+  // 1d. BOOKING MEET LINKS (every 5 min, AD9): create calendar events Google failed to
+  // create at booking time, and copy real Meet links onto bookings still showing the fallback.
+  cron.schedule('*/5 * * * *', async () => {
+    try {
+      const { syncBookingMeetLinks } = require('./bookingCalendarSync');
+      const r = await syncBookingMeetLinks(app);
+      if (r.linked || r.created) console.log(`📅 Booking sync: ${r.created} event(s) created, ${r.linked} link(s) filled`);
+    } catch (err) {
+      console.error("Booking calendar sync error:", err.message || err);
+    }
+  });
+
   // 1c. PAYMENT RE-CHECK (every 10 min, PAY3): if the parent closed the tab and PhonePe's
   // webhook never arrived, ask PhonePe directly. Paid -> Stage 4; old unpaid -> EXPIRED.
   cron.schedule('*/10 * * * *', async () => {

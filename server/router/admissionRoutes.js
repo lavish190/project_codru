@@ -367,6 +367,15 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
       title: title || `Discovery Call: ${parentName}`,
       description,
       meetLink: realMeetLink,
+      googleEventId: googleEventId || undefined,
+      htmlLink: googleHtmlLink || undefined,
+      endDate: meetingEndDateUTC,
+      // Google failed: keep what's needed so the sync job can create the event later (AD9)
+      calendarRetry: googleEventId ? undefined : {
+        summary: `[DISCOVERY CALL] ${parentName} & ${assignedCounselor.user.name}`,
+        description: `**New Discovery Call Booked!**\n\n**Parent:** ${parentName}\n**Email:** ${email}\n**Phone:** ${phone}\n**Child's Age:** ${childAge}\n**Schooling:** ${currentSchooling}\n\n**Additional Notes:** ${description || 'None'}`,
+        attendees: [email, assignedCounselor.user.email].filter(Boolean),
+      },
       status: "scheduled",
       type: "discovery_call" // 🚨 Explicitly flags this as a Discovery Call
     });
@@ -893,6 +902,14 @@ router.post("/api/assessment/book-live-test", authenticate, async (req, res) => 
       time: moment(meetingDateUTC).tz('Asia/Kolkata').format("HH:mm"),
       title: `Live Test: ${req.user.name}`,
       meetLink: realMeetLink,
+      googleEventId: googleEventId || undefined,
+      htmlLink: googleHtmlLink || undefined,
+      endDate: meetingEndDateUTC,
+      calendarRetry: googleEventId ? undefined : {
+        summary: `[LIVE TEST] ${req.user.name} & ${assignedCounselorUser.name}`,
+        description: `**Stage 2 Live Baseline Test**\n\nParent: ${req.user.name}\nEmail: ${req.user.email}\nPhone: ${req.user.phone}`,
+        attendees: [req.user.email, assignedCounselorUser.email].filter(Boolean),
+      },
       status: "scheduled",
       type: "assessment_test" // 🚨 Differentiates from Discovery Call
     });
@@ -1477,7 +1494,14 @@ router.post("/api/parent/book-recommendation-call", authenticate, async (req, re
       parent: req.user._id, counselor: counselorId, date: meetingDateUTC,
       time: moment(meetingDateUTC).tz('Asia/Kolkata').format("HH:mm"),
       title: `Plan Review: ${req.user.name || 'Parent'}`,
-      meetLink: realMeetLink, status: "scheduled", type: "recommendation_call" 
+      meetLink: realMeetLink, status: "scheduled", type: "recommendation_call",
+      googleEventId: googleEventId || undefined,
+      htmlLink: googleHtmlLink || undefined,
+      endDate: meetingEndDateUTC,
+      calendarRetry: googleEventId ? undefined : {
+        summary: `[PLAN REVIEW] ${req.user.name || 'Parent'} & ${counselorName}`,
+        attendees: [req.user.email, counselorEmail].filter(Boolean),
+      },
     });
     await newBooking.save();
 

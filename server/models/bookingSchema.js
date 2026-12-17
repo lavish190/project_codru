@@ -25,6 +25,16 @@ const bookingSchema = new mongoose.Schema({
   googleEventId: { type: String }, 
   meetLink: { type: String },      
   htmlLink: { type: String },  
+  endDate: { type: Date }, // meeting end (UTC)
+  // Saved only when Google didn't create the event at booking time, so the
+  // calendar sync job (utils/bookingCalendarSync.js) can create it later.
+  calendarRetry: {
+    summary: { type: String },
+    description: { type: String },
+    attendees: [{ type: String }],
+    attempts: { type: Number, default: 0 },
+    lastError: { type: String },
+  },
   description: { type: String },   
   guests: [{ type: String }],      
   
