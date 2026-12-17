@@ -140,10 +140,16 @@ const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
         const updatedPost = await res.json();
         setPosts(posts.map(p => p._id === postToEdit._id ? updatedPost : p));
         setPostToEdit(null); 
-        setAlert({ show: true, message: "Post updated successfully", type: "success" });
-      } else throw new Error("Failed to update post");
+        const liFailed = updatedPost?.distribution?.linkedin?.status === "failed" && postToEdit?.distribution?.linkedin?.status !== "failed";
+        setAlert(liFailed
+          ? { show: true, message: `Post saved, but LinkedIn failed: ${updatedPost.distribution.linkedin.errorLog || "please reconnect LinkedIn"}`, type: "error" }
+          : { show: true, message: "Post updated successfully", type: "success" });
+      } else {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || data.message || "Failed to update post.");
+      }
     } catch (error: any) { 
-      setAlert({ show: true, message: "Failed to update post.", type: "error" }); 
+      setAlert({ show: true, message: error?.message || "Failed to update post.", type: "error" }); 
     }
   };
 

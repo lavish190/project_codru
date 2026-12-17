@@ -50,13 +50,35 @@ const publishToLinkedIn = async (post) => {
   });
 
   if (!linkedInRes.ok) {
-    const errData = await linkedInRes.json();
+    const errData = await linkedInRes.json().catch(() => ({}));
     throw new Error(errData.message || "LinkedIn API Error");
   }
-  
-  return true; // Success!
+
+  // The new post's URN, kept so the LinkedIn copy can be removed when the post is deleted
+  const data = await linkedInRes.json().catch(() => ({}));
+  return linkedInRes.headers.get('x-restli-id') || data.id || null;
+};
+
+// Removes a post we made on LinkedIn. Best effort: returns false if it couldn't.
+const deleteFromLinkedIn = async ({ userId, postUrn }) => {
+  if (!postUrn) return false;
+  const connection = await SocialConnection.findOne({ userId, provider: 'linkedin' });
+  if (!connection || !connection.accessToken) return false;
+  const res = await fetch(`https://api.linkedin.com/v2/ugcPosts/${encodeURIComponent(postUrn)}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${connection.accessToken}`,
+      'X-Restli-Protocol-Version': '2.0.0'
+    }
+  });
+  if (!res.ok && res.status !== 404) {
+    console.error(`[LinkedIn] Could not delete ${postUrn}: ${res.status}`);
+    return false;
+  }
+  return true;
 };
 
 module.exports = {
-  publishToLinkedIn
+  publishToLinkedIn,
+  deleteFromLinkedIn
 };

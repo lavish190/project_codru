@@ -91,6 +91,7 @@ const CommentItem = ({ comment, postId, currentUserId, onVote, onReply, onDelete
             <div className="mt-3 flex gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
               <input 
                 autoFocus
+                maxLength={2000}
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 // 🚨 Added isSubmitting check to prevent double Enter press

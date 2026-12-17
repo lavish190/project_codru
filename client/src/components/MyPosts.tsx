@@ -197,9 +197,15 @@ const MyPosts = ({
         const newPosts = posts.map(p => p._id === postToEdit._id ? updatedPost : p);
         setPosts(newPosts);
         if (onPostsUpdate) onPostsUpdate(newPosts);
+        if (updatedPost?.distribution?.linkedin?.status === "failed" && postToEdit?.distribution?.linkedin?.status !== "failed") {
+          setErrorMsg(`Post saved, but LinkedIn failed: ${updatedPost.distribution.linkedin.errorLog || "please reconnect LinkedIn"}`);
+        }
         setPostToEdit(null); 
-      } else throw new Error("Failed to update post");
-    } catch (error: any) { setErrorMsg("Failed to update post."); }
+      } else {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || data.message || "Failed to update post.");
+      }
+    } catch (error: any) { setErrorMsg(error?.message || "Failed to update post."); }
   };
 
   if (isLoading) return <div className="flex justify-center p-10"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div>;

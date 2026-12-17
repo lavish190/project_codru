@@ -229,7 +229,12 @@ const startAllCronJobs = (app) => {
         if (post.distribution?.linkedin?.status === "scheduled" && new Date(post.distribution.linkedin.scheduledFor) <= now) {
           apiTasks.push(
             publishToLinkedIn(post)
-              .then(() => { post.distribution.linkedin.status = "posted"; })
+              .then((urn) => {
+                post.distribution.linkedin.status = "posted";
+                post.distribution.linkedin.publishedAt = new Date();
+                post.distribution.linkedin.postUrn = urn || null;
+                post.distribution.linkedin.errorLog = null;
+              })
               .catch((err) => {
                 post.distribution.linkedin.status = "failed";
                 post.distribution.linkedin.errorLog = err.message;

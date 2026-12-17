@@ -36,7 +36,8 @@ const DistributionSchema = new mongoose.Schema(
       status: { type: String, enum: ['unselected', 'posted', 'scheduled', 'failed'], default: 'unselected' },
       scheduledFor: { type: Date, default: null },
       publishedAt: { type: Date, default: null },
-      errorLog: { type: String, default: null } // Helpful for debugging expired tokens
+      errorLog: { type: String, default: null }, // Helpful for debugging expired tokens
+      postUrn: { type: String, default: null } // LinkedIn's id for our copy (used to delete it)
     }
   },
   { _id: false } // Prevents Mongoose from creating a redundant ID for this sub-object
