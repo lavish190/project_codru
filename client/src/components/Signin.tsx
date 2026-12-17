@@ -56,6 +56,12 @@ function Signin({ setUserData }: SigninProps) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const prefillEmail = params.get("prefill");
+
+    // Google sign-in sends suspended accounts back here
+    if (params.get("error") === "account_suspended") {
+      setAlertMessage("Your account has been suspended. Please contact support.");
+      setShowAlert(true);
+    }
     
     if (prefillEmail) {
       // 1. Prefill the standard username field just in case

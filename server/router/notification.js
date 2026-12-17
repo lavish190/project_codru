@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 
 // Models & Middleware
 const User = require('../models/userSchema');
+const AuditLog = require('../models/auditLogSchema');
 const authenticate = require('../middleware/authenticate'); // Fixed import format to match your App.js
 
 const router = express.Router();
@@ -93,13 +94,18 @@ const sendGlobalNotification = async (username, title, message, link) => {
     if (!user) return;
 
     const newNotif = {
+      _id: new mongoose.Types.ObjectId(),
       message: message,
       link: link || "",
-      date: new Date().toISOString(),
+      date: new Date(),
       isRead: false
     };
     user.notifications.push(newNotif);
     await user.save();
+    AuditLog.create({
+      _id: newNotif._id, recipient: user.username, recipientId: user._id,
+      triggeredBy: "System", action: message, link: newNotif.link, date: newNotif.date,
+    }).catch((err) => console.error("Audit log write failed:", err.message));
 
     const payload = JSON.stringify({ title, body: message, link });
     const pushPromises = user.pushSubscriptions.map(sub => 
@@ -127,6 +133,11 @@ router.post("/api/admin/broadcast", authenticate, async (req, res) => {
     }
 
     const allUsers = await User.find({});
+    // U13: one audit entry for the whole broadcast (kept 1 year)
+    await AuditLog.create({
+      recipient: `All users (${allUsers.length})`, triggeredBy: adminUser.username,
+      action: `📢 Broadcast: ${title ? `${title}: ` : ""}${message}`, link: link || "/dashboard", date: new Date(),
+    }).catch((err) => console.error("Audit log write failed:", err.message));
     const broadcastPromises = allUsers.map(async (user) => {
       const newNotif = { message, link: link || "/dashboard", date: new Date().toISOString(), isRead: false };
       user.notifications.push(newNotif);

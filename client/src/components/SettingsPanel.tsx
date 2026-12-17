@@ -89,8 +89,11 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
       });
 
       if (response.ok) {
+        // Other devices are signed out; this device gets a fresh login token
+        const data = await response.json().catch(() => ({}));
+        if (data.token) localStorage.setItem("jwtoken", data.token);
         setAlertSeverity("success");
-        setAlertMessage("Password changed successfully!");
+        setAlertMessage("Password changed. Other devices have been signed out.");
         setShowAlert(true);
         setCurrentPassword("");
         setNewPassword("");

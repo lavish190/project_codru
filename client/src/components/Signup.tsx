@@ -158,6 +158,8 @@ function Signup() {
         // 3. Navigate with the 'new' flag for the popup
         navigate(`${returnTo}?new=true`);
       } else {
+        // The email check ran out (30 minutes) or was skipped: ask for a new code
+        if (data.needsEmailVerification) setValue((prev) => ({ ...prev, otp: "", isEmailVerified: false }));
         setAlertMessage(data.error || "Something went wrong.");
         setShowAlert(true);
       }

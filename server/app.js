@@ -13,6 +13,7 @@ const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const Post = require("./models/postSchema"); // Check if your path/filename is correct
 const User = require("./models/userSchema");
 const jwt = require("jsonwebtoken");
+const { signLoginToken, userFromLoginToken } = require("./utils/authTokens");
 const http = require('http');
 const Counselor = require("./models/counselorSchema");
 const sendAutoNotification = require("./utils/notify");
@@ -59,8 +60,7 @@ io.on("connection", (socket) => {
     try {
       const token = typeof payload === "object" && payload ? payload.token : null;
       if (!token) return;
-      const verified = jwt.verify(String(token), process.env.TOKEN_SECRET);
-      const user = await User.findById(verified._id).select("username").lean();
+      const user = await userFromLoginToken(token, User, "username");
       if (!user) return;
       socket.join(user.username);
       console.log(`User ${user.username} joined their notification room!`);
@@ -72,8 +72,7 @@ io.on("connection", (socket) => {
   // WhatsApp inbox live updates: only for CuTe team / admins with a valid login token
   socket.on("join-staff", async (token) => {
     try {
-      const verified = jwt.verify(String(token || ""), process.env.TOKEN_SECRET);
-      const user = await User.findById(verified._id).select("isAdmin isCuTeTeam username").lean();
+      const user = await userFromLoginToken(token, User, "isAdmin isCuTeTeam username");
       if (isStaff(user)) socket.join(STAFF_ROOM);
     } catch (err) {
       // Invalid or expired token: just don't join
@@ -769,17 +768,16 @@ app.get("/auth/google/callback", async (req, res) => {
       }
     }
 
+    // U8: suspended accounts can't sign in with Google either
+    if (user.isBanned) {
+      if (source === "desktop") {
+        return res.status(403).send(`<!DOCTYPE html><html><head><title>Account suspended</title></head><body style="font-family: Arial, sans-serif; text-align: center; padding-top: 50px;"><h2>Your account has been suspended.</h2><p>Please contact support.</p></body></html>`);
+      }
+      return res.redirect(`${process.env.FRONTEND_URL || ""}/signin?error=account_suspended`);
+    }
+
     // Generate Token
-    const token = jwt.sign(
-      { 
-        _id: user._id, 
-        username: user.username, 
-        role: user.role, 
-        isAdmin: user.isAdmin 
-      }, 
-      process.env.TOKEN_SECRET, 
-      { expiresIn: "14d" }
-    );
+    const token = signLoginToken(user);
 
     // 🚨 DESKTOP APP DEEP LINK REDIRECT
     if (source === "desktop") {

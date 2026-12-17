@@ -15,6 +15,7 @@ const Event = require("../models/eventSchema");
 const OTP = require("../models/otpSchema");
 const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
 const jwt = require("jsonwebtoken");
+const { signLoginToken, userFromLoginToken } = require("../utils/authTokens");
 const slots = require("../utils/bookingSlots");
 const { calendarClient } = require("../utils/bookingCalendarSync");           
 const Admission = require("../models/Admission");
@@ -153,8 +154,7 @@ const optionalUser = async (req) => {
   try {
     const header = req.headers.authorization || "";
     if (!header.startsWith("Bearer ")) return null;
-    const verified = jwt.verify(header.split(" ")[1], process.env.TOKEN_SECRET);
-    return await User.findById(verified._id).select("_id username").lean();
+    return await userFromLoginToken(header.split(" ")[1], User, "_id username");
   } catch {
     return null;
   }
@@ -388,9 +388,10 @@ router.post("/api/verify-admission-otp", async (req, res) => {
     const check = await checkOtp(cleanEmail, otp);
     if (!check.ok) return res.status(401).json({ error: check.message });
 
-    const user = await User.findOne({ email: cleanEmail }).select("_id");
+    const user = await User.findOne({ email: cleanEmail }).select("_id username role isAdmin isBanned tokenVersion");
     if (user) {
-      const token = jwt.sign({ _id: user._id }, process.env.TOKEN_SECRET, { expiresIn: "7d" });
+      if (user.isBanned) return res.status(403).json({ error: "This account has been suspended. Please contact support." });
+      const token = signLoginToken(user, "7d");
       return res.status(200).json({ needsAccount: false, token });
     }
 

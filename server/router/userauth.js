@@ -23,6 +23,10 @@ const PUBLIC_PROFILE_FIELDS = "_id name username photo role isVerifiedStaff qual
 const Syllabus = require("../models/syllabusSchema");
 const { isVerifiedTeacher } = require("../middleware/requireRole");
 const authenticate = require("../middleware/authenticate");
+const optionalAuth = require("../middleware/optionalAuth");
+const { signLoginToken, signResetToken, verifyResetToken } = require("../utils/authTokens");
+const loginLimiter = require("../utils/loginLimiter");
+const { escapeRegex, searchText } = require("../utils/regex");
 const { resetPasswordTemplate } = require("../utils/resetPasswordTemplate");
 const otpTemplate = require("../utils/otpTemplate"); // Ensure this path is correct
 const actionTemplate = require("../utils/actionTemplate"); // Ensure this path is correct
@@ -30,6 +34,7 @@ const sendAutoNotification = require("../utils/notify");
 const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent welcome emails
 const transporter = require('../utils/transporter'); // Adjust the path if needed
 const Admission = require("../models/Admission");
+const AuditLog = require("../models/auditLogSchema");
 
 // ==========================================
 // UPDATE SYLLABUS PROGRESS (Checkmark or Doubt)
@@ -441,33 +446,52 @@ router.post("/register", async (req, res) => {
   }
 
   try {
-    const usernameExist = await User.findOne({ username });
+    // U9: "John" and "john" are the same username (matches /check-username)
+    const cleanUsername = String(username).trim();
+    const usernameExist = await User.findOne({ username: { $regex: new RegExp(`^${escapeRegex(cleanUsername)}$`, "i") } }).select("_id");
+    // U9: emails are stored lowercase, and one account per email
+    const cleanEmail = String(email).toLowerCase().trim();
+    const emailExist = await User.findOne({ email: { $regex: new RegExp(`^${escapeRegex(cleanEmail)}$`, "i") } }).select("_id");
 
     if (usernameExist) {
       return res.status(401).json({ error: "User already exists." });
+    } else if (emailExist) {
+      return res.status(409).json({ error: "An account with this email already exists. Please sign in instead." });
+    } else if (String(password).length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters." });
     } else if (password !== cpassword) {
       return res.status(402).json({ error: "Passwords didn't match." });
     } else if (role && !SELF_SELECTABLE_ROLES.includes(role)) {
       return res.status(400).json({ error: "Invalid role." });
     } else {
-      // Email counts as verified only if /verify-email succeeded for it in the last 5 minutes
-      const cleanEmail = String(email).toLowerCase().trim();
-      const verifiedMark = await OTP.findOneAndDelete({ email: emailVerifiedKey(cleanEmail) });
+      // U9: the email must have passed /verify-email in the last 5 minutes
+      const verifiedMark = await OTP.findOne({ email: emailVerifiedKey(cleanEmail) });
+      if (!verifiedMark) {
+        return res.status(400).json({ error: "Please verify your email with the code first.", needsEmailVerification: true });
+      }
 
       const user = new User({
         photo,
         name,
-        username,
-        email,
+        username: cleanUsername,
+        email: cleanEmail,
         password,
         dob,
         phone,
         declaration,
         role: role || "User",
-        isEmailVerified: !!verifiedMark,
+        isEmailVerified: true,
       });
 
-      await user.save();
+      try {
+        await user.save();
+      } catch (saveErr) {
+        if (saveErr?.code === 11000) {
+          return res.status(409).json({ error: saveErr?.keyPattern?.email ? "An account with this email already exists. Please sign in instead." : "User already exists." });
+        }
+        throw saveErr;
+      }
+      await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) }); // one use
       
       // 1. 🚨 NOTIFY ADMINS (In-App)
       try {
@@ -504,11 +528,7 @@ router.post("/register", async (req, res) => {
       });
       
       // 3. Generate Token and Respond
-      const token = jwt.sign(
-        { _id: user._id, username: user.username, role: user.role },
-        process.env.TOKEN_SECRET,
-        { expiresIn: "14d" }
-      );
+      const token = signLoginToken(user);
       
       res.status(201).json({ 
         message: "Registration successful", 
@@ -535,16 +555,24 @@ router.post("/signin", async (req, res) => {
       return res.status(400).json({ error: "Empty field(s)" });
     }
 
-    // 🚨 THE FIX: Check if the input matches a username OR an email!
+    // Username (exact) or email (any case; older accounts may have capitals saved)
+    const loginId = String(username).trim();
     const user = await User.findOne({ 
       $or: [
-        { username: username },
-        { email: username.toLowerCase() } // In case they type their email!
+        { username: loginId },
+        { email: { $regex: new RegExp(`^${escapeRegex(loginId.toLowerCase())}$`, "i") } }
       ]
     }).select("+password");
 
+    // U10: limit wrong tries per account and per IP
+    const attemptKeys = loginLimiter.keysFor(req, user?._id);
+    if (await loginLimiter.isLocked(attemptKeys)) {
+      return res.status(429).json({ error: loginLimiter.LOCKED_MESSAGE });
+    }
+
     // 1. Check if user actually exists FIRST
     if (!user) {
+      await loginLimiter.recordFailure(attemptKeys);
       return res.status(400).json({ error: "Wrong Credentials" });
     }
 
@@ -564,20 +592,13 @@ router.post("/signin", async (req, res) => {
     const isMatched = await bcrypt.compare(password, user.password);
 
     if (!isMatched) {
+      await loginLimiter.recordFailure(attemptKeys);
       return res.status(400).json({ error: "Wrong Credentials" });
     }
+    await loginLimiter.clearAccount(attemptKeys);
 
     // 4. Generate Token (Set to 14 days)
-    const token = jwt.sign(
-      {
-        _id: user._id,
-        username: user.username,
-        role: user.role,
-        isAdmin: user.isAdmin,
-      },
-      process.env.TOKEN_SECRET,
-      { expiresIn: "14d" }
-    );
+    const token = signLoginToken(user);
 
     // 🚨 FIX: Change cookie fallback lifespan to match 14 days in milliseconds
     const fourteenDaysInMs = 14 * 24 * 60 * 60 * 1000; 
@@ -723,6 +744,9 @@ router.post("/change-password", authenticate, async (req, res) => {
     if (!newPassword) {
       return res.status(400).json({ error: "New password is required" });
     }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters." });
+    }
 
     const userId = req.user._id; 
     let user = await User.findById(userId);
@@ -740,9 +764,12 @@ router.post("/change-password", authenticate, async (req, res) => {
       }
     }
 
-    // 1. Update Password (Your pre-save hook handles the hashing)
+    // 1. Update Password (Your pre-save hook handles the hashing). U10: bumping
+    //    tokenVersion logs out every other device; this one gets a fresh token below.
     user.password = newPassword;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
+    const freshToken = signLoginToken(user);
 
     // 2. IN-APP NOTIFICATION
     await sendAutoNotification(
@@ -772,7 +799,7 @@ router.post("/change-password", authenticate, async (req, res) => {
       if (error) console.error("Failed to send password change email:", error);
     });
 
-    res.status(200).json({ message: "Password updated successfully!" });
+    res.status(200).json({ message: "Password updated successfully! Other devices have been signed out.", token: freshToken });
   } catch (error) {
     console.error("Change Password Error:", error);
     res.status(500).json({ error: "Server error" });
@@ -788,7 +815,8 @@ router.post("/reset-password", async (req, res) => {
     if (!user.email) return res.status(400).json({ error: "No email associated with this user." });
 
     // 1. Generate link (Ensure process.env.TOKEN_SECRET exists in your .env file!)
-    const token = jwt.sign({ userId: user._id }, process.env.TOKEN_SECRET, { expiresIn: "1h" });
+    // U10: single-use link with its own secret (see utils/authTokens.js)
+    const token = signResetToken(user);
     
     // Pro-tip: Use an env variable for the frontend URL so it works in production too!
     const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
@@ -826,8 +854,8 @@ router.post("/reset-password", async (req, res) => {
 router.get("/reset-password/:token", async (req, res) => {
   try {
     const { token } = req.params;
-    // Just try to verify it. If it's expired, it will jump to the catch block.
-    jwt.verify(token, process.env.TOKEN_SECRET);
+    const user = await verifyResetToken(token, User);
+    if (!user) return res.status(400).json({ error: "Invalid or expired link" });
     res.status(200).json({ valid: true });
   } catch (error) {
     res.status(400).json({ error: "Invalid or expired link" });
@@ -843,16 +871,16 @@ router.post("/reset-password/:token", async (req, res) => {
       return res.status(400).json({ error: "New password is required" });
     }
 
-    // 1. SAFELY VERIFY JWT 
-    // (If it's expired/invalid, we catch it here and send a 400 instead of a 500 crash)
-    let decoded;
-    try {
-      decoded = jwt.verify(token, process.env.TOKEN_SECRET);
-    } catch (jwtError) {
-      return res.status(400).json({ error: "This reset link is invalid or has expired. Please request a new one." });
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters." });
     }
 
-    const userId = decoded.userId;
+    // 1. U10: the link must be valid, unexpired and unused (it dies once the password changes)
+    const resetUser = await verifyResetToken(token, User);
+    if (!resetUser) {
+      return res.status(400).json({ error: "This reset link is invalid, expired or already used. Please request a new one." });
+    }
+    const userId = resetUser._id;
 
     // 2. MANUALLY HASH THE PASSWORD
     // By hashing it here, we don't have to rely on Mongoose pre-save hooks which can be finicky.
@@ -861,13 +889,14 @@ router.post("/reset-password/:token", async (req, res) => {
 
     // 3. USE `updateOne` INSTEAD OF `user.save()`
     // This safely updates ONLY the password and ignores all other strict schema validations!
+    // Only if the password is still the one the link was made for (two clicks at once)
     const result = await User.updateOne(
-      { _id: userId },
-      { $set: { password: hashedPassword } }
+      { _id: userId, password: resetUser.password },
+      { $set: { password: hashedPassword }, $inc: { tokenVersion: 1 } } // logs out every device
     );
 
     if (result.matchedCount === 0) {
-      return res.status(400).json({ error: "User not found" });
+      return res.status(400).json({ error: "This reset link has already been used. Please request a new one." });
     }
 
     res.status(200).json({ message: "Password has been reset successfully" });
@@ -936,9 +965,11 @@ router.post("/verify-email", async (req, res) => {
       return res.status(401).send({ error: check.message });
     }
 
-    // Remember for 5 minutes that this email passed, so /register can mark it verified
+    // Remember for 30 minutes that this email passed, so /register can mark it verified
+    // (U9: register now requires it). OTP docs expire 5 minutes after createdAt, so the
+    // marker's createdAt is set 25 minutes ahead to give time to finish the form.
     await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) });
-    await OTP.create({ email: emailVerifiedKey(cleanEmail), otp: "verified" });
+    await OTP.create({ email: emailVerifiedKey(cleanEmail), otp: "verified", createdAt: new Date(Date.now() + 25 * 60 * 1000) });
 
     {
 
@@ -994,8 +1025,12 @@ router.post("/verify-otp-login", async (req, res) => {
     }
 
 
-    // 5. Generate the JWT Token (Adjust this if you have a specific method on your User schema like user.generateAuthToken())
-    const token = jwt.sign({ _id: user._id }, process.env.TOKEN_SECRET, { expiresIn: "7d" });
+    if (user.isBanned) {
+      return res.status(403).json({ error: "Your account has been suspended. Please contact support.", banned: true });
+    }
+
+    // 5. Generate the login token (carries tokenVersion, see utils/authTokens.js)
+    const token = signLoginToken(user, "7d");
 
     // 6. Send back the token and user details to log them in
     res.status(200).json({ 
@@ -1070,11 +1105,7 @@ router.get("/profile", authenticate, async (req, res) => {
     if (timeLeft < sevenDaysInSeconds) {
       console.log(`[AUTH] Token running low (${Math.round(timeLeft/86400)} days left). Issuing renewal for ${user.username}`);
       
-      newToken = jwt.sign(
-        { _id: user._id, username: user.username, role: user.role, isAdmin: user.isAdmin },
-        process.env.TOKEN_SECRET,
-        { expiresIn: "14d" }
-      );
+      newToken = signLoginToken(user);
 
       const cookieExpire = process.env.COOKIEEXPIRE ? Number(process.env.COOKIEEXPIRE) : (14 * 24 * 60 * 60 * 1000);
       res.cookie("token", newToken, {
@@ -1157,25 +1188,22 @@ router.get("/profile/:username", async (req, res) => {
 // ==========================================
 // 1. CHECK IF FOLLOWING
 // ==========================================
-router.post("/checkfollowing", async (req, res) => {
+// U7: the logged-in user (from the token) is always the follower; the body only names the target.
+router.post("/checkfollowing", optionalAuth, async (req, res) => {
   try {
-    const { currentUsername, targetUsername } = req.body;
-    
-    // If nobody is logged in, they obviously aren't following!
-    if (!currentUsername || !targetUsername) {
+    const { targetUsername } = req.body;
+    // Guests obviously aren't following anyone
+    if (!req.user || !targetUsername) {
       return res.status(200).json({ following: false });
     }
 
-    const targetUser = await User.findOne({ username: targetUsername });
-    const currentUser = await User.findOne({ username: currentUsername });
-
-    if (!targetUser || !currentUser) {
+    const targetUser = await User.findOne({ username: targetUsername }).select("followers");
+    if (!targetUser) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Safe Comparison: Check if current user's ID is inside target's followers array
     const isFollowing = targetUser.followers.some(
-      (id) => id.toString() === currentUser._id.toString()
+      (id) => id.toString() === req.user._id.toString()
     );
 
     res.status(200).json({ following: isFollowing });
@@ -1187,35 +1215,33 @@ router.post("/checkfollowing", async (req, res) => {
 // ==========================================
 // 2. FOLLOW A USER
 // ==========================================
-router.post("/follow", async (req, res) => {
+router.post("/follow", authenticate, async (req, res) => {
   try {
-    const { currentUserId: currentUsername, targetUserId: targetUsername } = req.body;
+    const targetUsername = req.body.targetUserId || req.body.targetUsername;
+    const currentUser = req.user;
+    const targetUser = await User.findOne({ username: targetUsername }).select("_id");
 
-    const currentUser = await User.findOne({ username: currentUsername });
-    const targetUser = await User.findOne({ username: targetUsername });
-
-    if (!currentUser || !targetUser) return res.status(404).json({ message: "User not found" });
+    if (!targetUser) return res.status(404).json({ message: "User not found" });
 
     // Prevent following yourself!
     if (currentUser._id.toString() === targetUser._id.toString()) {
       return res.status(400).json({ message: "You cannot follow yourself" });
     }
 
-    // Add target to my following, and add me to target's followers
-    if (!currentUser.following.includes(targetUser._id)) {
-      currentUser.following.push(targetUser._id);
-      targetUser.followers.push(currentUser._id);
+    // $addToSet keeps it idempotent even if the button is tapped twice at once
+    const result = await User.updateOne(
+      { _id: currentUser._id, following: { $ne: targetUser._id } },
+      { $addToSet: { following: targetUser._id } }
+    );
+    await User.updateOne({ _id: targetUser._id }, { $addToSet: { followers: currentUser._id } });
 
-      await currentUser.save();
-      await targetUser.save();
-
-      // 🚨 THE AUTO-TRIGGER!
+    if (result.modifiedCount > 0) {
       // Send a ping to the user who just gained a follower
       await sendAutoNotification(
-          req.app,              // Socket.io instance
-        targetUser._id, 
-        `👋 ${currentUser.name || currentUser.username} started following you!`, 
-        `profile/${currentUser.username}`, // Teleports them straight to the follower's profile!
+        req.app,
+        targetUser._id,
+        `👋 ${currentUser.name || currentUser.username} started following you!`,
+        `profile/${currentUser.username}`,
         currentUser.username
       );
     }
@@ -1230,21 +1256,15 @@ router.post("/follow", async (req, res) => {
 // ==========================================
 // 3. UNFOLLOW A USER
 // ==========================================
-router.post("/unfollow", async (req, res) => {
+router.post("/unfollow", authenticate, async (req, res) => {
   try {
-    const { currentUserId: currentUsername, targetUserId: targetUsername } = req.body;
+    const targetUsername = req.body.targetUserId || req.body.targetUsername;
+    const targetUser = await User.findOne({ username: targetUsername }).select("_id");
 
-    const currentUser = await User.findOne({ username: currentUsername });
-    const targetUser = await User.findOne({ username: targetUsername });
+    if (!targetUser) return res.status(404).json({ message: "User not found" });
 
-    if (!currentUser || !targetUser) return res.status(404).json({ message: "User not found" });
-
-    // Safely pull the ObjectIds out of the arrays
-    currentUser.following.pull(targetUser._id);
-    targetUser.followers.pull(currentUser._id);
-
-    await currentUser.save();
-    await targetUser.save();
+    await User.updateOne({ _id: req.user._id }, { $pull: { following: targetUser._id } });
+    await User.updateOne({ _id: targetUser._id }, { $pull: { followers: req.user._id } });
 
     res.status(200).json({ success: true, message: "Successfully unfollowed" });
   } catch (err) {
@@ -1253,11 +1273,11 @@ router.post("/unfollow", async (req, res) => {
 });
 
 // ==========================================
-// GLOBAL USER SEARCH
+// GLOBAL USER SEARCH (logged-in users only; U11)
 // ==========================================
-router.get("/search-users", async (req, res) => {
+router.get("/search-users", authenticate, async (req, res) => {
   try {
-    const query = req.query.q;
+    const query = searchText(req.query.q);
     if (!query) return res.status(200).json([]);
 
     // Finds users where username OR name matches the query (case-insensitive)
@@ -1284,12 +1304,11 @@ router.get("/search-users", async (req, res) => {
 // 🔍 Search available students by name or username
 router.get("/search-students", authenticate, async (req, res) => {
   try {
-    const searchQuery = req.query.q;
-    
+    const searchQuery = searchText(req.query.q);
+
     // If the input is empty, return nothing
     if (!searchQuery) return res.status(200).json([]);
 
-    // Search MongoDB using a case-insensitive regex
     const students = await User.find({
       role: "Student", // Only search for students
       $or: [
@@ -1591,13 +1610,17 @@ router.get("/admin/audit-log", authenticate, async (req, res) => {
     const admin = await User.findById(req.userId);
     if (!admin || !admin.isAdmin) return res.status(403).json({ error: "Access Denied. Admins only." });
 
-    // 2. Fetch all users, but ONLY their usernames and notifications array (keeps it fast)
-    const users = await User.find({}, "username notifications");
+    // U13: the audit log keeps 1 year of events (users' own notifications clear after 7 days)
+    const saved = await AuditLog.find({}).sort({ date: -1 }).limit(200).lean();
 
-    // 3. Flatten into a single timeline
+    // Users' current notifications add the read/unread state, plus anything from before
+    // the audit log existed
+    const users = await User.find({}, "username notifications").lean();
+    const readState = new Map();
     let platformLogs = [];
     users.forEach(user => {
-      user.notifications.forEach(notif => {
+      (user.notifications || []).forEach(notif => {
+        if (notif._id) readState.set(String(notif._id), !!notif.isRead);
         platformLogs.push({
           id: notif._id,
           recipient: user.username,
@@ -1609,8 +1632,19 @@ router.get("/admin/audit-log", authenticate, async (req, res) => {
         });
       });
     });
+    const savedIds = new Set(saved.map((e) => String(e._id)));
+    platformLogs = platformLogs.filter((e) => !e.id || !savedIds.has(String(e.id)));
+    saved.forEach((e) => platformLogs.push({
+      id: e._id,
+      recipient: e.recipient,
+      triggeredBy: e.triggeredBy || "System",
+      action: e.action,
+      timestamp: e.date,
+      link: e.link,
+      isRead: readState.has(String(e._id)) ? readState.get(String(e._id)) : true,
+    }));
 
-    // 4. Sort: Newest first
+    // Sort: Newest first
     platformLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
     // 5. Send the latest 200 events so the browser doesn't lag

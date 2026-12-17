@@ -109,6 +109,7 @@ const buildProgramDetails = (formData = {}) => {
   };
 };
 const jwt = require("jsonwebtoken");
+const { signLoginToken, userFromLoginToken } = require("../utils/authTokens");
 const transporter = require('../utils/transporter'); 
 const ProgramIndex = require("../models/ProgramIndex");
 const { approvalEmailTemplate, rejectionEmailTemplate, generateOfferLetterPdf, generateCertificatePdf, completionEmailTemplate } = require('../utils/InternshipTemplates');
@@ -220,8 +221,8 @@ router.post("/parse-resume", resumeRateLimit, (req, res, next) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
       try {
         const token = authHeader.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.TOKEN_SECRET);
-        userId = decoded._id; // Get the user ID from the token
+        const tokenUser = await userFromLoginToken(token, User, "_id");
+        userId = tokenUser ? tokenUser._id : null; // Get the user ID from the token
       } catch (err) {
         console.log("Invalid token provided, treating as public user.", err.message);
       }
@@ -313,8 +314,8 @@ router.post("/submit-application", async (req, res) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
       try {
         const token = authHeader.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.TOKEN_SECRET);
-        userId = decoded._id;
+        const tokenUser = await userFromLoginToken(token, User, "_id");
+        userId = tokenUser ? tokenUser._id : null;
       } catch (err) {
         console.log("Invalid token during submission.");
       }
@@ -419,11 +420,7 @@ router.post("/verify-new-user-submit", async (req, res) => {
     if (!newUser) return res.status(500).json({ error: "Could not create your account. Please try again." });
 
     // 5. Generate JWT (Matching your /register route exact payload)
-    const token = jwt.sign(
-      { _id: newUser._id, username: newUser.username, role: newUser.role, isAdmin: newUser.isAdmin },
-      process.env.TOKEN_SECRET,
-      { expiresIn: "14d" }
-    );
+    const token = signLoginToken(newUser);
 
     // 6. Create the Internship Application
     const application = await Internship.create({
@@ -512,8 +509,9 @@ router.get("/status", async (req, res) => {
     if (authHeader && authHeader.startsWith("Bearer ")) {
       try {
         const token = authHeader.split(" ")[1];
-        const decoded = jwt.verify(token, process.env.TOKEN_SECRET);
-        userId = decoded._id;
+        const tokenUser = await userFromLoginToken(token, User, "_id");
+        if (!tokenUser) return res.status(401).json({ error: "Invalid token" });
+        userId = tokenUser._id;
       } catch (err) {
         return res.status(401).json({ error: "Invalid token" });
       }

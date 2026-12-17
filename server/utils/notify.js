@@ -1,6 +1,7 @@
 const mongoose = require("mongoose"); // 🚨 Required for forcing the ID
 const webpush = require("web-push"); 
 const User = require("../models/userSchema"); 
+const AuditLog = require("../models/auditLogSchema");
 
 const sendAutoNotification = async (app, recipientId, message, link, triggeredBy) => {
   try {
@@ -29,6 +30,13 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
         }
       }
     });
+
+    // U13: keep a copy for the admin audit log (1 year), since the user's own copy
+    // is cleared after 7 days. Same _id, so the log never shows it twice.
+    AuditLog.create({
+      _id: newNotif._id, recipient: user.username, recipientId: user._id,
+      triggeredBy: newNotif.triggeredBy, action: message, link: safeLink, date: newNotif.date,
+    }).catch((err) => console.error("Audit log write failed:", err.message));
 
     // Step B: The 1-Year Database Cleanup 
     const oneYearAgo = new Date();
