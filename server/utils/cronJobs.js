@@ -7,6 +7,7 @@ const Admission = require("../models/Admission");
 const sendAutoNotification = require('./notify');
 const Post = require('../models/postSchema');
 const Blog = require('../models/blogSchema');
+const SocialConnection = require('../models/SocialConnection');
 
 // 🚨 IMPORT YOUR NEW MODULAR PUBLISHERS HERE
 const { publishToLinkedIn } = require('./publishers');
@@ -161,48 +162,98 @@ const checkAttendanceAndUnlockStep2 = async (app) => {
 // ==========================================
 // MASTER SCHEDULER EXPORT
 // ==========================================
+// Sends one class reminder to the event's creator and every guest
+const sendEventReminder = async (app, event, startsAt) => {
+  const minutes = event.reminderMinutes ?? 15;
+  const message = minutes === 0
+    ? `"${event.title}" is starting right now!`
+    : `Reminder: "${event.title}" starts in ${minutes} minutes!`;
+
+  const recipients = new Set([String(event.user)]);
+  const guests = (event.guests || []).filter((g) => typeof g === "string" && g.trim());
+  if (guests.length > 0) {
+    const guestUsers = await User.find({
+      $or: [{ username: { $in: guests } }, { email: { $in: guests.map((g) => g.toLowerCase()) } }]
+    }).select("_id");
+    guestUsers.forEach((u) => recipients.add(String(u._id)));
+  }
+  for (const id of recipients) {
+    await sendAutoNotification(app, id, message, '/dashboard?view=schedule', 'System')
+      .catch((err) => console.error("Reminder send failed:", err.message));
+  }
+};
+
+// Warns users 7 days and 1 day before their LinkedIn connection runs out, and once when it has
+const remindLinkedInExpiry = async (app) => {
+  try {
+    const now = Date.now();
+    const soon = new Date(now + 7 * 24 * 60 * 60 * 1000);
+    const connections = await SocialConnection.find({ provider: 'linkedin', tokenExpiresAt: { $ne: null, $lte: soon } });
+    for (const conn of connections) {
+      const msLeft = new Date(conn.tokenExpiresAt).getTime() - now;
+      const stage = msLeft <= 0 ? "expired" : msLeft <= 24 * 60 * 60 * 1000 ? "1d" : "7d";
+      if ((conn.expiryWarningsSent || []).includes(stage)) continue;
+      const days = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
+      const message = stage === "expired"
+        ? "🔗 Your LinkedIn connection has expired. Reconnect it in Integrations so your posts keep going to LinkedIn."
+        : `🔗 Your LinkedIn connection ends in ${days} day${days === 1 ? "" : "s"}. Reconnect it in Integrations to keep posting.`;
+      await SocialConnection.updateOne({ _id: conn._id }, { $addToSet: { expiryWarningsSent: stage } });
+      await sendAutoNotification(app, conn.userId, message, 'integrations', 'System')
+        .catch((err) => console.error("LinkedIn expiry reminder failed:", err.message));
+    }
+  } catch (err) {
+    console.error("LinkedIn expiry check error:", err);
+  }
+};
+
 const startAllCronJobs = (app) => {
   console.log("⏰ Master Cron Scheduler Initialized");
 
   // 1. EVENT REMINDERS (Runs every 1 minute)
+  // Reminds the creator AND the guests (parents, students), for every class of a recurring series.
   cron.schedule('* * * * *', async () => {
     try {
       const now = new Date();
-      const upcomingEvents = await Event.find({ 
+
+      // a) single events
+      const upcomingEvents = await Event.find({
         reminderSent: false,
-        date: { $gte: now } 
+        date: { $gte: now },
+        "occurrences.0": { $exists: false }
       });
-
       for (const event of upcomingEvents) {
-        const reminderTime = new Date(event.date.getTime() - (event.reminderMinutes * 60000));
+        const reminderTime = new Date(event.date.getTime() - ((event.reminderMinutes ?? 15) * 60000));
+        if (now < reminderTime) continue;
+        // claim it first so two runs can't both send
+        const claimed = await Event.updateOne({ _id: event._id, reminderSent: false }, { $set: { reminderSent: true } });
+        if (claimed.modifiedCount === 0) continue;
+        await sendEventReminder(app, event, event.date);
+      }
 
-        if (now >= reminderTime) {
-          let message = `Reminder: "${event.title}" starts in ${event.reminderMinutes} minutes!`;
-          if (event.reminderMinutes === 0) {
-            message = `"${event.title}" is starting right now!`;
-          }
-
-          await sendAutoNotification(
-            app, 
-            event.user, 
-            message, 
-            '/dashboard?view=schedule', 
-            'System'
-          );
-
-          event.reminderSent = true;
-          await event.save();
-        }
+      // b) recurring classes (e.g. the 10-day induction)
+      const recurringEvents = await Event.find({ occurrences: { $elemMatch: { $gte: now } } });
+      for (const event of recurringEvents) {
+        const minutes = event.reminderMinutes ?? 15;
+        const reminded = new Set((event.remindedOccurrences || []).map((d) => new Date(d).getTime()));
+        const next = (event.occurrences || [])
+          .map((d) => new Date(d))
+          .filter((d) => d >= now && !reminded.has(d.getTime()))
+          .sort((a, b) => a - b)[0];
+        if (!next || now < new Date(next.getTime() - minutes * 60000)) continue;
+        const claimed = await Event.updateOne(
+          { _id: event._id, remindedOccurrences: { $ne: next } },
+          { $push: { remindedOccurrences: next } }
+        );
+        if (claimed.modifiedCount === 0) continue;
+        await sendEventReminder(app, event, next);
       }
     } catch (error) {
       console.error("Calendar Cron Job Error:", error);
     }
   });
 
-  // 1B. BROCHURE WHATSAPP FOLLOW-UPS (Runs every 10 minutes; off unless BROCHURE_FOLLOWUP_ENABLED=true)
-  cron.schedule('*/10 * * * *', () => {
-    runBrochureFollowUps(app);
-  });
+  // 1b. LINKEDIN CONNECTION EXPIRY REMINDERS (daily, 10:00 IST)
+  cron.schedule('30 4 * * *', () => { remindLinkedInExpiry(app); });
 
   // 2. ATTENDANCE CHECKER (Runs every 30 minutes)
   cron.schedule('*/30 * * * *', () => {

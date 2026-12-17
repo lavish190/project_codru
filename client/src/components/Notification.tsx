@@ -120,7 +120,8 @@ const Notification = ({
       
       const dashboardViews = [
         "schedule", "syllabus", "profile", "settings", "my-posts", 
-        "saved-posts", "report", "management", "my-courses", "whatsapp-crm"
+        "saved-posts", "report", "management", "my-courses", "whatsapp-crm",
+        "integrations"
       ];
 
       if (pathWord.startsWith("portal")) {

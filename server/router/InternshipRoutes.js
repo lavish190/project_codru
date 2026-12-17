@@ -16,6 +16,98 @@ const OTP = require("../models/otpSchema");
 const { checkOtp } = require("../utils/otp");
 const { toTitleCase } = require('../utils/formatters');
 const upload = multer({ storage: multer.memoryStorage() });
+
+// Resumes: PDF only, at most 5 MB (I3)
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+const resumeUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_RESUME_BYTES, files: 1 },
+  fileFilter: (req, file, cb) => cb(null, file.mimetype === "application/pdf")
+});
+
+// Simple in-memory limit for the public resume parser: 5 per IP per hour (I3)
+const resumeHits = new Map();
+const RESUME_LIMIT = 5;
+const RESUME_WINDOW_MS = 60 * 60 * 1000;
+const resumeRateLimit = (req, res, next) => {
+  const now = Date.now();
+  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.ip || "unknown";
+  const hits = (resumeHits.get(ip) || []).filter((t) => now - t < RESUME_WINDOW_MS);
+  if (hits.length >= RESUME_LIMIT) {
+    return res.status(429).json({ error: "Too many resume uploads. Please try again in an hour." });
+  }
+  hits.push(now);
+  resumeHits.set(ip, hits);
+  if (resumeHits.size > 5000) {
+    for (const [key, list] of resumeHits) if (!list.some((t) => now - t < RESUME_WINDOW_MS)) resumeHits.delete(key);
+  }
+  next();
+};
+
+// Can this user start or submit an application right now? Returns null, or { status, body } (I4)
+const ACTIVE_STATUSES = ["pending", "approved", "feedback_submitted"];
+const checkCanApply = async (userId) => {
+  const lastApp = await Internship.findOne({ user_id: userId, status: { $ne: "draft" } }).sort({ createdAt: -1 });
+  if (!lastApp) return null;
+  if (lastApp.status === "rejected") {
+    const diffDays = Math.ceil(Math.abs(new Date() - new Date(lastApp.updatedAt)) / (1000 * 60 * 60 * 24));
+    if (diffDays < 30) {
+      return { status: 403, body: { error: `You are in a cooldown period. Please wait ${30 - diffDays} more days before re-applying.` } };
+    }
+    return null;
+  }
+  if (ACTIVE_STATUSES.includes(lastApp.status)) {
+    return {
+      status: 400,
+      body: {
+        error: `Welcome back! You already have an active ${lastApp.status.replace('_', ' ')} application. Redirecting you to your portal...`,
+        existingStatus: lastApp.status
+      }
+    };
+  }
+  return null; // completed: may apply again
+};
+
+// The server works out days and fee itself; the form's price is ignored (I2)
+const FEE_PER_DAY_LEARN = 500;
+const MAX_PROGRAM_DAYS = 365;
+const MAX_OFFER_LETTER_DAYS_BEFORE_START = 90;
+const buildProgramDetails = (formData = {}) => {
+  const start = new Date(formData.startDate);
+  const end = new Date(formData.endDate);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return { error: "Please choose valid start and end dates." };
+  if (end < start) return { error: "End Date cannot be earlier than Start Date." };
+  const days = Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+  if (days > MAX_PROGRAM_DAYS) return { error: `A program can be at most ${MAX_PROGRAM_DAYS} days long.` };
+
+  let offerLetterDate = null;
+  if (formData.offerLetterDate) {
+    const offer = new Date(formData.offerLetterDate);
+    if (isNaN(offer.getTime())) return { error: "Please choose a valid offer letter date." };
+    const earliest = new Date(start.getTime() - MAX_OFFER_LETTER_DAYS_BEFORE_START * 24 * 60 * 60 * 1000);
+    if (offer > start || offer < earliest) {
+      return { error: `The offer letter date must be on or before the start date, and at most ${MAX_OFFER_LETTER_DAYS_BEFORE_START} days before it.` };
+    }
+    offerLetterDate = offer;
+  }
+
+  const intent = formData.intent === "learn" ? "learn" : "work";
+  const type = formData.type === "training" ? "training" : "internship";
+  const mode = formData.mode === "On-site" ? "On-site" : "Remote";
+  return {
+    details: {
+      intent,
+      type,
+      topic: toTitleCase(String(formData.topic || "")),
+      startDate: start,
+      endDate: end,
+      durationDays: days,
+      price: intent === "learn" ? days * FEE_PER_DAY_LEARN : 0,
+      mode,
+      offerLetterDate
+    }
+  };
+};
 const jwt = require("jsonwebtoken");
 const transporter = require('../utils/transporter'); 
 const ProgramIndex = require("../models/ProgramIndex");
@@ -53,18 +145,14 @@ const fonts = {
 };
 
 pdfmake.addFonts(fonts);
+require("../utils/pdfPolicy").applyPdfPolicy(pdfmake);
 
 const getPdfBase64 = async (docDefinition) => {
   docDefinition.defaultStyle = docDefinition.defaultStyle || {};
   docDefinition.defaultStyle.font = 'Helvetica';
   
-  // Pass the security policies directly into the options to silence the warnings!
-  const options = {
-    urlAccessPolicy: { enableAll: true },
-    localAccessPolicy: { enableAll: true }
-  };
-  
-  return await pdfmake.createPdf(docDefinition, options).getBase64();
+  // File and URL access is limited by applyPdfPolicy above (I6)
+  return await pdfmake.createPdf(docDefinition).getBase64();
 };
 
 // 2. Initialize Google APIs (Using your JWT Workspace Setup)
@@ -91,13 +179,24 @@ const resumeSchema = {
 // ==========================================
 // STEP 1: Upload to Drive & Parse with AI
 // ==========================================
-router.post("/parse-resume", upload.single("resume"), async (req, res) => {
-  console.log("=== STARTING RESUME UPLOAD FLOW ===");
+router.post("/parse-resume", resumeRateLimit, (req, res, next) => {
+  resumeUpload.single("resume")(req, res, (err) => {
+    if (err) {
+      const tooBig = err.code === "LIMIT_FILE_SIZE";
+      return res.status(400).json({ error: tooBig ? "Resume must be a PDF under 5 MB." : "Upload error. Please try again." });
+    }
+    next();
+  });
+}, async (req, res) => {
   try {
-    if (!req.file) return res.status(400).json({ error: "No PDF uploaded" });
+    if (!req.file) return res.status(400).json({ error: "Please upload your resume as a PDF (under 5 MB)." });
+    if (req.file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+      return res.status(400).json({ error: "That file isn't a valid PDF." });
+    }
 
-    // 1. Parse PDF Text
+    // 1. Parse PDF Text (only the first part goes to the AI, to keep costs bounded)
     const pdfData = await pdfParse(req.file.buffer);
+    const resumeText = String(pdfData.text || "").slice(0, 20000);
 
     // 2. Extract Details with Gemini AI
     const model = genAI.getGenerativeModel({
@@ -108,7 +207,7 @@ router.post("/parse-resume", upload.single("resume"), async (req, res) => {
       },
     });
 
-    const prompt = `Extract candidate details from this resume text. If you cannot find a phone or email, return an empty string for that field.\n\n${pdfData.text}`;
+    const prompt = `Extract candidate details from this resume text. If you cannot find a phone or email, return an empty string for that field.\n\n${resumeText}`;
     const result = await model.generateContent(prompt);
     const extractedData = JSON.parse(result.response.text());
 
@@ -131,8 +230,8 @@ router.post("/parse-resume", upload.single("resume"), async (req, res) => {
     // ==========================================
     // 🚨 SECURITY GATE: Check Auth BEFORE Drive
     // ==========================================
-    if (!userId) {
-      const existingUser = await User.findOne({ email: extractedData.email.toLowerCase() });
+    if (!userId && extractedData.email) {
+      const existingUser = await User.findOne({ email: String(extractedData.email).toLowerCase().trim() });
       
       if (existingUser) {
         // User exists but isn't logged in! Halt and trigger OTP.
@@ -148,35 +247,8 @@ router.post("/parse-resume", upload.single("resume"), async (req, res) => {
     // 🚨 APPLICATION STATE & COOLDOWN ENFORCEMENT
     // ==========================================
     if (userId) {
-      const lastApp = await Internship.findOne({ user_id: userId }).sort({ createdAt: -1 });
-      
-      if (lastApp) {
-        if (lastApp.status === 'rejected') {
-          // 30-day rejection cooldown
-          const rejectionDate = new Date(lastApp.updatedAt);
-          const diffDays = Math.ceil(Math.abs(new Date() - rejectionDate) / (1000 * 60 * 60 * 24)); 
-          
-          if (diffDays < 30) {
-            return res.status(403).json({ error: `You are in a cooldown period. Please wait ${30 - diffDays} more days before re-applying.` });
-          }
-        } else if (lastApp.status === 'completed') {
-          // 🌟 NEW: 15-day completion cooldown (Give them time to breathe!)
-          const completionDate = new Date(lastApp.updatedAt);
-          const diffDays = Math.ceil(Math.abs(new Date() - completionDate) / (1000 * 60 * 60 * 24)); 
-          
-          if (diffDays < 0) {   // Change this to number of days of cooldown you want (e.g., 15 days)
-            return res.status(403).json({ error: `You just completed a program! Take a break. You can apply for a new one in ${15 - diffDays} days.` });
-          }
-          // If they pass the 15 days, it falls through and creates a brand new 'draft'!
-          
-        } else if (lastApp.status !== 'draft') {
-          // 🚨 They have an active application (pending, approved, feedback_submitted)!
-          return res.status(400).json({ 
-            error: `Welcome back! You already have an active ${lastApp.status.replace('_', ' ')} application. Redirecting you to your portal...`,
-            existingStatus: lastApp.status
-          });
-        }
-      }
+      const blocked = await checkCanApply(userId);
+      if (blocked) return res.status(blocked.status).json(blocked.body);
     }
 
     // ==========================================
@@ -248,14 +320,23 @@ router.post("/submit-application", async (req, res) => {
       }
     }
 
+    if (!formData?.email) return res.status(400).json({ error: "Email is required." });
+
     // 🚨 IF NO USER: Stop the process and tell frontend to verify them!
     if (!userId) {
-      const existingUser = await User.findOne({ email: formData.email.toLowerCase() });
+      const existingUser = await User.findOne({ email: String(formData.email).toLowerCase().trim() });
       if (existingUser) {
         return res.status(400).json({ error: "This email is already registered. Please refresh the page to log in." });
       }
       return res.status(200).json({ requireNewUserSetup: true, email: formData.email });
     }
+
+    // No second application while one is active, and the rejection cooldown applies here too (I4)
+    const blocked = await checkCanApply(userId);
+    if (blocked) return res.status(blocked.status).json(blocked.body);
+
+    const program = buildProgramDetails(formData);
+    if (program.error) return res.status(400).json({ error: program.error });
 
     // 3. Save the actual Internship Application to the database
     const application = await Internship.findOneAndUpdate(
@@ -272,17 +353,7 @@ router.post("/submit-application", async (req, res) => {
           whatsapp: formData.whatsapp,
           sameAsWhatsapp: formData.sameAsWhatsapp
         },
-        programDetails: {
-          intent: formData.intent,
-          type: formData.type,
-          topic: toTitleCase(formData.topic),
-          startDate: formData.startDate,
-          endDate: formData.endDate,
-          durationDays: formData.days, // Mapped 'days' to 'durationDays'
-          price: formData.price,
-          mode: formData.mode || "Remote",
-          offerLetterDate: formData.offerLetterDate ? formData.offerLetterDate : null
-        }
+        programDetails: program.details
       },
       { upsert: true, new: true }
     );
@@ -308,26 +379,44 @@ router.post("/verify-new-user-submit", async (req, res) => {
     if (!formData?.email || !otp) return res.status(400).json({ error: "Email and OTP are required." });
     const email = formData.email.toLowerCase().trim();
 
+    // Already registered? They should log in instead (I5)
+    if (await User.exists({ email })) {
+      return res.status(400).json({ error: "This email is already registered. Please log in to apply." });
+    }
+    if (typeof password !== "string" || password.length < 6) {
+      return res.status(400).json({ error: "Password must be at least 6 characters." });
+    }
+    const program = buildProgramDetails(formData);
+    if (program.error) return res.status(400).json({ error: program.error });
+
     // 1. Verify OTP (counts wrong tries; deleted after 5 or on success)
     const check = await checkOtp(email, otp);
     if (!check.ok) {
       return res.status(401).json({ error: check.message });
     }
 
-    // 3. Auto-generate a unique username (they can change it later)
-    const baseUsername = email.split('@')[0];
-    const autoUsername = `${baseUsername}${Math.floor(Math.random() * 1000)}`;
-
-    // 4. Create the User (Your pre-save hook will automatically hash this password!)
-    const newUser = new User({
-      name: formData.name,
-      email: email,
-      phone: formData.phone,
-      username: autoUsername,
-      password: password, 
-      role: "Student", // Or whatever default role you want
-    });
-    await newUser.save();
+    // 3. Auto-generate a unique username (they can change it later); retry on a clash (I5)
+    const baseUsername = (email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.]/g, "") || "intern").slice(0, 20);
+    let newUser = null;
+    for (let attempt = 0; attempt < 6 && !newUser; attempt++) {
+      const autoUsername = `${baseUsername}${crypto.randomInt(1000, 1000000)}`;
+      try {
+        newUser = await new User({
+          name: formData.name,
+          email: email,
+          phone: formData.phone,
+          username: autoUsername,
+          password: password,
+          role: "Student",
+        }).save();
+      } catch (e) {
+        if (e.code !== 11000) throw e;
+        if (e.keyPattern?.email || e.keyValue?.email) {
+          return res.status(400).json({ error: "This email is already registered. Please log in to apply." });
+        }
+      }
+    }
+    if (!newUser) return res.status(500).json({ error: "Could not create your account. Please try again." });
 
     // 5. Generate JWT (Matching your /register route exact payload)
     const token = jwt.sign(
@@ -349,17 +438,7 @@ router.post("/verify-new-user-submit", async (req, res) => {
         whatsapp: formData.whatsapp,
         sameAsWhatsapp: formData.sameAsWhatsapp
       },
-      programDetails: {
-        intent: formData.intent,
-        type: formData.type,
-        topic: toTitleCase(formData.topic),
-        startDate: formData.startDate,
-        endDate: formData.endDate,
-        durationDays: formData.days,
-        price: formData.price,
-        mode: formData.mode || "Remote",
-        offerLetterDate: formData.offerLetterDate ? formData.offerLetterDate : null
-      }
+      programDetails: program.details
     });
 
     res.status(200).json({ 

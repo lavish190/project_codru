@@ -1,8 +1,15 @@
 const express = require("express");
 const router = express.Router();
+const authenticate = require("../middleware/authenticate");
+const { requireAdmin } = require("../middleware/requireRole");
 const Syllabus = require("../models/syllabusSchema"); // Make sure path is correct
 
-router.post("/seed/syllabus", async (req, res) => {
+// Demo data only: wipes the Class 11 Science syllabus. Admins only, and only when
+// ALLOW_SEED_ROUTES=true is set on the server (SEED1).
+router.post("/seed/syllabus", authenticate, requireAdmin, async (req, res) => {
+  if (process.env.ALLOW_SEED_ROUTES !== "true") {
+    return res.status(403).json({ error: "Seeding is turned off on this server." });
+  }
   try {
     // 1. Clear out any old test data
     await Syllabus.deleteMany({ classSemester: "Class 11 Science" });

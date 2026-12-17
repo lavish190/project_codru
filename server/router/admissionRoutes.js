@@ -1704,7 +1704,8 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
       googleEventId: googleEventId,
       meetLink: sharedMeetLink,
       htmlLink: htmlLink,
-      guests: [parent.username]
+      guests: [parent.username],
+      occurrences: validDates // so every one of the 10 classes gets a reminder (CR2)
     });
     await newMasterEvent.save();
 

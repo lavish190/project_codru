@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Info, CheckCircle2, ChevronDown, UserCircle, ExternalLink, Loader2 } from "lucide-react";
+import { Info, CheckCircle2, ChevronDown, UserCircle, ExternalLink, Loader2, AlertTriangle, RefreshCw } from "lucide-react";
 import { UserData } from "../App";
 
 const LinkedinIcon = ({ className }: { className?: string }) => (
@@ -13,6 +13,82 @@ const FacebookIcon = ({ className }: { className?: string }) => (
     <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>
   </svg>
 );
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Countdown ring for the LinkedIn connection (LinkedIn tokens last about 60 days)
+const LinkedInExpiryTimer = ({ expiresAt, connectedAt, onReconnect }: { expiresAt: string; connectedAt?: string | null; onReconnect: () => void }) => {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const end = new Date(expiresAt).getTime();
+  const start = connectedAt ? new Date(connectedAt).getTime() : end - 60 * DAY_MS;
+  const total = Math.max(end - start, DAY_MS);
+  const left = Math.max(end - now, 0);
+  const fraction = Math.min(left / total, 1);
+
+  const days = Math.floor(left / DAY_MS);
+  const hours = Math.floor((left % DAY_MS) / 3600000);
+  const minutes = Math.floor((left % 3600000) / 60000);
+  const seconds = Math.floor((left % 60000) / 1000);
+
+  const tone = left === 0 ? "#DC2626" : days < 3 ? "#DC2626" : days < 14 ? "#D97706" : "#0A66C2";
+  const radius = 34;
+  const circumference = 2 * Math.PI * radius;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  return (
+    <div className="mt-5 pt-5 border-t border-[#0A66C2]/10 flex flex-col sm:flex-row items-center gap-5">
+      <div className="relative w-24 h-24 shrink-0">
+        <svg viewBox="0 0 80 80" className="w-24 h-24 -rotate-90">
+          <circle cx="40" cy="40" r={radius} fill="none" stroke="#E5E7EB" strokeWidth="7" />
+          <circle
+            cx="40" cy="40" r={radius} fill="none" stroke={tone} strokeWidth="7" strokeLinecap="round"
+            strokeDasharray={circumference} strokeDashoffset={circumference * (1 - fraction)}
+            style={{ transition: "stroke-dashoffset 1s linear, stroke 0.3s" }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-2xl font-display font-bold leading-none" style={{ color: tone }}>{days}</span>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400 mt-0.5">{days === 1 ? "day" : "days"}</span>
+        </div>
+      </div>
+
+      <div className="flex-1 text-center sm:text-left">
+        <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">LinkedIn connection</p>
+        {left > 0 ? (
+          <>
+            <p className="font-mono text-lg font-bold text-gray-800 mt-1 tabular-nums">
+              {days}d {pad(hours)}h {pad(minutes)}m {pad(seconds)}s
+            </p>
+            <p className="text-xs text-gray-500 mt-1">
+              LinkedIn asks you to reconnect every 60 days. Ends on{" "}
+              <span className="font-semibold text-gray-700">
+                {new Date(end).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+              </span>. We'll remind you a week before.
+            </p>
+          </>
+        ) : (
+          <p className="text-sm font-semibold text-red-600 mt-1 flex items-center gap-1.5 justify-center sm:justify-start">
+            <AlertTriangle className="w-4 h-4" /> Expired. Posts won't go to LinkedIn until you reconnect.
+          </p>
+        )}
+      </div>
+
+      {(left === 0 || days < 14) && (
+        <button
+          onClick={onReconnect}
+          className="shrink-0 px-5 py-2.5 rounded-xl font-bold text-sm bg-[#0A66C2] text-white shadow-md shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2"
+        >
+          <RefreshCw className="w-4 h-4" /> Reconnect now
+        </button>
+      )}
+    </div>
+  );
+};
 
 interface IntegrationsProps {
   userData: UserData;
@@ -32,9 +108,37 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
   
   const [facebookPages, setFacebookPages] = useState<{id: string, name: string}[]>([]);
   const [selectedPageId, setSelectedPageId] = useState<string>("");
+  const [linkedinExpiry, setLinkedinExpiry] = useState<{ expiresAt: string | null; connectedAt: string | null; expired: boolean }>({ expiresAt: null, connectedAt: null, expired: false });
+  const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
+    // Back from LinkedIn/Facebook: confirm the connection for this logged-in account
+    const finalizeIfReturning = async () => {
+      const params = new URLSearchParams(window.location.search);
+      const key = params.get("social_connect");
+      const provider = params.get("provider");
+      if (!key || (provider !== "linkedin" && provider !== "facebook")) return;
+      params.delete("social_connect");
+      params.delete("provider");
+      const rest = params.toString();
+      window.history.replaceState({}, "", window.location.pathname + (rest ? `?${rest}` : ""));
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API}auth/${provider}/finalize`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json().catch(() => ({}));
+        setNotice(res.ok
+          ? { type: "success", text: `${provider === "linkedin" ? "LinkedIn" : "Meta"} connected.` }
+          : { type: "error", text: data.error || "Could not connect. Please try again." });
+      } catch {
+        setNotice({ type: "error", text: "Could not connect. Please try again." });
+      }
+    };
+
     const fetchConnections = async () => {
+      await finalizeIfReturning();
       try {
         const token = localStorage.getItem("jwtoken");
         const res = await fetch(`${import.meta.env.VITE_API}auth/connections`, {
@@ -43,6 +147,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
         if (res.ok) {
           const data = await res.json();
           setConnections({ facebook: data.facebook, linkedin: data.linkedin });
+          setLinkedinExpiry({ expiresAt: data.linkedinExpiresAt || null, connectedAt: data.linkedinConnectedAt || null, expired: !!data.linkedinExpired });
           
           if (data.facebook && data.facebookPages) {
             setFacebookPages(data.facebookPages);
@@ -81,8 +186,15 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
   const handleDisconnect = async (provider: 'facebook' | 'linkedin') => {
     if (!window.confirm(`Are you sure you want to disconnect ${provider === 'facebook' ? 'Meta' : 'LinkedIn'}?`)) return;
     try {
+      const res = await fetch(`${import.meta.env.VITE_API}auth/${provider}/disconnect`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` }
+      });
+      if (!res.ok) throw new Error("Failed");
       setConnections(prev => ({ ...prev, [provider]: false }));
+      if (provider === "linkedin") setLinkedinExpiry({ expiresAt: null, connectedAt: null, expired: false });
     } catch (error) {
+      setNotice({ type: "error", text: "Could not disconnect. Please try again." });
       console.error(`Failed to disconnect ${provider}`, error);
     }
   };
@@ -118,6 +230,11 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
       </div>
 
       <div className="p-6 space-y-6">
+        {notice && (
+          <div className={`p-3 rounded-xl text-sm font-semibold border ${notice.type === "success" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"}`}>
+            {notice.text}
+          </div>
+        )}
         
         {/* FACEBOOK INTEGRATION */}
         <div className={`flex flex-col p-5 border rounded-2xl transition-all duration-300 ${connections.facebook ? 'border-[#1877F2]/20 bg-blue-50/30' : 'border-gray-200 bg-white hover:border-blue-200'}`}>
@@ -256,9 +373,17 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
                   : "bg-[#0A66C2] text-white shadow-md shadow-blue-200 hover:bg-blue-700"
               }`}
             >
-              {connections.linkedin ? "Disconnect" : "Connect"}
+              {connections.linkedin ? "Disconnect" : (linkedinExpiry.expired ? "Reconnect" : "Connect")}
             </button>
           </div>
+
+          {linkedinExpiry.expiresAt && (connections.linkedin || linkedinExpiry.expired) && (
+            <LinkedInExpiryTimer
+              expiresAt={linkedinExpiry.expiresAt}
+              connectedAt={linkedinExpiry.connectedAt}
+              onReconnect={() => handleConnect('linkedin')}
+            />
+          )}
         </div>
 
       </div>

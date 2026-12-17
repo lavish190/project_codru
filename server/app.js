@@ -522,6 +522,8 @@ app.put("/calendar-events/:id", authenticate, async (req, res) => {
     // Only update the MongoDB master date if it is NOT an instance
     if (!isInstance) {
       event.title = title || event.title;
+      // a new future time gets a fresh reminder
+      if (updatedDate.getTime() !== new Date(event.date).getTime() && updatedDate > new Date()) event.reminderSent = false;
       event.date = updatedDate;
       if (type) event.type = type;
       if (color) event.color = color;

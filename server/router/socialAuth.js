@@ -3,6 +3,32 @@ const router = express.Router();
 const User = require('../models/userSchema'); // Adjust path to your User model if needed
 const SocialConnection = require('../models/SocialConnection');
 const authenticate = require("../middleware/authenticate");
+const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
+const PendingSocialConnect = require("../models/pendingSocialConnectSchema");
+
+const PROVIDERS = ["linkedin", "facebook"];
+
+// OAuth "state": signed, short-lived, tied to the user and provider
+const makeState = (userId, provider) =>
+  jwt.sign({ uid: String(userId), p: provider, n: crypto.randomBytes(8).toString("hex") }, process.env.TOKEN_SECRET, { expiresIn: "15m" });
+
+const readState = (state, provider) => {
+  try {
+    const data = jwt.verify(String(state || ""), process.env.TOKEN_SECRET);
+    return data.p === provider && data.uid ? data.uid : null;
+  } catch {
+    return null;
+  }
+};
+
+// LinkedIn tokens last about 60 days and can't be refreshed: the user reconnects
+const linkedinStatus = (conn) => {
+  if (!conn) return { connected: false };
+  const expiresAt = conn.tokenExpiresAt || null;
+  const expired = expiresAt ? new Date(expiresAt).getTime() <= Date.now() : false;
+  return { connected: !expired, expired, expiresAt, connectedAt: conn.tokenIssuedAt || conn.updatedAt || null };
+};
 
 // ==========================================
 // 0. CHECK CONNECTION STATUS & GET PAGES
@@ -13,7 +39,9 @@ router.get('/auth/connections', authenticate, async (req, res) => {
     const connections = await SocialConnection.find({ userId });
     
     const fbConnection = connections.find(c => c.provider === 'facebook' && c.accessToken);
-    const liConnection = connections.find(c => c.provider === 'linkedin' && c.accessToken);
+    const liRaw = connections.find(c => c.provider === 'linkedin' && c.accessToken);
+    const li = linkedinStatus(liRaw);
+    const liConnection = li.connected ? liRaw : null;
 
     let defaultFacebookPageName = null;
     if (fbConnection && fbConnection.pages && fbConnection.defaultPageId) {
@@ -23,7 +51,10 @@ router.get('/auth/connections', authenticate, async (req, res) => {
     
     res.json({
       linkedin: !!liConnection,
-      linkedinProfileName: liConnection ? liConnection.profileName : null,
+      linkedinProfileName: liRaw ? liRaw.profileName : null,
+      linkedinExpired: !!li.expired,
+      linkedinExpiresAt: li.expiresAt || null,
+      linkedinConnectedAt: li.connectedAt || null,
       
       facebook: !!fbConnection,
       facebookProfileName: fbConnection ? fbConnection.profileName : null, // 🚨 FIXED: Now sending the name
@@ -60,7 +91,7 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
 
     // If they pass the security check, generate the Auth URL
     if (provider === 'linkedin') {
-      const linkedInAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${process.env.LINKEDIN_CLIENT_ID}&redirect_uri=${process.env.LINKEDIN_REDIRECT_URI}&scope=w_member_social%20profile%20openid&state=${userId}`; 
+      const linkedInAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${process.env.LINKEDIN_CLIENT_ID}&redirect_uri=${process.env.LINKEDIN_REDIRECT_URI}&scope=w_member_social%20profile%20openid&state=${encodeURIComponent(makeState(userId, 'linkedin'))}`; 
       return res.json({ url: linkedInAuthUrl });
     }
 
@@ -76,7 +107,7 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
         `&config_id=${process.env.FACEBOOK_CONFIG_ID}` +
         `&response_type=code` +
         `&override_default_response_type=true` +
-        `&state=${userId}`;
+        `&state=${encodeURIComponent(makeState(userId, 'facebook'))}`;
 
       return res.json({ url: fbAuthUrl });
     }
@@ -94,7 +125,7 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
 // ==========================================
 router.get('/auth/:provider/callback', async (req, res) => {
   const { provider } = req.params;
-  const { code, state: userId, error } = req.query;
+  const { code, state, error } = req.query;
 
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
@@ -103,9 +134,19 @@ router.get('/auth/:provider/callback', async (req, res) => {
     return res.redirect(`${frontendUrl}/?error=${provider}AuthFailed`);
   }
 
+  if (!PROVIDERS.includes(provider)) return res.status(400).json({ error: "Unsupported provider" });
+
+  const userId = readState(state, provider);
   if (!userId) {
-    return res.redirect(`${frontendUrl}/?error=MissingUserId`);
+    return res.redirect(`${frontendUrl}/?error=${provider}AuthExpired`);
   }
+
+  // Hold the account until the logged-in user confirms it in the app
+  const holdForConfirmation = async (data) => {
+    const key = crypto.randomBytes(24).toString("hex");
+    await PendingSocialConnect.create({ key, userId, provider, data });
+    return res.redirect(`${frontendUrl}/dashboard?social_connect=${key}&provider=${provider}`);
+  };
 
   // --- LINKEDIN CALLBACK ---
   if (provider === 'linkedin') {
@@ -139,13 +180,9 @@ router.get('/auth/:provider/callback', async (req, res) => {
       const profileName = profileData.name;
       const tokenExpiresAt = new Date(Date.now() + expiresIn * 1000);
 
-      await SocialConnection.findOneAndUpdate(
-        { userId, provider: 'linkedin' },
-        { providerAccountId, profileName, accessToken, tokenExpiresAt },
-        { upsert: true, new: true }
-      );
-
-      return res.redirect(`${frontendUrl}/?success=linkedin_connected`);
+      return holdForConfirmation({
+        providerAccountId, profileName, accessToken, tokenExpiresAt, tokenIssuedAt: new Date(), expiryWarningsSent: []
+      });
     } catch (err) {
       console.error("LinkedIn OAuth Error:", err);
       return res.redirect(`${frontendUrl}/?error=LinkedInTokenExchangeFailed`);
@@ -206,20 +243,13 @@ router.get('/auth/:provider/callback', async (req, res) => {
 
       const defaultPage = allPages[0];
 
-      await SocialConnection.findOneAndUpdate(
-        { userId, provider: 'facebook' },
-        {
-          providerAccountId: defaultPage.pageId, 
-          accessToken: defaultPage.accessToken,  
-          profileName: fbUserName,
-          defaultPageId: defaultPage.pageId,     
-          pages: allPages,                       
-          updatedAt: new Date()
-        },
-        { upsert: true, new: true }
-      );
-
-      return res.redirect(`${frontendUrl}/?success=facebook_connected`);
+      return holdForConfirmation({
+        providerAccountId: defaultPage.pageId,
+        accessToken: defaultPage.accessToken,
+        profileName: fbUserName,
+        defaultPageId: defaultPage.pageId,
+        pages: allPages
+      });
     } catch (err) {
       console.error("Facebook OAuth processing error:", err);
       return res.redirect(`${frontendUrl}/?error=FacebookTokenExchangeFailed`);
@@ -227,6 +257,47 @@ router.get('/auth/:provider/callback', async (req, res) => {
   }
 
   return res.status(400).json({ error: "Unsupported provider" });
+});
+
+// ==========================================
+// 3. CONFIRM THE CONNECTION (must be the same logged-in user who started it)
+// ==========================================
+router.post('/auth/:provider/finalize', authenticate, async (req, res) => {
+  try {
+    const { provider } = req.params;
+    const key = typeof req.body?.key === "string" ? req.body.key : "";
+    if (!PROVIDERS.includes(provider) || !/^[a-f0-9]{48}$/.test(key)) {
+      return res.status(400).json({ error: "Invalid connection link" });
+    }
+    const pending = await PendingSocialConnect.findOneAndDelete({ key, provider });
+    if (!pending) return res.status(404).json({ error: "This connection link has expired. Please connect again." });
+    if (pending.userId.toString() !== String(req.userId)) {
+      return res.status(403).json({ error: "This connection was started from a different account. Please connect again from your own settings." });
+    }
+    await SocialConnection.findOneAndUpdate(
+      { userId: pending.userId, provider },
+      { ...pending.data, updatedAt: new Date() },
+      { upsert: true, new: true }
+    );
+    res.json({ success: true, provider });
+  } catch (err) {
+    console.error("Social finalize error:", err);
+    res.status(500).json({ error: "Could not save the connection" });
+  }
+});
+
+// ==========================================
+// 4. DISCONNECT
+// ==========================================
+router.delete('/auth/:provider/disconnect', authenticate, async (req, res) => {
+  try {
+    const { provider } = req.params;
+    if (!PROVIDERS.includes(provider)) return res.status(400).json({ error: "Unsupported provider" });
+    await SocialConnection.deleteOne({ userId: req.userId, provider });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Could not disconnect" });
+  }
 });
 
 module.exports = router;

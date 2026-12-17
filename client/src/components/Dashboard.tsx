@@ -107,6 +107,8 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   const [cachedMyPosts, setCachedMyPosts] = useState<any[] | null>(null);
 
   const [currentView, setCurrentView] = useState(() => {
+    // coming back from LinkedIn/Facebook: open Integrations to confirm the connection
+    if (new URLSearchParams(location.search).get("social_connect")) return "integrations";
     return location.state?.targetView?.toLowerCase() || localStorage.getItem("currentView") || "Overview";
   });
 

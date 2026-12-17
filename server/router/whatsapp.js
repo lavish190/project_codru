@@ -33,10 +33,10 @@ const emitToStaff = (req, event, data) => {
 // Meta signs every webhook POST with the app secret (X-Hub-Signature-256)
 let warnedNoAppSecret = false;
 const isValidMetaSignature = (req) => {
-    const secret = process.env.WHATSAPP_APP_SECRET;
+    const secret = process.env.WHATSAPP_APP_SECRET || process.env.FACEBOOK_APP_SECRET; // same Meta app serves both
     if (!secret) {
         if (!warnedNoAppSecret) {
-            console.warn("⚠️ WHATSAPP_APP_SECRET is not set: WhatsApp webhook signatures are NOT being checked.");
+            console.warn("⚠️ WHATSAPP_APP_SECRET / FACEBOOK_APP_SECRET not set: WhatsApp webhook signatures are NOT being checked.");
             warnedNoAppSecret = true;
         }
         return true;

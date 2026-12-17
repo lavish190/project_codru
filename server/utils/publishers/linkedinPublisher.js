@@ -8,6 +8,9 @@ const publishToLinkedIn = async (post) => {
   if (!connection || !connection.accessToken) {
     throw new Error("LinkedIn token not found or expired.");
   }
+  if (connection.tokenExpiresAt && new Date(connection.tokenExpiresAt).getTime() <= Date.now()) {
+    throw new Error("LinkedIn connection expired. Reconnect LinkedIn in Integrations.");
+  }
 
   const plainTextContent = formatHtmlForLinkedIn(post.content || '');
   
