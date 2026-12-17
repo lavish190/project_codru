@@ -207,7 +207,7 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
            
            showAlert(
              "Account Found!", 
-             "We found an existing account linked to this email. We have loaded their profile. Please review the details, set a new secure password, and proceed to enroll.", 
+             "We found an existing account linked to this email and loaded their profile. Their password stays the same. Please review the details and proceed to enroll.", 
              "info"
            );
         }

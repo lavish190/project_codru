@@ -2228,19 +2228,13 @@ router.post("/api/parent/create-student-account", authenticate, async (req, res)
     const existingStudent = await User.findOne({ email: cleanEmail });
     let studentUser;
 
-    // 1 & 2. Link an existing account (AD7: only after the email OTP, never a staff account) or create one
+    // 1 & 2. Link an existing account (AD7: only after the email OTP above) or create one.
+    // Anyone can become a student, teachers and staff included (owner, Dec 17): the role
+    // switches to Student and can be switched back by an admin. Admin/staff flags are untouched.
     if (existingStudent) {
-      const isCounselor = await Counselor.exists({ user: existingStudent._id });
-      const isProtected = existingStudent.isAdmin || existingStudent.isCuTeTeam || existingStudent.isVerifiedStaff ||
-        isCounselor || ["teacher", "parent"].includes(String(existingStudent.role || "").toLowerCase());
-      if (isProtected) {
-        return res.status(409).json({ error: "This email belongs to a teacher, parent or staff account and can't be used as a student. Please use the child's own email." });
-      }
-      // The form asks for a new password for the child; set it (same proof as a password reset)
-      if (typeof password === "string" && password.length >= 6) existingStudent.password = password;
       if (String(existingStudent.role || "") !== "Student") existingStudent.role = "Student";
       existingStudent.isEmailVerified = true;
-      await existingStudent.save();
+      await existingStudent.save(); // their existing password is kept
       studentUser = existingStudent;
     } else {
       if (!name || !username || typeof password !== "string" || password.length < 6) {
