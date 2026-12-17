@@ -127,7 +127,7 @@ const PaymentStatus = () => {
 
   useEffect(() => {
     if (!orderId) {
-      navigate('/admission-portal');
+      navigate('/homeschool-application');
       return;
     }
 
@@ -245,7 +245,7 @@ const PaymentStatus = () => {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
-          <Link to="/admission-portal" className="px-8 py-4 bg-[#ed7f23] text-white font-bold rounded-xl hover:bg-[#d96c1c] transition-all shadow-lg hover:-translate-y-1 text-center flex-1">
+          <Link to="/homeschool-application" className="px-8 py-4 bg-[#ed7f23] text-white font-bold rounded-xl hover:bg-[#d96c1c] transition-all shadow-lg hover:-translate-y-1 text-center flex-1">
             Proceed to Stage 4
           </Link>
           <button 
@@ -302,7 +302,7 @@ const PaymentStatus = () => {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
-        <Link to="/admission-portal" className="px-8 py-4 bg-[#1765a4] text-white font-bold rounded-xl hover:bg-[#124f82] transition-all shadow-lg hover:-translate-y-1 text-center flex-1">
+        <Link to="/homeschool-application" className="px-8 py-4 bg-[#1765a4] text-white font-bold rounded-xl hover:bg-[#124f82] transition-all shadow-lg hover:-translate-y-1 text-center flex-1">
           Return to Portal
         </Link>
         <button 

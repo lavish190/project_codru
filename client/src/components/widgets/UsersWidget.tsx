@@ -197,7 +197,7 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
         </div>
         
         <button 
-          onClick={() => navigate('/admin')} 
+          onClick={() => navigate('/dashboard', { state: { targetView: 'manage-users' } })} 
           className="text-[10px] font-bold text-gray-400 hover:text-brand-blue transition-colors flex items-center gap-1 shrink-0 whitespace-nowrap"
         >
             Full Directory <ExternalLink size={10} className="mb-0.5" />

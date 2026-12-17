@@ -95,7 +95,7 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
 
   const handleEnrollAnother = () => {
     // Navigates to the discovery call booking page or restarts admission state
-    window.location.href = "/admissions"; 
+    window.location.href = "/homeschool-application";
   };
 
   // ==========================================

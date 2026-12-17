@@ -903,7 +903,7 @@ app.post("/contactus", async (req, res) => {
           req.app, 
           admin._id, 
           `📩 New Website Enquiry from ${name}`, 
-          "admin/messages", 
+          "crm", 
           name 
         )
       );

@@ -97,7 +97,7 @@ const AuditWidget: React.FC<AuditWidgetProps> = ({ user }) => {
         
         {/* Adjusted to match the clean text-link style of other widgets */}
         <button 
-          onClick={() => navigate('/admin/audit')} 
+          onClick={() => navigate('/dashboard', { state: { targetView: 'admin-audit-log' } })} 
           className="text-[10px] font-bold text-brand-blue hover:underline transition-colors flex items-center gap-1 shrink-0 whitespace-nowrap"
         >
             Full Log <ExternalLink size={10} className="mb-0.5" />

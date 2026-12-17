@@ -502,7 +502,7 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
         req.app,               // Socket.io instance
         recipientId,           // Who gets it? (Post owner or Comment owner)
         notificationMessage,   // Dynamic message
-        `posts/${postId}`,     // Link to the post
+        `post/${postId}`,     // Link to the post
         sender.username        // 🕵️‍♂️ Audit Log: Who triggered the comment?
       );
 

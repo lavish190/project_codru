@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import NotFound from "./NotFound";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
 import { Loader2, Grid } from "lucide-react";
@@ -99,15 +100,9 @@ function Publicprofile() {
     );
   }
 
+  // Unknown username: the same 404 page (with the games) as any other missing page
   if (!user) {
-    return (
-      <div className="text-center py-20">
-        <h2 className="text-2xl font-bold text-gray-800">User not found</h2>
-        <button onClick={() => navigate("/")} className="mt-4 text-brand-blue hover:underline">
-          Go back home
-        </button>
-      </div>
-    );
+    return <NotFound mode="404" />;
   }
 
   // Fallback to check either user.blogs or user.posts depending on your database schema

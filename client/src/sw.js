@@ -1,5 +1,6 @@
 // src/sw.js
 import { precacheAndRoute } from 'workbox-precaching';
+import { notificationUrl } from './utils/notificationLinks';
 
 // Force the waiting service worker to become the active service worker
 self.skipWaiting();
@@ -32,7 +33,7 @@ self.addEventListener('push', function(event) {
     icon: "https://res.cloudinary.com/da6jhcsmm/image/upload/v1773202841/CuTe_Logo_dlmvw9.png",
     badge: "https://res.cloudinary.com/da6jhcsmm/image/upload/v1774941782/badge_t5uyws.png",
     vibrate: [100, 50, 100],
-    data: { url: data.link || '/' }
+    data: { url: data.link || '/', notifId: data.notifId || null }
   };
 
   event.waitUntil(self.registration.showNotification(data.title || 'Alert', options));
@@ -41,44 +42,30 @@ self.addEventListener('push', function(event) {
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
 
-  // 1. Get the link from the payload (Default to home if missing)
-  const rawLink = event.notification.data.url || '/';
-  
-  // 2. Strip the slash for the Dashboard check (just like we did in React)
-  const pathWord = rawLink.replace(/^\//, '').toLowerCase();
-  
-  const dashboardViews = [
-    "schedule", "syllabus", "profile", "settings", "my-posts", 
-    "saved-posts", "report", "management", "my-courses", "whatsapp-crm"
-  ];
-
-  // 3. Construct the Full URL
-  let targetUrl = '';
-  if (dashboardViews.includes(pathWord)) {
-    // 🚨 SW cannot use React 'state', so we pass it as a URL Query Parameter!
-    targetUrl = self.location.origin + `/dashboard?view=${pathWord}`;
-  } else {
-    // Standard absolute path (e.g., /posts/123)
-    const absolutePath = rawLink.startsWith('/') ? rawLink : `/${rawLink}`;
-    targetUrl = self.location.origin + absolutePath;
-  }
+  // Same rules as the in-app bell (src/utils/notificationLinks.ts)
+  const rawLink = event.notification.data?.url || '/';
+  const notifId = event.notification.data?.notifId || null;
 
   event.waitUntil(
     // includeUncontrolled: true ensures we find the tab even if it just refreshed
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
-      
       for (const client of clientList) {
-        // If the user already has your site open in a tab
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          // Force that open tab to navigate to the new URL, then bring it to the front
-          client.navigate(targetUrl); 
+          // The app is open: let it open the link itself, exactly like a click on the bell
+          // (no page reload; the chat bubble opens in place)
+          client.postMessage({ type: 'open-notification', link: rawLink, notifId });
           return client.focus();
         }
       }
-      
-      // If the app is completely closed, open a brand new tab
+
+      // The app is closed: open it on the right page
       if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
+        const target = notificationUrl(rawLink);
+        let url = /^https?:\/\//i.test(target) ? target : self.location.origin + target;
+        if (notifId && url.startsWith(self.location.origin)) {
+          url += (url.includes('?') ? '&' : '?') + 'notif=' + encodeURIComponent(notifId);
+        }
+        return clients.openWindow(url);
       }
     })
   );

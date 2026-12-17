@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
+import { normalizeView, tabTitleFor, openCommunicationPortal } from "../utils/notificationLinks";
 import { useNavigate, NavLink, useParams, useLocation } from "react-router-dom";
 import { List, ListItem, ListItemButton, ListItemText, ListItemIcon } from "@mui/material";
 import { 
@@ -109,7 +110,9 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   const [currentView, setCurrentView] = useState(() => {
     // coming back from LinkedIn/Facebook: open Integrations to confirm the connection
     if (new URLSearchParams(location.search).get("social_connect")) return "integrations";
-    return location.state?.targetView?.toLowerCase() || localStorage.getItem("currentView") || "Overview";
+    // Opened from a notification: React state (in-app) or ?view= (device notification)
+    const linked = normalizeView(location.state?.targetView) || normalizeView(new URLSearchParams(location.search).get("view"));
+    return linked || normalizeView(localStorage.getItem("currentView")) || "Overview";
   });
 
   const todayDate = new Date().toLocaleDateString('en-US', { 
@@ -118,18 +121,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     day: 'numeric' 
   });
   
-  const [activeTab, setActiveTab] = useState(() => {
-    const viewToTabMap: Record<string, string> = {
-      Overview: "Overview", schedule: "Schedule", syllabus: "Syllabus Tracker", profile: "Profile",
-      settings: "Settings", "my-posts": "My Posts", "saved-posts": "Saved Posts",
-      report: "Report", management: "Management", "my-courses": "My Courses",
-      "the-village": "The Village (Q&A)", "expert-connect": "Expert Connect",
-      "whatsapp-crm": "WhatsApp Support","BulkEmails":"BulkEmails", "admin-internship":"Internship Management",
-      "counselor-schedule": "My Schedule", "admissions-desk": "Admissions Desk", "create-blog": "Publish Blog",
-      "manage-blogs": "Manage Blogs", integrations: "Integrations" // 🚨 Added to map
-    };
-    return viewToTabMap[currentView] || "Overview";
-  });
+  const [activeTab, setActiveTab] = useState(() => tabTitleFor(currentView));
 
   const [overviewStats, setOverviewStats] = useState<any>(null);
   const [isOverviewLoading, setIsOverviewLoading] = useState(true);
@@ -189,55 +181,27 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       fetchOverviewData();
   }, [userData.Role]);
 
+  // Open the view a link asks for. The same rules serve the bell, the Settings history
+  // and device notifications (utils/notificationLinks.ts): in-app links pass the view in
+  // React state, device notifications in ?view=. ?portal= opens the Expert Connect chat.
   useEffect(() => {
-    const stateView = location.state?.targetView;
     const queryParams = new URLSearchParams(location.search);
-    const queryView = queryParams.get("view");
+    const target = normalizeView(location.state?.targetView) || normalizeView(queryParams.get("view"));
+    const portal = queryParams.get("portal");
 
-    const finalTarget = stateView || queryView;
-    if (finalTarget) setActiveTab(finalTarget);
-  }, [location]);
-
-  useEffect(() => {
-    let target = location.state?.targetView?.toLowerCase();
-    
     if (target) {
-      if (target === "audit-log") target = "admin-audit-log";
-      if (target === "village") target = "the-village";
-
       setCurrentView(target);
-      
-      const viewToTabMap: Record<string, string> = {
-        Overview: "Overview",
-        schedule: "Schedule", 
-        syllabus: "Syllabus Tracker", 
-        profile: "Profile",
-        settings: "Settings", 
-        "my-posts": "My Posts", 
-        "saved-posts": "Saved Posts",
-        report: "Report", 
-        management: "Management", 
-        "my-courses": "My Courses",
-        "the-village": "The Village (Q&A)", 
-        "expert-connect": "Expert Connect",
-        "manage-users": "Manage Users",           
-        "admin-audit-log": "Security Audit Log",
-        "whatsapp-crm": "WhatsApp Support",
-        "crm": "Management" ,
-        "BulkEmails": "Bulk Emails",
-        "admin-internship": "Internship Management",
-        "admissions-desk": "Admissions Desk",
-        "create-blog": "Publish Blog",
-        "manage-blogs": "Manage Blogs",
-        "integrations": "Integrations" // 🚨 Added to map
-      };
-
-      setActiveTab(viewToTabMap[target] || "Dashboard"); 
+      setActiveTab(tabTitleFor(target));
       localStorage.setItem("currentView", target);
-      localStorage.setItem("activeTab", viewToTabMap[target] || "Dashboard");
+      localStorage.setItem("activeTab", tabTitleFor(target));
+    }
+    if (portal) {
+      openCommunicationPortal(portal === "open" ? null : portal);
+    }
+    if (target || portal || queryParams.get("view")) {
       window.history.replaceState({}, document.title, "/dashboard");
     }
-  }, [location.state]);
+  }, [location.state, location.search]);
 
   useEffect(() => {
     if (isPremiumTeacher) {

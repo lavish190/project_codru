@@ -205,7 +205,7 @@ router.post("/b2b-lead", async (req, res) => {
           req.app, 
           admin._id, 
           `📩 New Website Enquiry from ${contactName}`, 
-          "admin/messages", 
+          "crm", 
           name 
         )
       );

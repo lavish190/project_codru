@@ -594,7 +594,7 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
         await sendAutoNotification(
           req.app, parent._id,
           `🎉 Great news! Your Discovery Call is complete. Stage 2: Assessment is unlocked.`,
-          "admission-portal", req.user.username
+          "homeschool-application", req.user.username
         );
       }
     } else if (action === "mark_missed") {
@@ -604,7 +604,7 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
         await sendAutoNotification(
           req.app, parent._id,
           `📅 Your Discovery Call was marked as missed. Please reschedule from your portal.`,
-          "admission-portal", req.user.username
+          "homeschool-application", req.user.username
         );
       }
     }
@@ -2017,7 +2017,7 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
       await sendAutoNotification(
         req.app, admission.parent._id, 
         `✅ Schedule Update: Your class has been moved to ${newDateText}, ${newTimeText}.`, 
-        "admission-portal", "System"
+        "homeschool-application", "System"
       );
     }
 
@@ -2175,7 +2175,7 @@ router.put("/api/counselor/complete-stage5/:admissionId", authenticate, async (r
       await sendAutoNotification(
         req.app, admission.parent, 
         `🎓 Official Enrollment Complete! Welcome to the CuTe Learning family.`, 
-        "admission-portal", "System"
+        "homeschool-application", "System"
       );
     }
 

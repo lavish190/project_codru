@@ -78,7 +78,7 @@ const unlockStage2AfterDiscovery = async (booking, app) => {
   await sendAutoNotification(
     app, parentId,
     `🎉 Discovery Call complete! Step 2: Assessment is now unlocked.`,
-    "admission-portal", "System"
+    "homeschool-application", "System"
   );
 };
 

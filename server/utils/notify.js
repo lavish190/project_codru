@@ -54,7 +54,8 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
       const pushPayload = JSON.stringify({
         title: "New Activity", 
         body: message,
-        link: safeLink
+        link: safeLink,
+        notifId: String(newNotif._id) // lets the app mark it read when the device notification is tapped
       });
 
       let deadEndpoints = []; 

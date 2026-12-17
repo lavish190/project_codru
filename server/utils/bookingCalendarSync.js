@@ -100,7 +100,7 @@ const syncBookingMeetLinks = async (app, { calendar = calendarClient(), limit = 
         await sendAutoNotification(
           app, booking.parent,
           `📅 Your meeting "${booking.title || "call"}" is now in Google Calendar. Check your email for the invite and Meet link.`,
-          "admission-portal", "System"
+          "homeschool-application", "System"
         ).catch(() => {});
       }
     } catch (err) {
