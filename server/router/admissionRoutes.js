@@ -20,6 +20,7 @@ const HomeschoolPlan = require("../models/HomeschoolPlan");
 const { markDiscoveryCallBooked } = require("../utils/leadSync");
 const requireCounselor = require("../middleware/requireCounselor");
 const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
+const tzUtil = require("../utils/timezone");
 
 const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent welcome emails
 const transporter = require('../utils/transporter'); // Adjust the path if needed
@@ -78,7 +79,7 @@ router.get("/api/counselor/schedule", authenticate, async (req, res) => {
 
     const upcomingBookings = await Booking.find({ 
       counselor: counselor.user, 
-      date: { $gte: new Date(new Date().setHours(0,0,0,0)) },
+      date: { $gte: tzUtil.startOfTodayIn(counselor.timeZone).toDate() },
       status: { $ne: "cancelled" }
     });
 
@@ -546,7 +547,7 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
     if (!booking.email && parent?.email) booking.email = parent.email;
     if (!booking.phone && parent?.phone) booking.phone = parent.phone;
     if (!booking.time) {
-      booking.time = new Date(booking.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      booking.time = moment(booking.date).tz(tzUtil.DEFAULT_TIME_ZONE).format("HH:mm");
     }
 
     await booking.save();
@@ -1158,14 +1159,14 @@ router.get("/api/counselor/dossier/:identifier", authenticate, async (req, res) 
 
     // 1. First, try to find the record assuming the ID is an Admission ID (Pipeline View)
     let admission = await Admission.findById(identifier)
-      .populate({ path: "parent", select: "name email phone username photo", model: User })
+      .populate({ path: "parent", select: "name email phone username photo timeZone", model: User })
       .populate({ path: "assignedCounselor", select: "name username", model: User })
       .populate({ path: "stage2_Assessment.assessmentRecord", model: Assessment });
 
     // 2. If it fails, try finding it assuming the ID is a Parent ID (Schedule View)
     if (!admission) {
       admission = await Admission.findOne({ parent: identifier })
-        .populate({ path: "parent", select: "name email phone username photo", model: User })
+        .populate({ path: "parent", select: "name email phone username photo timeZone", model: User })
         .populate({ path: "assignedCounselor", select: "name username", model: User })
         .populate({ path: "stage2_Assessment.assessmentRecord", model: Assessment });
     }
@@ -1204,7 +1205,7 @@ router.get("/api/counselor/admissions", authenticate, async (req, res) => {
     }
     
     const admissions = await Admission.find(query)
-      .populate({ path: "parent", select: "name email phone username photo", model: User })
+      .populate({ path: "parent", select: "name email phone username photo timeZone", model: User })
       .populate({ path: "assignedCounselor", select: "name username", model: User })
       .populate({ path: "stage2_Assessment.assessmentRecord", model: Assessment })
       .sort({ updatedAt: -1 });
@@ -1502,51 +1503,9 @@ router.post("/api/parent/book-recommendation-call", authenticate, async (req, re
   }
 });
 
-// ==========================================
-// STAGE 3: PARENT CONFIRMS ENROLLMENT & PAYS
-// ==========================================
-router.post("/api/parent/confirm-enrollment", authenticate, async (req, res) => {
-  try {
-    // 1. Find the parent's admission record
-    const admission = await Admission.findOne({ parent: req.user._id });
-    if (!admission || admission.admissionStage !== 3) {
-      return res.status(400).json({ error: "Invalid admission stage." });
-    }
-
-    // 2. Mark fee as paid and advance to Stage 4 (Classes Begin)
-    const updatedAdmission = await Admission.findOneAndUpdate(
-      { parent: req.user._id },
-      {
-        $set: {
-          admissionStage: 4,
-          "stage3_Recommendation.feePaid": true,
-          "stage3_Recommendation.approvedByParent": true,
-          "stage3_Recommendation.completedAt": new Date(),
-          "stage4_ClassesBegin.status": "pending",
-          // Give them 5 extra days from right now for their comfort guarantee refund window
-          "stage4_ClassesBegin.refundWindowEndsAt": new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000) 
-        }
-      },
-      { new: true }
-    );
-
-    // 3. Notify the assigned Counselor that the parent enrolled!
-    if (updatedAdmission.assignedCounselor && req.app && req.app.get("io")) {
-      await sendAutoNotification(
-        req.app, 
-        updatedAdmission.assignedCounselor, 
-        `🎉 ${req.user.name} has paid the enrollment fee! They are now in Stage 4.`, 
-        "admissions-desk", 
-        "System"
-      );
-    }
-
-    res.status(200).json({ message: "Enrollment confirmed! Welcome to Stage 4.", admission: updatedAdmission });
-  } catch (error) {
-    console.error("Enrollment Confirmation Error:", error);
-    res.status(500).json({ error: "Failed to process enrollment." });
-  }
-});
+// AD3: the old POST /api/parent/confirm-enrollment let a parent mark their own fee as
+// paid with no payment. It was removed; Stage 4 now opens only from a verified payment
+// (router/paymentRoutes.js).
 
 // ==========================================
 // COUNSELOR: MARK STAGE 3 CALL COMPLETE (UNLOCKS PAYMENT FOR PARENT)
@@ -1611,35 +1570,55 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
     }
 
     const admission = await Admission.findById(req.params.admissionId).populate("parent");
+    if (!admission || !admission.parent) return res.status(404).json({ error: "Admission not found." });
     const teacher = await User.findOne({ username: teacherUsername });
+    if (!teacher) return res.status(404).json({ error: "Teacher not found." });
     const parent = admission.parent;
-    
-    const [hours, minutes] = startTime.split(":");
-    const durationStr = admission.stage3_Recommendation?.classDuration || "1 Hour";
-    const durationHours = parseInt(durationStr.match(/\d+/)?.[0] || "1");
-    const endHours = Number(hours) + durationHours;
-    const endTimeString = `${String(endHours).padStart(2, '0')}:${minutes}`;
 
-    // 1. Compute exact valid 10 dates strictly in IST to prevent server shift
+    // Start date, time and holidays are wall clock in the counselor's time zone (sent by
+    // the browser). Every class is saved as UTC; Google gets the same zone so the
+    // weekday rule and holidays line up with what the counselor saw.
+    const counselorProfile = await Counselor.findOne({ user: req.user._id }).select("timeZone");
+    const tz = tzUtil.pickTimeZone(req.timeZone, req.body.timeZone, counselorProfile?.timeZone);
+
+    const durationStr = admission.stage3_Recommendation?.classDuration || "1 Hour";
+    const durationHours = parseFloat(durationStr);
+    const durationMinutes = Math.round((Number.isFinite(durationHours) && durationHours > 0 && durationHours <= 8 ? durationHours : 1) * 60);
+
+    const firstDay = tzUtil.zonedDay(startDate, tz);
+    if (!firstDay || !tzUtil.zonedDateTime(startDate, startTime, tz)) {
+      return res.status(400).json({ error: "Please give a valid start date and time." });
+    }
+    const holidayList = Array.isArray(holidays) ? holidays.filter((h) => typeof h === "string") : [];
+
+    // 1. Compute the 10 class days in the counselor's zone
     const validDates = [];
     const holidayExDates = [];
-    let currentMoment = moment.tz(startDate, "YYYY-MM-DD", "Asia/Kolkata");
+    let currentMoment = firstDay.clone();
 
     while (validDates.length < 10) {
       const day = currentMoment.day();
       const dateStr = currentMoment.format("YYYY-MM-DD");
       
-      // Set the exact local hour/minute
-      const classMoment = currentMoment.clone().hours(hours).minutes(minutes).seconds(0);
+      // Exact local hour/minute on that day (moment-timezone handles DST changes)
+      const classMoment = tzUtil.zonedDateTime(dateStr, startTime, tz);
       
-      if (day !== 0 && day !== 6 && (!holidays || !holidays.includes(dateStr))) {
+      if (day !== 0 && day !== 6 && !holidayList.includes(dateStr)) {
         validDates.push(classMoment.toDate());
-      } else if (holidays && holidays.includes(dateStr)) {
+      } else if (holidayList.includes(dateStr)) {
         // EXDATE expects local time format YYYYMMDDTHHmmss (NO 'Z')
         holidayExDates.push(classMoment.format("YYYYMMDDTHHmmss"));
       }
       currentMoment.add(1, 'days');
     }
+
+    if (validDates[0] <= new Date()) {
+      return res.status(400).json({ error: "The first class must be in the future." });
+    }
+
+    const classEnd = (d) => new Date(d.getTime() + durationMinutes * 60000);
+    const startTimeString = moment(validDates[0]).tz(tz).format("HH:mm");
+    const endTimeString = moment(classEnd(validDates[0])).tz(tz).format("HH:mm");
 
     const firstClass = validDates[0];
     const untilDateUTC = moment(validDates[9]).utc().format("YYYYMMDDTHHmmss[Z]");
@@ -1663,18 +1642,18 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
         // Build Recurrence Rule: Daily, skip weekends, stop after the 10th valid class
         let recurrenceRule = [`RRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;UNTIL=${untilDateUTC}`];
         if (holidayExDates.length > 0) {
-          recurrenceRule.push(`EXDATE;TZID=Asia/Kolkata:${holidayExDates.join(",")}`);
+          recurrenceRule.push(`EXDATE;TZID=${tz}:${holidayExDates.join(",")}`);
         }
 
         // 🚨 THE FIX: Format strictly as local times without 'Z'
-        const startLocal = moment(firstClass).tz('Asia/Kolkata').format("YYYY-MM-DDTHH:mm:ss");
-        const endLocal = moment(firstClass).add(durationHours, 'hours').tz('Asia/Kolkata').format("YYYY-MM-DDTHH:mm:ss");
+        const startLocal = moment(firstClass).tz(tz).format("YYYY-MM-DDTHH:mm:ss");
+        const endLocal = moment(classEnd(firstClass)).tz(tz).format("YYYY-MM-DDTHH:mm:ss");
 
         const eventPayload = {
           summary: `[CLASS] ${className} - ${parent.name}`,
           description: `**10-Day Induction Phase**\n\nStudent: ${admission.stage4_ClassesBegin?.studentName || parent.name}\nTeacher: ${teacher.name}\nPathway: ${admission.stage3_Recommendation?.recommendedPathway || "Standard"}`,
-          start: { dateTime: startLocal, timeZone: 'Asia/Kolkata' },
-          end: { dateTime: endLocal, timeZone: 'Asia/Kolkata' },
+          start: { dateTime: startLocal, timeZone: tz },
+          end: { dateTime: endLocal, timeZone: tz },
           recurrence: recurrenceRule,
           attendees: [{ email: parent.email }, { email: teacher.email }],
           conferenceData: { createRequest: { requestId: Math.random().toString(36).substring(7), conferenceSolutionKey: { type: "hangoutsMeet" } } }
@@ -1713,17 +1692,16 @@ router.put("/api/counselor/generate-induction-schedule/:admissionId", authentica
     admission.stage4_ClassesBegin.assignedClassroomId = teacherUsername; 
     admission.stage4_ClassesBegin.classesStartDate = validDates[0];
     // Map the 10 dates to local schema just so the UI has them immediately before sync finishes
-    admission.stage4_ClassesBegin.scheduledClasses = validDates.map(d => ({
-      date: d, startTime: startTime, endTime: endTimeString, status: "scheduled"
-    }));
     admission.stage4_ClassesBegin.refundWindowEndsAt = validDates[4]; // 5th Day
     admission.stage4_ClassesBegin.status = "started";
     admission.stage4_ClassesBegin.meetLink = sharedMeetLink; 
 
     admission.stage4_ClassesBegin.scheduledClasses = validDates.map(d => ({
       date: d, 
-      startTime: startTime, 
+      endDate: classEnd(d),
+      startTime: startTimeString, 
       endTime: endTimeString, 
+      timeZone: tz,
       status: "scheduled",
       eventId: newMasterEvent._id 
     }));
@@ -1825,11 +1803,14 @@ router.post("/api/parent/request-class-change/:classId", authenticate, async (re
   try {
     const { requestedDate, requestedStartTime, reason } = req.body;
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const reqDateObj = new Date(requestedDate);
-    if (reqDateObj < today) {
-      return res.status(400).json({ error: "Cannot request a date in the past." });
+    // The parent typed the date/time in their own zone; save the requested start as UTC
+    const tz = tzUtil.pickTimeZone(req.timeZone, req.body.timeZone, req.user.timeZone);
+    const requestedMoment = tzUtil.zonedDateTime(requestedDate, requestedStartTime, tz);
+    if (!requestedMoment) {
+      return res.status(400).json({ error: "Please give a valid date and time." });
+    }
+    if (!requestedMoment.isAfter(moment())) {
+      return res.status(400).json({ error: "Cannot request a time in the past." });
     }
     
     const admission = await Admission.findOneAndUpdate(
@@ -1838,14 +1819,16 @@ router.post("/api/parent/request-class-change/:classId", authenticate, async (re
         $set: {
           "stage4_ClassesBegin.scheduledClasses.$.rescheduleRequest": {
             isPending: true,
-            requestedDate: new Date(requestedDate),
-            requestedStartTime: requestedStartTime,
-            reason: reason
+            requestedDate: requestedMoment.toDate(),
+            requestedStartTime: requestedMoment.format("HH:mm"),
+            timeZone: tz,
+            reason: String(reason || "").slice(0, 1000)
           }
         }
       },
       { new: true }
     );
+    if (!admission) return res.status(404).json({ error: "Class not found." });
 
     // 🚨 Notify Counselor
     if (admission.assignedCounselor && req.app && req.app.get("io")) {
@@ -1868,28 +1851,32 @@ router.post("/api/parent/request-class-change/:classId", authenticate, async (re
 router.put("/api/counselor/update-single-class/:admissionId/:classId", authenticate, async (req, res) => {
   try {
     const { newDate, newStartTime, newEndTime } = req.body;
-    
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const finalDate = new Date(newDate);
-    finalDate.setHours(0, 0, 0, 0); // Ignore time for the date check
-    
-    if (finalDate < today) {
+
+    // AD6: the date and times are wall clock in the counselor's own time zone
+    // (sent by the browser). Build UTC from that zone, never from the server's clock.
+    const counselorProfile = await Counselor.findOne({ user: req.user._id }).select("timeZone");
+    const tz = tzUtil.pickTimeZone(req.timeZone, req.body.timeZone, counselorProfile?.timeZone);
+
+    const startMoment = tzUtil.zonedDateTime(newDate, newStartTime, tz);
+    let endMoment = tzUtil.zonedDateTime(newDate, newEndTime, tz);
+    if (!startMoment || !endMoment) {
+      return res.status(400).json({ error: "Please give a valid date, start time and end time." });
+    }
+    // An end time "before" the start means the class runs past midnight (e.g. 11 PM - 1 AM),
+    // which happens for families in far-away time zones.
+    if (!endMoment.isAfter(startMoment)) {
+      endMoment = tzUtil.zonedDateTime(startMoment.clone().add(1, "day").format("YYYY-MM-DD"), newEndTime, tz);
+    }
+    const lengthMinutes = endMoment.diff(startMoment, "minutes");
+    if (lengthMinutes <= 0 || lengthMinutes > 8 * 60) {
+      return res.status(400).json({ error: "A class must be between 1 minute and 8 hours long." });
+    }
+    if (!startMoment.isAfter(moment())) {
       return res.status(400).json({ error: "Cannot schedule classes in the past." });
     }
 
-    const [startH, startM] = newStartTime.split(":").map(Number);
-    const [endH, endM] = newEndTime.split(":").map(Number);
-    if ((endH * 60 + endM) <= (startH * 60 + startM)) {
-      return res.status(400).json({ error: "End time must be after start time." });
-    }
-
-    // Now re-apply the actual hours/minutes for saving
-    finalDate.setHours(startH, startM, 0, 0);
-
-    const [endHours, endMinutes] = newEndTime.split(":");
-    const finalEndDate = new Date(newDate);
-    finalEndDate.setHours(Number(endHours), Number(endMinutes), 0, 0);
+    const finalDate = startMoment.toDate();
+    const finalEndDate = endMoment.toDate();
 
     const admissionBeforeUpdate = await Admission.findOne({ _id: req.params.admissionId });
     if (!admissionBeforeUpdate) return res.status(404).json({ error: "Admission not found." });
@@ -1905,8 +1892,10 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
       {
         $set: {
           "stage4_ClassesBegin.scheduledClasses.$.date": finalDate,
-          "stage4_ClassesBegin.scheduledClasses.$.startTime": newStartTime,
-          "stage4_ClassesBegin.scheduledClasses.$.endTime": newEndTime,
+          "stage4_ClassesBegin.scheduledClasses.$.endDate": finalEndDate,
+          "stage4_ClassesBegin.scheduledClasses.$.startTime": startMoment.format("HH:mm"),
+          "stage4_ClassesBegin.scheduledClasses.$.endTime": endMoment.format("HH:mm"),
+          "stage4_ClassesBegin.scheduledClasses.$.timeZone": tz,
           "stage4_ClassesBegin.scheduledClasses.$.rescheduleRequest.isPending": false 
         }
       },
@@ -1931,6 +1920,18 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
     // 🚨 This will now work because `eventId` exists!
     if (oldClass.eventId) {
       const masterEvent = await Event.findById(oldClass.eventId);
+
+      // Move this class in the reminder list too, so the reminder fires at the new time
+      if (masterEvent && Array.isArray(masterEvent.occurrences) && masterEvent.occurrences.length) {
+        const oldMs = new Date(oldDateUTC).getTime();
+        masterEvent.occurrences = masterEvent.occurrences
+          .map((d) => (new Date(d).getTime() === oldMs ? finalDate : d))
+          .sort((a, b) => new Date(a) - new Date(b));
+        masterEvent.remindedOccurrences = (masterEvent.remindedOccurrences || [])
+          .filter((d) => new Date(d).getTime() !== finalDate.getTime());
+        masterEvent.date = masterEvent.occurrences[0];
+        await masterEvent.save().catch((e) => console.error("Reminder list update failed:", e.message));
+      }
       
       if (masterEvent && masterEvent.googleEventId) {
         try {
@@ -1955,16 +1956,17 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
             });
 
             if (instanceToUpdate) {
-              const newStartStr = moment(finalDate).tz('Asia/Kolkata').format("YYYY-MM-DDTHH:mm:ss");
-              const newEndStr = moment(finalEndDate).tz('Asia/Kolkata').format("YYYY-MM-DDTHH:mm:ss");
+              // Local wall clock + its zone, so Google shows each guest their own time
+              const newStartStr = startMoment.format("YYYY-MM-DDTHH:mm:ss");
+              const newEndStr = endMoment.format("YYYY-MM-DDTHH:mm:ss");
 
               await calendar.events.update({
                 calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
                 eventId: instanceToUpdate.id,
                 resource: {
                   ...instanceToUpdate,
-                  start: { dateTime: newStartStr, timeZone: 'Asia/Kolkata' },
-                  end: { dateTime: newEndStr, timeZone: 'Asia/Kolkata' }
+                  start: { dateTime: newStartStr, timeZone: tz },
+                  end: { dateTime: newEndStr, timeZone: tz }
                 }
               });
             }
@@ -1975,10 +1977,15 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
       }
     }
 
+    // Show the parent their own time (zone saved from their browser), not the counselor's
+    const parentTz = tzUtil.pickTimeZone(admission.parent?.timeZone, tz);
+    const newDateText = tzUtil.formatDateIn(finalDate, parentTz);
+    const newTimeText = tzUtil.formatTimeRangeIn(finalDate, finalEndDate, parentTz);
+
     if (req.app && req.app.get("io") && admission.parent) {
       await sendAutoNotification(
         req.app, admission.parent._id, 
-        `✅ Schedule Update: Your class has been moved to ${finalDate.toLocaleDateString()} at ${newStartTime}.`, 
+        `✅ Schedule Update: Your class has been moved to ${newDateText}, ${newTimeText}.`, 
         "admission-portal", "System"
       );
     }
@@ -1994,8 +2001,8 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
                  <p>Hello ${admission.parent.name},</p>
                  <p>Your induction class schedule has been updated. Here are your new class details:</p>
                  <div style="background-color: #f8fafc; padding: 15px; border-radius: 10px; margin: 15px 0;">
-                   <p style="margin: 0 0 10px 0;"><strong>New Date:</strong> ${finalDate.toLocaleDateString()}</p>
-                   <p style="margin: 0;"><strong>New Time:</strong> ${newStartTime} - ${newEndTime}</p>
+                   <p style="margin: 0 0 10px 0;"><strong>New Date:</strong> ${newDateText}</p>
+                   <p style="margin: 0;"><strong>New Time:</strong> ${newTimeText}</p>
                  </div>
                </div>`,
       };
@@ -2041,6 +2048,8 @@ router.put("/api/parent/stage4-preferences", authenticate, async (req, res) => {
           "stage4_ClassesBegin.studentName": studentName,
           "stage4_ClassesBegin.preferredStartTime": preferredStartTime,
           "stage4_ClassesBegin.preferredEndTime": preferredEndTime,
+          // Zone the parent typed these times in (counselor desk converts them)
+          "stage4_ClassesBegin.preferredTimeZone": tzUtil.pickTimeZone(req.timeZone, req.user.timeZone),
           "stage4_ClassesBegin.additionalNotes": additionalNotes
         }
       }

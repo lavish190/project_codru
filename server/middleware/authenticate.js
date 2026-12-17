@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const dotenv = require("dotenv");
 dotenv.config();
 const User = require("../models/userSchema");
+const { requestTimeZone } = require("../utils/timezone");
 
 const authenticate = async (req, res, next) => {
   try {
@@ -28,6 +29,14 @@ const authenticate = async (req, res, next) => {
     req.username = user.username;
     req.email = user.email;
     req.exp = verified.exp; 
+
+    // Remember the browser's time zone so emails/reminders can show the reader's own time
+    const tz = requestTimeZone(req);
+    req.timeZone = tz;
+    if (tz && user.timeZone !== tz) {
+      user.timeZone = tz;
+      User.updateOne({ _id: user._id }, { $set: { timeZone: tz } }).catch(() => {});
+    }
 
     next();
   } catch (err) {

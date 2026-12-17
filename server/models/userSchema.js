@@ -15,6 +15,7 @@ const userSchema = new mongoose.Schema({
   dob: { type: String }, 
   gender: { type: String, default: "male" },
   phone: { type: String },
+  timeZone: { type: String }, // IANA zone last sent by the browser (e.g. "Asia/Kolkata")
   altPhone: { type: String },
   address: { type: String },
   declaration: { type: Boolean, default: false },

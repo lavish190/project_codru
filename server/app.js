@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const startAllCronJobs = require('./utils/cronJobs');
 const cors = require("cors");
+const tzUtil = require("./utils/timezone");
 const axios = require("axios");
 const path = require("path");
 const { Server } = require("socket.io");
@@ -2428,7 +2429,9 @@ app.put("/expert-connect/schedule/:connectionId", authenticate, async (req, res)
     // Drop an automated message into the chat so the user sees it instantly
     const automatedMessage = {
       sender: me._id,
-      text: `📅 I have scheduled a Google Meet for ${eventDate.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} (IST).`
+      // Saved chat text: written in the scheduler's zone with its label; the meeting card
+      // in the chat shows each reader their own local time.
+      text: `📅 I have scheduled a Google Meet for ${tzUtil.formatDateIn(eventDate, tzUtil.pickTimeZone(req.timeZone, me.timeZone))}, ${tzUtil.formatTimeIn(eventDate, tzUtil.pickTimeZone(req.timeZone, me.timeZone))}.`
     };
     connection.messages.push(automatedMessage);
     await connection.save();

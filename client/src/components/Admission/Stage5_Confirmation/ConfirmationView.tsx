@@ -5,6 +5,7 @@ import {
   User, Mail, Lock, FileSignature, AlertTriangle, XCircle, Info
 } from "lucide-react";
 import { Button, Dialog, TextField, InputAdornment, Checkbox } from "@mui/material";
+import { formatClassTimeRange, formatTime, localDateKey, localTimeKey, timeZoneLabel } from "../../../utils/time";
 import FunDatePicker from "../../FunDatePicker"; 
 
 const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) => {
@@ -558,7 +559,7 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                 const isPending = cls.rescheduleRequest?.isPending;
                 
                 // 🚨 STOPS PAST DATES FROM BEING CLICKED
-                const isPast = d.getTime() < new Date().setHours(0,0,0,0); 
+                const isPast = d.getTime() < Date.now(); 
 
                 return (
                   <div 
@@ -567,8 +568,8 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                       if (isPast) return; 
                       if (!isPending) {
                         setSelectedClass(cls);
-                        setReqDate(d.toLocaleDateString('en-CA'));
-                        setReqTime(cls.startTime);
+                        setReqDate(localDateKey(d));
+                        setReqTime(localTimeKey(d));
                         setRescheduleModalOpen(true);
                       }
                     }}
@@ -586,7 +587,7 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                       {d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                     </span>
                     <span className="block text-[11px] font-bold text-[#1765a4] mt-0.5">
-                      {cls.startTime} - {cls.endTime}
+                      {formatClassTimeRange(cls)}
                     </span>
                     {isPending && !isPast && (
                       <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px] flex flex-col items-center justify-center rounded-xl border border-orange-200">
@@ -761,7 +762,7 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
         
         {selectedClass && (
           <p className="text-sm font-medium text-slate-500 mb-5 pb-4 border-b border-slate-100">
-            Currently scheduled for <strong className="text-[#1765a4]">{new Date(selectedClass.date).toLocaleDateString()}</strong> at <strong className="text-[#1765a4]">{selectedClass.startTime}</strong>.
+            Currently scheduled for <strong className="text-[#1765a4]">{new Date(selectedClass.date).toLocaleDateString()}</strong> at <strong className="text-[#1765a4]">{formatTime(new Date(selectedClass.date))}</strong> ({timeZoneLabel(new Date(selectedClass.date))}). Pick the new time in your own time zone.
           </p>
         )}
         
