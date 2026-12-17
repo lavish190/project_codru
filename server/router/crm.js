@@ -17,7 +17,7 @@ const canTouchTask = async (req, res) => {
     if (!isStaff(req.user) && !mine) { res.status(403).json({ error: "Access denied." }); return null; }
     return task;
 };
-const { normalizePhone } = require('../utils/phone');
+const { normalizePhone, phoneVariants } = require('../utils/phone');
 
 // Toggle CuTe Team Status
 router.put('/user/toggle-team/:username', authenticate, requireAdmin, async (req, res) => {
@@ -182,6 +182,13 @@ router.post('/leads/manual', staffOnly, async (req, res) => {
     try {
         const { name, phoneNumber, status, description, assignedStaff } = req.body;
         const cleanNum = normalizePhone(phoneNumber);
+        if (!cleanNum) return res.status(400).json({ error: "Please enter a valid phone number." });
+
+        // W7: one lead per person; a number saved with or without +91 is the same lead
+        const existing = await Lead.findOne({ phoneNumber: { $in: phoneVariants(cleanNum) } }).sort({ createdAt: 1 });
+        if (existing) {
+            return res.status(409).json({ error: `A lead with this number already exists: ${existing.name || existing.phoneNumber}.`, lead: existing });
+        }
         
         // 🚨 NEW: Look up the Users by username to get their IDs
         let assignedUserIds = [];

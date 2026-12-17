@@ -1,5 +1,6 @@
 const express = require('express');
 const axios = require('axios');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Contact = require('../models/Contact');
 const Message = require('../models/Message');
@@ -52,7 +53,7 @@ const Template = require('../models/Template');
 const upload = multer({ storage: multer.memoryStorage() });
 const { sendWhatsAppTemplate } = require('../utils/whatsappSender');
 const { GRAPH_BASE, getPhoneNumberId } = require('../utils/metaGraph');
-const { phoneVariants } = require('../utils/phone');
+const { phoneVariants, normalizePhone } = require('../utils/phone');
 const { handleFollowUpReply } = require('../utils/followUpReplies');
 
 // ==========================================
@@ -72,6 +73,19 @@ router.get('/chats/:userNumber', staffOnly, async (req, res) => {
 // ==========================================
 // 2. POST: SEND MANUAL REPLY
 // ==========================================
+// WhatsApp allows free-form messages only within 24 hours of the parent's last message.
+// After that only an approved template can be sent (W10).
+const WINDOW_MS = 24 * 60 * 60 * 1000;
+const OUTSIDE_WINDOW_ERROR = "It's been more than 24 hours since this person last messaged, so WhatsApp only allows a template message now. Send a template instead.";
+const isOutsideWindow = async (to) => {
+    const last = await Message.findOne({ userNumber: { $in: [String(to), ...phoneVariants(to)] }, direction: 'incoming' })
+        .sort({ timestamp: -1, createdAt: -1 }).select('timestamp createdAt').lean();
+    const at = last ? new Date(last.timestamp || last.createdAt) : null;
+    return !at || Date.now() - at.getTime() > WINDOW_MS;
+};
+// Meta's own answer when the window has closed (error 131047 "Re-engagement message")
+const isWindowError = (error) => error?.response?.data?.error?.code === 131047;
+
 router.post('/send', staffOnly, async (req, res) => {
     try {
         // 1. Grab 'to' and 'messageBody' from the React frontend
@@ -79,6 +93,9 @@ router.post('/send', staffOnly, async (req, res) => {
 
         if (!to || !messageBody) {
             return res.status(400).json({ error: "Phone number and message are required." });
+        }
+        if (await isOutsideWindow(to)) {
+            return res.status(400).json({ error: OUTSIDE_WINDOW_ERROR, code: "outside_24h_window" });
         }
 
         const botNumberId = getPhoneNumberId();
@@ -142,10 +159,11 @@ router.post('/send', staffOnly, async (req, res) => {
         }
 
     } catch (error) {
-        console.error("Error in /send route:", error.message);
+        console.error("Error in /send route:", error.response?.data || error.message);
         
         // Prevent the "Headers already sent" crash
         if (!res.headersSent) {
+            if (isWindowError(error)) return res.status(400).json({ error: OUTSIDE_WINDOW_ERROR, code: "outside_24h_window" });
             return res.status(500).json({ error: "Failed to send message." });
         }
     }
@@ -171,167 +189,170 @@ router.post('/webhook', async (req, res) => {
     }
     res.sendStatus(200); // Always tell Meta "Got it!" first
     const body = req.body;
+    if (body.object !== "whatsapp_business_account") return;
 
-    if (body.object === "whatsapp_business_account") {
-        
-        const value = body.entry?.[0]?.changes?.[0]?.value;
-        if (!value) return; // Safety check
-
-        // ----------------------------------------------------
-        // BLOCK 1: INCOMING MESSAGES (Student texts you)
-        // ----------------------------------------------------
-        if (value.messages) {
-            try {
-                const msg = value.messages[0];
-                const contactInfo = value.contacts ? value.contacts[0] : null;
-                
-                const fromNumber = msg.from; 
-                const senderName = contactInfo?.profile?.name || "New Student";
-                
-                // Variables declared perfectly
-                let msgText = "";
-                let msgType = msg.type || "text";
-                let mediaUrl = null;
-
-                // Dynamically grab your live backend URL (or fallback to localhost)
-                const BASE_URL = process.env.VITE_API || "https://api.curiousteamlearning.com";
-
-                // Media Detection Logic
-                if (msgType === "text") {
-                    msgText = msg.text?.body || "";
-                } else if (msgType === "image") {
-                    // Uses your live API domain!
-                    mediaUrl = `${BASE_URL}/media/${msg.image.id}`;
-                    msgText = msg.image.caption || "📷 Image";
-                } else if (msgType === "document") {
-                    // Uses your live API domain!
-                    mediaUrl = `${BASE_URL}/media/${msg.document.id}`;
-                    msgText = msg.document.caption || msg.document.filename || "📄 Document";
-                } else if (msgType === "button") {
-                    // Quick-reply tap on a template message (e.g. "Book free call")
-                    msgText = msg.button?.text || msg.button?.payload || "[Button]";
-                } else if (msgType === "interactive") {
-                    msgText = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || "[Interactive reply]";
-                } else {
-                    msgText = `[Unsupported message type: ${msgType}]`;
-                }
-
-                // Save to Message Collection
-                const savedMessage = await Message.create({
-                    wa_id: msg.id,
-                    senderName: senderName,
-                    userNumber: fromNumber,
-                    botNumberId: value.metadata.phone_number_id,
-                    messageBody: msgText,
-                    messageType: msgType,   
-                    mediaUrl: mediaUrl,     
-                    direction: 'incoming',
-                    status: 'received',
-                    timestamp: new Date()
-                });
-
-                // Update Contact Sidebar & Unread Count
-                const savedContact = await Contact.findOneAndUpdate(
-                    { phoneNumber: fromNumber }, 
-                    { 
-                        $set: { 
-                            name: senderName, 
-                            lastMessage: msgText, 
-                            lastSeen: new Date() 
-                        },
-                        $inc: { unreadCount: 1 }
-                    },
-                    { upsert: true, new: true, setDefaultsOnInsert: true, strict: false }
-                );
-
-                // One CRM lead per person: match website/manual leads saved with or without country code
-                await Lead.findOneAndUpdate(
-                    { phoneNumber: { $in: phoneVariants(fromNumber) } },
-                    {
-                        $setOnInsert: {
-                            phoneNumber: fromNumber,
-                            contactId: savedContact._id,
-                            // 🚨 Fixed the variable bug from 'incomingNumber' to 'fromNumber'
-                            name: savedContact.name || fromNumber,
-                            status: 'New' // Instantly marks them as a New Lead!
-                        },
-                        $addToSet: { sources: 'whatsapp' }
-                    },
-                    { upsert: true, setDefaultsOnInsert: true, sort: { createdAt: 1 } }
-                );
-
-                // Brochure follow-up: handle "Book free call" / "Ask a question" / "Not now" and stop the sequence
+    // W6: Meta can batch several entries, changes, messages and statuses in one call.
+    // Handle every one, in order.
+    for (const entry of body.entry || []) {
+        for (const change of entry.changes || []) {
+            const value = change.value;
+            if (!value) continue;
+            for (const msg of value.messages || []) {
+                const contactInfo = (value.contacts || []).find((c) => c.wa_id === msg.from) || value.contacts?.[0] || null;
                 try {
-                    await handleFollowUpReply(req.app, fromNumber, msgText, msgType);
-                } catch (fuErr) {
-                    console.error("❌ Follow-up reply handling failed:", fuErr.message);
+                    await handleIncomingMessage(req, value, msg, contactInfo);
+                } catch (e) {
+                    console.error("❌ Webhook Messages Error:", e.message);
                 }
-
-                // 📣 BROADCAST TO UI
-                if (req.app.get("io")) {
-                    console.log(`[Socket] Broadcasting message from ${fromNumber}`);
-                    emitToStaff(req, "whatsapp_message_update", savedMessage);
-                }
-
-                // SYSTEM NOTIFICATIONS
-                try {
-                    const admins = await User.find({ isAdmin: true });
-                    const previewText = msgText.length > 30 ? msgText.substring(0, 30) + "..." : msgText;
-                    
-                    const notifyPromises = admins.map(admin => 
-                        sendAutoNotification(
-                            req.app, 
-                            admin._id, 
-                            `💬 WhatsApp: ${senderName} sent ${msgType === 'text' ? `"${previewText}"` : `an ${msgType}`}`, 
-                            "whatsapp-crm", 
-                            "WhatsApp Bot" 
-                        )
-                    );
-                    await Promise.all(notifyPromises);
-                } catch (notifErr) {
-                    console.error("❌ Failed to trigger Admin WhatsApp notifications:", notifErr);
-                }
-
-            } catch (e) { 
-                console.error("❌ Webhook Messages Error:", e.message); 
             }
-        }
-
-        // ----------------------------------------------------
-        // BLOCK 2: STATUS UPDATES (Sent, Delivered, Read)
-        // ----------------------------------------------------
-        if (value.statuses) {
-            try {
-                const statusObj = value.statuses[0];
-                const wa_id = statusObj.id; // Match this to the sent message
-                const status = statusObj.status; // 'sent', 'delivered', 'read', 'failed'
-                
-                // Meta timestamp is in seconds. Convert to JS milliseconds.
-                const exactTime = new Date(statusObj.timestamp * 1000); 
-
-                let updateData = { status: status };
-                if (status === 'delivered') updateData.deliveredAt = exactTime;
-                if (status === 'read') updateData.readAt = exactTime;
-
-                // 1. Update the exact message timestamps
-                const updatedMessage = await Message.findOneAndUpdate(
-                    { wa_id: wa_id },
-                    { $set: updateData },
-                    { new: true }
-                );
-
-                // 2. 📣 BROADCAST STATUS UPDATE TO UI
-                if (updatedMessage && req.app.get("io")) {
-                    console.log(`[Status] Message ${status} at ${exactTime.toLocaleTimeString()}`);
-                    emitToStaff(req, "whatsapp_status_update", updatedMessage);
+            for (const statusObj of value.statuses || []) {
+                try {
+                    await handleStatusUpdate(req, statusObj);
+                } catch (e) {
+                    console.error("❌ Status Webhook Error:", e.message);
                 }
-
-            } catch (e) {
-                console.error("❌ Status Webhook Error:", e.message);
             }
         }
     }
 });
+
+// Names that only mean "we don't know this person's name yet"
+const isPlaceholderName = (name, phone) => !name || name === "New Student" || name === "Unknown Student" || name === phone;
+
+const handleIncomingMessage = async (req, value, msg, contactInfo) => {
+    const fromNumber = msg.from;
+    if (!fromNumber || !msg.id) return;
+
+    // W6: Meta retries a delivery it isn't sure about. A message we've already saved is
+    // skipped, so it can't be stored twice or re-run the follow-up replies.
+    if (await Message.exists({ wa_id: msg.id })) return;
+
+    const senderName = contactInfo?.profile?.name || "New Student";
+    let msgText = "";
+    const msgType = msg.type || "text";
+    let mediaUrl = null;
+    const BASE_URL = process.env.VITE_API || "https://api.curiousteamlearning.com";
+
+    if (msgType === "text") {
+        msgText = msg.text?.body || "";
+    } else if (msgType === "image") {
+        mediaUrl = `${BASE_URL}/media/${msg.image.id}`;
+        msgText = msg.image.caption || "📷 Image";
+    } else if (msgType === "document") {
+        mediaUrl = `${BASE_URL}/media/${msg.document.id}`;
+        msgText = msg.document.caption || msg.document.filename || "📄 Document";
+    } else if (msgType === "button") {
+        // Quick-reply tap on a template message (e.g. "Book free call")
+        msgText = msg.button?.text || msg.button?.payload || "[Button]";
+    } else if (msgType === "interactive") {
+        msgText = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || "[Interactive reply]";
+    } else {
+        msgText = `[Unsupported message type: ${msgType}]`;
+    }
+
+    let savedMessage;
+    try {
+        savedMessage = await Message.create({
+            wa_id: msg.id,
+            senderName,
+            userNumber: fromNumber,
+            botNumberId: value.metadata?.phone_number_id || getPhoneNumberId(),
+            messageBody: msgText,
+            messageType: msgType,
+            mediaUrl,
+            direction: 'incoming',
+            status: 'received',
+            timestamp: msg.timestamp ? new Date(Number(msg.timestamp) * 1000) : new Date()
+        });
+    } catch (err) {
+        if (err && err.code === 11000) return; // the same retry arrived twice at once
+        throw err;
+    }
+
+    // Contact sidebar + unread count. W8: the WhatsApp profile name is used only when
+    // we don't have a real name yet, so names the team edited are kept.
+    let savedContact = await Contact.findOneAndUpdate(
+        { phoneNumber: fromNumber },
+        {
+            $set: { lastMessage: msgText, lastSeen: new Date() },
+            $setOnInsert: { name: senderName },
+            $inc: { unreadCount: 1 }
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true, strict: false }
+    );
+    if (isPlaceholderName(savedContact.name, fromNumber) && !isPlaceholderName(senderName, fromNumber)) {
+        savedContact = await Contact.findByIdAndUpdate(savedContact._id, { $set: { name: senderName } }, { new: true });
+    }
+
+    // One CRM lead per person: match website/manual leads saved with or without country code
+    await Lead.findOneAndUpdate(
+        { phoneNumber: { $in: phoneVariants(fromNumber) } },
+        {
+            $setOnInsert: {
+                phoneNumber: fromNumber,
+                contactId: savedContact._id,
+                name: savedContact.name || fromNumber,
+                status: 'New'
+            },
+            $addToSet: { sources: 'whatsapp' }
+        },
+        { upsert: true, setDefaultsOnInsert: true, sort: { createdAt: 1 } }
+    );
+
+    // Brochure follow-up: handle "Book free call" / "Ask a question" / "Not now" and stop the sequence
+    try {
+        await handleFollowUpReply(req.app, fromNumber, msgText, msgType);
+    } catch (fuErr) {
+        console.error("❌ Follow-up reply handling failed:", fuErr.message);
+    }
+
+    if (req.app.get("io")) emitToStaff(req, "whatsapp_message_update", savedMessage);
+
+    try {
+        const admins = await User.find({ isAdmin: true });
+        const shownName = savedContact?.name || senderName;
+        const previewText = msgText.length > 30 ? msgText.substring(0, 30) + "..." : msgText;
+        await Promise.all(admins.map(admin =>
+            sendAutoNotification(
+                req.app,
+                admin._id,
+                `💬 WhatsApp: ${shownName} sent ${msgType === 'text' ? `"${previewText}"` : `an ${msgType}`}`,
+                "whatsapp-crm",
+                "WhatsApp Bot"
+            )
+        ));
+    } catch (notifErr) {
+        console.error("❌ Failed to trigger Admin WhatsApp notifications:", notifErr);
+    }
+};
+
+const STATUS_RANK = { sent: 1, delivered: 2, read: 3 };
+
+const handleStatusUpdate = async (req, statusObj) => {
+    const wa_id = statusObj.id;
+    const status = statusObj.status; // 'sent', 'delivered', 'read', 'failed'
+    if (!wa_id || !status) return;
+    const exactTime = new Date(Number(statusObj.timestamp) * 1000);
+
+    const updateData = { status };
+    if (status === 'failed') {
+        const err = statusObj.errors?.[0];
+        updateData.errorMessage = err?.code === 131047
+            ? OUTSIDE_WINDOW_ERROR
+            : (err?.error_data?.details || err?.message || err?.title || "WhatsApp could not deliver this message.");
+    }
+    if (status === 'delivered') updateData.deliveredAt = exactTime;
+    if (status === 'read') updateData.readAt = exactTime;
+
+    // Batched or retried statuses can arrive out of order: never move "read" back to "delivered"
+    const lowerStates = Object.keys(STATUS_RANK).filter((k) => STATUS_RANK[k] < (STATUS_RANK[status] || 99));
+    const filter = STATUS_RANK[status]
+        ? { wa_id, status: { $in: [...lowerStates, 'received', null] } }
+        : { wa_id };
+    const updatedMessage = await Message.findOneAndUpdate(filter, { $set: updateData }, { new: true });
+
+    if (updatedMessage && req.app.get("io")) emitToStaff(req, "whatsapp_status_update", updatedMessage);
+};
 
 // ==========================================
 // 5. GET: MASTER CONTACT LIST (Unified)
@@ -382,10 +403,15 @@ router.post('/contacts', staffOnly, async (req, res) => {
             return res.status(400).json({ error: "Phone number is required." });
         }
 
-        const cleanNum = String(phoneNumber).replace(/\D/g, "");
+        // W7: same number format and matching as the webhook (with or without +91)
+        const cleanNum = normalizePhone(phoneNumber);
+        if (!cleanNum) return res.status(400).json({ error: "Please enter a valid phone number." });
+        const variants = phoneVariants(cleanNum);
+        const existingContact = await Contact.findOne({ phoneNumber: { $in: variants } }).sort({ createdAt: 1 });
+        const contactNum = existingContact?.phoneNumber || cleanNum;
 
         const savedContact = await Contact.findOneAndUpdate(
-            { phoneNumber: cleanNum },
+            { phoneNumber: contactNum },
             {
                 $set: { name: name || cleanNum },
                 $setOnInsert: {
@@ -398,15 +424,16 @@ router.post('/contacts', staffOnly, async (req, res) => {
         );
 
         await Lead.findOneAndUpdate(
-            { phoneNumber: cleanNum },
+            { phoneNumber: { $in: variants } },
             {
                 $setOnInsert: {
+                    phoneNumber: contactNum,
                     contactId: savedContact._id,
                     name: savedContact.name,
                     status: 'New'
                 }
             },
-            { upsert: true, setDefaultsOnInsert: true }
+            { upsert: true, setDefaultsOnInsert: true, sort: { createdAt: 1 } }
         );
 
         res.status(200).json(savedContact);
@@ -446,16 +473,31 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
         const WABA_ID = process.env.WABA_ID; // 🚨 Add this to your .env file!
         const TOKEN = process.env.WHATSAPP_ACCESS_TOKEN;
 
-        // 1. Fetch all templates from Meta
-        const metaResponse = await axios.get(
-            `${GRAPH_BASE}/${WABA_ID}/message_templates`,
-            { headers: { Authorization: `Bearer ${TOKEN}` } }
-        );
-
-        const metaTemplates = metaResponse.data.data;
+        // 1. Fetch all templates from Meta (every page)
+        const metaTemplates = [];
+        let nextUrl = `${GRAPH_BASE}/${WABA_ID}/message_templates?limit=100`;
+        for (let page = 0; nextUrl && page < 20; page++) {
+            const metaResponse = await axios.get(nextUrl, { headers: { Authorization: `Bearer ${TOKEN}` } });
+            metaTemplates.push(...(metaResponse.data.data || []));
+            nextUrl = metaResponse.data.paging?.next || null;
+        }
         let addedCount = 0;
+        let disabledCount = 0;
 
-        // 2. Loop through Meta's templates
+        // W9: a template Meta paused, rejected or disabled keeps its real status here, so
+        // /templates/ready (APPROVED only) stops offering it. One deleted on Meta is marked too.
+        const seen = new Set(metaTemplates.map((mt) => mt.name));
+        for (const mt of metaTemplates) {
+            if (mt.status === 'APPROVED') continue;
+            const r = await Template.updateMany({ metaName: mt.name, metaStatus: { $ne: mt.status } }, { $set: { metaStatus: mt.status } });
+            disabledCount += r.modifiedCount || 0;
+        }
+        if (seen.size > 0) {
+            const r = await Template.updateMany({ metaName: { $nin: [...seen] }, metaStatus: { $ne: 'DELETED' } }, { $set: { metaStatus: 'DELETED' } });
+            disabledCount += r.modifiedCount || 0;
+        }
+
+        // 2. Loop through Meta's approved templates
         for (const mt of metaTemplates) {
             if (mt.status !== 'APPROVED') continue;
 
@@ -489,7 +531,7 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
             }
         } 
 
-        res.status(200).json({ message: `Sync complete. Added ${addedCount} new templates.` });
+        res.status(200).json({ message: `Sync complete. Added ${addedCount} new templates${disabledCount ? `, ${disabledCount} no longer approved by Meta` : ""}.` });
     } catch (error) {
         console.error("Meta Sync Error:", error.response?.data || error.message);
         res.status(500).json({ error: "Failed to sync templates from Meta." });
@@ -574,6 +616,9 @@ router.post('/send-media', staffOnly, upload.single('file'), async (req, res) =>
 
         if (!to || !file) {
             return res.status(400).json({ error: "Phone number and file are required." });
+        }
+        if (await isOutsideWindow(to)) {
+            return res.status(400).json({ error: OUTSIDE_WINDOW_ERROR, code: "outside_24h_window" });
         }
 
         const botNumberId = getPhoneNumberId();
@@ -662,6 +707,7 @@ router.post('/send-media', staffOnly, upload.single('file'), async (req, res) =>
 
     } catch (error) {
         console.error("Error sending media:", error.response?.data || error.message);
+        if (isWindowError(error)) return res.status(400).json({ error: OUTSIDE_WINDOW_ERROR, code: "outside_24h_window" });
         res.status(500).json({ error: "Failed to send media." });
     }
 });
@@ -672,12 +718,14 @@ router.post('/send-media', staffOnly, upload.single('file'), async (req, res) =>
 router.put('/leads/:id/status', staffOnly, async (req, res) => {
     try {
         const { status } = req.body;
+        if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: "Lead not found." });
         
         const updatedLead = await Lead.findByIdAndUpdate(
             req.params.id,
             { $set: { status: status } },
-            { new: true }
+            { new: true, runValidators: true }
         );
+        if (!updatedLead) return res.status(404).json({ error: "Lead not found." });
 
         // CELEBRATION NOTIFICATION
         if (status === 'Converted') {
@@ -689,7 +737,7 @@ router.put('/leads/:id/status', staffOnly, async (req, res) => {
                         req.app, 
                         admin._id, 
                         `🎉 Awesome! ${updatedLead.name} just converted!`, 
-                        "/crm", 
+                        "crm", // dashboard view name (the "/crm" page doesn't exist)
                         "Sales Bot" 
                     )
                 );
@@ -711,18 +759,20 @@ router.put('/leads/:id/status', staffOnly, async (req, res) => {
 router.get('/leads/:phoneNumber', staffOnly, async (req, res) => {
     try {
         const cleanNum = String(req.params.phoneNumber).replace(/\D/g, "");
-        
-        let lead = await Lead.findOne({ phoneNumber: cleanNum });
+        // W7: match the lead saved with or without the country code (oldest first)
+        const variants = [...new Set([cleanNum, ...phoneVariants(cleanNum)])];
+
+        let lead = await Lead.findOne({ phoneNumber: { $in: variants } }).sort({ createdAt: 1 });
         
         // AUTO-HEAL: If no lead exists, let's create one using their existing Contact info!
         if (!lead) {
             const Contact = require('../models/Contact'); // Import Contact model locally
-            const existingContact = await Contact.findOne({ phoneNumber: cleanNum });
+            const existingContact = await Contact.findOne({ phoneNumber: { $in: variants } });
             
             if (existingContact) {
                 lead = await Lead.create({
                     contactId: existingContact._id,
-                    phoneNumber: cleanNum,
+                    phoneNumber: existingContact.phoneNumber || cleanNum,
                     name: existingContact.name || cleanNum,
                     status: 'New' // Drop all old contacts into the 'New' stage
                 });
