@@ -144,6 +144,7 @@ const CourseEnrollment = require("./models/courseEnrollmentSchema");
 
 app.use(require("./router/userauth.js"));
 app.use(require("./router/postAuth.js"));
+app.use(require("./router/feedRoutes.js"));
 app.use(require("./router/courseauth.js"));
 app.use(require("./router/training.js"));
 app.use(require("./router/courseRoutes.js"));

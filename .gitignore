@@ -3,3 +3,4 @@ nodemodules/
 .vscode/
 .idea/
 *.log
+server/.model-cache/

@@ -9,6 +9,7 @@ const {
   publishToLinkedIn, updateLinkedInPost, deleteFromLinkedIn, publishToFacebook, updateFacebookPost, deleteFromFacebook
 } = require('../utils/publishers');
 const { checkSocialLimits, isSelected } = require("../utils/socialLimits");
+const { queueIndexPost, recordInteraction, refreshPostActivity } = require("../utils/feedEngine");
 const UploadedImage = require("../models/uploadedImageSchema");
 const {
   isCloudinaryConfigured, warnNotConfigured, publicIdFromUrl, getImageResource, destroyImage
@@ -156,6 +157,7 @@ router.post("/posts", authenticate, async (req, res) => {
     });
 
     await newPost.save();
+    queueIndexPost(newPost._id); // hashtags + meaning fingerprint, in the background
 
     // --- 3. UPDATE USER ARRAY ---
     const user = await User.findById(req.userId);
@@ -424,6 +426,8 @@ router.post("/posts/:postId/like", authenticate, async (req, res) => {
       }
     }
     
+    recordInteraction(userId, postId, "like", !hasLiked); // smart feed taste (hasLiked = it was an unlike)
+
     // 3. 🚨 TRIGGER THE CENTRALIZED NOTIFICATION
     // Only notify if they LIKED it AND they aren't liking their own post
     if (!hasLiked && post.userId.toString() !== userId.toString()) {
@@ -472,11 +476,13 @@ router.post("/posts/:postId/save", authenticate, async (req, res) => {
       // UNSAVE
       user.savedPosts.pull(postId);
       await user.save();
+      recordInteraction(user._id, postId, "save", false);
       return res.status(200).json({ message: "Post unsaved successfully", saved: false });
     } else {
       // SAVE
       user.savedPosts.push(postId);
       await user.save();
+      recordInteraction(user._id, postId, "save", true);
       return res.status(200).json({ message: "Post saved successfully", saved: true });
     }
   } catch (error) {
@@ -555,6 +561,9 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
       recipientId = post.userId;
       notificationMessage = `📝 ${sender.name} commented on your post!`;
     }
+
+    await refreshPostActivity(postId);
+    recordInteraction(req.userId, postId, "comment", true);
 
     // 3. 🚨 TRIGGER THE STANDARDIZED NOTIFICATION
     // Notify only if there's a recipient AND they aren't notifying themselves
@@ -726,6 +735,7 @@ router.put("/posts/:postId", authenticate, async (req, res) => {
 
     post.markModified("distribution");
     await post.save();
+    if (contentChanged) queueIndexPost(post._id); // new text: new hashtags + fingerprint
 
     if (publishedToFeedNow) {
       const cloudflareWebhookUrl = process.env.CLOUDFLARE_DEPLOY_WEBHOOK;
@@ -948,6 +958,7 @@ router.delete("/posts/:postId/comments/:commentId", authenticate, async (req, re
     // Save the changes
     post.markModified('comments');
     await post.save();
+    await refreshPostActivity(postId);
     
     // Return populated comments so the UI updates with photos intact
     const updatedPost = await Post.findById(postId).populate({

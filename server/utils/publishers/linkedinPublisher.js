@@ -93,7 +93,7 @@ const escapeLittle = (text) => text.replace(LITTLE_RESERVED, (ch) => `\\${ch}`);
 const toLittleText = (text) => {
   let out = '';
   let last = 0;
-  const hashtag = /(^|[^\p{L}\p{N}_&])#([\p{L}\p{N}_]+)/gu;
+  const hashtag = /(^|[^\p{L}\p{M}\p{N}_&])#([\p{L}\p{M}\p{N}_]+)/gu;
   let m;
   while ((m = hashtag.exec(text)) !== null) {
     const start = m.index + m[1].length;

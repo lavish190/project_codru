@@ -12,6 +12,7 @@ const SocialConnection = require('../models/SocialConnection');
 // 🚨 IMPORT YOUR NEW MODULAR PUBLISHERS HERE
 const { publishToLinkedIn, publishToFacebook, notifySocialFailure } = require('./publishers');
 const { runBrochureFollowUps } = require('./brochureFollowUp');
+const { indexMissingPosts } = require('./feedEngine');
 
 // ==========================================
 // HELPER: ATTENDANCE NOT CONFIRMED
@@ -282,6 +283,11 @@ const startAllCronJobs = (app) => {
   // 2. ATTENDANCE CHECKER (Runs every 30 minutes)
   cron.schedule('*/30 * * * *', () => {
     checkAttendanceAndUnlockStep2(app);
+  });
+
+  // SMART FEED: fingerprints for posts that don't have one yet (only when SMART_FEED_ENABLED=true)
+  cron.schedule('*/10 * * * *', () => {
+    indexMissingPosts().catch((err) => console.error("Feed index job error:", err.message));
   });
 
   // 3. POST PUBLISHER (Runs every 1 minute)

@@ -9,3 +9,9 @@ services:
       - "8080:3000"
     env_file:
       - .env
+    volumes:
+      # smart feed model (about 120 MB), kept between rebuilds so it downloads only once
+      - model-cache:/app/.model-cache
+
+volumes:
+  model-cache:

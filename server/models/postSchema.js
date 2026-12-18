@@ -84,7 +84,18 @@ const postSchema = new mongoose.Schema({
   dislikes: { type: Number, default: 0 },
   likedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], 
   dislikedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }], 
+
+  // --- Smart feed ---
+  // Meaning fingerprint of the post text (see utils/embeddings.js). Hidden from normal queries.
+  embedding: { type: [Number], default: undefined, select: false },
+  embeddingModel: { type: String, default: null }, // which model made it, so a model change can redo them
+  hashtags: { type: [String], default: [], index: true }, // lowercased tags the author wrote
+  commentCount: { type: Number, default: 0 }, // comments + replies, kept in step on add/delete
+  lastActivityAt: { type: Date, default: null } // last comment time (revisit "new replies")
 });
+
+postSchema.index({ status: 1, createdAt: -1 });
+postSchema.index({ userId: 1, createdAt: -1 });
 
 const Post = mongoose.model("Post", postSchema);
 module.exports = Post;

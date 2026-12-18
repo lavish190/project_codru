@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Muialert from "./Muialert";
-import { Loader2, Edit3, X, Globe, Clock } from "lucide-react";
+import { Loader2, Edit3, X, Globe, Clock, CheckCircle2, ArrowUp } from "lucide-react";
+import { useSmartFeed } from "../utils/useSmartFeed";
 import { UserData } from "../App";
 import PostCard from "./PostCard"; 
 import RichTextEditor from "./RichTextEditor";
@@ -20,9 +21,8 @@ const toLocalDatetimeInput = (dateString: string) => {
 };
 
 const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
-  const [posts, setPosts] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { mode, posts, setPosts, dividerIndex, end, loadingMore, error, newCount, loadMore, reset, trackCard } = useSmartFeed(refreshTrigger);
+  const isLoading = mode === "loading" || (posts.length === 0 && loadingMore);
   
   const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
   const [followingUsernames, setFollowingUsernames] = useState<string[]>([]);
@@ -47,36 +47,33 @@ const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
     }
   }, [postToEdit]);
 
+  // Saved posts and who the user follows (for the buttons on each card)
   useEffect(() => {
-    const fetchAllFeedData = async () => {
-      setIsLoading(true);
-      try {
-        const token = localStorage.getItem("jwtoken");
-        const headers = { "Authorization": `Bearer ${token}` };
-
-        const [postsRes, savedRes, profileRes] = await Promise.all([
-          fetch(`${import.meta.env.VITE_API}posts`, { headers }),
-          fetch(`${import.meta.env.VITE_API}saved-posts/ids`, { headers }),
-          fetch(`${import.meta.env.VITE_API}profile`, { headers })
-        ]);
-
-        if (!postsRes.ok) throw new Error("Failed to load feed");
-        
-        setPosts(await postsRes.json());
-        if (savedRes.ok) setSavedPostIds(await savedRes.json());
-        if (profileRes.ok) {
-          const profileData = await profileRes.json();
-          setFollowingUsernames(profileData.user.following.map((f: any) => f.username));
-        }
-      } catch (err: any) {
-        setError(err.message || "Could not load posts.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchAllFeedData();
+    const token = localStorage.getItem("jwtoken");
+    const headers = { "Authorization": `Bearer ${token}` };
+    fetch(`${import.meta.env.VITE_API}saved-posts/ids`, { headers })
+      .then((r) => (r.ok ? r.json() : [])).then(setSavedPostIds).catch(() => {});
+    fetch(`${import.meta.env.VITE_API}profile`, { headers })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data?.user?.following) setFollowingUsernames(data.user.following.map((f: any) => f.username)); })
+      .catch(() => {});
   }, [refreshTrigger]);
+
+  // Load the next 5 when the second-to-last card comes near the screen
+  const prefetchRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (mode !== "smart" || end || !prefetchRef.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadMore();
+    }, { rootMargin: "300px 0px" });
+    observer.observe(prefetchRef.current);
+    return () => observer.disconnect();
+  }, [mode, end, posts.length, loadMore]);
+
+  const showNewPosts = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    reset();
+  };
 
   const handleDeletePost = async (postId: string) => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
@@ -176,25 +173,74 @@ const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
   };
 
   if (isLoading) return <div className="flex justify-center items-center h-64 text-brand-orange"><Loader2 className="w-10 h-10 animate-spin" /></div>;
-  if (error) return <div className="text-center text-red-500 font-medium py-10">{error}</div>;
+  if (error && posts.length === 0) return <div className="text-center text-red-500 font-medium py-10">{error}</div>;
+
+  // "All caught up" line: compact header when the feed opens with nothing new
+  const CaughtUp = ({ compact }: { compact?: boolean }) => (
+    <div className={`flex items-center gap-3 px-4 ${compact ? "py-3" : "py-6 sm:py-4"}`}>
+      <div className="flex-1 h-px bg-gray-200" />
+      <div className="flex flex-col items-center text-center">
+        <span className="flex items-center gap-1.5 text-sm font-bold text-green-600">
+          <CheckCircle2 className="w-4 h-4" /> You're all caught up
+        </span>
+        {!end || dividerIndex! < posts.length ? (
+          <span className="text-xs text-gray-400 mt-0.5">{compact ? "Nothing new yet. Revisiting earlier posts" : "Revisiting earlier posts below"}</span>
+        ) : (
+          <span className="text-xs text-gray-400 mt-0.5">You've seen every post for now</span>
+        )}
+      </div>
+      <div className="flex-1 h-px bg-gray-200" />
+    </div>
+  );
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-0 sm:space-y-6 py-0 sm:py-6 pb-20 sm:px-4 relative">
+      {newCount > 0 && (
+        <div className="sticky top-3 z-20 flex justify-center pointer-events-none">
+          <button
+            type="button"
+            onClick={showNewPosts}
+            className="pointer-events-auto flex items-center gap-1.5 bg-brand-blue text-white text-sm font-bold px-4 py-2 rounded-full shadow-lg hover:bg-blue-600 transition"
+          >
+            <ArrowUp className="w-4 h-4" /> {newCount === 1 ? "1 new post" : `${newCount} new posts`}
+          </button>
+        </div>
+      )}
+
       {posts.length === 0 ? (
         <div className="text-center text-gray-400 py-10 font-display text-xl">No posts yet. Be the first to share something cute!</div>
       ) : (
-        posts.map((post) => (
-          <PostCard 
-            key={post._id} 
-            post={post} 
-            defaultIsSaved={savedPostIds.includes(post._id)} 
-            followingUsernames={followingUsernames}
-            onDelete={handleDeletePost}
-            onEdit={handleEditClick}
-          />
+        posts.map((post, index) => (
+          <div key={post._id}>
+            {mode === "smart" && dividerIndex === index && <CaughtUp compact={index === 0} />}
+            {mode === "smart" && !end && index === Math.max(0, posts.length - 2) && <div ref={prefetchRef} aria-hidden="true" />}
+            <PostCard 
+              post={post} 
+              defaultIsSaved={savedPostIds.includes(post._id)} 
+              followingUsernames={followingUsernames}
+              onDelete={handleDeletePost}
+              onEdit={handleEditClick}
+              cardRef={mode === "smart" ? trackCard : undefined}
+            />
+          </div>
         ))
       )}
-      
+
+      {mode === "smart" && posts.length > 0 && (
+        <>
+          {loadingMore && <div className="flex justify-center py-6 text-brand-orange"><Loader2 className="w-6 h-6 animate-spin" /></div>}
+          {error && !loadingMore && (
+            <div className="text-center py-6">
+              <button type="button" onClick={loadMore} className="text-sm font-bold text-brand-blue hover:underline">Couldn't load more. Tap to try again</button>
+            </div>
+          )}
+          {end && dividerIndex === posts.length && <CaughtUp />}
+          {end && dividerIndex !== posts.length && (
+            <p className="text-center text-xs text-gray-400 py-8">You've reached the end. Come back later for new posts.</p>
+          )}
+        </>
+      )}
+
       {/* PORTALED RICH TEXT EDIT MODAL */}
       {postToEdit && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPostToEdit(null)}>

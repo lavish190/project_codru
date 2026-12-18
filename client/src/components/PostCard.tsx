@@ -11,7 +11,8 @@ export default function PostCard({
   onDelete, 
   onEdit,   
   defaultIsSaved = false, 
-  followingUsernames = [] 
+  followingUsernames = [],
+  cardRef
 }: any) {
   const navigate = useNavigate();
   
@@ -103,7 +104,7 @@ export default function PostCard({
       });
       if (res.ok) {
         const data = await res.json();
-        setLocalPost({ ...localPost, comments: data.comments }); 
+        setLocalPost({ ...localPost, comments: data.comments, commentsPartial: false }); 
         setCommentText("");
       }
     } catch (error) {
@@ -121,7 +122,7 @@ export default function PostCard({
       });
       if (res.ok) {
         const data = await res.json();
-        setLocalPost({ ...localPost, comments: data.comments });
+        setLocalPost({ ...localPost, comments: data.comments, commentsPartial: false });
       }
     } catch (error) {
       console.error("Failed to vote on comment", error);
@@ -139,7 +140,7 @@ export default function PostCard({
       });
       if (res.ok) {
         const data = await res.json();
-        setLocalPost({ ...localPost, comments: data.comments });
+        setLocalPost({ ...localPost, comments: data.comments, commentsPartial: false });
       }
     } catch (error) {
       console.error("Failed to reply to comment", error);
@@ -156,10 +157,41 @@ export default function PostCard({
       });
       if (res.ok) {
         const data = await res.json();
-        setLocalPost({ ...localPost, comments: data.comments });
+        setLocalPost({ ...localPost, comments: data.comments, commentsPartial: false });
       }
     } catch (error) {
       console.error("Failed to delete comment", error);
+    }
+  };
+
+  // The smart feed sends only the comment count and one top comment; the full thread
+  // loads the first time comments are opened.
+  const [loadingComments, setLoadingComments] = useState(false);
+  const commentTotal = localPost.commentsPartial ? (localPost.commentCount || 0) : (localPost.comments?.length || 0);
+  const openComments = async () => {
+    const next = !showComments;
+    setShowComments(next);
+    if (!next || !localPost.commentsPartial || loadingComments) return;
+    setLoadingComments(true);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API}posts/single/${localPost._id}`);
+      if (res.ok) {
+        const full = await res.json();
+        setLocalPost((prev: any) => ({ ...prev, comments: full.comments || [], commentsPartial: false }));
+      }
+    } catch (error) {
+      console.error("Failed to load comments", error);
+    } finally {
+      setLoadingComments(false);
+    }
+  };
+
+  const handleShare = () => {
+    navigator.clipboard.writeText(`https://curiousteamlearning.com/post/${localPost.slug || localPost._id}.html`);
+    alert("Link copied!");
+    const token = localStorage.getItem("jwtoken");
+    if (token) {
+      fetch(`${import.meta.env.VITE_API}posts/${localPost._id}/share`, { method: "POST", headers: { "Authorization": `Bearer ${token}` } }).catch(() => {});
     }
   };
 
@@ -195,7 +227,7 @@ export default function PostCard({
   }, [showMenu]);
 
   return (
-    <article className={`bg-white sm:rounded-3xl shadow-sm sm:border border-y border-gray-100 overflow-hidden mb-2 sm:mb-6 ${isSingleView ? "w-full border-x" : "-mx-4 sm:mx-0"}`}>
+    <article ref={cardRef} data-post-id={localPost._id} className={`bg-white sm:rounded-3xl shadow-sm sm:border border-y border-gray-100 overflow-hidden mb-2 sm:mb-6 ${isSingleView ? "w-full border-x" : "-mx-4 sm:mx-0"}`}>
       
       {/* 1. Header */}
       <div className="flex items-center justify-between p-3 sm:p-4">
@@ -281,6 +313,19 @@ export default function PostCard({
         </div>
       )}
 
+      {/* Smart feed nudge: one gentle, true hint per batch */}
+      {localPost.nudge?.text && !showComments && (
+        <div className="px-3 sm:px-4 pt-3 -mb-1">
+          <button
+            type="button"
+            onClick={() => (localPost.nudge.type === "save" ? handleSave() : openComments())}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-blue bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full transition-colors"
+          >
+            {localPost.nudge.text}
+          </button>
+        </div>
+      )}
+
       {/* 4. Action Bar */}
       <div className="px-3 sm:px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-5 sm:gap-6">
@@ -289,12 +334,12 @@ export default function PostCard({
             <span className="text-sm font-semibold">{localPost.likes || 0}</span>
           </button>
           
-          <button onClick={() => isSingleView ? document.getElementById("comment-input")?.focus() : setShowComments(!showComments)} className="flex items-center gap-1.5 text-gray-600 hover:text-brand-blue transition-colors group">
+          <button onClick={() => isSingleView ? document.getElementById("comment-input")?.focus() : openComments()} className="flex items-center gap-1.5 text-gray-600 hover:text-brand-blue transition-colors group">
             <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7 group-active:scale-75 transition-transform" strokeWidth={1.5} />
-            <span className="text-sm font-semibold">{localPost.comments?.length || 0}</span>
+            <span className="text-sm font-semibold">{commentTotal}</span>
           </button>
 
-          <button onClick={() => { navigator.clipboard.writeText(`https://curiousteamlearning.com/post/${localPost.slug || localPost._id}.html`); alert("Link copied!");}} className="text-gray-600 hover:text-green-500 transition-colors group">
+          <button onClick={handleShare} className="text-gray-600 hover:text-green-500 transition-colors group">
             <Share2 className="w-5 h-5 sm:w-6 sm:h-6 group-active:scale-75 transition-transform" strokeWidth={1.5} />
           </button>
         </div>
@@ -312,12 +357,25 @@ export default function PostCard({
         </button>
       </div>
 
+      {/* Top comment preview (smart feed) */}
+      {!showComments && !isSingleView && localPost.commentsPartial && localPost.topComment && (
+        <button type="button" onClick={openComments} className="block w-full text-left px-3 sm:px-4 pb-3 -mt-1">
+          <p className="text-sm text-gray-700 line-clamp-2">
+            <span className="font-semibold mr-1.5">{localPost.topComment.user?.name || localPost.topComment.user?.username || "Someone"}</span>
+            {localPost.topComment.text}
+          </p>
+          {commentTotal > 1 && <span className="text-xs text-gray-400 font-medium">View all {commentTotal} comments</span>}
+        </button>
+      )}
+
       {/* 5. Comments Section */}
       {(showComments || isSingleView) && (
         <div className="px-3 sm:px-4 pb-4 bg-slate-50/50 border-t border-gray-50">
           
           <div className="space-y-4 mt-4 mb-2">
-            {localPost.comments && localPost.comments.length > 0 ? (
+            {loadingComments ? (
+              <p className="text-sm text-gray-400 text-center py-2">Loading comments...</p>
+            ) : localPost.comments && localPost.comments.length > 0 ? (
               localPost.comments.map((comment: any) => (
                 <CommentItem 
                   key={comment._id || Math.random().toString()} 
