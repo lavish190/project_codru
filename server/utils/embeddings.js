@@ -2,16 +2,19 @@
 // that runs inside Node: no API, no tokens, no GPU. Posts about the same thing get
 // similar fingerprints even in different words or languages (Hindi included).
 //
-// Model: intfloat/multilingual-e5-small (MIT), Node build Xenova/multilingual-e5-small.
+// Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0), Node build
+// Xenova/paraphrase-multilingual-MiniLM-L12-v2 (~130 MB). Picked over multilingual-e5-small/base
+// after a test on Hindi, Hinglish and English sample posts (Dec 18 2026): it put the nearest
+// post on the same subject 9 of 12 times (e5: 7 of 12) with a much clearer gap between topics.
 // It downloads once from huggingface.co into MODEL_CACHE_DIR (a Docker volume) and is
-// unloaded after 15 idle minutes to give the memory (~300 MB) back.
+// unloaded after 15 idle minutes to give the memory (~400 MB) back.
 const path = require("path");
 
-const MODEL_ID = "Xenova/multilingual-e5-small";
-const EMBEDDING_MODEL = "e5-small-v1"; // saved on posts; change it to make the job redo all posts
+const MODEL_ID = "Xenova/paraphrase-multilingual-MiniLM-L12-v2";
+const EMBEDDING_MODEL = "para-minilm-v1"; // saved on posts; change it to make the job redo all posts
 const DIMENSIONS = 384;
 const IDLE_UNLOAD_MS = 15 * 60 * 1000;
-const MAX_CHARS = 2000; // the model reads ~512 tokens; the start of a long post is enough
+const MAX_CHARS = 1000; // the model reads ~128 tokens; the start of a post carries its subject
 
 let extractorPromise = null;
 let idleTimer = null;
@@ -52,8 +55,7 @@ const embed = async (text) => {
     if (!extractorPromise) extractorPromise = loadExtractor();
     const extractor = await extractorPromise;
     scheduleUnload();
-    // e5 models expect "query: " before text for similarity work
-    const output = await extractor(`query: ${clean}`, { pooling: "mean", normalize: true });
+    const output = await extractor(clean, { pooling: "mean", normalize: true });
     const vector = Array.from(output.data, (v) => Math.round(v * 1e6) / 1e6);
     return vector.length === DIMENSIONS ? vector : null;
   } catch (err) {
