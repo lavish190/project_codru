@@ -6,7 +6,7 @@ const authenticate = require("../middleware/authenticate");
 const { requireStaff } = require("../middleware/requireRole");
 const sendAutoNotification = require("../utils/notify");
 const {
-  publishToLinkedIn, deleteFromLinkedIn, publishToFacebook, updateFacebookPost, deleteFromFacebook
+  publishToLinkedIn, updateLinkedInPost, deleteFromLinkedIn, publishToFacebook, updateFacebookPost, deleteFromFacebook
 } = require('../utils/publishers');
 const { checkSocialLimits, isSelected } = require("../utils/socialLimits");
 const UploadedImage = require("../models/uploadedImageSchema");
@@ -694,24 +694,35 @@ router.put("/posts/:postId", authenticate, async (req, res) => {
     const goingTo = SOCIAL_KEYS.filter((key) => {
       const st = post.distribution[key]?.status;
       if (postNowTo.includes(key) || st === "scheduled") return true;
-      return key === "facebook" && st === "posted" && contentChanged; // Facebook text is updated too
+      return st === "posted" && contentChanged; // a posted copy gets the new text too
     });
     const limitError = checkSocialLimits({ content: post.content, images: post.images }, goingTo);
     if (limitError) return res.status(400).json({ error: limitError });
 
     if (postNowTo.length > 0) await publishToSocialNow(post, postNowTo);
 
-    // A post already on Facebook gets the new text there too (LinkedIn posts can't be edited)
-    let socialWarning = null;
-    const fb = post.distribution.facebook;
-    if (contentChanged && fb?.status === "posted" && fb.postId && !postNowTo.includes("facebook")) {
-      try {
-        await updateFacebookPost({ userId: post.userId, postId: fb.postId, pageId: fb.pageId, content: post.content });
-      } catch (fbErr) {
-        console.error("Facebook Edit Failed:", fbErr.message);
-        socialWarning = `Saved here, but the Facebook copy was not updated: ${fbErr.message}`;
+    // Copies already on LinkedIn or Facebook get the new text too (images can't change there)
+    const socialWarnings = [];
+    if (contentChanged) {
+      const li = post.distribution.linkedin;
+      const fb = post.distribution.facebook;
+      const updates = [];
+      if (li?.status === "posted" && li.postUrn && !postNowTo.includes("linkedin")) {
+        updates.push(["LinkedIn", () => updateLinkedInPost({ userId: post.userId, postUrn: li.postUrn, content: post.content })]);
       }
+      if (fb?.status === "posted" && fb.postId && !postNowTo.includes("facebook")) {
+        updates.push(["Facebook", () => updateFacebookPost({ userId: post.userId, postId: fb.postId, pageId: fb.pageId, content: post.content })]);
+      }
+      await Promise.all(updates.map(async ([label, run]) => {
+        try {
+          await run();
+        } catch (updErr) {
+          console.error(`${label} Edit Failed:`, updErr.message);
+          socialWarnings.push(`the ${label} copy was not updated (${updErr.message})`);
+        }
+      }));
     }
+    const socialWarning = socialWarnings.length ? `Saved here, but ${socialWarnings.join("; ")}` : null;
 
     post.markModified("distribution");
     await post.save();

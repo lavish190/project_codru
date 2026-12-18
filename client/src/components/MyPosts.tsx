@@ -171,10 +171,9 @@ const MyPosts = ({
     }
   };
 
-  // LinkedIn copies can't be changed once posted, so only count for LinkedIn before that.
-  // A Facebook copy gets the new text too, so it is always counted.
+  // Copies already on LinkedIn or Facebook get the edited text too, so both are counted.
   const editLimitTargets = {
-    linkedin: editPostToLinkedIn && postToEdit?.distribution?.linkedin?.status !== "posted",
+    linkedin: editPostToLinkedIn,
     facebook: editPostToFacebook
   };
   const editTooLong = !!socialLimitError(editContent, editLimitTargets);

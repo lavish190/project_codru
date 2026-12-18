@@ -1,4 +1,4 @@
-const { publishToLinkedIn, deleteFromLinkedIn } = require('./linkedinPublisher');
+const { publishToLinkedIn, updateLinkedInPost, deleteFromLinkedIn } = require('./linkedinPublisher');
 const { publishToFacebook, updateFacebookPost, deleteFromFacebook } = require('./facebookPublisher');
 const sendAutoNotification = require('../notify');
 // const { publishToInstagram } = require('./instagramPublisher');
@@ -20,6 +20,7 @@ const notifySocialFailure = async (app, post, platform, err) => {
 
 module.exports = {
   publishToLinkedIn,
+  updateLinkedInPost,
   deleteFromLinkedIn,
   publishToFacebook,
   updateFacebookPost,
