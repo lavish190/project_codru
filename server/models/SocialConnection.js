@@ -16,7 +16,8 @@ const socialConnectionSchema = new mongoose.Schema({
     required: true 
   }, // e.g., LinkedIn Person URN or FB User ID
   profileName: String, 
-  profilePicture: String, // LinkedIn photo (LinkedIn links expire, so it is refreshed about weekly)
+  profilePicture: String, // LinkedIn or Facebook profile photo (their links expire, so it is refreshed about weekly)
+  facebookUserId: String, // the person's own Facebook id (providerAccountId holds the Page id)
   profilePictureAt: Date,
   accessToken: { 
     type: String, 

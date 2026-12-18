@@ -224,14 +224,14 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 flex justify-center items-center mb-6">
+      <div className="bg-white p-12 flex justify-center items-center">
         <Loader2 className="w-8 h-8 animate-spin text-gray-300" />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+    <div className="bg-white min-h-full">
       <div className="p-4 sm:p-6 border-b border-gray-100 bg-slate-50">
         <h2 className="text-xl font-display font-bold text-gray-900">Social Media Integrations</h2>
         <p className="text-sm text-gray-500 mt-1">Manage connected accounts and view exactly how CuTe Learning uses your data.</p>
@@ -261,7 +261,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
                 
                 {connections.facebook ? (
                   <div className="flex items-center gap-2 mt-1.5 mb-3 bg-white w-max max-w-full px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
-                    <ProfilePhoto src={facebookPages.find((p) => p.id === selectedPageId)?.picture || socialProfiles.facebookPhoto} alt="Facebook Page photo" />
+                    <ProfilePhoto src={socialProfiles.facebookPhoto} alt="Facebook photo" />
                     <span className="text-xs font-semibold text-gray-700 truncate">Connected as <span className="text-gray-900">{socialProfiles.facebookName}</span></span>
                   </div>
                 ) : (
