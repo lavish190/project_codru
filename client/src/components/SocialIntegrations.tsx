@@ -261,7 +261,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
                 
                 {connections.facebook ? (
                   <div className="flex items-center gap-2 mt-1.5 mb-3 bg-white w-max max-w-full px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
-                    <ProfilePhoto src={facebookPages.find((p) => p.id === selectedPageId)?.picture || socialProfiles.facebookPhoto} alt="Facebook Page photo" />
+                    <ProfilePhoto src={socialProfiles.facebookPhoto} alt="Facebook photo" />
                     <span className="text-xs font-semibold text-gray-700 truncate">Connected as <span className="text-gray-900">{socialProfiles.facebookName}</span></span>
                   </div>
                 ) : (

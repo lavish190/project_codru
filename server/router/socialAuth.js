@@ -31,24 +31,33 @@ const linkedinStatus = (conn) => {
   return { connected: !expired, expired, expiresAt, connectedAt: conn.tokenIssuedAt || conn.updatedAt || null };
 };
 
-// LinkedIn photo links expire after a while, so refresh the saved one about once a week
+// LinkedIn and Facebook photo links expire after a while, so refresh the saved one about once a week
 const PICTURE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const fetchJson = async (url, headers = {}) => {
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(4000) });
   return res.ok ? res.json() : null;
 };
-const freshLinkedInPicture = async (conn) => {
+const freshProfilePicture = async (conn, provider) => {
   if (!conn) return "";
+  if (provider === "facebook" && !conn.facebookUserId) return ""; // connected before photos were saved: reconnect once
   const age = conn.profilePictureAt ? Date.now() - new Date(conn.profilePictureAt).getTime() : Infinity;
   if (age < PICTURE_MAX_AGE_MS) return conn.profilePicture || "";
   let picture = conn.profilePicture || "";
   try {
-    const info = await fetchJson("https://api.linkedin.com/v2/userinfo", { Authorization: `Bearer ${conn.accessToken}` });
-    if (!info) return picture; // LinkedIn didn't answer: keep the old photo and try again next time
-    picture = typeof info.picture === "string" ? info.picture : "";
+    if (provider === "linkedin") {
+      const info = await fetchJson("https://api.linkedin.com/v2/userinfo", { Authorization: `Bearer ${conn.accessToken}` });
+      if (!info) return picture; // LinkedIn didn't answer: keep the old photo and try again next time
+      picture = typeof info.picture === "string" ? info.picture : "";
+    } else {
+      // Only Page tokens are saved, so ask with the app's own token (app id|app secret; stays on the server)
+      const appToken = `${process.env.FACEBOOK_APP_ID}|${process.env.FACEBOOK_APP_SECRET}`;
+      const data = await fetchJson(`${GRAPH_BASE}/${encodeURIComponent(conn.facebookUserId)}/picture?redirect=false&type=large&access_token=${encodeURIComponent(appToken)}`);
+      if (!data?.data) return picture;
+      picture = data.data.is_silhouette ? "" : (data.data.url || "");
+    }
     await SocialConnection.updateOne({ _id: conn._id }, { $set: { profilePicture: picture, profilePictureAt: new Date() } });
   } catch (err) {
-    console.warn("Could not refresh the LinkedIn photo:", err.message);
+    console.warn(`Could not refresh the ${provider} photo:`, err.message);
   }
   return picture;
 };
@@ -75,7 +84,10 @@ router.get('/auth/connections', authenticate, async (req, res) => {
       if (page) defaultFacebookPageName = page.name;
     }
     
-    const linkedinPhoto = await freshLinkedInPicture(liConnection);
+    const [linkedinPhoto, facebookUserPhoto] = await Promise.all([
+      freshProfilePicture(liConnection, "linkedin"),
+      freshProfilePicture(fbConnection, "facebook"),
+    ]);
     const fbPageId = fbConnection ? (fbConnection.defaultPageId || fbConnection.pages?.[0]?.pageId || null) : null;
 
     res.json({
@@ -88,7 +100,8 @@ router.get('/auth/connections', authenticate, async (req, res) => {
       
       facebook: !!fbConnection,
       facebookProfileName: fbConnection ? fbConnection.profileName : null, // 🚨 FIXED: Now sending the name
-      facebookPhoto: fbPageId ? pagePictureUrl(fbPageId) : null,
+      facebookPhoto: facebookUserPhoto || null, // the person's own photo (Page photos come with facebookPages)
+      facebookPagePhoto: fbPageId ? pagePictureUrl(fbPageId) : null,
       facebookPages: fbConnection && fbConnection.pages ? fbConnection.pages.map(p => ({ id: p.pageId, name: p.name, picture: pagePictureUrl(p.pageId) })) : [],
       defaultFacebookPageId: fbConnection ? fbConnection.defaultPageId : null,
       defaultFacebookPageName: defaultFacebookPageName
@@ -255,9 +268,10 @@ router.get('/auth/:provider/callback', async (req, res) => {
       const longLivedToken = longLivedData.access_token;
 
       // Fetch the user's actual personal name from Facebook
-      const meRes = await fetch(`${GRAPH_BASE}/me?fields=name&access_token=${encodeURIComponent(longLivedToken)}`);
+      const meRes = await fetch(`${GRAPH_BASE}/me?fields=id,name,picture.type(large)&access_token=${encodeURIComponent(longLivedToken)}`);
       const meData = await meRes.json();
       const fbUserName = meData.name || "Facebook User";
+      const fbUserPicture = meData.picture?.data && !meData.picture.data.is_silhouette ? (meData.picture.data.url || "") : "";
 
       // Fetch the User's Pages
       const pagesRes = await fetch(`${GRAPH_BASE}/me/accounts?access_token=${encodeURIComponent(longLivedToken)}`);
@@ -279,6 +293,9 @@ router.get('/auth/:provider/callback', async (req, res) => {
         providerAccountId: defaultPage.pageId,
         accessToken: defaultPage.accessToken,
         profileName: fbUserName,
+        facebookUserId: meData.id || null,
+        profilePicture: fbUserPicture,
+        profilePictureAt: new Date(),
         defaultPageId: defaultPage.pageId,
         pages: allPages
       });
