@@ -598,7 +598,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
           </div>
         </div>, document.body
       )}
-      {alert.show && createPortal(<div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100000] w-full max-w-md px-4"><Muialert message={alert.message} severity={alert.type} onClose={() => setAlert({ ...alert, show: false })} /></div>, document.body)}
+      {alert.show && createPortal(<div className="fixed bottom-20 md:bottom-4 left-1/2 -translate-x-1/2 z-[100000] w-full max-w-md px-4"><Muialert message={alert.message} severity={alert.type} onClose={() => setAlert({ ...alert, show: false })} /></div>, document.body)}
     </>
   );
 };

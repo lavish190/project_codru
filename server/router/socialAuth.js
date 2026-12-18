@@ -31,6 +31,31 @@ const linkedinStatus = (conn) => {
   return { connected: !expired, expired, expiresAt, connectedAt: conn.tokenIssuedAt || conn.updatedAt || null };
 };
 
+// LinkedIn photo links expire after a while, so refresh the saved one about once a week
+const PICTURE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const fetchJson = async (url, headers = {}) => {
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(4000) });
+  return res.ok ? res.json() : null;
+};
+const freshLinkedInPicture = async (conn) => {
+  if (!conn) return "";
+  const age = conn.profilePictureAt ? Date.now() - new Date(conn.profilePictureAt).getTime() : Infinity;
+  if (age < PICTURE_MAX_AGE_MS) return conn.profilePicture || "";
+  let picture = conn.profilePicture || "";
+  try {
+    const info = await fetchJson("https://api.linkedin.com/v2/userinfo", { Authorization: `Bearer ${conn.accessToken}` });
+    if (!info) return picture; // LinkedIn didn't answer: keep the old photo and try again next time
+    picture = typeof info.picture === "string" ? info.picture : "";
+    await SocialConnection.updateOne({ _id: conn._id }, { $set: { profilePicture: picture, profilePictureAt: new Date() } });
+  } catch (err) {
+    console.warn("Could not refresh the LinkedIn photo:", err.message);
+  }
+  return picture;
+};
+
+// Public link to a Facebook Page's photo (Facebook redirects it to the current image, so it never goes stale)
+const pagePictureUrl = (pageId) => `${GRAPH_BASE}/${encodeURIComponent(pageId)}/picture?type=square`;
+
 // ==========================================
 // 0. CHECK CONNECTION STATUS & GET PAGES
 // ==========================================
@@ -50,16 +75,21 @@ router.get('/auth/connections', authenticate, async (req, res) => {
       if (page) defaultFacebookPageName = page.name;
     }
     
+    const linkedinPhoto = await freshLinkedInPicture(liConnection);
+    const fbPageId = fbConnection ? (fbConnection.defaultPageId || fbConnection.pages?.[0]?.pageId || null) : null;
+
     res.json({
       linkedin: !!liConnection,
       linkedinProfileName: liRaw ? liRaw.profileName : null,
+      linkedinPhoto: linkedinPhoto || null,
       linkedinExpired: !!li.expired,
       linkedinExpiresAt: li.expiresAt || null,
       linkedinConnectedAt: li.connectedAt || null,
       
       facebook: !!fbConnection,
       facebookProfileName: fbConnection ? fbConnection.profileName : null, // 🚨 FIXED: Now sending the name
-      facebookPages: fbConnection && fbConnection.pages ? fbConnection.pages.map(p => ({ id: p.pageId, name: p.name })) : [],
+      facebookPhoto: fbPageId ? pagePictureUrl(fbPageId) : null,
+      facebookPages: fbConnection && fbConnection.pages ? fbConnection.pages.map(p => ({ id: p.pageId, name: p.name, picture: pagePictureUrl(p.pageId) })) : [],
       defaultFacebookPageId: fbConnection ? fbConnection.defaultPageId : null,
       defaultFacebookPageName: defaultFacebookPageName
     });
@@ -182,7 +212,8 @@ router.get('/auth/:provider/callback', async (req, res) => {
       const tokenExpiresAt = new Date(Date.now() + expiresIn * 1000);
 
       return holdForConfirmation({
-        providerAccountId, profileName, accessToken, tokenExpiresAt, tokenIssuedAt: new Date(), expiryWarningsSent: []
+        providerAccountId, profileName, accessToken, tokenExpiresAt, tokenIssuedAt: new Date(), expiryWarningsSent: [],
+        profilePicture: typeof profileData.picture === "string" ? profileData.picture : "", profilePictureAt: new Date()
       });
     } catch (err) {
       console.error("LinkedIn OAuth Error:", err);

@@ -192,7 +192,7 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
       </div>
 
       {isSavingLayout && (
-        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl flex items-center gap-3 shadow-2xl z-200">
+        <div className="fixed bottom-20 md:bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl flex items-center gap-3 shadow-2xl z-200">
             <Loader2 size={16} className="animate-spin text-brand-blue" />
             <span className="text-xs font-bold tracking-widest uppercase">Saving Workspace...</span>
         </div>
