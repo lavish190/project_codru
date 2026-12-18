@@ -5,6 +5,7 @@ import { Image as ImageIcon, X, Loader2, Send, Clock, Maximize2, Minimize2, Chec
 import Muialert from "./Muialert";
 import { UserData } from "../App";
 import RichTextEditor from "./RichTextEditor";
+import SocialLengthCounter, { socialLimitError } from "./SocialLengthCounter";
 
 interface CreatePostProps {
   userData: UserData;
@@ -381,6 +382,9 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
       }
     }
 
+    const tooLong = socialLimitError(content, { linkedin: postToLinkedIn, facebook: postToFacebook });
+    if (tooLong) return setAlert({ show: true, message: tooLong, type: "error" });
+
     setIsUploading(true);
 
     try {
@@ -412,11 +416,18 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
         }),
       });
 
-      if (!response.ok) throw new Error("Failed to create post");
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || data.message || "Failed to create post");
 
       clearDraft(true);
       setIsExpanded(false);
-      setAlert({ show: true, message: scheduleConfig.isScheduled ? "Post scheduled successfully!" : "Post shared successfully!", type: "success" });
+      // Shared here, but tell the user if LinkedIn or Facebook refused it
+      const failed = (["linkedin", "facebook"] as const)
+        .filter((key) => data.newPost?.distribution?.[key]?.status === "failed")
+        .map((key) => `${key === "linkedin" ? "LinkedIn" : "Facebook"}: ${data.newPost.distribution[key].errorLog || "please reconnect it in Integrations"}`);
+      setAlert(failed.length > 0
+        ? { show: true, message: `Shared on CuTe, but it could not go to ${failed.join(" · ")}`, type: "error" }
+        : { show: true, message: scheduleConfig.isScheduled ? "Post scheduled successfully!" : "Post shared successfully!", type: "success" });
       onPostCreated();
 
     } catch (error: any) {
@@ -426,7 +437,8 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
     }
   };
 
-  const isReadyToSubmit = !isUploading && (!isContentEmpty || imageUrls.length > 0) && (!scheduleConfig.isScheduled || (scheduleConfig.isScheduled && !!scheduleConfig.times.cute));
+  const tooLongForSocial = !!socialLimitError(content, { linkedin: postToLinkedIn, facebook: postToFacebook });
+  const isReadyToSubmit = !isUploading && !tooLongForSocial && (!isContentEmpty || imageUrls.length > 0) && (!scheduleConfig.isScheduled || (scheduleConfig.isScheduled && !!scheduleConfig.times.cute));
 
   const renderScheduleModal = () => {
     if (!showScheduleModal) return null;
@@ -480,6 +492,13 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
   };
 
   const renderActionToolbar = (layout: "compact" | "expanded") => (
+    <>
+    <SocialLengthCounter
+      html={content}
+      linkedin={postToLinkedIn}
+      facebook={postToFacebook}
+      className={layout === "compact" ? "mt-3 ml-0 sm:ml-16 -mb-2" : "mb-2"}
+    />
     <div className={`flex items-center justify-between ${layout === "compact" ? "mt-4 ml-0 sm:ml-16" : ""} relative`}>
       
       <div className="flex items-center gap-1 sm:gap-2">
@@ -577,6 +596,7 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
         </div>
       </div>
     </div>
+    </>
   );
 
   return (

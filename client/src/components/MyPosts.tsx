@@ -3,8 +3,10 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Trash2, Edit3, X, Eye, Clock, FileText, CheckCircle2, ChevronLeft, Globe } from "lucide-react";
 import PostRenderer from "./PostRenderer"; 
-import RichTextEditor from "./RichTextEditor"; 
+import RichTextEditor from "./RichTextEditor";
+import SocialLengthCounter, { socialLimitError, editSocialProblem } from "./SocialLengthCounter"; 
 import PostCard from "./PostCard"; 
+import Muialert from "./Muialert";
 import { optimizeImage } from "../utils/image";
 
 interface MyPostsProps {
@@ -55,10 +57,12 @@ const MyPosts = ({
   const [postToEdit, setPostToEdit] = useState<any | null>(null);
   const [editContent, setEditContent] = useState("");
   const [editSchedule, setEditSchedule] = useState("");
-  const [, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [editPostToLinkedIn, setEditPostToLinkedIn] = useState(false);
   const [editSyncTimes, setEditSyncTimes] = useState(true);
   const [editLinkedinSchedule, setEditLinkedinSchedule] = useState("");
+  const [editPostToFacebook, setEditPostToFacebook] = useState(false);
+  const [editFacebookSchedule, setEditFacebookSchedule] = useState("");
 
   const isLoggedIn = !!localStorage.getItem("jwtoken");
 
@@ -137,7 +141,11 @@ const MyPosts = ({
     setEditSchedule(cuteTime ? toLocalDatetimeInput(cuteTime) : "");
     setEditLinkedinSchedule(liTime ? toLocalDatetimeInput(liTime) : "");
     setEditPostToLinkedIn(!!isLiActive);
-    setEditSyncTimes(!liTime || cuteTime === liTime); 
+    const fbTime = post.distribution?.facebook?.scheduledFor;
+    const isFbActive = post.distribution?.facebook?.status && post.distribution?.facebook?.status !== 'unselected';
+    setEditFacebookSchedule(fbTime ? toLocalDatetimeInput(fbTime) : "");
+    setEditPostToFacebook(!!isFbActive);
+    setEditSyncTimes((!liTime || cuteTime === liTime) && (!fbTime || cuteTime === fbTime));
     
     setPostToEdit(post);
   };
@@ -163,9 +171,18 @@ const MyPosts = ({
     }
   };
 
+  // Copies already on LinkedIn or Facebook get the edited text too, so both are counted.
+  const editLimitTargets = {
+    linkedin: editPostToLinkedIn,
+    facebook: editPostToFacebook
+  };
+  const editTooLong = !!socialLimitError(editContent, editLimitTargets);
+
   const saveEdit = async () => {
     if (!postToEdit) return;
     try {
+      const tooLong = socialLimitError(editContent, editLimitTargets);
+      if (tooLong) throw new Error(tooLong);
       const token = localStorage.getItem("jwtoken");
 
       const distribution = {
@@ -178,6 +195,12 @@ const MyPosts = ({
           scheduledFor: editSyncTimes 
             ? (editSchedule ? new Date(editSchedule).toISOString() : null)
             : (editLinkedinSchedule ? new Date(editLinkedinSchedule).toISOString() : null)
+        } : { status: 'unselected' },
+        facebook: editPostToFacebook ? {
+          status: (editSyncTimes ? editSchedule : editFacebookSchedule) && new Date(editSyncTimes ? editSchedule : editFacebookSchedule) > new Date() ? 'scheduled' : 'posted',
+          scheduledFor: editSyncTimes
+            ? (editSchedule ? new Date(editSchedule).toISOString() : null)
+            : (editFacebookSchedule ? new Date(editFacebookSchedule).toISOString() : null)
         } : { status: 'unselected' }
       };
 
@@ -197,9 +220,8 @@ const MyPosts = ({
         const newPosts = posts.map(p => p._id === postToEdit._id ? updatedPost : p);
         setPosts(newPosts);
         if (onPostsUpdate) onPostsUpdate(newPosts);
-        if (updatedPost?.distribution?.linkedin?.status === "failed" && postToEdit?.distribution?.linkedin?.status !== "failed") {
-          setErrorMsg(`Post saved, but LinkedIn failed: ${updatedPost.distribution.linkedin.errorLog || "please reconnect LinkedIn"}`);
-        }
+        const problem = editSocialProblem(postToEdit, updatedPost);
+        if (problem) setErrorMsg(problem);
         setPostToEdit(null); 
       } else {
         const data = await res.json().catch(() => ({}));
@@ -212,6 +234,12 @@ const MyPosts = ({
 
   return (
     <div className="w-full relative space-y-6">
+      {errorMsg && createPortal(
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[10000]">
+          <Muialert message={errorMsg} severity="error" onClose={() => setErrorMsg(null)} />
+        </div>,
+        document.body
+      )}
       
       {/* TABS NAVIGATION (Hidden in Feed View) */}
       {isOwner && viewMode === "grid" && (
@@ -402,6 +430,7 @@ const MyPosts = ({
               <div className="border border-brand-orange/50 rounded-xl overflow-hidden h-[42dvh] sm:h-[340px] min-h-[220px] flex flex-col">
                 <RichTextEditor value={editContent} onChange={(html) => setEditContent(html)} showToolbar={true} />
               </div>
+              <SocialLengthCounter html={editContent} linkedin={editLimitTargets.linkedin} facebook={editLimitTargets.facebook} className="-mt-2" />
 
               {postToEdit.status === "scheduled" && (
                 <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-4 shrink-0">
@@ -411,8 +440,15 @@ const MyPosts = ({
                     </span>
                     <input type="checkbox" checked={editPostToLinkedIn} onChange={(e) => setEditPostToLinkedIn(e.target.checked)} className="w-4 h-4 accent-[#0A66C2]" />
                   </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-[#1877F2] flex items-center gap-2">
+                      <Globe className="w-4 h-4" /> Cross-post to Facebook
+                    </span>
+                    <input type="checkbox" checked={editPostToFacebook} onChange={(e) => setEditPostToFacebook(e.target.checked)} className="w-4 h-4 accent-[#1877F2]" />
+                  </div>
                   
-                  {editPostToLinkedIn && (
+                  {(editPostToLinkedIn || editPostToFacebook) && (
                     <div className="flex items-center justify-between bg-blue-50/50 p-2 rounded-lg">
                       <span className="text-xs font-semibold text-gray-600">Same time for all platforms</span>
                       <input type="checkbox" checked={editSyncTimes} onChange={(e) => setEditSyncTimes(e.target.checked)} className="w-4 h-4 accent-brand-blue" />
@@ -426,7 +462,7 @@ const MyPosts = ({
                   <label className="block text-xs font-bold text-brand-blue uppercase tracking-widest mb-2 flex items-center gap-2">
                     <Clock size={14}/> 
                     {postToEdit.status === "scheduled" 
-                      ? `Reschedule CuTe Feed ${!editSyncTimes && editPostToLinkedIn ? "(Separate)" : ""}` 
+                      ? `Reschedule CuTe Feed ${!editSyncTimes && (editPostToLinkedIn || editPostToFacebook) ? "(Separate)" : ""}` 
                       : "Convert to Scheduled Post"}
                   </label>
                   <input type="datetime-local" value={editSchedule} onChange={(e) => setEditSchedule(e.target.value)} min={toLocalDatetimeInput(new Date().toISOString())} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue" />
@@ -440,11 +476,19 @@ const MyPosts = ({
                      <input type="datetime-local" value={editLinkedinSchedule} onChange={(e) => setEditLinkedinSchedule(e.target.value)} min={toLocalDatetimeInput(new Date().toISOString())} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A66C2]" />
                   </div>
                 )}
+                {!editSyncTimes && editPostToFacebook && postToEdit.status === "scheduled" && (
+                  <div>
+                     <label className="block text-xs font-bold text-[#1877F2] uppercase tracking-widest mb-2 flex items-center gap-2">
+                       <Clock size={14}/> Reschedule Facebook
+                     </label>
+                     <input type="datetime-local" value={editFacebookSchedule} onChange={(e) => setEditFacebookSchedule(e.target.value)} min={toLocalDatetimeInput(new Date().toISOString())} className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1877F2]" />
+                  </div>
+                )}
               </div>
             </div>
             <div className="p-4 border-t border-gray-100 bg-slate-50 flex justify-end gap-3 shrink-0">
               <button onClick={() => setPostToEdit(null)} className="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-200 transition">Cancel</button>
-              <button onClick={saveEdit} className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-blue hover:bg-blue-600 shadow-md shadow-blue-200 transition">Save Changes</button>
+              <button onClick={saveEdit} disabled={editTooLong} className="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-blue hover:bg-blue-600 shadow-md shadow-blue-200 transition disabled:opacity-50 disabled:cursor-not-allowed">Save Changes</button>
             </div>
           </div>
         </div>,
