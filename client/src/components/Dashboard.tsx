@@ -673,10 +673,13 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
               rounded-t-4xl md:rounded-4xl border-t md:border border-gray-100 border-x-0 md:border-x
               shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] md:shadow-xl
               ${(currentView === "report" || currentView === "whatsapp-crm" || currentView === "schedule") 
-                  ? "p-0 overflow-hidden" : "pt-4 px-4 md:pt-6 md:px-6 overflow-y-auto dashboard-content-scroll"}
+                  ? "p-0 overflow-hidden"
+                  : currentView === "integrations"
+                    ? "p-0 overflow-y-auto dashboard-content-scroll" // edge to edge like Calendar, but it still scrolls
+                    : "pt-4 px-4 md:pt-6 md:px-6 overflow-y-auto dashboard-content-scroll"}
           `}>
             <div className={`relative w-full ${(currentView === "report" || currentView === "whatsapp-crm" || currentView === "schedule") 
-              ? "h-full" : "min-h-full pb-8 md:pb-10"} rounded-lg
+              ? "h-full" : currentView === "integrations" ? "min-h-full" : "min-h-full pb-8 md:pb-10"} rounded-lg
             `}>
               <Suspense fallback={
                 <div className="flex justify-center items-center h-64">
