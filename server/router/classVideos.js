@@ -16,7 +16,7 @@ router.get("/class-videos/export", async (req, res) => {
       description: v.description,
       subject: v.subject,
       seconds: v.durationSec,
-      published: v.publishedAt ? v.publishedAt.toISOString().slice(0, 10) : null,
+      published: v.publishedAt ? v.publishedAt.toISOString() : null,
     })));
   } catch (err) {
     console.error("Class video export error:", err);
