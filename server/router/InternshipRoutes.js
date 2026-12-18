@@ -31,7 +31,7 @@ const RESUME_LIMIT = 5;
 const RESUME_WINDOW_MS = 60 * 60 * 1000;
 const resumeRateLimit = (req, res, next) => {
   const now = Date.now();
-  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.ip || "unknown";
+  const ip = clientIp(req);
   const hits = (resumeHits.get(ip) || []).filter((t) => now - t < RESUME_WINDOW_MS);
   if (hits.length >= RESUME_LIMIT) {
     return res.status(429).json({ error: "Too many resume uploads. Please try again in an hour." });
@@ -110,6 +110,7 @@ const buildProgramDetails = (formData = {}) => {
 };
 const jwt = require("jsonwebtoken");
 const { signLoginToken, userFromLoginToken } = require("../utils/authTokens");
+const { clientIp } = require("../utils/clientIp");
 const transporter = require('../utils/transporter'); 
 const ProgramIndex = require("../models/ProgramIndex");
 const { approvalEmailTemplate, rejectionEmailTemplate, generateOfferLetterPdf, generateCertificatePdf, completionEmailTemplate } = require('../utils/InternshipTemplates');

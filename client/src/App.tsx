@@ -73,6 +73,14 @@ const urlBase64ToUint8Array = (base64String: string) => {
   );
 };
 
+// Sends a message to the active service worker, even if this tab isn't controlled yet
+const tellServiceWorker = (message: any) => {
+  if (!("serviceWorker" in navigator)) return;
+  const sw = navigator.serviceWorker.controller;
+  if (sw) { sw.postMessage(message); return; }
+  navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage(message)).catch(() => {});
+};
+
 function App() {
 
   const [userData, setUserData] =
@@ -115,12 +123,21 @@ function App() {
     if (!("serviceWorker" in navigator)) return;
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type !== "open-notification") return;
+      // Tell the service worker it's handled, so it isn't sent again (RC6)
+      tellServiceWorker({ type: "notification-handled" });
       markNotificationRead(event.data.notifId);
       openNotificationLink(event.data.link, navigateTo);
     };
     navigator.serviceWorker.addEventListener("message", onMessage);
     return () => navigator.serviceWorker.removeEventListener("message", onMessage);
   }, [navigateTo]);
+
+  // RC6: if a notification was tapped while this tab was still loading, its message may
+  // have been missed; ask the service worker for it once we're listening (runs once)
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return;
+    tellServiceWorker({ type: "app-ready" });
+  }, []);
 
   // App opened from a device notification: mark that notification read
   useEffect(() => {

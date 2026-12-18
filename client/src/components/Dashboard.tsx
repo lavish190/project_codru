@@ -122,6 +122,10 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   });
   
   const [activeTab, setActiveTab] = useState(() => tabTitleFor(currentView));
+  // Views this user may open (filled from the sidebar lists below) and whether the
+  // async team check has finished, so we know the list is complete (RC3)
+  const allowedViewsRef = useRef<string[]>([]);
+  const [teamChecked, setTeamChecked] = useState(!!userData?.isAdmin);
 
   const [overviewStats, setOverviewStats] = useState<any>(null);
   const [isOverviewLoading, setIsOverviewLoading] = useState(true);
@@ -140,6 +144,8 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
         }
       } catch (error) {
         console.error("Failed to verify team status", error);
+      } finally {
+        setTeamChecked(true);
       }
     };
     
@@ -386,8 +392,13 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       adminItems.push({ text: "Internship Management", icon: <Zap size={22} />, view: "admin-internship" });
     }
 
+    allowedViewsRef.current = [...basicItems, ...parentItems, ...premiumItems, ...counselorItems, ...teamItems, ...adminItems]
+      .map((item: any) => item.view)
+      .filter(Boolean);
+
     const renderListItem = (item: any) => {
-      const isActive = activeTab === item.text;
+      // RC4: highlight by the page shown, not the label (links set their own title)
+      const isActive = !!item.view && currentView === item.view;
       return (
         <ListItem 
           disablePadding 
@@ -483,10 +494,23 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       </List>
     );
   },[
-    activeTab, isStudent, hasAdminOverride, // 🚨 Dependencies updated
+    activeTab, currentView, isStudent, hasAdminOverride, // 🚨 Dependencies updated
     isPremiumTeacher, isUnverifiedTeacher, isParent, isUnverifiedParent, 
     isCounselor, isTeamMember, userData.isAdmin, handleNavigation, SignOut
   ]);
+
+  // RC3: a page this user can't open (admin link for a non-admin, a page saved before a
+  // role change) would show an empty screen, so fall back to Overview. Waits until the
+  // user and the team check have loaded, so a slow load never bounces a real page.
+  useEffect(() => {
+    if (!userData?._id || !teamChecked) return;
+    if (currentView !== "Overview" && !allowedViewsRef.current.includes(currentView)) {
+      setCurrentView("Overview");
+      setActiveTab("Overview");
+      localStorage.setItem("currentView", "Overview");
+      localStorage.setItem("activeTab", "Overview");
+    }
+  }, [currentView, userData?._id, teamChecked, getDrawerContent]);
 
   return (
     <div className="fixed inset-0 flex h-dvh w-full bg-slate-50 overflow-hidden font-body overscroll-none">

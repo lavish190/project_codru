@@ -3,7 +3,8 @@ const webpush = require("web-push");
 const User = require("../models/userSchema"); 
 const AuditLog = require("../models/auditLogSchema");
 
-const sendAutoNotification = async (app, recipientId, message, link, triggeredBy) => {
+// options.allowBanned: still ping a suspended account (used for the suspension notice itself)
+const sendAutoNotification = async (app, recipientId, message, link, triggeredBy, options = {}) => {
   try {
     const user = await User.findById(recipientId);
     if (!user) return;
@@ -49,8 +50,12 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
       }
     });
 
+    // RC5: a suspended account gets no device or live pings (the notification is still
+    // saved, so it's there if the suspension is lifted)
+    const canPing = !user.isBanned || options.allowBanned;
+
     // 3. Web Push Logic
-    if (user.pushSubscriptions && user.pushSubscriptions.length > 0) {
+    if (canPing && user.pushSubscriptions && user.pushSubscriptions.length > 0) {
       const pushPayload = JSON.stringify({
         title: "New Activity", 
         body: message,
@@ -82,7 +87,7 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
     }
 
     // 4. Socket.io Real-time Ping
-    if (app && app.get("io")) {
+    if (canPing && app && app.get("io")) {
       app.get("io").to(user.username).emit("notification", newNotif);
     }
 

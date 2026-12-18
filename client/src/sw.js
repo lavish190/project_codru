@@ -39,6 +39,18 @@ self.addEventListener('push', function(event) {
   event.waitUntil(self.registration.showNotification(data.title || 'Alert', options));
 });
 
+// RC6: a tapped notification is kept for a minute until the app confirms it opened it.
+// If the tab was still loading and missed the message, the app asks for it when ready.
+let pendingOpen = null;
+self.addEventListener('message', function(event) {
+  const data = event.data || {};
+  if (data.type === 'notification-handled') pendingOpen = null;
+  if (data.type === 'app-ready' && pendingOpen && Date.now() - pendingOpen.at < 60 * 1000 && event.source) {
+    event.source.postMessage({ type: 'open-notification', link: pendingOpen.link, notifId: pendingOpen.notifId });
+    pendingOpen = null;
+  }
+});
+
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
 
@@ -53,6 +65,7 @@ self.addEventListener('notificationclick', function(event) {
         if (client.url.startsWith(self.location.origin) && 'focus' in client) {
           // The app is open: let it open the link itself, exactly like a click on the bell
           // (no page reload; the chat bubble opens in place)
+          pendingOpen = { link: rawLink, notifId, at: Date.now() };
           client.postMessage({ type: 'open-notification', link: rawLink, notifId });
           return client.focus();
         }

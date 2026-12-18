@@ -33,6 +33,9 @@ const { normalizePhone } = require("./utils/phone");
 
 dotenv.config({ path: "./config.env" });
 const app = express();
+// RC2: read the visitor IP from our own proxy, not a header the browser can fake
+const { clientIp: realClientIp, trustProxySetting } = require("./utils/clientIp");
+app.set("trust proxy", trustProxySetting());
 const server = http.createServer(app);
 
 app.get('/health', (req, res) => {
@@ -63,6 +66,7 @@ io.on("connection", (socket) => {
       const user = await userFromLoginToken(token, User, "username");
       if (!user) return;
       socket.join(user.username);
+      socket.data.username = user.username; // lets a ban close this connection (RC5)
       console.log(`User ${user.username} joined their notification room!`);
     } catch (err) {
       // Invalid or expired token: don't join
@@ -73,7 +77,10 @@ io.on("connection", (socket) => {
   socket.on("join-staff", async (token) => {
     try {
       const user = await userFromLoginToken(token, User, "isAdmin isCuTeTeam username");
-      if (isStaff(user)) socket.join(STAFF_ROOM);
+      if (isStaff(user)) {
+        socket.join(STAFF_ROOM);
+        socket.data.username = user.username;
+      }
     } catch (err) {
       // Invalid or expired token: just don't join
     }
@@ -2475,7 +2482,7 @@ app.post("/get-plan-details", async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || "").split(",")[0].trim();
+    const clientIp = realClientIp(req);
 
     // 2. 🛡️ ANTI-SPAM CHECK (A25): limit per email AND per IP, so changing the
     //    email doesn't reset the counter
