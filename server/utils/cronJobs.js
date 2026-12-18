@@ -13,6 +13,7 @@ const SocialConnection = require('../models/SocialConnection');
 const { publishToLinkedIn, publishToFacebook, notifySocialFailure } = require('./publishers');
 const { runBrochureFollowUps } = require('./brochureFollowUp');
 const { indexMissingPosts } = require('./feedEngine');
+const { syncYouTubeVideos } = require('./youtubeSync');
 
 // ==========================================
 // HELPER: ATTENDANCE NOT CONFIRMED
@@ -277,6 +278,23 @@ const startAllCronJobs = (app) => {
       if (result.completed) console.log(`💳 Payment re-check: ${result.completed} payment(s) completed`);
     } catch (err) {
       console.error("Payment re-check error:", err.message || err);
+    }
+  });
+
+  // 1e. YOUTUBE CLASS VIDEOS (every 3 hours, at :15): copy newly public channel videos for the
+  // website's Real classes gallery, and rebuild the site once if anything changed.
+  cron.schedule('15 */3 * * *', async () => {
+    try {
+      const r = await syncYouTubeVideos();
+      if (r.skipped) return;
+      if (r.added || r.updated || r.hidden) {
+        console.log(`🎬 YouTube sync: ${r.added} new, ${r.updated} updated, ${r.hidden} hidden`);
+        if (process.env.CLOUDFLARE_DEPLOY_WEBHOOK) {
+          fetch(process.env.CLOUDFLARE_DEPLOY_WEBHOOK, { method: "POST" }).catch(console.error);
+        }
+      }
+    } catch (err) {
+      console.error("YouTube sync error:", err.message || err);
     }
   });
 
