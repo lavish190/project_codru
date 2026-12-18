@@ -243,14 +243,14 @@ const MyPosts = ({
       
       {/* TABS NAVIGATION (Hidden in Feed View) */}
       {isOwner && viewMode === "grid" && (
-        <div className="flex gap-2 sm:gap-4 border-b border-gray-100 pb-3 overflow-x-auto custom-scrollbar whitespace-nowrap">
-          <button onClick={() => setActiveTab("published")} className={`flex items-center gap-1.5 sm:gap-2 font-bold px-4 py-2 rounded-xl transition ${activeTab === "published" ? "bg-brand-blue text-white" : "text-gray-500 hover:bg-gray-50"}`}>
+        <div className="flex gap-1.5 sm:gap-4 border-b border-gray-100 pb-3 overflow-x-auto custom-scrollbar whitespace-nowrap">
+          <button onClick={() => setActiveTab("published")} className={`flex items-center gap-1.5 sm:gap-2 font-bold text-sm sm:text-base px-3 sm:px-4 py-2 rounded-xl transition shrink-0 ${activeTab === "published" ? "bg-brand-blue text-white" : "text-gray-500 hover:bg-gray-50"}`}>
             <CheckCircle2 size={16} /> Published ({publishedPosts.length})
           </button>
-          <button onClick={() => setActiveTab("scheduled")} className={`flex items-center gap-1.5 sm:gap-2 font-bold px-4 py-2 rounded-xl transition ${activeTab === "scheduled" ? "bg-brand-orange text-white" : "text-gray-500 hover:bg-gray-50"}`}>
+          <button onClick={() => setActiveTab("scheduled")} className={`flex items-center gap-1.5 sm:gap-2 font-bold text-sm sm:text-base px-3 sm:px-4 py-2 rounded-xl transition shrink-0 ${activeTab === "scheduled" ? "bg-brand-orange text-white" : "text-gray-500 hover:bg-gray-50"}`}>
             <Clock size={16} /> Scheduled ({scheduledPosts.length})
           </button>
-          <button onClick={() => setActiveTab("drafts")} className={`flex items-center gap-1.5 sm:gap-2 font-bold px-4 py-2 rounded-xl transition ${activeTab === "drafts" ? "bg-slate-700 text-white" : "text-gray-500 hover:bg-gray-50"}`}>
+          <button onClick={() => setActiveTab("drafts")} className={`flex items-center gap-1.5 sm:gap-2 font-bold text-sm sm:text-base px-3 sm:px-4 py-2 rounded-xl transition shrink-0 ${activeTab === "drafts" ? "bg-slate-700 text-white" : "text-gray-500 hover:bg-gray-50"}`}>
             <FileText size={16} /> Drafts ({localDraft ? 1 : 0})
           </button>
         </div>

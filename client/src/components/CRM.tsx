@@ -1363,7 +1363,7 @@ const CRM = () => {
 
             {/* TOAST NOTIFICATION */}
             {toast.show && (
-                <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-11000 animate-in fade-in slide-in-from-bottom-8 duration-300 pointer-events-none">
+                <div className="fixed bottom-40 md:bottom-8 left-1/2 -translate-x-1/2 z-11000 animate-in fade-in slide-in-from-bottom-8 duration-300 pointer-events-none">
                     <div className={`flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl border font-bold text-sm tracking-wide ${
                         toast.type === 'success' ? 'bg-green-50 text-green-700 border-green-200 shadow-green-900/10' : 'bg-rose-50 text-rose-700 border-rose-200 shadow-rose-900/10'
                     }`}>

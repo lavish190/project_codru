@@ -16,6 +16,14 @@ const FacebookIcon = ({ className }: { className?: string }) => (
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Small round photo that falls back to a plain icon if the image can't load
+const ProfilePhoto = ({ src, alt, className = "w-5 h-5" }: { src?: string; alt: string; className?: string }) => {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  if (!src || failed) return <UserCircle className={`${className} text-gray-400 shrink-0`} />;
+  return <img src={src} alt={alt} referrerPolicy="no-referrer" onError={() => setFailed(true)} className={`${className} rounded-full object-cover shrink-0 bg-gray-100`} />;
+};
+
 // Countdown ring for the LinkedIn connection (LinkedIn tokens last about 60 days)
 const LinkedInExpiryTimer = ({ expiresAt, connectedAt, onReconnect }: { expiresAt: string; connectedAt?: string | null; onReconnect: () => void }) => {
   const [now, setNow] = useState(Date.now());
@@ -106,7 +114,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
     facebookName: "", facebookPhoto: "", linkedinName: "", linkedinPhoto: ""
   });
   
-  const [facebookPages, setFacebookPages] = useState<{id: string, name: string}[]>([]);
+  const [facebookPages, setFacebookPages] = useState<{id: string, name: string, picture?: string}[]>([]);
   const [selectedPageId, setSelectedPageId] = useState<string>("");
   const [linkedinExpiry, setLinkedinExpiry] = useState<{ expiresAt: string | null; connectedAt: string | null; expired: boolean }>({ expiresAt: null, connectedAt: null, expired: false });
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -224,12 +232,12 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
 
   return (
     <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-6">
-      <div className="p-6 border-b border-gray-100 bg-slate-50">
+      <div className="p-4 sm:p-6 border-b border-gray-100 bg-slate-50">
         <h2 className="text-xl font-display font-bold text-gray-900">Social Media Integrations</h2>
         <p className="text-sm text-gray-500 mt-1">Manage connected accounts and view exactly how CuTe Learning uses your data.</p>
       </div>
 
-      <div className="p-6 space-y-6">
+      <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
         {notice && (
           <div className={`p-3 rounded-xl text-sm font-semibold border ${notice.type === "success" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"}`}>
             {notice.text}
@@ -237,28 +245,24 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
         )}
         
         {/* FACEBOOK INTEGRATION */}
-        <div className={`flex flex-col p-5 border rounded-2xl transition-all duration-300 ${connections.facebook ? 'border-[#1877F2]/20 bg-blue-50/30' : 'border-gray-200 bg-white hover:border-blue-200'}`}>
+        <div className={`flex flex-col p-4 sm:p-5 border rounded-2xl transition-all duration-300 ${connections.facebook ? 'border-[#1877F2]/20 bg-blue-50/30' : 'border-gray-200 bg-white hover:border-blue-200'}`}>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             
-            <div className="flex gap-4 items-start w-full">
-              <div className="w-12 h-12 shrink-0 rounded-full bg-[#1877F2] flex items-center justify-center shadow-md">
+            <div className="flex gap-3 sm:gap-4 items-start w-full">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-full bg-[#1877F2] flex items-center justify-center shadow-md">
                 <FacebookIcon className="w-6 h-6 text-white" />
               </div>
               
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-gray-900 flex items-center gap-2">
                   Meta (Facebook Pages)
                   {connections.facebook && <CheckCircle2 className="w-4 h-4 text-[#1877F2]" />}
                 </h3>
                 
                 {connections.facebook ? (
-                  <div className="flex items-center gap-2 mt-1.5 mb-3 bg-white w-max px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
-                    {socialProfiles.facebookPhoto ? (
-                      <img src={socialProfiles.facebookPhoto} alt="Profile" className="w-5 h-5 rounded-full object-cover" />
-                    ) : (
-                      <UserCircle className="w-5 h-5 text-gray-400" />
-                    )}
-                    <span className="text-xs font-semibold text-gray-700">Connected as <span className="text-gray-900">{socialProfiles.facebookName}</span></span>
+                  <div className="flex items-center gap-2 mt-1.5 mb-3 bg-white w-max max-w-full px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
+                    <ProfilePhoto src={facebookPages.find((p) => p.id === selectedPageId)?.picture || socialProfiles.facebookPhoto} alt="Facebook Page photo" />
+                    <span className="text-xs font-semibold text-gray-700 truncate">Connected as <span className="text-gray-900">{socialProfiles.facebookName}</span></span>
                   </div>
                 ) : (
                   <p className="text-sm text-gray-500 mb-3 mt-1">Cross-post your educational content directly to your Facebook Pages.</p>
@@ -295,7 +299,9 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
               </label>
               
               <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-                <div className="relative w-full max-w-sm">
+                <div className="flex items-center gap-3 w-full max-w-sm">
+                <ProfilePhoto src={facebookPages.find((p) => p.id === selectedPageId)?.picture} alt="Page photo" className="w-9 h-9" />
+                <div className="relative flex-1 min-w-0">
                   <select
                     value={selectedPageId || ""}
                     onChange={handlePageChange}
@@ -309,6 +315,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
                     <ChevronDown className="w-4 h-4" />
                   </div>
+                </div>
                 </div>
                 
                 <button 
@@ -327,28 +334,24 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
         </div>
 
         {/* LINKEDIN INTEGRATION */}
-        <div className={`flex flex-col p-5 border rounded-2xl transition-all duration-300 ${connections.linkedin ? 'border-[#0A66C2]/20 bg-blue-50/30' : 'border-gray-200 bg-white hover:border-blue-200'}`}>
+        <div className={`flex flex-col p-4 sm:p-5 border rounded-2xl transition-all duration-300 ${connections.linkedin ? 'border-[#0A66C2]/20 bg-blue-50/30' : 'border-gray-200 bg-white hover:border-blue-200'}`}>
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             
-            <div className="flex gap-4 items-start w-full">
-              <div className="w-12 h-12 shrink-0 rounded-full bg-[#0A66C2] flex items-center justify-center shadow-md">
+            <div className="flex gap-3 sm:gap-4 items-start w-full">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-full bg-[#0A66C2] flex items-center justify-center shadow-md">
                 <LinkedinIcon className="w-5 h-5 text-white" />
               </div>
               
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-gray-900 flex items-center gap-2">
                   LinkedIn Profile
                   {connections.linkedin && <CheckCircle2 className="w-4 h-4 text-[#0A66C2]" />}
                 </h3>
                 
                 {connections.linkedin ? (
-                  <div className="flex items-center gap-2 mt-1.5 mb-3 bg-white w-max px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
-                    {socialProfiles.linkedinPhoto ? (
-                      <img src={socialProfiles.linkedinPhoto} alt="Profile" className="w-5 h-5 rounded-full object-cover" />
-                    ) : (
-                      <UserCircle className="w-5 h-5 text-gray-400" />
-                    )}
-                    <span className="text-xs font-semibold text-gray-700">Connected as <span className="text-gray-900">{socialProfiles.linkedinName}</span></span>
+                  <div className="flex items-center gap-2 mt-1.5 mb-3 bg-white w-max max-w-full px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
+                    <ProfilePhoto src={socialProfiles.linkedinPhoto} alt="LinkedIn photo" />
+                    <span className="text-xs font-semibold text-gray-700 truncate">Connected as <span className="text-gray-900">{socialProfiles.linkedinName}</span></span>
                   </div>
                 ) : (
                   <p className="text-sm text-gray-500 mb-3 mt-1">Share professional updates and insights directly with your network.</p>
