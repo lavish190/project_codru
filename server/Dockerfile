@@ -5,6 +5,9 @@ FROM node:20-bookworm-slim
 WORKDIR /app
 
 # Copy package files and install dependencies
+# CPU only: don't download the large CUDA (GPU) files the model runtime offers
+ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
+
 COPY package*.json ./
 RUN npm install
 
