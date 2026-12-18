@@ -5,7 +5,10 @@ const User = require("../models/userSchema");
 const authenticate = require("../middleware/authenticate");
 const { requireStaff } = require("../middleware/requireRole");
 const sendAutoNotification = require("../utils/notify");
-const { publishToLinkedIn, deleteFromLinkedIn } = require('../utils/publishers/linkedinPublisher');
+const {
+  publishToLinkedIn, deleteFromLinkedIn, publishToFacebook, updateFacebookPost, deleteFromFacebook
+} = require('../utils/publishers');
+const { checkSocialLimits, isSelected } = require("../utils/socialLimits");
 const UploadedImage = require("../models/uploadedImageSchema");
 const {
   isCloudinaryConfigured, warnNotConfigured, publicIdFromUrl, getImageResource, destroyImage
@@ -49,16 +52,71 @@ const cleanupPostImages = async (urls, ownerId, { excludePostId } = {}) => {
 };
 const slugify = require('slugify');
 
+// LinkedIn and Facebook: how to post to each and where each keeps the id of our copy.
+const SOCIAL_PLATFORMS = {
+  linkedin: {
+    label: "LinkedIn",
+    publish: async (post) => ({ postUrn: (await publishToLinkedIn(post)) || null }),
+    emptyIds: { postUrn: null }
+  },
+  facebook: {
+    label: "Facebook",
+    publish: async (post) => {
+      const result = await publishToFacebook(post);
+      return { postId: result?.postId || null, pageId: result?.pageId || null };
+    },
+    emptyIds: { postId: null, pageId: null }
+  }
+};
+const SOCIAL_KEYS = Object.keys(SOCIAL_PLATFORMS);
+
+// Posts to the given platforms at the same time and records each result on the post.
+// Never throws: a failure is saved as status "failed" with the reason.
+const publishToSocialNow = async (post, keys) => {
+  await Promise.all(keys.map(async (key) => {
+    const platform = SOCIAL_PLATFORMS[key];
+    try {
+      const ids = await platform.publish(post);
+      post.distribution[key] = { status: "posted", scheduledFor: null, publishedAt: new Date(), errorLog: null, ...ids };
+    } catch (err) {
+      console.error(`${platform.label} Post Failed:`, err.message);
+      post.distribution[key] = { status: "failed", scheduledFor: null, publishedAt: null, errorLog: err.message || "API Error", ...platform.emptyIds };
+    }
+  }));
+  post.markModified("distribution");
+};
+
 // ==========================================
 // 1. CREATE A POST (Supports Multi-Platform & Scheduling)
 // ==========================================
 router.post("/posts", authenticate, async (req, res) => {
   try {
-    const { content, images, distribution } = req.body; 
-    
+    const { content, images } = req.body;
+    const distribution = req.body.distribution || {};
+
     if (!content && (!images || images.length === 0)) {
       return res.status(400).json({ error: "Post must contain text or an image." });
     }
+    if (content !== undefined && typeof content !== "string") return res.status(400).json({ error: "Invalid content" });
+    if (images !== undefined && (!Array.isArray(images) || images.some((u) => typeof u !== "string"))) {
+      return res.status(400).json({ error: "Invalid images" });
+    }
+
+    // LinkedIn / Facebook: the server decides the status from the time, and never trusts
+    // ids or "posted" from the client. A future time = scheduled, otherwise post right away.
+    const socialChoice = {};
+    for (const key of SOCIAL_KEYS) {
+      const entry = distribution[key];
+      if (!isSelected(entry)) { socialChoice[key] = { status: "unselected" }; continue; }
+      const when = entry.scheduledFor ? new Date(entry.scheduledFor) : null;
+      if (when && isNaN(when.getTime())) return res.status(400).json({ error: `Invalid ${SOCIAL_PLATFORMS[key].label} time` });
+      socialChoice[key] = when && when.getTime() > Date.now()
+        ? { status: "scheduled", scheduledFor: when }
+        : { status: "now" };
+    }
+    const socialTargets = SOCIAL_KEYS.filter((key) => socialChoice[key].status !== "unselected");
+    const limitError = checkSocialLimits({ content, images }, socialTargets);
+    if (limitError) return res.status(400).json({ error: limitError });
 
     // --- 1. BACKWARDS COMPATIBILITY LOGIC ---
     let postStatus = "published";
@@ -84,7 +142,16 @@ router.post("/posts", authenticate, async (req, res) => {
       images: images || [],
       status: postStatus, 
       scheduledFor: parsedDate, 
-      distribution: distribution || {},
+      distribution: {
+        cute: {
+          status: postStatus === "scheduled" ? "scheduled" : "posted",
+          scheduledFor: postStatus === "scheduled" ? parsedDate : null,
+          publishedAt: postStatus === "scheduled" ? null : new Date()
+        },
+        ...Object.fromEntries(SOCIAL_KEYS.map((key) => [key, socialChoice[key].status === "scheduled"
+          ? { status: "scheduled", scheduledFor: socialChoice[key].scheduledFor }
+          : { status: "unselected" }]))
+      },
       slug: slug 
     });
 
@@ -97,18 +164,10 @@ router.post("/posts", authenticate, async (req, res) => {
     user.posts.push(newPost._id);
     await user.save();
 
-    // --- 4. LINKEDIN CROSS-POSTING LOGIC (Instant Post) ---
-    if (distribution?.linkedin?.status === 'posted') {
-      try {
-        const urn = await publishToLinkedIn(newPost);
-        newPost.distribution.linkedin.publishedAt = new Date();
-        newPost.distribution.linkedin.postUrn = urn || null;
-      } catch (linkedinErr) {
-        console.error("LinkedIn Post Failed:", linkedinErr.message);
-        newPost.distribution.linkedin.status = 'failed';
-        newPost.distribution.linkedin.errorLog = linkedinErr.message || "API Error";
-      }
-      newPost.markModified('distribution');
+    // --- 4. LINKEDIN / FACEBOOK (post right away; scheduled ones go out from the cron job) ---
+    const postNowTo = SOCIAL_KEYS.filter((key) => socialChoice[key].status === "now");
+    if (postNowTo.length > 0) {
+      await publishToSocialNow(newPost, postNowTo);
       await newPost.save();
     }
 
@@ -311,6 +370,9 @@ router.delete("/posts/:postId", authenticate, async (req, res) => {
       try {
         if (post.distribution?.linkedin?.postUrn) {
           await deleteFromLinkedIn({ userId: post.userId, postUrn: post.distribution.linkedin.postUrn });
+        }
+        if (post.distribution?.facebook?.postId) {
+          await deleteFromFacebook({ userId: post.userId, postId: post.distribution.facebook.postId, pageId: post.distribution.facebook.pageId });
         }
         await cleanupPostImages(post.images, post.userId, { excludePostId: post._id });
       } catch (cleanupErr) {
@@ -534,7 +596,7 @@ router.put("/posts/:postId", authenticate, async (req, res) => {
     const { postId } = req.params;
     if (!/^[0-9a-fA-F]{24}$/.test(postId)) return res.status(404).json({ message: "Post not found" });
 
-    // The client says what the user wants (text, feed time, LinkedIn on/off and time).
+    // The client says what the user wants (text, feed time, LinkedIn/Facebook on/off and time).
     // The server works out the statuses, so an edit can't fake "posted" or post twice.
     const { content } = req.body;
     const distribution = req.body.distribution || {};
@@ -547,12 +609,14 @@ router.put("/posts/:postId", authenticate, async (req, res) => {
       return res.status(403).json({ message: "Unauthorized to edit this post" });
     }
 
+    let contentChanged = false;
     if (content !== undefined) {
       if (typeof content !== "string") return res.status(400).json({ error: "Invalid content" });
       const hasText = content.replace(/<[^>]*>/g, "").trim().length > 0;
       if (!hasText && (!post.images || post.images.length === 0)) {
         return res.status(400).json({ error: "Post must contain text or an image." });
       }
+      contentChanged = content !== post.content;
       post.content = content;
     }
 
@@ -597,40 +661,55 @@ router.put("/posts/:postId", authenticate, async (req, res) => {
       // a live post with no new future time stays as it is
     }
 
-    // --- LinkedIn ---
-    const li = post.distribution.linkedin || { status: "unselected" };
-    const liState = li.status || "unselected";
-    const liIn = distribution.linkedin;
-    let postToLinkedInNow = false;
+    // --- LinkedIn and Facebook ---
+    // Same rules for both. Once a copy is posted it is never posted again.
+    const postNowTo = [];
+    for (const key of SOCIAL_KEYS) {
+      const platform = SOCIAL_PLATFORMS[key];
+      const current = post.distribution[key] || { status: "unselected" };
+      const state = current.status || "unselected";
+      const incoming = distribution[key];
+      if (incoming === undefined || state === "posted") continue; // not sent: keep it as it is
 
-    if (liIn !== undefined && liState !== "posted") { // already on LinkedIn: never post it again
-      const wantsLinkedIn = Boolean(liIn && liIn.status && liIn.status !== "unselected");
-      if (!wantsLinkedIn) {
-        if (liState === "scheduled" || liState === "failed") {
-          post.distribution.linkedin = { status: "unselected", scheduledFor: null, publishedAt: null, errorLog: null, postUrn: null };
+      if (!isSelected(incoming)) {
+        if (state === "scheduled" || state === "failed") {
+          post.distribution[key] = { status: "unselected", scheduledFor: null, publishedAt: null, errorLog: null, ...platform.emptyIds };
         }
-      } else {
-        const liTime = parseTime(liIn.scheduledFor);
-        if (liTime === "invalid") return res.status(400).json({ error: "Invalid LinkedIn time" });
-        if (liTime && isFuture(liTime)) {
-          post.distribution.linkedin = { status: "scheduled", scheduledFor: liTime, publishedAt: null, errorLog: null, postUrn: null };
-        } else if (liTime && isTooOld(liTime) && liState !== "failed") {
-          return res.status(400).json({ error: "Please pick a LinkedIn time in the future." });
-        } else if (liState === "unselected" || liState === "scheduled") {
-          // newly turned on, or moved to "now": really post it (below), don't just mark it
-          postToLinkedInNow = true;
-        }
-        // a failed LinkedIn post stays failed unless a new future time is picked
+        continue;
       }
+      const when = parseTime(incoming.scheduledFor);
+      if (when === "invalid") return res.status(400).json({ error: `Invalid ${platform.label} time` });
+      if (when && isFuture(when)) {
+        post.distribution[key] = { status: "scheduled", scheduledFor: when, publishedAt: null, errorLog: null, ...platform.emptyIds };
+      } else if (when && isTooOld(when) && state !== "failed") {
+        return res.status(400).json({ error: `Please pick a ${platform.label} time in the future.` });
+      } else if (state === "unselected" || state === "scheduled") {
+        // newly turned on, or moved to "now": really post it (below), don't just mark it
+        postNowTo.push(key);
+      }
+      // a failed copy stays failed unless a new future time is picked
     }
 
-    if (postToLinkedInNow) {
+    // Check the length for every platform the text will still go to
+    const goingTo = SOCIAL_KEYS.filter((key) => {
+      const st = post.distribution[key]?.status;
+      if (postNowTo.includes(key) || st === "scheduled") return true;
+      return key === "facebook" && st === "posted" && contentChanged; // Facebook text is updated too
+    });
+    const limitError = checkSocialLimits({ content: post.content, images: post.images }, goingTo);
+    if (limitError) return res.status(400).json({ error: limitError });
+
+    if (postNowTo.length > 0) await publishToSocialNow(post, postNowTo);
+
+    // A post already on Facebook gets the new text there too (LinkedIn posts can't be edited)
+    let socialWarning = null;
+    const fb = post.distribution.facebook;
+    if (contentChanged && fb?.status === "posted" && fb.postId && !postNowTo.includes("facebook")) {
       try {
-        const urn = await publishToLinkedIn(post);
-        post.distribution.linkedin = { status: "posted", scheduledFor: null, publishedAt: new Date(), errorLog: null, postUrn: urn || null };
-      } catch (linkedinErr) {
-        console.error("LinkedIn Edit Post Failed:", linkedinErr.message);
-        post.distribution.linkedin = { status: "failed", scheduledFor: null, publishedAt: null, errorLog: linkedinErr.message || "API Error", postUrn: null };
+        await updateFacebookPost({ userId: post.userId, postId: fb.postId, pageId: fb.pageId, content: post.content });
+      } catch (fbErr) {
+        console.error("Facebook Edit Failed:", fbErr.message);
+        socialWarning = `Saved here, but the Facebook copy was not updated: ${fbErr.message}`;
       }
     }
 
@@ -642,7 +721,9 @@ router.put("/posts/:postId", authenticate, async (req, res) => {
       if (cloudflareWebhookUrl) fetch(cloudflareWebhookUrl, { method: "POST" }).catch(console.error);
     }
 
-    res.status(200).json(post);
+    const body = post.toObject();
+    if (socialWarning) body.socialWarning = socialWarning;
+    res.status(200).json(body);
   } catch (err) {
     console.error("Post Edit Error:", err);
     res.status(500).json({ error: err.message });

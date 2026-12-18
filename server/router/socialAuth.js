@@ -1,4 +1,5 @@
 const express = require('express');
+const { GRAPH_VERSION, GRAPH_BASE } = require("../utils/metaGraph");
 const router = express.Router();
 const User = require('../models/userSchema'); // Adjust path to your User model if needed
 const SocialConnection = require('../models/SocialConnection');
@@ -101,7 +102,7 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
       const scopes = 'pages_show_list,pages_read_engagement,pages_manage_posts,public_profile';
 
       const fbAuthUrl =
-        `https://www.facebook.com/v21.0/dialog/oauth` +
+        `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth` +
         `?client_id=${process.env.FACEBOOK_APP_ID}` +
         `&redirect_uri=${encodeURIComponent(process.env.FACEBOOK_REDIRECT_URI)}` +
         `&config_id=${process.env.FACEBOOK_CONFIG_ID}` +
@@ -203,7 +204,7 @@ router.get('/auth/:provider/callback', async (req, res) => {
         code: String(code),
       });
 
-      const tokenRes = await fetch(`https://graph.facebook.com/v27.0/oauth/access_token?${tokenParams.toString()}`);
+      const tokenRes = await fetch(`${GRAPH_BASE}/oauth/access_token?${tokenParams.toString()}`);
       const tokenData = await tokenRes.json();
       if (tokenData.error) throw new Error(tokenData.error.message);
       
@@ -216,19 +217,19 @@ router.get('/auth/:provider/callback', async (req, res) => {
         fb_exchange_token: shortLivedToken,
       });
 
-      const longLivedRes = await fetch(`https://graph.facebook.com/v27.0/oauth/access_token?${longLivedParams.toString()}`);
+      const longLivedRes = await fetch(`${GRAPH_BASE}/oauth/access_token?${longLivedParams.toString()}`);
       const longLivedData = await longLivedRes.json();
       if (longLivedData.error) throw new Error(longLivedData.error.message);
       
       const longLivedToken = longLivedData.access_token;
 
       // Fetch the user's actual personal name from Facebook
-      const meRes = await fetch(`https://graph.facebook.com/v27.0/me?fields=name&access_token=${encodeURIComponent(longLivedToken)}`);
+      const meRes = await fetch(`${GRAPH_BASE}/me?fields=name&access_token=${encodeURIComponent(longLivedToken)}`);
       const meData = await meRes.json();
       const fbUserName = meData.name || "Facebook User";
 
       // Fetch the User's Pages
-      const pagesRes = await fetch(`https://graph.facebook.com/v27.0/me/accounts?access_token=${encodeURIComponent(longLivedToken)}`);
+      const pagesRes = await fetch(`${GRAPH_BASE}/me/accounts?access_token=${encodeURIComponent(longLivedToken)}`);
       const pagesData = await pagesRes.json();
 
       if (!pagesData.data || pagesData.data.length === 0) {

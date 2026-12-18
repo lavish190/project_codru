@@ -1,18 +1,30 @@
 const SocialConnection = require('../../models/SocialConnection');
 const { formatHtmlForLinkedIn } = require('../formatters');
 const { uploadImageToLinkedIn } = require('../linkedinHelper');
+const { SOCIAL_LIMITS } = require('../socialLimits');
+
+const reconnectError = (message) => {
+  const err = new Error(message);
+  err.needsReconnect = true;
+  return err;
+};
 
 const publishToLinkedIn = async (post) => {
   const connection = await SocialConnection.findOne({ userId: post.userId, provider: 'linkedin' });
   
   if (!connection || !connection.accessToken) {
-    throw new Error("LinkedIn token not found or expired.");
+    throw reconnectError("LinkedIn is not connected. Connect it in Integrations.");
   }
   if (connection.tokenExpiresAt && new Date(connection.tokenExpiresAt).getTime() <= Date.now()) {
-    throw new Error("LinkedIn connection expired. Reconnect LinkedIn in Integrations.");
+    throw reconnectError("LinkedIn connection expired. Reconnect LinkedIn in Integrations.");
   }
 
   const plainTextContent = formatHtmlForLinkedIn(post.content || '');
+  // LinkedIn's API accepts longer text than its own post box allows, so we stop it here.
+  if (plainTextContent.length > SOCIAL_LIMITS.linkedin.maxChars) {
+    throw new Error(`Post is ${plainTextContent.length} characters; LinkedIn allows ${SOCIAL_LIMITS.linkedin.maxChars}.`);
+  }
+  const images = (post.images || []).slice(0, SOCIAL_LIMITS.linkedin.maxImages);
   
   let specificContent = {
     "com.linkedin.ugc.ShareContent": {
@@ -21,13 +33,18 @@ const publishToLinkedIn = async (post) => {
     }
   };
 
-  // 1. Process Images if they exist
-  if (post.images && post.images.length > 0) {
-    console.log(`[LinkedIn] Processing ${post.images.length} images for post ${post._id}`);
-    const uploadPromises = post.images.map(url => 
-      uploadImageToLinkedIn(url, connection.accessToken, connection.providerAccountId)
-    );
-    const assetUrns = await Promise.all(uploadPromises);
+  // 1. Upload the images (one image, or several shown as a gallery on LinkedIn)
+  if (images.length > 0) {
+    console.log(`[LinkedIn] Processing ${images.length} images for post ${post._id}`);
+    let assetUrns;
+    try {
+      assetUrns = await Promise.all(images.map(url =>
+        uploadImageToLinkedIn(url, connection.accessToken, connection.providerAccountId)
+      )); // Promise.all keeps the order the user chose
+    } catch (err) {
+      if (err.status === 401) throw reconnectError("LinkedIn refused the login. Reconnect LinkedIn in Integrations.");
+      throw err;
+    }
 
     specificContent["com.linkedin.ugc.ShareContent"].shareMediaCategory = "IMAGE";
     specificContent["com.linkedin.ugc.ShareContent"].media = assetUrns.map(urn => ({
@@ -54,7 +71,8 @@ const publishToLinkedIn = async (post) => {
 
   if (!linkedInRes.ok) {
     const errData = await linkedInRes.json().catch(() => ({}));
-    throw new Error(errData.message || "LinkedIn API Error");
+    if (linkedInRes.status === 401) throw reconnectError("LinkedIn refused the login. Reconnect LinkedIn in Integrations.");
+    throw new Error(errData.message || `LinkedIn API Error (${linkedInRes.status})`);
   }
 
   // The new post's URN, kept so the LinkedIn copy can be removed when the post is deleted

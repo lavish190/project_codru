@@ -10,7 +10,7 @@ const Blog = require('../models/blogSchema');
 const SocialConnection = require('../models/SocialConnection');
 
 // 🚨 IMPORT YOUR NEW MODULAR PUBLISHERS HERE
-const { publishToLinkedIn } = require('./publishers');
+const { publishToLinkedIn, publishToFacebook, notifySocialFailure } = require('./publishers');
 const { runBrochureFollowUps } = require('./brochureFollowUp');
 
 // ==========================================
@@ -285,7 +285,12 @@ const startAllCronJobs = (app) => {
   });
 
   // 3. POST PUBLISHER (Runs every 1 minute)
+  // Posts with several images can take more than a minute to upload. A run is skipped while
+  // the previous one is still going, so a post is never sent to LinkedIn/Facebook twice.
+  let postPublisherRunning = false;
   cron.schedule('* * * * *', async () => {
+    if (postPublisherRunning) return;
+    postPublisherRunning = true;
     try {
       const now = new Date();
       const duePosts = await Post.find({
@@ -313,6 +318,7 @@ const startAllCronJobs = (app) => {
               .catch((err) => {
                 post.distribution.linkedin.status = "failed";
                 post.distribution.linkedin.errorLog = err.message;
+                return notifySocialFailure(app, post, "linkedin", err);
               })
           );
           modified = true;
@@ -322,10 +328,17 @@ const startAllCronJobs = (app) => {
         if (post.distribution?.facebook?.status === "scheduled" && new Date(post.distribution.facebook.scheduledFor) <= now) {
           apiTasks.push(
             publishToFacebook(post)
-              .then(() => { post.distribution.facebook.status = "posted"; })
+              .then((result) => {
+                post.distribution.facebook.status = "posted";
+                post.distribution.facebook.publishedAt = new Date();
+                post.distribution.facebook.postId = result?.postId || null;
+                post.distribution.facebook.pageId = result?.pageId || null;
+                post.distribution.facebook.errorLog = null;
+              })
               .catch((err) => {
                 post.distribution.facebook.status = "failed";
                 post.distribution.facebook.errorLog = err.message;
+                return notifySocialFailure(app, post, "facebook", err);
               })
           );
           modified = true;
@@ -383,6 +396,8 @@ const startAllCronJobs = (app) => {
 
     } catch (error) {
       console.error("Scheduled Post Cron Error:", error);
+    } finally {
+      postPublisherRunning = false;
     }
   });
 };
