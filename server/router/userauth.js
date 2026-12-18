@@ -1364,9 +1364,24 @@ router.put("/user/toggle-ban/:username", authenticate, async (req, res) => {
       user._id, 
       appMessage, 
       "settings", // Teleports them to settings if they click it after an unban
-      req.user.username // Indicates who triggered the notification
-
+      req.user.username, // Indicates who triggered the notification
+      { allowBanned: true } // the suspension notice itself still reaches them
     );
+
+    // RC5: close the suspended user's open live connections (notifications, WhatsApp
+    // inbox). Rejoining needs a valid login, which a suspended account no longer has.
+    if (isNowBanned) {
+      const io = req.app.get("io");
+      if (io) {
+        try {
+          io.in(user.username).disconnectSockets(true);
+          const sockets = await io.fetchSockets();
+          sockets.filter((sock) => sock.data?.username === user.username).forEach((sock) => sock.disconnect(true));
+        } catch (err) {
+          console.error("Could not close the suspended user's live connections:", err.message);
+        }
+      }
+    }
 
     // 5. 🚨 EMAIL NOTIFICATION
     const emailHtml = actionTemplate(
