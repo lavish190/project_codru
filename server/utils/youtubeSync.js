@@ -2,14 +2,20 @@
 // Reads only public data with an API key (no sign-in, no Google audit needed):
 //   YOUTUBE_API_KEY      key from Google Cloud with "YouTube Data API v3" enabled
 //   YOUTUBE_CHANNEL_ID   the channel id (UC...), or YOUTUBE_CHANNEL_HANDLE (e.g. @curiousteamlearning)
-// Subjects come from the channel's playlists (playlist title = subject). Videos in a playlist
-// named "Shorts" are hidden from the site. Scheduled videos stay private until YouTube releases
+// Subjects come from the channel's playlists (playlist title = subject). Only videos that sit in a
+// subject playlist are shown, so other uploads (e.g. older homeschooling reels) stay off the gallery.
+// Videos in a playlist named "Shorts", or in any playlist listed in YOUTUBE_GALLERY_EXCLUDE_PLAYLISTS
+// (comma separated titles), are hidden from the site. Scheduled videos stay private until YouTube releases
 // them, so they only appear here once they are live.
 const slugify = require("slugify");
 const ClassVideo = require("../models/classVideoSchema");
 
 const API = "https://www.googleapis.com/youtube/v3";
 const SHORTS_PLAYLIST = "shorts";
+const excludedPlaylists = () => new Set(
+  [SHORTS_PLAYLIST, ...(process.env.YOUTUBE_GALLERY_EXCLUDE_PLAYLISTS || "").split(",")]
+    .map((t) => t.trim().toLowerCase()).filter(Boolean),
+);
 
 const yt = async (path, params) => {
   const url = new URL(`${API}/${path}`);
@@ -62,16 +68,17 @@ const syncYouTubeVideos = async () => {
   });
   const ids = uploads.map((i) => i.contentDetails.videoId);
 
-  // videoId -> subject (first non-Shorts playlist), plus the set of Shorts
+  // videoId -> subject (first class playlist), plus the set of excluded videos (Shorts etc.)
   const subjectOf = new Map();
   const shorts = new Set();
+  const excluded = excludedPlaylists();
   const playlists = await allPages("playlists", { part: "snippet", channelId: channel.id });
   for (const pl of playlists) {
     const name = (pl.snippet.title || "").trim();
     const items = await allPages("playlistItems", { part: "contentDetails", playlistId: pl.id });
     for (const it of items) {
       const vid = it.contentDetails.videoId;
-      if (name.toLowerCase() === SHORTS_PLAYLIST) shorts.add(vid);
+      if (excluded.has(name.toLowerCase())) shorts.add(vid);
       else if (!subjectOf.has(vid)) subjectOf.set(vid, name);
     }
   }
@@ -88,7 +95,8 @@ const syncYouTubeVideos = async () => {
         subject: subjectOf.get(v.id) || "",
         durationSec: isoSeconds(v.contentDetails?.duration),
         publishedAt: new Date(v.snippet.publishedAt),
-        hidden: !isPublic || shorts.has(v.id),
+        // Not in any class playlist = not a class video (e.g. homeschooling reels): keep it off the site.
+        hidden: !isPublic || shorts.has(v.id) || !subjectOf.has(v.id),
         lastSeenAt: now,
       };
       const existing = await ClassVideo.findOne({ youtubeId: v.id });
