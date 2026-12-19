@@ -13,32 +13,25 @@ export default defineConfig({
       srcDir: 'src',                // Look in the 'src' folder
       filename: 'sw.js',            // The file is named 'sw.js'
       registerType: 'autoUpdate', 
-      includeAssets: ['favicon.png', 'logo192.png', 'logo512.png'], 
+      includeAssets: ['favicon.png', 'icons/*.png'], 
 
       manifest: {
-        name: 'Curious Team Learning Dashboard',
-        short_name: 'CuTe Learning',
+        name: 'CuTe Learning',
+        short_name: 'CuTe',
         description: 'The Curious Team Learning Platform',
         theme_color: '#ffffff',
         background_color: '#f8fafc',
         display: 'standalone',
+        // "any" icons follow Apple's grid (rounded square with padding) so macOS 26 shows them full size
+        // instead of shrinking them into a grey box; "maskable" ones are full-bleed for Android/Chrome masks.
         icons: [
-          {
-            src: '/favicon.png',
-            sizes: '64x64',
-            type: 'image/png'
-          },
-          {
-            src: '/logo192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: '/logo512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
+          { src: '/favicon.png', sizes: '64x64', type: 'image/png' },
+          { src: '/icons/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-icon-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+          { src: '/icons/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/maskable-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' }
         ]
       },
       // 🚨 Renamed from 'workbox' to 'injectManifest'
