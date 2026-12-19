@@ -25,12 +25,23 @@ export default function PostCard({
   
   const currentUserId = localStorage.getItem("userId");
   const currentUsername = localStorage.getItem("Username");
+  // Read when the comments open, so a photo saved after this card first rendered still shows
+  const [myPhoto, setMyPhoto] = useState(() => localStorage.getItem("Photo") || "");
+  const [myName, setMyName] = useState(() => localStorage.getItem("Name") || "");
+  const [myPhotoFailed, setMyPhotoFailed] = useState(false);
   const isLoggedIn = !!localStorage.getItem("jwtoken");
 
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showComments, setShowComments] = useState(isSingleView);
+  useEffect(() => {
+    if (!showComments) return;
+    const photo = localStorage.getItem("Photo") || "";
+    if (photo !== myPhoto) { setMyPhoto(photo); setMyPhotoFailed(false); }
+    setMyName(localStorage.getItem("Name") || "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showComments]);
   const [commentText, setCommentText] = useState("");
 
   const isLikedByMe = localPost.likedBy?.some((u: any) => (u._id || u) === currentUserId);
@@ -394,9 +405,13 @@ export default function PostCard({
           </div>
 
           <form onSubmit={handleCommentSubmit} className="mt-4 flex gap-2 items-center">
-            {/* Guest fallback for avatar */}
-            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-gray-200 hidden sm:block bg-brand-orange text-white flex items-center justify-center text-xs font-bold">
-              {isLoggedIn ? "U" : "?"}
+            {/* Your own photo (saved at login and after a photo change), or your first initial */}
+            <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-gray-200 hidden sm:flex bg-brand-orange text-white items-center justify-center text-xs font-bold">
+              {isLoggedIn && myPhoto && !myPhotoFailed ? (
+                <img src={optimizeImage(myPhoto)} alt="You" className="w-full h-full object-cover" onError={() => setMyPhotoFailed(true)} />
+              ) : (
+                isLoggedIn ? (myName.charAt(0).toUpperCase() || "U") : "?"
+              )}
             </div>
             <input 
               id="comment-input" 

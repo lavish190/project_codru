@@ -140,11 +140,11 @@ function AdminGridSearch() {
       }}
       sx={{ 
         width: "100%", 
-        maxWidth: "300px",
+        maxWidth: { xs: "none", md: "300px" },
         '& .MuiOutlinedInput-root': { 
           borderRadius: '14px', 
           bgcolor: 'white', 
-          marginRight: '8px',
+          marginRight: { xs: 0, md: '8px' },
           '& fieldset': { borderColor: '#e2e8f0' }
         } 
       }}
@@ -565,17 +565,17 @@ function Admin() {
   // 🚨 THE V9 FIX: Passed props and wrapped in useCallback so the Search Bar doesn't lose focus!
   const CustomToolbar = useCallback((props: any) => {
     return (
-      <Toolbar {...props} className="flex items-center px-10 py-6 border-b border-gray-100 bg-gray-50/50 w-full">
+      <Toolbar {...props} className="border-b border-gray-100 bg-gray-50/50 w-full">
       
       {/* 1. LEFT: Title */}
-      <div className="flex-1">
-        <h2 className="text-2xl px-3 font-display font-bold text-brand-blue tracking-tight">
+      <div className="md:flex-1">
+        <h2 className="text-xl md:text-2xl md:px-3 font-display font-bold text-brand-blue tracking-tight">
           User Management
         </h2>
       </div>
 
       {/* 2. MIDDLE: Controls with Gap and Pulse */}
-      <div className="flex-1 flex justify-center items-center gap-8">
+      <div className="md:flex-1 flex justify-between md:justify-center items-center gap-3 md:gap-8">
         <div 
           className={`px-4 py-1 rounded-full border-2 transition-all duration-500 flex items-center ${
             godMode ? 'god-pulse-active' : 'border-transparent bg-white/50'
@@ -591,7 +591,7 @@ function Admin() {
               />
             }
             label={
-              <span className={`font-black tracking-widest text-[10px] ${godMode ? 'text-red-600' : 'text-slate-400'}`}>
+              <span className={`font-black tracking-widest text-[10px] whitespace-nowrap ${godMode ? 'text-red-600' : 'text-slate-400'}`}>
                 GOD MODE
               </span>
             }
@@ -609,7 +609,7 @@ function Admin() {
       </div>
 
       {/* 3. RIGHT: Search */}
-      <div className="flex-1 flex justify-end">
+      <div className="md:flex-1 flex md:justify-end">
         <AdminGridSearch />
       </div>
 
@@ -618,7 +618,7 @@ function Admin() {
   }, [godMode]);
 
   return (
-    <div className="flex flex-col gap-6 h-full w-full">
+    <div className="flex flex-col h-full w-full">
       <style>{`
         @keyframes god-pulse {
           0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); border-color: rgba(239, 68, 68, 0.5); background-color: rgba(239, 68, 68, 0.05); }
@@ -630,7 +630,7 @@ function Admin() {
 
       {/* Pending TEACHER Approvals */}
       {(pendingTeachers.length > 0 || loadingPending) && (
-        <div className="animate-fade-in-down bg-white shadow-xl border border-gray-100 rounded-3xl p-6">
+        <div className="animate-fade-in-down bg-white border-b border-gray-100 p-4 md:p-6">
           <h2 className="text-lg font-black text-brand-blue mb-4 flex items-center gap-2">
             <span className="bg-orange-100 text-brand-orange w-7 h-7 rounded-full flex items-center justify-center text-xs">{pendingTeachers.length}</span>
             Pending Staff Approvals
@@ -659,7 +659,7 @@ function Admin() {
 
       {/* Pending PARENT Approvals */}
       {(pendingParents.length > 0 || loadingPending) && (
-        <div className="animate-fade-in-down bg-white shadow-xl border border-gray-100 rounded-3xl p-6">
+        <div className="animate-fade-in-down bg-white border-b border-gray-100 p-4 md:p-6">
           <h2 className="text-lg font-black text-rose-500 mb-4 flex items-center gap-2">
             <span className="bg-rose-100 text-rose-600 w-7 h-7 rounded-full flex items-center justify-center text-xs">{pendingParents.length}</span>
             Pending Parent Verifications
@@ -687,7 +687,7 @@ function Admin() {
       )}
 
       {/* Main Grid */}
-      <div className="animate-fade-in-up h-[80vh] w-full bg-white shadow-xl border border-gray-100 rounded-3xl overflow-hidden flex flex-col">
+      <div className="animate-fade-in-up h-[calc(100dvh-9rem)] md:h-[80vh] w-full bg-white overflow-hidden flex flex-col">
         <DataGrid
           rows={users}
           columns={columns}
@@ -724,7 +724,7 @@ function Admin() {
               }
             }
           }}
-          sx={{ border: 'none', '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc', fontWeight: '900' } }}
+          sx={{ border: 'none', '& .MuiDataGrid-toolbar': { flex: '0 0 auto', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'stretch', md: 'center' }, justifyContent: 'space-between', gap: { xs: 1.5, md: 0 }, px: { xs: 2, md: 5 }, py: { xs: 2, md: 3 } }, '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc', fontWeight: '900' } }}
         />
       </div>
 
