@@ -26,9 +26,9 @@ export default defineConfig({
         // instead of shrinking them into a grey box; "maskable" ones are full-bleed for Android/Chrome masks.
         icons: [
           { src: '/favicon.png', sizes: '64x64', type: 'image/png' },
-          { src: '/icons/app-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: '/icons/app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: '/icons/app-icon-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-icon-v2-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-icon-v2-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/app-icon-v2-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
           { src: '/icons/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           { src: '/icons/maskable-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' }
