@@ -34,3 +34,7 @@ export const fetchWithCache = async (url: string, headers: any = {}, forceRefres
 // Optional: Useful if a user logs out and you want to wipe memory
 export const clearApiCache = () => apiCache.clear();
 export const invalidateCacheItem = (url: string) => apiCache.delete(url);
+
+// Fired after a teacher claims or removes a student, so every roster on screen reloads without a page refresh
+export const ROSTER_CHANGED_EVENT = "cute:roster-changed";
+export const announceRosterChanged = () => window.dispatchEvent(new Event(ROSTER_CHANGED_EVENT));

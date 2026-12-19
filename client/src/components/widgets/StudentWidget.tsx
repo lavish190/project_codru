@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ROSTER_CHANGED_EVENT } from '../../utils/apiCache';
 import { useNavigate } from 'react-router-dom';
 import { 
   Users, 
@@ -51,6 +52,8 @@ const StudentWidget: React.FC<StudentWidgetProps> = ({ user }) => {
       }
     };
     fetchRoster();
+    window.addEventListener(ROSTER_CHANGED_EVENT, fetchRoster);
+    return () => window.removeEventListener(ROSTER_CHANGED_EVENT, fetchRoster);
   }, [teacherUsername]);
 
   // 2. INSTANT SEARCH & SORT (Doubts always stay on top)

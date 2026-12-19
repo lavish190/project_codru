@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { fetchWithCache } from '../utils/apiCache';
+import { fetchWithCache, announceRosterChanged } from '../utils/apiCache';
 import { useNavigate } from "react-router-dom";
 import { 
   PersonAdd, 
@@ -138,7 +138,8 @@ const StudentManagement: React.FC<StudentManagementProps> = ({ userData }) => {
         setAlertSeverity("success");
         setAlertMessage("Student successfully added to roster! 🚀");
         setShowAlert(true);
-        fetchMyStudents();
+        await fetchMyStudents(true); // skip the 10-minute cache so the new student shows at once
+        announceRosterChanged();
         setTimeout(() => handleCloseModal(), 1500);
       } else {
         const data = await res.json();
@@ -174,6 +175,8 @@ const StudentManagement: React.FC<StudentManagementProps> = ({ userData }) => {
       
       if (res.ok) {
         setStudents(prev => prev.filter(s => s.username !== studentToUnassign));
+        fetchMyStudents(true); // refresh the cached roster too, so the student doesn't come back on the next visit
+        announceRosterChanged();
         setAlertSeverity("info");
         setAlertMessage(`Student @${studentToUnassign} removed from roster.`);
         setShowAlert(true);
