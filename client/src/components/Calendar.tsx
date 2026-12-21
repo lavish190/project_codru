@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Loader2, ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon } from 'lucide-react';
+import { Loader2, ChevronLeft, ChevronRight, Plus, Video, Calendar as CalendarIcon } from 'lucide-react';
 import EventModal from './EventModal'; 
 import FunDatePicker from "./FunDatePicker"; // Adjust the path if necessary
 
@@ -653,7 +653,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
           <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl border border-white/20 transform transition-all animate-in zoom-in-95 duration-200">
             <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
               <CalendarIcon className="w-5 h-5 text-brand-orange" />
-              {newEventDraft.id ? "Edit Event" : (role?.toLowerCase() === 'student' ? "Add a Task" : "Schedule a Class")}
+              {newEventDraft.id ? "Edit Event" : (role?.toLowerCase() === 'student' ? "Add a Task" : "Schedule an Event")}
             </h3>
             
             <div className="space-y-4">
@@ -664,7 +664,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
                   autoFocus
                   value={newEventDraft.title}
                   onChange={(e) => setNewEventDraft({ ...newEventDraft, title: e.target.value })}
-                  placeholder="e.g., Math Tutoring Session"
+                  placeholder="e.g., Parent meeting, Teacher interview"
                   className="w-full px-4 py-2 text-base bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-orange outline-none" 
                 />
               </div>
@@ -764,7 +764,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
                   className="w-5 h-5 rounded text-brand-orange focus:ring-brand-orange cursor-pointer border-gray-300"
                 />
                 <label htmlFor="meet-toggle" className="text-sm font-bold text-gray-700 cursor-pointer flex items-center gap-2">
-                  <span className="p-1 bg-blue-50 text-blue-600 rounded-md">📹</span> Add Google Meet Link
+                  <span className="p-1 bg-blue-50 text-blue-600 rounded-md"><Video size={14} /></span> Add Google Meet Link
                 </label>
               </div>
 
@@ -787,7 +787,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
                 onClick={handleSaveEvent}
                 className="flex-1 px-4 py-2.5 text-white bg-brand-orange hover:bg-orange-600 rounded-xl font-bold transition-colors shadow-sm"
               >
-                Save {role?.toLowerCase() === 'student' ? 'Task' : 'Class'}
+                {newEventDraft.id ? 'Save Changes' : `Save ${role?.toLowerCase() === 'student' ? 'Task' : 'Event'}`}
               </button>
             </div>
           </div>

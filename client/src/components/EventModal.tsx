@@ -112,19 +112,20 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
         {/* Body */}
         <div className="p-6 space-y-6 overflow-y-auto">
           {event.meetLink && (
-            <div className="flex gap-2">
-              <a href={event.meetLink} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 p-4 bg-brand-blue text-white rounded-xl hover:bg-blue-600 transition font-bold shadow-md shadow-blue-200">
+            /* Split pill: join on the left, a small copy part on the right */
+            <div className="flex items-stretch w-full bg-brand-blue rounded-xl overflow-hidden shadow-md shadow-blue-200 divide-x divide-white/20">
+              <a href={event.meetLink} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 p-4 text-white font-bold hover:bg-blue-600 transition-colors">
                 <Video size={20} /> Join Google Meet
               </a>
               <button
                 type="button"
                 onClick={copyMeetLink}
                 title="Copy Google Meet link"
-                aria-label="Copy Google Meet link"
-                className={`shrink-0 flex items-center justify-center gap-2 px-4 rounded-xl border-2 font-bold transition ${copied ? 'border-green-500 text-green-600 bg-green-50' : 'border-brand-blue text-brand-blue hover:bg-blue-50'}`}
+                aria-label={copied ? "Link copied" : "Copy Google Meet link"}
+                className="shrink-0 w-16 flex flex-col items-center justify-center gap-0.5 text-white hover:bg-blue-600 transition-colors"
               >
-                {copied ? <Check size={20} /> : <Copy size={20} />}
-                <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy link'}</span>
+                {copied ? <Check size={16} /> : <Copy size={16} />}
+                <span className="text-[9px] font-semibold leading-none text-white/80">{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
           )}
@@ -142,7 +143,7 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
           {/* 🚨 2. RESTORED: Attachments with Video vs File Icons */}
           {event.attachments && event.attachments.length > 0 && (
             <div>
-              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Class Resources</h4>
+              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Attachments</h4>
               <div className="space-y-2">
                 {event.attachments.map((att: any, idx) => {
                   const isVideo = (att.mimeType && att.mimeType.includes('video')) || (att.title && (att.title.toLowerCase().endsWith('.mp4') || att.title.toLowerCase().endsWith('.mov') || att.title.toLowerCase().endsWith('.webm')));
