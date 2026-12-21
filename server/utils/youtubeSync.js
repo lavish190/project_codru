@@ -49,7 +49,8 @@ const channelParams = () => process.env.YOUTUBE_CHANNEL_ID
   : { forHandle: process.env.YOUTUBE_CHANNEL_HANDLE };
 
 const uniqueSlug = async (title, youtubeId) => {
-  const base = slugify(title, { lower: true, strict: true }).slice(0, 70) || "class";
+  // Cut at 70 characters without leaving a dash at the end ("...ask-your-")
+  const base = slugify(title, { lower: true, strict: true }).slice(0, 70).replace(/-+$/, "") || "class";
   const taken = await ClassVideo.exists({ slug: base, youtubeId: { $ne: youtubeId } });
   return taken ? `${base}-${youtubeId.slice(0, 4).toLowerCase()}` : base;
 };
