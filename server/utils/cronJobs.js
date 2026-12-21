@@ -14,6 +14,8 @@ const { publishToLinkedIn, publishToFacebook, notifySocialFailure } = require('.
 const { runBrochureFollowUps } = require('./brochureFollowUp');
 const { indexMissingPosts } = require('./feedEngine');
 const { syncYouTubeVideos } = require('./youtubeSync');
+const Problem = require('../models/problemSchema');
+const { dayKey } = require('./problemTrend');
 
 // ==========================================
 // HELPER: ATTENDANCE NOT CONFIRMED
@@ -295,6 +297,20 @@ const startAllCronJobs = (app) => {
       }
     } catch (err) {
       console.error("YouTube sync error:", err.message || err);
+    }
+  });
+
+  // 1f. PROBLEMS WE SOLVE (daily, 3:00 AM IST): rebuild the website so its "Trending" order
+  // (built into the pages for search engines) follows yesterday's visits. Skips quiet days.
+  cron.schedule('30 21 * * *', async () => {
+    try {
+      const yesterday = dayKey(new Date(Date.now() - 86400000));
+      const active = await Problem.exists({ status: 'published', 'daily.day': { $gte: yesterday } });
+      if (active && process.env.CLOUDFLARE_DEPLOY_WEBHOOK) {
+        fetch(process.env.CLOUDFLARE_DEPLOY_WEBHOOK, { method: "POST" }).catch(console.error);
+      }
+    } catch (err) {
+      console.error("Problems rebuild check error:", err.message || err);
     }
   });
 
