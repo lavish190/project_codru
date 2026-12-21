@@ -39,6 +39,7 @@ export const DASHBOARD_VIEWS: Record<string, string> = {
   "whatsapp-crm": "WhatsApp Support",
   "manage-users": "Manage Users",
   "admin-audit-log": "Security Audit Log",
+  "manage-problems": "Problems We Solve",
   "bulk-emails": "Bulk Emails",
   "admin-internship": "Internship Management",
 };
