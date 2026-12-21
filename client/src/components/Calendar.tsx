@@ -190,6 +190,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
     };
 
     const isEditing = newEventDraft.id !== ""; 
+    const tempId = Math.random().toString();
 
     if (isEditing) {
       setEvents(prev => prev.map(e => e.id === newEventDraft.id ? { 
@@ -199,7 +200,6 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
         color: newEventPayload.color
       } : e));
     } else {
-      const tempId = Math.random().toString();
       setEvents(prev => [...prev, { 
         id: tempId, 
         title: newEventPayload.title, 
@@ -218,7 +218,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
         ? `${import.meta.env.VITE_API}calendar-events/${newEventDraft.id}`
         : `${import.meta.env.VITE_API}calendar-events`;
 
-      await fetch(endpoint, {
+      const res = await fetch(endpoint, {
         method: isEditing ? "PUT" : "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -226,6 +226,22 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
         },
         body: JSON.stringify(newEventPayload)
       });
+      // Swap the placeholder for the saved event so the Meet link shows straight away
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const saved = isEditing ? data?.event : data;
+        if (saved) {
+          const savedId = String(saved._id || saved.id || "");
+          setEvents(prev => prev.map(e => (e.id === (isEditing ? newEventDraft.id : tempId)) ? {
+            ...e,
+            id: isEditing ? e.id : (savedId || e.id),
+            meetLink: saved.meetLink || e.meetLink,
+            htmlLink: saved.htmlLink || e.htmlLink,
+            guests: saved.guests || e.guests,
+            creatorId: saved.user ? String(saved.user) : e.creatorId
+          } : e));
+        }
+      }
     } catch (error) {
       console.error("Failed to save event to DB", error);
     }
