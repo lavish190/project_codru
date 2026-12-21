@@ -33,7 +33,17 @@ function Navbar({ userData, setUserData }: NavbarProps) {
   const isLoggedIn = !!localStorage.getItem("jwtoken");
 
   // 🚨 Define your main website URL here so it's easy to change!
-  const MAIN_SITE = "https://www.curiousteamlearning.com"; 
+  const MAIN_SITE = "https://curiousteamlearning.com";
+
+  // Same menu as the website's top bar (website repo: src/templates/base.html). Keep the two in step.
+  const SITE_LINKS = [
+    { label: "About Us", href: `${MAIN_SITE}/about` },
+    { label: "Programs", href: `${MAIN_SITE}/#plans` },
+    { label: "Problems", mobileLabel: "Problems We Solve", href: `${MAIN_SITE}/problems-we-solve` },
+    { label: "FAQ", href: `${MAIN_SITE}/faq` },
+    { label: "Blog", href: `${MAIN_SITE}/blog/` },
+    { label: "Contact Us", href: `${MAIN_SITE}/contact` },
+  ];
 
   const staticLinkStyle = "text-gray-600 hover:text-brand-orange font-medium transition-colors";
   const mobileLinkStyle = "block px-3 py-3 rounded-xl text-base font-medium text-gray-700 hover:text-brand-orange hover:bg-gray-50 transition-colors";
@@ -45,19 +55,17 @@ function Navbar({ userData, setUserData }: NavbarProps) {
           <div className="flex justify-between items-center h-20">
             
             {/* 🚨 LOGO (Restored to just being a Home Link) */}
-            <a href={`${MAIN_SITE}/index.html`} className="shrink-0 flex items-center gap-2 cursor-pointer">
+            <a href={`${MAIN_SITE}/`} className="shrink-0 flex items-center gap-2 cursor-pointer">
               <img className="w-16 md:w-20 h-auto block drop-shadow-[0_4px_6px_rgba(0,0,0,0.3)] transition-all" src="/logo.svg" alt="CuTe Learning" draggable="false" />
             </a>
 
             <GlobalSearch />
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex space-x-8">
-              <a href={`${MAIN_SITE}/about.html`} target="_blank" rel="noopener noreferrer" className={staticLinkStyle}>About Us</a>
-              <a href={`${MAIN_SITE}/index.html#skills`} target="_blank" rel="noopener noreferrer" className={staticLinkStyle}>Learn</a>
-              <a href={`${MAIN_SITE}/index.html#pricing`} target="_blank" rel="noopener noreferrer" className={staticLinkStyle}>Pricing</a>
-              <a href={`${MAIN_SITE}/blog/index.html`} target="_blank" rel="noopener noreferrer" className={staticLinkStyle}>Blog</a>
-              <a href={`${MAIN_SITE}/contact.html`} target="_blank" rel="noopener noreferrer" className={staticLinkStyle}>Contact Us</a>
+            <nav className="hidden lg:flex space-x-6 xl:space-x-7 mx-6">
+              {SITE_LINKS.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={`${staticLinkStyle} whitespace-nowrap`}>{l.label}</a>
+              ))}
             </nav>
 
             {/* Desktop Login Button / Profile Actions & Mobile Menu Button */}
@@ -113,13 +121,18 @@ function Navbar({ userData, setUserData }: NavbarProps) {
                   </button>
                 </div>
               ) : (
-                <NavLink to="/signin" className="hidden md:inline-flex bg-brand-blue text-white px-6 py-2 rounded-full font-semibold hover:bg-blue-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                <div className="hidden md:flex items-center gap-3">
+                <NavLink to="/homeschool-application" className="hidden xl:inline-flex bg-brand-orange text-white px-6 py-2 rounded-full font-semibold hover:bg-[#e66000] transition shadow-lg whitespace-nowrap">
+                  Book a free call
+                </NavLink>
+                <NavLink to="/signin" className="inline-flex bg-brand-blue text-white px-6 py-2 rounded-full font-semibold hover:bg-blue-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                   Login
                 </NavLink>
+                </div>
               )}
 
               {/* 🚨 Mobile Menu Toggle Button (Restored to the right side with new icon!) */}
-              <button id="mobile-menu-btn" onClick={toggleLinks} className="md:hidden text-gray-600 hover:text-brand-orange p-2 focus:outline-none transition-colors">
+              <button id="mobile-menu-btn" onClick={toggleLinks} className="lg:hidden text-gray-600 hover:text-brand-orange p-2 focus:outline-none transition-colors">
                 {showLinks ? <X className="w-6 h-6" /> : <AlignRight className="w-6 h-6" />}
               </button>
             </div>
@@ -129,13 +142,12 @@ function Navbar({ userData, setUserData }: NavbarProps) {
         
         {/* Mobile Nav Dropdown */}
         {showLinks && (
-          <div className="md:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0">
+          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0">
             <div className="px-4 pt-2 pb-4 space-y-1">
-              <a href={`${MAIN_SITE}/about.html`} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>About Us</a>
-              <a href={`${MAIN_SITE}/index.html#skills`} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>Learn</a>
-              <a href={`${MAIN_SITE}/index.html#pricing`} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>Pricing</a>
-              <a href={`${MAIN_SITE}/blog/index.html`} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>Blog</a>
-              <a href={`${MAIN_SITE}/contact.html`} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>Contact Us</a>
+              {SITE_LINKS.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>{l.mobileLabel || l.label}</a>
+              ))}
+              <NavLink to="/homeschool-application" onClick={toggleLinks} className="block px-3 py-3 rounded-xl text-base font-bold text-brand-orange hover:bg-orange-50 transition-colors">Book a free discovery call</NavLink>
 
               {/* If NOT logged in, show the login button here */}
               {!isLoggedIn && (
