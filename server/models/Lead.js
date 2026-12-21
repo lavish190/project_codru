@@ -26,7 +26,10 @@ const leadSchema = new mongoose.Schema({
     lastBrochureViewAt: { type: Date, default: null },
 
     // 💬 Latest automated follow-up state, for the CRM card
-    followUpStatus: { type: String, default: "" }
+    followUpStatus: { type: String, default: "" },
+
+    // Hidden from the CRM while its WhatsApp chat sits in the "Other" folder
+    hidden: { type: Boolean, default: false }
 }, { timestamps: true });
 
 leadSchema.index({ phoneNumber: 1 });

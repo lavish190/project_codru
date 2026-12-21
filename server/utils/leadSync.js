@@ -2,6 +2,7 @@
 // LEAD SYNC: one CRM lead per person, whatever the source
 // Website brochure requests (PlanLead) and WhatsApp chats (Lead) are matched by phone.
 // ==========================================
+const Contact = require("../models/Contact");
 const Lead = require("../models/Lead");
 const PlanLead = require("../models/planLeadSchema");
 const User = require("../models/userSchema");
@@ -54,6 +55,11 @@ const linkPlanLeadToCrm = async (planLead) => {
       }
     };
     const set = {};
+    // A real website request brings a chat filed under "Other" back as a lead
+    if (lead.hidden) {
+      set.hidden = false;
+      await Contact.updateMany({ phoneNumber: { $in: variants } }, { $set: { isOther: false, otherReason: "" } });
+    }
     if (!lead.email) set.email = planLead.email;
     // WhatsApp-only leads are often named after the phone number or "New Student"
     if (!lead.name || lead.name === lead.phoneNumber || lead.name === "New Student") set.name = planLead.name;

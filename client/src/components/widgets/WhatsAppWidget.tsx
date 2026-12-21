@@ -48,7 +48,8 @@ const WhatsAppWidget: React.FC<WhatsAppWidgetProps> = ({ user }) => {
                 
                 if (res.ok) {
                     const data = await res.json();
-                    const sorted = data.sort((a: any, b: any) => 
+                    // The dashboard widget shows real chats only, not the "Other" folder
+                    const sorted = data.filter((c: any) => !c.isOther).sort((a: any, b: any) => 
                         new Date(b.lastSeen || b.updatedAt).getTime() - new Date(a.lastSeen || a.updatedAt).getTime()
                     );
                     setContacts(sorted);

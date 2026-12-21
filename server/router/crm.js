@@ -57,7 +57,7 @@ router.get('/leads', authenticate, async (req, res) => { // 🚨 Added authentic
             return res.status(403).json({ error: "Access denied. Staff only." });
         }
 
-        const leads = await Lead.find()
+        const leads = await Lead.find({ hidden: { $ne: true } })
             .sort({ createdAt: -1 })
             .populate('assignedTo', 'name username photo');
         res.status(200).json(leads);

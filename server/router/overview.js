@@ -73,6 +73,7 @@ router.get('/dashboard-overview', authenticate, async (req, res) => {
                 // Fetch the actual active leads instead of just counting them!
                 const activeLeads = await Lead.find({ 
                     assignedTo: userId, 
+                    hidden: { $ne: true },
                     status: { $nin: ['Converted', 'Lost'] } 
                 }).sort({ createdAt: -1 }); // Newest first
 
