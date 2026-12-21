@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" class="light">
   <head>  
+    <!-- Google tag (Google Ads). Conversion labels live in src/utils/googleAds.ts -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18518349665"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'AW-18518349665', {
+        allow_enhanced_conversions: true,
+        linker: { domains: ['curiousteamlearning.com', 'app.curiousteamlearning.com'] }
+      });
+    </script>
     <meta charset="UTF-8" />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light only" />

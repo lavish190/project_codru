@@ -4,6 +4,7 @@ import { UserCheck, Calendar as CalendarIcon, Clock, Loader2, ArrowRight, Lock, 
 import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
 import { AdmissionData } from "../AdmissionPortal";
+import { trackAdsConversion } from "../../../utils/googleAds";
 
 interface Props {
   admissionData: AdmissionData | null;
@@ -241,6 +242,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
       });
       const data = await res.json();
       if (res.ok) {
+        trackAdsConversion("discoveryCall", { email: formData.email, phone: formData.phone });
         setFormData(prev => ({ ...prev, meetLink: data.meetLink, meetingDateISO: startDateTime.toISOString() }));
         setShowOtpModal(false);
         setShowNewUserModal(false);
