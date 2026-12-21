@@ -611,7 +611,7 @@ app.post("/calendar-events", authenticate, async (req, res) => {
 
     // 4. Create in Google FIRST (Removed timeZone to prevent UTC 'Z' conflicts)
     const googleEventReq = {
-      summary: type ? `[${String(type).toUpperCase()}] ${title}` : title,
+      summary: title, // no [CLASS]/[TASK] prefix: events are meetings, interviews, classes...
       description: description || `Created via Platform by @${req.user.username || 'User'}`,
       start: { dateTime: eventDate.toISOString() }, 
       end: { dateTime: eventEndDate.toISOString() },
@@ -636,7 +636,7 @@ app.post("/calendar-events", authenticate, async (req, res) => {
       description, // 🚨 Added description here
       user: req.user._id,
       googleEventId: googleRes.data.id,               
-      meetLink: googleRes.data.hangoutLink || null,   
+      meetLink: googleRes.data.hangoutLink || googleRes.data.conferenceData?.entryPoints?.find(ep => ep.entryPointType === 'video')?.uri || null,   
       htmlLink: googleRes.data.htmlLink,              
       guests: guests || []
     });

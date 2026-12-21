@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Video, FileText, ExternalLink, Clock, PlayCircle, Edit2, Trash2 } from 'lucide-react'; 
+import { X, Video, FileText, ExternalLink, Clock, PlayCircle, Edit2, Trash2, Copy, Check } from 'lucide-react'; 
 import { CalendarEvent } from './Calendar';
 
 interface EventModalProps {
@@ -13,6 +13,24 @@ interface EventModalProps {
 const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit, onDelete }) => {
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [unlockingId, setUnlockingId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const copyMeetLink = async () => {
+    if (!event.meetLink) return;
+    try {
+      await navigator.clipboard.writeText(event.meetLink);
+    } catch {
+      // Older browsers: copy through a hidden text box
+      const box = document.createElement('textarea');
+      box.value = event.meetLink;
+      document.body.appendChild(box);
+      box.select();
+      document.execCommand('copy');
+      box.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const getFormatTime = (date: Date) => {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -94,9 +112,21 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
         {/* Body */}
         <div className="p-6 space-y-6 overflow-y-auto">
           {event.meetLink && (
-            <a href={event.meetLink} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 w-full p-4 bg-brand-blue text-white rounded-xl hover:bg-blue-600 transition font-bold shadow-md shadow-blue-200">
-              <Video size={20} /> Join Google Meet
-            </a>
+            <div className="flex gap-2">
+              <a href={event.meetLink} target="_blank" rel="noreferrer" className="flex-1 flex items-center justify-center gap-2 p-4 bg-brand-blue text-white rounded-xl hover:bg-blue-600 transition font-bold shadow-md shadow-blue-200">
+                <Video size={20} /> Join Google Meet
+              </a>
+              <button
+                type="button"
+                onClick={copyMeetLink}
+                title="Copy Google Meet link"
+                aria-label="Copy Google Meet link"
+                className={`shrink-0 flex items-center justify-center gap-2 px-4 rounded-xl border-2 font-bold transition ${copied ? 'border-green-500 text-green-600 bg-green-50' : 'border-brand-blue text-brand-blue hover:bg-blue-50'}`}
+              >
+                {copied ? <Check size={20} /> : <Copy size={20} />}
+                <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy link'}</span>
+              </button>
+            </div>
           )}
 
           {event.description && (
