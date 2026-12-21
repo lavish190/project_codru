@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { socket } from '../socket';
-import { Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText } from 'lucide-react';
+import { Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 
 export interface WhatsAppMessage {
@@ -10,7 +10,7 @@ export interface WhatsAppMessage {
     senderName: string;
     userNumber: string;
     messageBody: string;
-    messageType: 'text' | 'template' | 'image' | 'document';
+    messageType: 'text' | 'template' | 'image' | 'document' | string;
     direction: 'incoming' | 'outgoing';
     status: 'received' | 'sent' | 'read' | 'failed';
     timestamp: string;
@@ -107,6 +107,9 @@ const withAuthToken = (url?: string) => {
 const WhatsAppChat: React.FC = () => {
     const [contacts, setContacts] = useState<any[]>([]);
     const [searchTerm, setSearchTerm] = useState("");
+    // "chats" = real enquiries, "other" = marketing/junk chats kept out of the leads
+    const [folder, setFolder] = useState<"chats" | "other">("chats");
+    const [isMovingFolder, setIsMovingFolder] = useState(false);
     const [selectedContactId, setSelectedContactId] = useState<string>("");
     const [messages, setMessages] = useState<WhatsAppMessage[]>([]);
     const [inputText, setInputText] = useState<string>("");
@@ -180,7 +183,8 @@ const WhatsAppChat: React.FC = () => {
             localStorage.removeItem("pendingChatId"); // Clear it so it doesn't haunt future loads
         } else if (!selectedContactId && !isMobile) {
             // Priority 3: Default to first contact (Desktop only)
-            setSelectedContactId(contacts[0]._id);
+            const firstChat = contacts.find(c => !c.isOther);
+            if (firstChat) setSelectedContactId(firstChat._id);
         }
     }, [contacts, searchParams]); 
 
@@ -368,8 +372,9 @@ const WhatsAppChat: React.FC = () => {
             }
 
             setContacts((prevContacts) => {
-                const contactExists = prevContacts.some(c => cleanNum(c.phoneNumber) === incomingNum);
-                if (!contactExists) {
+                const known = prevContacts.find(c => cleanNum(c.phoneNumber) === incomingNum);
+                const contactExists = !!known;
+                if (!contactExists || (known.isOther && newMsg.direction === 'incoming' && newMsg.messageType !== 'unsupported')) {
                     fetchContacts(); 
                     return prevContacts;
                 }
@@ -627,6 +632,33 @@ const WhatsAppChat: React.FC = () => {
         return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: today.getFullYear() !== date.getFullYear() ? 'numeric' : undefined });
     };
 
+    const otherCount = contacts.filter(c => c.isOther).length;
+    const otherUnread = contacts.filter(c => c.isOther && (c.unreadCount || 0) > 0).length;
+
+    // Move the open chat to "Other" (hides its lead) or back to "Chats"
+    const handleMoveFolder = async () => {
+        if (!activeContact || isMovingFolder) return;
+        const toOther = !activeContact.isOther;
+        setIsMovingFolder(true);
+        try {
+            await axios.put(`${API_BASE}/contacts/${activeContact._id}/folder`, { folder: toOther ? "other" : "chats" });
+            setContacts(prev => prev.map(c => c._id === activeContact._id ? { ...c, isOther: toOther } : c));
+            if (toOther) {
+                setActiveLead(null);
+            } else {
+                try {
+                    const leadRes = await axios.get(`${API_BASE}/leads/${String(activeContact.phoneNumber).replace(/\D/g, "")}`);
+                    setActiveLead(leadRes.data);
+                } catch { setActiveLead(null); }
+            }
+            setFolder(toOther ? "other" : "chats");
+        } catch (err) {
+            console.error("Failed to move chat:", err);
+        } finally {
+            setIsMovingFolder(false);
+        }
+    };
+
     return (
         <>
             <div className="flex h-full w-full bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 relative">
@@ -666,10 +698,34 @@ const WhatsAppChat: React.FC = () => {
                                 className="w-full pl-9 pr-4 py-2 bg-slate-100 border-none rounded-xl text-sm outline-none focus:ring-2 focus:ring-brand-blue/20 transition-all" 
                             />
                         </div>
+
+                        {/* Folder switch: real chats vs. "Other" (marketing / not enquiries) */}
+                        <div className="flex bg-slate-100 p-1 rounded-xl mt-3">
+                            {(["chats", "other"] as const).map(f => (
+                                <button
+                                    key={f}
+                                    type="button"
+                                    onClick={() => setFolder(f)}
+                                    className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 text-xs font-bold rounded-lg transition-all ${folder === f ? 'bg-white text-brand-blue shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                >
+                                    {f === "chats" ? <Inbox size={13} /> : <Archive size={13} />}
+                                    {f === "chats" ? "Chats" : "Other"}
+                                    {f === "other" && otherCount > 0 && (
+                                        <span className={`text-[10px] font-semibold ${otherUnread > 0 ? 'text-brand-orange' : 'text-gray-400'}`}>{otherCount}</span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     <div className="flex-1 overflow-y-auto custom-scrollbar p-2 gap-2 flex flex-col">
+                        {folder === "other" && (
+                            <p className="text-[11px] text-slate-400 px-2 pt-1 leading-snug">
+                                Chats here don't show in leads and don't send alerts. New chats that only send messages WhatsApp can't show (usually business marketing) land here on their own.
+                            </p>
+                        )}
                         {contacts
+                            .filter(c => (folder === "other") === !!c.isOther)
                             .filter(c => 
                                 c.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
                                 c.phoneNumber?.includes(searchTerm)
@@ -750,9 +806,22 @@ const WhatsAppChat: React.FC = () => {
                                 </div>
                             </div>
                             
+                            <div className="flex items-center gap-2 shrink-0 ml-2">
+                            {activeContact && (
+                                <button
+                                    type="button"
+                                    onClick={handleMoveFolder}
+                                    disabled={isMovingFolder}
+                                    title={activeContact.isOther ? "Move back to Chats (shows it in leads again)" : "Move to Other (hides it from leads)"}
+                                    aria-label={activeContact.isOther ? "Move to Chats" : "Move to Other"}
+                                    className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-brand-blue hover:text-white active:scale-95 transition-all disabled:opacity-50"
+                                >
+                                    {isMovingFolder ? <Loader2 size={15} className="animate-spin" /> : activeContact.isOther ? <Inbox size={15} /> : <Archive size={15} />}
+                                </button>
+                            )}
                             {/* LEAD STATUS DROPDOWN */}
                             {activeLead && (
-                                <div className="ml-2 md:ml-8 relative shrink-0">
+                                <div className="md:ml-6 relative shrink-0">
                                     {isUpdatingLead ? (
                                         <div className="px-3 py-1.5 text-[10px] font-bold text-slate-400 bg-slate-100 rounded-lg flex items-center gap-1">
                                             <Loader2 size={12} className="animate-spin" /> SAVING...
@@ -782,6 +851,7 @@ const WhatsAppChat: React.FC = () => {
                                     )}
                                 </div>
                             )}
+                            </div>
                         </div>
                     </div>
 

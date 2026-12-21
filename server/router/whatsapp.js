@@ -216,6 +216,20 @@ router.post('/webhook', async (req, res) => {
     }
 });
 
+// Move a chat in or out of the "Other" folder, and hide or show its CRM lead with it
+const moveContactFolder = async (contact, toOther, reason) => {
+    const updated = await Contact.findByIdAndUpdate(
+        contact._id,
+        { $set: { isOther: !!toOther, otherReason: toOther ? reason : "" } },
+        { new: true }
+    );
+    await Lead.updateMany(
+        { phoneNumber: { $in: phoneVariants(contact.phoneNumber) } },
+        { $set: { hidden: !!toOther } }
+    );
+    return updated;
+};
+
 // Names that only mean "we don't know this person's name yet"
 const isPlaceholderName = (name, phone) => !name || name === "New Student" || name === "Unknown Student" || name === phone;
 
@@ -246,6 +260,10 @@ const handleIncomingMessage = async (req, value, msg, contactInfo) => {
         msgText = msg.button?.text || msg.button?.payload || "[Button]";
     } else if (msgType === "interactive") {
         msgText = msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title || "[Interactive reply]";
+    } else if (msgType === "unsupported") {
+        // Meta sends this for things the API can't show (often other businesses'
+        // marketing messages with carousels/cards, polls, view-once media)
+        msgText = "[Message WhatsApp can't show here]";
     } else {
         msgText = `[Unsupported message type: ${msgType}]`;
     }
@@ -271,17 +289,31 @@ const handleIncomingMessage = async (req, value, msg, contactInfo) => {
 
     // Contact sidebar + unread count. W8: the WhatsApp profile name is used only when
     // we don't have a real name yet, so names the team edited are kept.
+    const isJunkType = msgType === "unsupported";
+    const existingContact = await Contact.findOne({ phoneNumber: fromNumber }).select("isOther otherReason").lean();
     let savedContact = await Contact.findOneAndUpdate(
         { phoneNumber: fromNumber },
         {
             $set: { lastMessage: msgText, lastSeen: new Date() },
-            $setOnInsert: { name: senderName },
+            // A brand-new chat that opens with an unsupported message goes to "Other"
+            $setOnInsert: { name: senderName, ...(isJunkType ? { isOther: true, otherReason: "auto" } : {}) },
             $inc: { unreadCount: 1 }
         },
         { upsert: true, new: true, setDefaultsOnInsert: true, strict: false }
     );
+    // An auto-filed chat comes back to the inbox as soon as a real message arrives.
+    // A chat the team moved to Other by hand stays there.
+    if (!isJunkType && existingContact?.isOther && existingContact.otherReason === "auto") {
+        savedContact = await moveContactFolder(savedContact, false, "");
+    }
     if (isPlaceholderName(savedContact.name, fromNumber) && !isPlaceholderName(senderName, fromNumber)) {
         savedContact = await Contact.findByIdAndUpdate(savedContact._id, { $set: { name: senderName } }, { new: true });
+    }
+
+    // Chats in "Other" never become CRM leads, and nobody is pinged about them
+    if (savedContact.isOther) {
+        if (req.app.get("io")) emitToStaff(req, "whatsapp_message_update", savedMessage);
+        return;
     }
 
     // One CRM lead per person: match website/manual leads saved with or without country code
@@ -369,10 +401,26 @@ router.get('/contacts', staffOnly, async (req, res) => {
             phoneNumber: String(c.phoneNumber || ""), 
             lastMessage: c.lastMessage || "",
             lastSeen: c.lastSeen || c.updatedAt,
-            unreadCount: c.unreadCount || 0
+            unreadCount: c.unreadCount || 0,
+            isOther: !!c.isOther
         }));
 
         res.status(200).json(clean);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// ==========================================
+// 5b. PUT: MOVE A CHAT TO / FROM THE "OTHER" FOLDER
+// ==========================================
+router.put('/contacts/:id/folder', staffOnly, async (req, res) => {
+    try {
+        const contact = await Contact.findById(req.params.id);
+        if (!contact) return res.status(404).json({ error: "Chat not found." });
+        const toOther = req.body?.folder === "other";
+        const updated = await moveContactFolder(contact, toOther, toOther ? "manual" : "");
+        res.json({ _id: String(updated._id), isOther: !!updated.isOther });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
@@ -769,6 +817,10 @@ router.get('/leads/:phoneNumber', staffOnly, async (req, res) => {
             const Contact = require('../models/Contact'); // Import Contact model locally
             const existingContact = await Contact.findOne({ phoneNumber: { $in: variants } });
             
+            // Chats in the "Other" folder are not leads
+            if (existingContact?.isOther) {
+                return res.status(404).json({ error: "This chat is in Other, so it has no lead." });
+            }
             if (existingContact) {
                 lead = await Lead.create({
                     contactId: existingContact._id,
