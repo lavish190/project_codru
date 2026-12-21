@@ -167,8 +167,10 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
 // ==========================================
 // 2. THE CALLBACK & TOKEN EXCHANGE
 // ==========================================
-router.get('/auth/:provider/callback', async (req, res) => {
+router.get('/auth/:provider/callback', async (req, res, next) => {
   const { provider } = req.params;
+  // Google sign-in has its own /auth/google/callback in app.js: let it through
+  if (!PROVIDERS.includes(provider)) return next();
   const { code, state, error } = req.query;
 
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
@@ -177,8 +179,6 @@ router.get('/auth/:provider/callback', async (req, res) => {
     console.error(`OAuth Error (${provider}):`, error);
     return res.redirect(`${frontendUrl}/?error=${provider}AuthFailed`);
   }
-
-  if (!PROVIDERS.includes(provider)) return res.status(400).json({ error: "Unsupported provider" });
 
   const userId = readState(state, provider);
   if (!userId) {
