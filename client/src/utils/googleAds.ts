@@ -3,7 +3,7 @@
 const ADS_ID = "AW-18518349665";
 
 const ADS_LABELS = {
-  discoveryCall: "",
+  discoveryCall: "ZLJrCJaVs9EdEOGunv5E",
 } as const;
 
 type ConversionKind = keyof typeof ADS_LABELS;
