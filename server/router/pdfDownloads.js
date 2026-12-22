@@ -1,5 +1,5 @@
 // Public PDFs for the website (curiousteamlearning.com), made from the website repo with tools/pdf.
-//   GET /syllabus-pdf/nios/class-3    -> assets/pdfs/syllabus/nios/class-3.pdf (classes and grades 1 to 12)
+//   GET /syllabus-pdf/nios/class-3    -> assets/pdfs/syllabus/nios/class-3.pdf (lkg, ukg, then classes or grades 1 to 12)
 //   GET /guide-pdf/nios-homeschooling-guide -> assets/pdfs/guides/nios-homeschooling-guide.pdf
 // Each one downloads with a readable file name; add ?view=1 to open it in the browser instead.
 const express = require("express");
@@ -30,12 +30,13 @@ function sendPdf(req, res, file, fileName, notFound) {
 
 router.get("/syllabus-pdf/:board/:slug", (req, res) => {
   const board = BOARDS[req.params.board];
-  const match = board && new RegExp(`^${board.unit}-(1[0-2]|[1-9])$`).exec(req.params.slug);
+  const match = board && new RegExp(`^(?:(lkg|ukg)|${board.unit}-(1[0-2]|[1-9]))$`).exec(req.params.slug);
   if (!match) return res.status(404).send("Syllabus not found.");
 
   const unit = board.unit[0].toUpperCase() + board.unit.slice(1);
+  const year = match[1] ? match[1].toUpperCase() : `${unit}-${match[2]}`;
   sendPdf(req, res, path.join(PDFS, "syllabus", req.params.board, `${req.params.slug}.pdf`),
-    `CuTe-${board.name}-${unit}-${match[1]}-Syllabus.pdf`, "Syllabus not found.");
+    `CuTe-${board.name}-${year}-Syllabus.pdf`, "Syllabus not found.");
 });
 
 router.get("/guide-pdf/:slug", (req, res) => {
