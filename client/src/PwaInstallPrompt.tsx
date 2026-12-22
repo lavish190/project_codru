@@ -60,7 +60,7 @@ export default function PwaInstallPrompt() {
         
         {/* Left Side: Icon & Text */}
         <div className="flex items-center gap-3">
-          <img src="/logo192.png" alt="CuTe Logo" className="w-12 h-12 rounded-xl shadow-md bg-white p-1" />
+          <img src="/icons/app-icon-v3-192.png" alt="CuTe Logo" className="w-12 h-12 rounded-xl shadow-md" />
           <div>
             <h4 className="font-bold text-sm tracking-wide">CuTe Learning App</h4>
             
