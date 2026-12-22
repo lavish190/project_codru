@@ -141,6 +141,7 @@ export default function Navprofile({
         /* 📱 MOBILE: Bottom Sheet */
         bottom-16 left-0 w-full max-h-[85vh] rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] animate-slide-up
         /* 💻 DESKTOP: Top Right Dropdown */
+        rail:bottom-auto rail:top-20 rail:right-22 rail:left-auto rail:w-96 rail:max-h-[80vh] rail:rounded-3xl rail:animate-fade-in-down
         md:bottom-auto md:top-20 md:right-8 md:left-auto md:w-80 md:rounded-3xl md:shadow-2xl md:animate-fade-in-down
       "
     >

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Loader2, Trash2, Edit3, X, Eye, Clock, FileText, CheckCircle2, ChevronLeft, Globe } from "lucide-react";
 import PostRenderer from "./PostRenderer"; 
-import RichTextEditor from "./RichTextEditor";
+import RichTextEditor from "./LazyRichTextEditor";
 import SocialLengthCounter, { socialLimitError, editSocialProblem } from "./SocialLengthCounter"; 
 import PostCard from "./PostCard"; 
 import Muialert from "./Muialert";

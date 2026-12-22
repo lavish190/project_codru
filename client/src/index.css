@@ -1,6 +1,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* "rail": open foldables (iPhone Duo inner screen, Galaxy Fold inner screen), small
+   tablets in split view and phones on their side. These screens are wide but short,
+   so the app's bottom bar moves to a slim rail on the right, like iOS does on the
+   iPhone Duo. Phones held upright keep the bottom bar; 768px and up keep the sidebar. */
+@custom-variant rail (@media (min-width: 600px) and (max-width: 767.98px) and (pointer: coarse));
+
 /* =========================================
 1. CuTe Learning Brand Theme Variables
    ========================================= */

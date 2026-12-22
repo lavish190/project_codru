@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Image as ImageIcon, X, Loader2, Send, FileText, AlertCircle, Eye, Settings2, AlignLeft, AlignCenter, AlignRight, Link2, Upload, Maximize, Minimize, ArrowLeft, Clock, CheckCircle2, Globe, Download, Paperclip, Trash2 } from "lucide-react";
 import Muialert from "./Muialert";
-import RichTextEditor from "./RichTextEditor";
+import RichTextEditor from "./LazyRichTextEditor";
 import { UserData } from "../App";
 
 // A downloadable file on the blog, stored in the company Drive "Blog Resources" folder

@@ -167,7 +167,7 @@ const HashtagList = forwardRef((props: any, ref) => {
 // ==========================================
 // 2. MAIN EDITOR COMPONENT
 // ==========================================
-interface RichTextEditorProps {
+export interface RichTextEditorProps {
   value: string;
   onChange: (html: string, isEmpty: boolean) => void;
   placeholder?: string;

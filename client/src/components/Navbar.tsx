@@ -360,7 +360,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
           📱 MOBILE BOTTOM NAVBAR (Social Context)
           ========================================= */}
       {isLoggedIn && (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white flex items-center z-1000 pb-safe shadow-[0_-15px_30px_-5px_rgba(0,0,0,0.15)] border-t border-gray-100">
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white flex items-center z-1000 pb-safe shadow-[0_-15px_30px_-5px_rgba(0,0,0,0.15)] border-t border-gray-100 rail:top-0 rail:left-auto rail:h-auto rail:w-18 rail:flex-col rail:justify-center rail:gap-2 rail:pb-0 rail:border-t-0 rail:border-l rail:shadow-[-10px_0_20px_-5px_rgba(0,0,0,0.08)]">
           
           {/* Dashboard Bottom Button */}
           <NavLink 
@@ -372,7 +372,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
               setShowProfile(false);
               setShowNotifications(false);
             }} 
-            className="flex flex-col items-center justify-center flex-1 h-full text-gray-400 hover:text-brand-blue transition-colors"
+            className="flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full text-gray-400 hover:text-brand-blue transition-colors"
           >
             <LayoutDashboard size={24} strokeWidth={2} />
             <span className="text-[10px] font-bold mt-1">Dashboard</span>
@@ -385,7 +385,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
               toggleNotifications();
               setShowLinks(false);
             }}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${showNotifications ? 'text-brand-orange' : 'text-gray-400 hover:text-brand-orange'}`}
+            className={`flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full transition-colors ${showNotifications ? 'text-brand-orange' : 'text-gray-400 hover:text-brand-orange'}`}
           >
             <div className="relative">
               <Bell size={24} strokeWidth={2} className={unreadCount > 0 ? "text-brand-orange" : ""} />
@@ -406,7 +406,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
               setShowNotifications(false);
               setShowLinks(false);
             }}
-            className={`flex flex-col items-center justify-center flex-1 h-full transition-colors ${showProfile ? 'text-brand-orange' : 'text-gray-400 hover:text-brand-orange'}`}
+            className={`flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full transition-colors ${showProfile ? 'text-brand-orange' : 'text-gray-400 hover:text-brand-orange'}`}
           >
             <div className={`w-6 h-6 rounded-full flex items-center justify-center overflow-hidden border-[1.5px] ${showProfile ? "border-brand-orange" : "border-transparent"}`}>
               {userData?.Photo ? (

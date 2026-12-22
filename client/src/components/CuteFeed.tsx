@@ -5,7 +5,7 @@ import { Loader2, Edit3, X, Globe, Clock, CheckCircle2, ArrowUp } from "lucide-r
 import { useSmartFeed } from "../utils/useSmartFeed";
 import { UserData } from "../App";
 import PostCard from "./PostCard"; 
-import RichTextEditor from "./RichTextEditor";
+import RichTextEditor from "./LazyRichTextEditor";
 import SocialLengthCounter, { socialLimitError, editSocialProblem } from "./SocialLengthCounter"; 
 
 interface CuteFeedProps {
