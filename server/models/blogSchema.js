@@ -50,6 +50,16 @@ const blogSchema = new mongoose.Schema({
     type: Date, 
     default: Date.now 
   },
+  // Downloadable files (Google Drive "Blog Resources" folder), see router/blogResources.js
+  resources: [{
+    _id: false,
+    fileId: { type: String, required: true },
+    fileName: String,
+    label: String,
+    mimeType: String,
+    size: { type: Number, default: 0 },
+    downloads: { type: Number, default: 0 }
+  }],
   cta: {
     enabled: { type: Boolean, default: false },
     text: { type: String },
@@ -63,6 +73,8 @@ const blogSchema = new mongoose.Schema({
     textColor: { type: String, default: "text-white" }
   }
 }, { timestamps: true });
+
+blogSchema.index({ "resources.fileId": 1 });
 
 const Blog = mongoose.model("Blog", blogSchema);
 module.exports = Blog;
