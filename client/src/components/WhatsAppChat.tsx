@@ -3,6 +3,7 @@ import axios from 'axios';
 import { socket } from '../socket';
 import { Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { wheelScrollX } from '../utils/wheelScrollX';
 
 export interface WhatsAppMessage {
     _id: string;
@@ -1029,7 +1030,7 @@ const WhatsAppChat: React.FC = () => {
                     </div>
 
                     {/* TEMPLATE BUTTONS */}
-                    <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex gap-2 overflow-x-auto no-scrollbar whitespace-nowrap shrink-0">
+                    <div ref={wheelScrollX} className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex gap-2 overflow-x-auto overscroll-x-contain no-scrollbar whitespace-nowrap shrink-0">
                         {templates.filter(t => t.isVisible !== false).length === 0 ? (
                             <p className="text-xs text-slate-400 italic py-2">No active templates. Configure them in Template Manager!</p>
                         ) : (

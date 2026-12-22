@@ -454,7 +454,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
     }
     
     return (
-      <div className="overflow-x-auto custom-scrollbar w-full pb-2 h-full">
+      <div className="overflow-x-auto overscroll-x-contain custom-scrollbar w-full pb-2 h-full">
         <div className="grid grid-cols-7 bg-gray-100 gap-px border-t border-gray-100 min-w-175 min-h-full">
           {days}
         </div>

@@ -145,7 +145,7 @@ const CourseWidget: React.FC<CourseWidgetProps> = ({ user }) => {
             // 🚨 MAGIC FIX: Converts vertical mouse scrolling to horizontal scrolling!
             e.currentTarget.scrollLeft += e.deltaY;
           }}
-          className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-2 mb-2 relative z-10 w-full snap-x"
+          className="flex items-center gap-2 overflow-x-auto overscroll-x-contain custom-scrollbar pb-2 mb-2 relative z-10 w-full snap-x"
         >
           {assignedStudents.map((student) => (
             <button

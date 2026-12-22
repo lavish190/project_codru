@@ -99,7 +99,7 @@ const PaymentHistory = () => {
               <p className="text-gray-500">There are no transaction records in the database yet.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overscroll-x-contain">
               <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="bg-slate-50 border-b border-gray-100 text-gray-500 text-xs uppercase tracking-wider">

@@ -7,6 +7,7 @@ import {
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
     Eye, FileText, MessageCircle
 } from 'lucide-react';
+import { wheelScrollX } from '../utils/wheelScrollX';
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
 
@@ -141,8 +142,6 @@ const CRM = () => {
 
     // Refs
     const filterRef = useRef<HTMLDivElement>(null);
-    const kanbanRef = useRef<HTMLDivElement>(null);  
-    const teamGridRef = useRef<HTMLDivElement>(null);
     const clickStartPos = useRef<{x: number, y: number} | null>(null);
 
     // Drag & Drop State
@@ -598,7 +597,7 @@ const CRM = () => {
                         {activeTab === 'tasks' && (
                             <>
                                 <div className="w-px h-8 bg-gray-200 hidden md:block"></div>
-                                <div className="flex bg-slate-100 p-1 rounded-xl shrink-0 overflow-x-auto no-scrollbar">
+                                <div className="flex bg-slate-100 p-1 rounded-xl shrink-0 overflow-x-auto overscroll-x-contain no-scrollbar">
                                     <button onClick={() => setTaskView('list')} className={`p-1.5 rounded-lg transition-all ${taskView === 'list' ? 'bg-white shadow-sm text-brand-blue' : 'text-slate-400 hover:text-slate-600'}`} title="List View"><AlignJustify size={16} /></button>
                                     <button onClick={() => setTaskView('team')} className={`p-1.5 rounded-lg transition-all ${taskView === 'team' ? 'bg-white shadow-sm text-brand-blue' : 'text-slate-400 hover:text-slate-600'}`} title="Team Board View"><Users size={16} /></button>
                                     <button onClick={() => setTaskView('status')} className={`p-1.5 rounded-lg transition-all ${taskView === 'status' ? 'bg-white shadow-sm text-brand-blue' : 'text-slate-400 hover:text-slate-600'}`} title="Status Board View"><LayoutDashboard size={16} /></button>
@@ -654,7 +653,7 @@ const CRM = () => {
                             ✅ 2. TASK VIEW: TEAM BOARD 
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'team' && (
-                            <div ref={teamGridRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden custom-scrollbar flex p-6 gap-6 z-10 scroll-smooth">
+                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 {/* Unassigned Column */}
                                 <div className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                     <div className="flex items-center justify-between p-3 rounded-t-2xl border-b-2 bg-slate-100 border-slate-300 text-slate-700">
@@ -695,7 +694,7 @@ const CRM = () => {
                             ✅ 3. TASK VIEW: STATUS KANBAN
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'status' && (
-                            <div ref={teamGridRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden custom-scrollbar flex p-6 gap-6 z-10 scroll-smooth">
+                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 {/* Overdue Column */}
                                 <div className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                     <div className="flex items-center justify-between p-3 rounded-t-2xl border-b-2 bg-rose-50 border-rose-500 text-rose-700">
@@ -733,7 +732,7 @@ const CRM = () => {
                             ✅ 4. TASK VIEW: LEAD BOARD
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'leads' && (
-                            <div ref={teamGridRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden custom-scrollbar flex p-6 gap-6 z-10 scroll-smooth">
+                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 <div className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                     <div className="flex items-center justify-between p-3 rounded-t-2xl border-b-2 bg-slate-100 border-slate-300 text-slate-700">
                                         <h3 className="font-bold text-sm uppercase tracking-wider">General (No Lead)</h3>
@@ -764,7 +763,7 @@ const CRM = () => {
                             ✅ 5. TASK VIEW: CALENDAR TIMELINE
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'calendar' && (
-                            <div ref={teamGridRef} className="absolute inset-0 overflow-x-auto overflow-y-hidden custom-scrollbar flex p-6 gap-6 z-10 scroll-smooth">
+                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 {sortedCalendarDates.map(dateLabel => (
                                     <div key={dateLabel} className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                         <div className={`flex items-center justify-between p-3 rounded-t-2xl border-b-2 ${dateLabel === 'Unscheduled' ? 'bg-slate-100 border-slate-300 text-slate-700' : 'bg-brand-blue/10 border-brand-blue text-brand-blue'}`}>
@@ -783,7 +782,7 @@ const CRM = () => {
                             📊 PIPELINE VIEW
                         ========================================= */}
                         {(activeTab === 'pipeline' || activeTab === 'split') && (
-                            <div ref={kanbanRef} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden custom-scrollbar flex p-6 gap-6 z-10 scroll-smooth`}>
+                            <div ref={wheelScrollX} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth`}>
                                 {PIPELINE_STAGES.map(stage => {
                                     const columnLeads = leads.filter(l => {
                                         const matchesStage = (l.status === stage || (!l.status && stage === 'New'));

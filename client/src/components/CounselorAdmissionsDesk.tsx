@@ -679,7 +679,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
         <div className="space-y-4">
           <div className="flex items-center gap-1.5 bg-white p-2 rounded-xl border border-slate-200 shadow-sm">
             <button onClick={() => scrollSlider("left")} className="p-1 hover:bg-slate-100 rounded-lg shrink-0"><ChevronLeft size={18} className="text-slate-600" /></button>
-            <div ref={sliderRef} className="flex items-center gap-2 overflow-x-auto scrollbar-none flex-1 py-1">
+            <div ref={sliderRef} className="flex items-center gap-2 overflow-x-auto overscroll-x-contain scrollbar-none flex-1 py-1">
               {Array.from({ length: 21 }).map((_, i) => { 
                 const d = new Date(); d.setDate(d.getDate() - 7 + i); 
                 return (

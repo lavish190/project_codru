@@ -6,6 +6,7 @@ import Muialert from "./Muialert";
 import { UserData } from "../App";
 import RichTextEditor from "./LazyRichTextEditor";
 import SocialLengthCounter, { socialLimitError } from "./SocialLengthCounter";
+import { wheelScrollX } from "../utils/wheelScrollX";
 
 interface CreatePostProps {
   userData: UserData;
@@ -641,10 +642,8 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
 
         {imageUrls.length > 0 && (
           <div 
-            className="flex gap-3 overflow-x-auto py-2 ml-0 sm:ml-16 mt-3 snap-x hide-scrollbar"
-            onWheel={(e) => {
-              if (e.deltaY !== 0) e.currentTarget.scrollLeft += e.deltaY;
-            }}
+            ref={wheelScrollX}
+            className="flex gap-3 overflow-x-auto overscroll-x-contain py-2 ml-0 sm:ml-16 mt-3 snap-x hide-scrollbar"
           >
             {imageUrls.map((preview, index) => (
               <div key={index} className="relative shrink-0 snap-center rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-slate-50 w-40 h-40 sm:w-48 sm:h-48 group">
@@ -701,10 +700,8 @@ const CreatePost = ({ userData, onPostCreated }: CreatePostProps) => {
 
             {imageUrls.length > 0 && (
               <div 
-                className="flex gap-3 overflow-x-auto py-2 mt-3 shrink-0 snap-x hide-scrollbar"
-                onWheel={(e) => {
-                  if (e.deltaY !== 0) e.currentTarget.scrollLeft += e.deltaY;
-                }}
+                ref={wheelScrollX}
+                className="flex gap-3 overflow-x-auto overscroll-x-contain py-2 mt-3 shrink-0 snap-x hide-scrollbar"
               >
                 {imageUrls.map((preview, index) => (
                   <div key={index} className="relative shrink-0 snap-center rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-slate-50 w-28 h-28 sm:w-40 sm:h-40 group">

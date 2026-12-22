@@ -222,7 +222,7 @@ const UsersWidget: React.FC<UsersWidgetProps> = ({ user }) => {
       </div>
 
       {/* WIDGET CONTENT (USER LIST) */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 relative z-10 flex flex-col gap-2 pb-2">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar pr-1 relative z-10 flex flex-col gap-2 pb-2">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center h-full min-h-37.5">
             <Loader2 className="w-6 h-6 text-indigo-400 animate-spin mb-2" />
