@@ -878,14 +878,16 @@ const InternshipPortal = () => {
           style={{ width: `${((step - 1) / (stepTitles.length - 1)) * 100}%` }}
         ></div>
         
-        {stepTitles.map((s) => (
+        {stepTitles.map((s, i) => (
           <div key={s.id} className="relative z-10 flex flex-col items-center gap-2">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 border-4 ${
               step >= s.id ? "bg-brand-orange border-orange-100 text-white shadow-md scale-110" : "bg-white border-gray-100 text-gray-400"
             }`}>
               {step > s.id ? <CheckCircle size={18} /> : s.id}
             </div>
-            <span className={`hidden md:block text-xs font-bold absolute -bottom-6 w-32 text-center ${
+            <span className={`hidden md:block text-xs font-bold absolute -bottom-6 w-32 ${
+              i === 0 ? "left-0 text-left" : i === stepTitles.length - 1 ? "right-0 text-right" : "text-center"
+            } ${
               step >= s.id ? "text-brand-blue" : "text-gray-400"
             }`}>
               {s.title}

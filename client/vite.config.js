@@ -37,6 +37,9 @@ export default defineConfig({
       // 🚨 Renamed from 'workbox' to 'injectManifest'
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        // public/image holds old large pictures (about 7 MB) the app no longer shows.
+        // Kept online in case an old email links to them, but not pre-downloaded by every phone.
+        globIgnores: ['image/**'],
         maximumFileSizeToCacheInBytes: 10000000
       },
       workbox: {

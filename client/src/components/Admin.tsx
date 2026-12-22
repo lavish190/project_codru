@@ -629,7 +629,7 @@ function Admin() {
       `}</style>
 
       {/* Pending TEACHER Approvals */}
-      {(pendingTeachers.length > 0 || loadingPending) && (
+      {pendingTeachers.length > 0 && (
         <div className="animate-fade-in-down bg-white border-b border-gray-100 p-4 md:p-6">
           <h2 className="text-lg font-black text-brand-blue mb-4 flex items-center gap-2">
             <span className="bg-orange-100 text-brand-orange w-7 h-7 rounded-full flex items-center justify-center text-xs">{pendingTeachers.length}</span>
@@ -658,7 +658,7 @@ function Admin() {
       )}
 
       {/* Pending PARENT Approvals */}
-      {(pendingParents.length > 0 || loadingPending) && (
+      {pendingParents.length > 0 && (
         <div className="animate-fade-in-down bg-white border-b border-gray-100 p-4 md:p-6">
           <h2 className="text-lg font-black text-rose-500 mb-4 flex items-center gap-2">
             <span className="bg-rose-100 text-rose-600 w-7 h-7 rounded-full flex items-center justify-center text-xs">{pendingParents.length}</span>

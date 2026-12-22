@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Image as ImageIcon, X, Loader2, Send, Clock, Maximize2, Minimize2, CheckCircle2, Trash2, Globe, ChevronLeft, ChevronRight, MoveLeft, MoveRight, Plus } from "lucide-react";
 import Muialert from "./Muialert";
 import { UserData } from "../App";
-import RichTextEditor from "./RichTextEditor";
+import RichTextEditor from "./LazyRichTextEditor";
 import SocialLengthCounter, { socialLimitError } from "./SocialLengthCounter";
 
 interface CreatePostProps {

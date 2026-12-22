@@ -429,22 +429,21 @@ export default function AdminInternships() {
 
   const CustomToolbar = useCallback((props: any) => {
     return (
-      <Toolbar {...props} className="flex items-center px-10 py-6 border-b border-gray-100 bg-gray-50/50 w-full">
-        <div className="flex-1"><h2 className="text-2xl px-3 font-display font-bold text-brand-blue tracking-tight">Internship Applications</h2></div>
-        <div className="flex-1 flex justify-center items-center gap-8"></div>
-        <div className="flex-1 flex justify-end"><AdminGridSearch /></div>
+      <Toolbar {...props} className="border-b border-gray-100 bg-gray-50/50 w-full">
+        <h2 className="text-xl md:text-2xl font-display font-bold text-brand-blue tracking-tight">Internship Applications</h2>
+        <div className="md:flex-1 flex md:justify-end"><AdminGridSearch /></div>
       </Toolbar>
     );
   }, []);
 
   return (
     <div className="flex flex-col gap-6 h-full w-full">
-      <div className="animate-fade-in-up h-[80vh] w-full bg-white shadow-xl border border-gray-100 rounded-3xl overflow-hidden flex flex-col">
+      <div className="h-[calc(100dvh-9rem)] md:h-[80vh] w-full bg-white overflow-hidden flex flex-col">
         <DataGrid
           rows={applications} columns={columns} loading={loading} getRowId={(row) => row._id} disableRowSelectionOnClick
           slots={{ toolbar: CustomToolbar }} showToolbar getRowHeight={() => 'auto'} getEstimatedRowHeight={() => 100}
           getRowClassName={(params) => (params.row.status === 'rejected' || params.row.status === 'completed') ? 'opacity-60 bg-slate-50 grayscale-[20%]' : ''}
-          sx={{ border: 'none', '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc', fontWeight: '900' } }}
+          sx={{ border: 'none', '& .MuiDataGrid-toolbar': { flex: '0 0 auto', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'stretch', md: 'center' }, justifyContent: 'space-between', gap: { xs: 1.5, md: 0 }, px: { xs: 2, md: 5 }, py: { xs: 2, md: 3 } }, '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc', fontWeight: '900' } }}
         />
       </div>
 

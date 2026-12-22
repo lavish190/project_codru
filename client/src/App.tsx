@@ -487,13 +487,14 @@ function App() {
   return (
 
     <div
-      className="
+      className={`
       min-h-screen
       bg-slate-50
       text-gray-900
       font-sans
       selection:bg-brand-orange
-      selection:text-white"
+      selection:text-white
+      ${!hideNavbar && localStorage.getItem("jwtoken") ? "rail:pr-18" : ""}`}
     >
 
       <PwaInstallPrompt />
