@@ -162,13 +162,13 @@ const ManageProblems = () => {
     const isNew = editing === "new";
     const wasPublished = !isNew && (editing as Problem).status === "published";
     return (
-      <div className="max-w-3xl mx-auto w-full pb-10 sm:px-4">
+      <div className="w-full pb-6">
         {toast}
-        <button onClick={() => setEditing(null)} className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-brand-blue mb-4 px-4 sm:px-0">
+        <button onClick={() => setEditing(null)} className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-brand-blue mb-4">
           <ArrowLeft size={16} /> All problems
         </button>
 
-        <div className="bg-white md:rounded-3xl border-y md:border border-gray-100 shadow-sm p-5 md:p-8 space-y-5">
+        <div className="w-full space-y-5">
           <div>
             <h2 className="text-xl md:text-2xl font-display font-bold text-gray-900">{isNew ? "New problem" : "Edit problem"}</h2>
             {!isNew && (
@@ -273,9 +273,9 @@ const ManageProblems = () => {
 
   // ---------------- List ----------------
   return (
-    <div className="max-w-6xl mx-auto w-full pb-10 sm:px-4">
+    <div className="w-full pb-6">
       {toast}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 px-4 sm:px-0">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-orange-50 text-brand-orange flex items-center justify-center shrink-0">
             <Lightbulb className="w-5 h-5" />
@@ -292,7 +292,7 @@ const ManageProblems = () => {
         </button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-3 mb-4 px-4 sm:px-0">
+      <div className="flex flex-col md:flex-row gap-3 mb-4">
         <div className="relative flex-1">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search problems" className={`${inputCls} pl-10`} />
@@ -307,7 +307,7 @@ const ManageProblems = () => {
         </div>
       </div>
 
-      <div className="bg-white md:rounded-3xl shadow-sm border-y md:border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         {isLoading ? (
           <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 text-brand-blue animate-spin" /></div>
         ) : shown.length === 0 ? (

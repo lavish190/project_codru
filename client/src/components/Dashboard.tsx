@@ -385,6 +385,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     if (isTeamMember) {
       teamItems.push({ text: "Publish Blog", icon: <FileText size={22} />, view: "create-blog" });
       teamItems.push({ text: "Manage Blogs", icon: <Settings2 size={22} />, view: "manage-blogs" });
+      teamItems.push({ text: "Problems We Solve", icon: <Lightbulb size={22} />, view: "manage-problems" });
     }
 
     const adminItems = [];
@@ -393,7 +394,6 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       adminItems.push({ text: "WhatsApp CRM", icon: <MessageSquare size={22} />, view: "whatsapp-crm" });
       adminItems.push({ text: "Manage Users", icon: <UserCog size={22} />, view: "manage-users" });
       adminItems.push({ text: "Audit Log", icon: <ShieldAlert size={22} />, view: "admin-audit-log" });
-      adminItems.push({ text: "Problems We Solve", icon: <Lightbulb size={22} />, view: "manage-problems" });
       adminItems.push({ text: "Bulk Emails", icon: <Mail size={22} />, view: "bulk-emails" });
       adminItems.push({ text: "Internship Management", icon: <Zap size={22} />, view: "admin-internship" });
     }
@@ -721,7 +721,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                 {currentView === "admin-audit-log" && userData?.isAdmin && <AdminAuditLog />}
                 {currentView === "whatsapp-crm" && userData?.isAdmin && <WhatsAppChat />}
                 {currentView === "crm" && userData?.isAdmin && <CRM />}
-                {currentView === "manage-problems" && userData?.isAdmin && <ManageProblems />}
+                {currentView === "manage-problems" && isTeamMember && <ManageProblems />}
                 {currentView === "bulk-emails" && userData?.isAdmin && <BulkEmails userData={userData} />}
                 {currentView === "admin-internship" && userData?.isAdmin && <AdminInternship />}
                 {currentView === "create-blog" && isTeamMember && <CreateBlog userData={userData} />}

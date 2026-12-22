@@ -166,6 +166,11 @@ const WhatsAppChat: React.FC = () => {
 
     const [searchParams] = useSearchParams();
 
+    // Which ?id= / widget request was already opened. Without this, every contacts refresh
+    // (new message, folder move) jumped back to that chat, so Back or a click "didn't work".
+    const appliedOpenRef = useRef<string | null>(null);
+    const didDefaultSelectRef = useRef(false);
+
     useEffect(() => {
         // We only try to select a contact once the list is actually loaded
         if (contacts.length === 0) return;
@@ -173,18 +178,28 @@ const WhatsAppChat: React.FC = () => {
         const idFromUrl = searchParams.get('id');
         const pendingIdFromStorage = localStorage.getItem("pendingChatId");
         const isMobile = window.innerWidth < 768;
+        const openChat = (id: string) => {
+            setSelectedContactId(id);
+            const c = contacts.find(x => x._id === id);
+            if (c) setFolder(c.isOther ? "other" : "chats");
+        };
 
-        if (idFromUrl) {
-            // Priority 1: URL Query (?id=...)
-            setSelectedContactId(idFromUrl);
-        } else if (pendingIdFromStorage) {
-            // Priority 2: Dashboard Widget Redirect (pendingChatId)
-            setSelectedContactId(pendingIdFromStorage);
+        if (pendingIdFromStorage) {
+            // Dashboard Widget Redirect (pendingChatId)
             localStorage.removeItem("pendingChatId"); // Clear it so it doesn't haunt future loads
-        } else if (!selectedContactId && !isMobile) {
-            // Priority 3: Default to first contact (Desktop only)
+            appliedOpenRef.current = idFromUrl;
+            didDefaultSelectRef.current = true;
+            openChat(pendingIdFromStorage);
+        } else if (idFromUrl && appliedOpenRef.current !== idFromUrl) {
+            // URL Query (?id=...), once per id
+            appliedOpenRef.current = idFromUrl;
+            didDefaultSelectRef.current = true;
+            openChat(idFromUrl);
+        } else if (!didDefaultSelectRef.current) {
+            // Default to first contact (Desktop only), once
+            didDefaultSelectRef.current = true;
             const firstChat = contacts.find(c => !c.isOther);
-            if (firstChat) setSelectedContactId(firstChat._id);
+            if (!isMobile && firstChat) setSelectedContactId(prev => prev || firstChat._id);
         }
     }, [contacts, searchParams]); 
 
@@ -257,12 +272,13 @@ const WhatsAppChat: React.FC = () => {
         }
     };
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    };
-
+    const jumpToBottomRef = useRef(true);
     useEffect(() => {
-        scrollToBottom();
+        if (messages.length === 0) return;
+        // Opening a chat jumps straight to the end; a smooth scroll through a long history lagged
+        const behavior: ScrollBehavior = jumpToBottomRef.current ? "auto" : "smooth";
+        jumpToBottomRef.current = false;
+        messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
     }, [messages]);
 
     const activeContact = contacts.find(c => c._id === selectedContactId);
@@ -279,7 +295,7 @@ const WhatsAppChat: React.FC = () => {
         } catch (err) {
             console.error("Error loading contacts:", err);
         }
-    }, [selectedContactId]);
+    }, []);
 
     const fetchReadyTemplates = useCallback(async () => {
         try {
@@ -324,29 +340,32 @@ const WhatsAppChat: React.FC = () => {
     }, [showTemplateManager, fetchAllTemplates]);
 
     useEffect(() => {
-        const fetchChatHistory = async () => {
-            if (!activeUserNumber) return;
-            setIsLoading(true);
-            try {
-                const response = await axios.get<WhatsAppMessage[]>(`${API_BASE}/chats/${activeUserNumber}`);
-                setMessages(response.data);
+        // Clear the last chat at once, so its messages never show under the new name
+        setMessages([]);
+        setActiveLead(null);
+        jumpToBottomRef.current = true;
+        if (!activeUserNumber) { setIsLoading(false); return; }
 
-                try {
-                    const cleanNum = String(activeUserNumber).replace(/\D/g, "");
-                    const leadRes = await axios.get(`${API_BASE}/leads/${cleanNum}`);
-                    setActiveLead(leadRes.data);
-                } catch (leadErr) {
-                    setActiveLead(null); // No lead profile found yet
-                }
+        // A slow answer for a chat you already left must not replace the one you're on
+        let current = true;
+        const controller = new AbortController();
+        setIsLoading(true);
 
-            } catch (error) {
+        axios.get<WhatsAppMessage[]>(`${API_BASE}/chats/${activeUserNumber}`, { signal: controller.signal })
+            .then((response) => { if (current) setMessages(response.data); })
+            .catch((error) => {
+                if (!current || axios.isCancel(error)) return;
                 console.error("Failed to fetch chat history:", error);
                 setMessages([]);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        fetchChatHistory();
+            })
+            .finally(() => { if (current) setIsLoading(false); });
+
+        const leadNum = String(activeUserNumber).replace(/\D/g, "");
+        axios.get(`${API_BASE}/leads/${leadNum}`, { signal: controller.signal })
+            .then((leadRes) => { if (current) setActiveLead(leadRes.data); })
+            .catch(() => { if (current) setActiveLead(null); }); // No lead profile found yet
+
+        return () => { current = false; controller.abort(); };
     }, [activeUserNumber]);
 
     // ==========================================
@@ -403,15 +422,16 @@ const WhatsAppChat: React.FC = () => {
         socket.on("connect", joinStaffRoom);
 
         socket.on("whatsapp_message_update", handleNewMessage);
-        socket.on("whatsapp_status_update", (updatedMsg: WhatsAppMessage) => {
+        const handleStatus = (updatedMsg: WhatsAppMessage) => {
             setMessages((prev) => prev.map(m => 
                 m.wa_id === updatedMsg.wa_id ? { ...m, ...updatedMsg } : m
             ));
-        });
+        };
+        socket.on("whatsapp_status_update", handleStatus);
         return () => { 
             socket.off("connect", joinStaffRoom);
             socket.off("whatsapp_message_update", handleNewMessage); 
-            socket.off("whatsapp_status_update");
+            socket.off("whatsapp_status_update", handleStatus);
         };
     }, [activeUserNumber, fetchContacts]);
 
@@ -857,7 +877,11 @@ const WhatsAppChat: React.FC = () => {
 
                     {/* CHAT MESSAGES AREA */}
                     <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3 relative">
-                        {messages.length === 0 ? (
+                        {isLoading && messages.length === 0 ? (
+                            <div className="flex items-center justify-center h-full">
+                                <Loader2 size={28} className="animate-spin text-brand-blue" />
+                            </div>
+                        ) : messages.length === 0 ? (
                             <div className="flex flex-col items-center justify-center h-full text-slate-400 gap-3">
                                 <Sparkles size={40} className="text-slate-200" />
                                 <p className="text-sm font-medium">No messages yet. Send a template to start the conversation!</p>

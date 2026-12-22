@@ -5,7 +5,7 @@ const crypto = require("crypto");
 const slugify = require("slugify");
 const router = express.Router();
 const authenticate = require("../middleware/authenticate");
-const { requireAdmin } = require("../middleware/requireRole");
+const { requireStaff } = require("../middleware/requireRole");
 const { clientIp } = require("../utils/clientIp");
 const Problem = require("../models/problemSchema");
 const ProblemHit = require("../models/problemHitSchema");
@@ -153,7 +153,7 @@ router.post("/problems/:slug/hit", async (req, res) => {
 
 // ---------- admin ----------
 
-router.get("/problems/admin", authenticate, requireAdmin, async (req, res) => {
+router.get("/problems/admin", authenticate, requireStaff, async (req, res) => {
   try {
     const now = new Date();
     const rows = await Problem.find({}).sort({ updatedAt: -1 }).lean();
@@ -167,7 +167,7 @@ router.get("/problems/admin", authenticate, requireAdmin, async (req, res) => {
   }
 });
 
-router.post("/problems", authenticate, requireAdmin, async (req, res) => {
+router.post("/problems", authenticate, requireStaff, async (req, res) => {
   try {
     const data = cleanInput(req.body);
     if (!data.title) return res.status(400).json({ error: "Title is required" });
@@ -185,7 +185,7 @@ router.post("/problems", authenticate, requireAdmin, async (req, res) => {
 });
 
 // The slug (page address) never changes after creation, so links and search results keep working.
-router.put("/problems/:id", authenticate, requireAdmin, async (req, res) => {
+router.put("/problems/:id", authenticate, requireStaff, async (req, res) => {
   try {
     const doc = await Problem.findById(req.params.id);
     if (!doc) return res.status(404).json({ error: "Problem not found" });
@@ -204,7 +204,7 @@ router.put("/problems/:id", authenticate, requireAdmin, async (req, res) => {
   }
 });
 
-router.delete("/problems/:id", authenticate, requireAdmin, async (req, res) => {
+router.delete("/problems/:id", authenticate, requireStaff, async (req, res) => {
   try {
     const doc = await Problem.findByIdAndDelete(req.params.id);
     if (!doc) return res.status(404).json({ error: "Problem not found" });
