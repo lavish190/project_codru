@@ -159,6 +159,7 @@ app.use(require('./router/socialAuth'));
 app.use(require('./router/classVideos'));
 app.use(require('./router/problems'));
 app.use(require('./router/blogResources'));
+app.use(require('./router/pdfDownloads'));
 app.use("/internship",require("./router/InternshipRoutes.js"));
 app.use("/api/payment", paymentRoutes);
 
