@@ -35,6 +35,19 @@
     <meta name="description" content="The Curious Team Learning Platform" />
   </head>
   <body>
+    <script>
+      // Macs get their own manifest (see macManifest in vite.config.js): Chrome on a Mac puts the
+      // installed app's icon in the Dock as it is, so Macs need icons drawn on Apple's icon grid.
+      // This runs before the browser reads the manifest link that the build adds to the head.
+      (function () {
+        var uad = navigator.userAgentData;
+        var isMac = uad && uad.platform
+          ? uad.platform === "macOS"
+          : /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints < 2; // iPads also say Macintosh
+        var link = document.querySelector('link[rel="manifest"]');
+        if (isMac && link) link.setAttribute("href", "/manifest-mac.webmanifest");
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script src="https://accounts.google.com/gsi/client"></script>
