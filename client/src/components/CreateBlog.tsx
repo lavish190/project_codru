@@ -1,10 +1,28 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { Image as ImageIcon, X, Loader2, Send, FileText, AlertCircle, Eye, Settings2, AlignLeft, AlignCenter, AlignRight, Link2, Upload, Maximize, Minimize, ArrowLeft, Clock, CheckCircle2, Globe } from "lucide-react";
+import { Image as ImageIcon, X, Loader2, Send, FileText, AlertCircle, Eye, Settings2, AlignLeft, AlignCenter, AlignRight, Link2, Upload, Maximize, Minimize, ArrowLeft, Clock, CheckCircle2, Globe, Download, Paperclip, Trash2 } from "lucide-react";
 import Muialert from "./Muialert";
 import RichTextEditor from "./RichTextEditor";
 import { UserData } from "../App";
+
+// A downloadable file on the blog, stored in the company Drive "Blog Resources" folder
+interface BlogResource {
+  fileId: string;
+  fileName: string;
+  label: string;
+  mimeType?: string;
+  size?: number;
+  downloads?: number;
+}
+
+const formatBytes = (n?: number) => {
+  if (!n) return "";
+  if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const RESOURCE_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.png,.jpg,.jpeg,.webp,.zip,.mp3";
 
 interface CreateBlogProps {
   userData: UserData;
@@ -55,6 +73,9 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
     newIconFile: null as File | null
   });
   
+  const [resources, setResources] = useState<BlogResource[]>([]);
+  const [uploadingResource, setUploadingResource] = useState<string | null>(null);
+  const resourceInputRef = useRef<HTMLInputElement>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [alert, setAlert] = useState({ show: false, message: "", type: "success" as "success" | "error" });
@@ -84,6 +105,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
       setIsContentEmpty(!editBlogData.content);
       setAuthorName(editBlogData.authorName || "");
       setImagePreview(editBlogData.coverImage || null);
+      setResources(Array.isArray(editBlogData.resources) ? editBlogData.resources : []);
 
       if (editBlogData.status === "scheduled") {
         const when = editBlogData.scheduledFor ? new Date(editBlogData.scheduledFor) : null;
@@ -122,6 +144,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
           if (parsed.authorName) setAuthorName(parsed.authorName);
           if (parsed.imagePreview) setImagePreview(parsed.imagePreview);
           if (parsed.cta) setCta(parsed.cta);
+          if (Array.isArray(parsed.resources)) setResources(parsed.resources);
         } catch (e) { console.error("Failed to load blog draft", e); }
       }
     }
@@ -132,16 +155,50 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
     const timer = setTimeout(() => {
       try {
         localStorage.setItem("marketing_blog_draft", JSON.stringify({
-          title, summary, category, content, authorName, imagePreview, cta: { ...cta, newIconFile: null }
+          title, summary, category, content, authorName, imagePreview, resources, cta: { ...cta, newIconFile: null }
         }));
       } catch (e) {
         localStorage.setItem("marketing_blog_draft", JSON.stringify({
-          title, summary, category, content, authorName, cta: { ...cta, newIconFile: null }
+          title, summary, category, content, authorName, resources, cta: { ...cta, newIconFile: null }
         }));
       }
     }, 1000);
     return () => clearTimeout(timer);
-  }, [title, summary, category, content, authorName, imagePreview, cta, isEditMode]);
+  }, [title, summary, category, content, authorName, imagePreview, cta, resources, isEditMode]);
+
+  // Each file goes to Google Drive as soon as it is picked; the blog saves the list
+  const handleResourceSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (resourceInputRef.current) resourceInputRef.current.value = "";
+    if (!files.length) return;
+    const token = localStorage.getItem("jwtoken");
+    if (!token) { navigate("/signin"); return; }
+
+    for (const file of files) {
+      if (resources.length >= 10) {
+        setAlert({ show: true, message: "A blog can have up to 10 downloads.", type: "error" });
+        break;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        setAlert({ show: true, message: `${file.name} is over 25 MB.`, type: "error" });
+        continue;
+      }
+      setUploadingResource(file.name);
+      try {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch(`${import.meta.env.VITE_API}blogs/resources`, {
+          method: "POST", headers: { Authorization: `Bearer ${token}` }, body,
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.fileId) throw new Error(data?.error || `Could not upload ${file.name}`);
+        setResources(prev => prev.length >= 10 ? prev : [...prev, data]);
+      } catch (err: any) {
+        setAlert({ show: true, message: err.message || `Could not upload ${file.name}`, type: "error" });
+      }
+    }
+    setUploadingResource(null);
+  };
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -160,6 +217,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
     if (fileInputRef.current) fileInputRef.current.value = "";
     setCta({ ...cta, enabled: false, newIconFile: null });
     setScheduleConfig({ isScheduled: false, time: "" });
+    setResources([]);
     localStorage.removeItem("marketing_blog_draft");
   };
 
@@ -185,6 +243,11 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
         setAlert({ show: true, message: "Scheduled time must be in the future.", type: "error" });
         return;
       }
+    }
+
+    if (uploadingResource) {
+      setAlert({ show: true, message: "Please wait for the file upload to finish.", type: "error" });
+      return;
     }
 
     setIsPublishing(true);
@@ -229,6 +292,7 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
           scheduledFor: scheduleConfig.isScheduled && scheduleConfig.time ? new Date(scheduleConfig.time).toISOString() : null, 
           promoteOnCute,         
           promoteOnLinkedIn,
+          resources: resources.map(r => ({ ...r, label: r.label.trim() || r.fileName })),
           cta: {
             enabled: cta.enabled, text: cta.text, link: cta.link, color: cta.color, 
             size: cta.size, alignment: cta.alignment, width: cta.width, radius: cta.radius,
@@ -373,6 +437,44 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
               <div className="border border-brand-orange/50 rounded-2xl bg-white flex flex-col min-h-[400px]">
                 <RichTextEditor value={content} onChange={(html, isEmpty) => { setContent(html); setIsContentEmpty(isEmpty); }} showToolbar={true} allowHeadings={true} className="min-h-[400px] text-lg" />
               </div>
+            </div>
+
+            {/* DOWNLOADABLE RESOURCES (Google Drive "Blog Resources" folder) */}
+            <div className="space-y-2">
+              <div className="flex items-end justify-between gap-3">
+                <label className="text-xs font-bold text-gray-500 uppercase tracking-widest">Downloads <span className="normal-case tracking-normal font-medium text-gray-400">(optional)</span></label>
+                <span className="text-[11px] text-gray-400">{resources.length}/10 · up to 25 MB each</span>
+              </div>
+              {resources.length > 0 && (
+                <ul className="border border-gray-200 rounded-2xl bg-white divide-y divide-gray-100 overflow-hidden">
+                  {resources.map((r, i) => (
+                    <li key={r.fileId} className="flex items-center gap-3 px-4 py-3">
+                      <div className="w-9 h-9 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center shrink-0"><Download size={16} /></div>
+                      <div className="flex-1 min-w-0">
+                        <input
+                          value={r.label}
+                          maxLength={120}
+                          onChange={(e) => setResources(prev => prev.map((x, j) => j === i ? { ...x, label: e.target.value } : x))}
+                          className="w-full bg-transparent font-bold text-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue/30 rounded-md px-1 -mx-1"
+                          placeholder="Name shown on the button"
+                        />
+                        <p className="text-[11px] text-gray-400 truncate">
+                          {r.fileName}{r.size ? ` · ${formatBytes(r.size)}` : ""}{r.downloads ? ` · ${r.downloads} downloads` : ""}
+                        </p>
+                      </div>
+                      <button type="button" title="Remove from this blog" onClick={() => setResources(prev => prev.filter((_, j) => j !== i))} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors shrink-0"><Trash2 size={16} /></button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {resources.length < 10 && (
+                <button type="button" disabled={!!uploadingResource} onClick={() => resourceInputRef.current?.click()} className="w-full border-2 border-dashed border-gray-200 rounded-2xl px-4 py-4 flex items-center justify-center gap-2 text-sm font-bold text-gray-500 hover:text-brand-blue hover:border-brand-blue hover:bg-blue-50 transition-colors disabled:opacity-70 disabled:cursor-wait">
+                  {uploadingResource
+                    ? <><Loader2 size={16} className="animate-spin" /> <span className="truncate">Uploading {uploadingResource}...</span></>
+                    : <><Paperclip size={16} /> Add a downloadable file (PDF, worksheet, checklist...)</>}
+                </button>
+              )}
+              <input type="file" multiple accept={RESOURCE_ACCEPT} ref={resourceInputRef} className="hidden" onChange={handleResourceSelect} />
             </div>
 
             {/* APPLE / FIGMA STYLE CTA BUILDER */}

@@ -4,6 +4,9 @@ const Blog = require("../models/blogSchema");
 const User = require("../models/userSchema");
 const authenticate = require("../middleware/authenticate");
 const { requireStaff } = require("../middleware/requireRole");
+const { cleanResources } = require("./blogResources");
+// Public address of this API (download links on the website point here)
+const API_PUBLIC_URL = String(process.env.PUBLIC_API_URL || "https://api.curiousteamlearning.com").replace(/\/+$/, "");
 const sendAutoNotification = require("../utils/notify");
 const {
   publishToLinkedIn, updateLinkedInPost, deleteFromLinkedIn, publishToFacebook, updateFacebookPost, deleteFromFacebook
@@ -1198,7 +1201,7 @@ const promoteBlog = async ({ userId, blog, promoteOnCute, promoteOnLinkedIn }) =
 router.post("/blogs", authenticate, requireStaff, async (req, res) => {
   try {
     const { 
-      title, summary, content, coverImage, category, authorName, cta, 
+      title, summary, content, coverImage, category, authorName, cta, resources,
       isScheduled, scheduledFor, 
       promoteOnCute, promoteOnLinkedIn // 🚨 NEW: Promotion Toggles
     } = req.body;
@@ -1228,7 +1231,8 @@ router.post("/blogs", authenticate, requireStaff, async (req, res) => {
       title, slug, summary, content, coverImage, category,
       authorName: authorName || user.name,
       authorId: req.userId,
-      cta, status, scheduledFor: parsedDate 
+      cta, status, scheduledFor: parsedDate,
+      resources: cleanResources(resources)
     });
     
     await newBlog.save();
@@ -1283,7 +1287,15 @@ router.get("/blogs/export", async (req, res) => {
         date: dateToUse.toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
         author: blog.authorName,
         category: blog.category,
-        cta: blog.cta 
+        cta: blog.cta,
+        // The download button links through the API, so Drive files stay private
+        resources: (blog.resources || []).map((r) => ({
+          label: r.label || r.fileName,
+          fileName: r.fileName,
+          mimeType: r.mimeType,
+          size: r.size || 0,
+          url: `${API_PUBLIC_URL}/blogs/resources/${r.fileId}/download`
+        }))
       };
     }));
 
@@ -1333,7 +1345,7 @@ router.put("/blogs/:id", authenticate, requireStaff, async (req, res) => {
     if (!blog) return res.status(404).json({ error: "Blog not found" });
 
     // Only copy editable fields (never status/slug/dates straight from the body)
-    const { title, summary, content, coverImage, category, authorName, cta, isScheduled, scheduledFor, promoteOnCute, promoteOnLinkedIn } = req.body;
+    const { title, summary, content, coverImage, category, authorName, cta, resources, isScheduled, scheduledFor, promoteOnCute, promoteOnLinkedIn } = req.body;
     const wasScheduled = blog.status === "scheduled";
     if (title !== undefined) blog.title = title;
     if (summary !== undefined) blog.summary = summary;
@@ -1342,6 +1354,11 @@ router.put("/blogs/:id", authenticate, requireStaff, async (req, res) => {
     if (category !== undefined) blog.category = category;
     if (authorName !== undefined) blog.authorName = authorName;
     if (cta !== undefined) blog.cta = cta;
+    if (resources !== undefined) {
+      // Keep download counts from the saved copy, not the browser's
+      const counts = new Map((blog.resources || []).map((r) => [r.fileId, r.downloads || 0]));
+      blog.resources = cleanResources(resources).map((r) => ({ ...r, downloads: counts.get(r.fileId) || 0 }));
+    }
 
     // Scheduling: only a blog that is not live yet can be (re)scheduled.
     // Editing a live blog never takes it off the site.
