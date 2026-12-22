@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 // 🚨 Swapped 'Menu' for 'AlignRight'
-import { X, Bell, LayoutDashboard, User, AlignRight } from "lucide-react";
+import {
+  X, Bell, LayoutDashboard, User, AlignRight, ChevronDown, ArrowRight, Download, FileText,
+  Puzzle, MessageCircleQuestion, PlayCircle, BookOpen, Heart, type LucideIcon,
+} from "lucide-react";
 import GlobalSearch from "./GlobalSearch";
 import { UserData } from "../App"; 
 
@@ -14,11 +17,106 @@ interface NavbarProps {
   setUserData: React.Dispatch<React.SetStateAction<UserData>>;
 }
 
+// 🚨 Define your main website URL here so it's easy to change!
+const MAIN_SITE = "https://curiousteamlearning.com";
+const site = (path: string) => `${MAIN_SITE}${path}`;
+
+// Same menu as the website's top bar (website repo: src/templates/base.html). Keep the two in step.
+const PROGRAMS = [
+  { label: "Early Years", sub: "Ages 4–6", href: site("/online-homeschooling-ages-4-6") },
+  { label: "Growing Years", sub: "Ages 7–14", href: site("/online-homeschooling-ages-7-14") },
+  { label: "Teen Years", sub: "Ages 15–19", href: site("/online-homeschooling-for-teenagers") },
+];
+const PROGRAM_EXTRAS = [
+  { label: "Build a custom plan", href: site("/custom-homeschooling-plan") },
+  { label: "Pricing", href: site("/#plans") },
+  { label: "How joining works", href: site("/admission") },
+];
+// LKG and UKG, then Class (NIOS) or Grade (Cambridge) 1 to 12, matching the website's /syllabus pages.
+const YEARS: (string | number)[] = ["lkg", "ukg", ...Array.from({ length: 12 }, (_, i) => i + 1)];
+const ROUTES = [
+  { key: "nios", name: "NIOS route", sub: "LKG to Class 12, NCERT and OBE", unit: "class", unitName: "Class",
+    guide: { label: "NIOS guide 2026-27", href: site("/guides/nios-homeschooling-guide") } },
+  { key: "igcse", name: "Cambridge (IGCSE) route", sub: "LKG to Grade 12: Early Years to A Level", unit: "grade", unitName: "Grade",
+    guide: { label: "IGCSE guide 2026-27", href: site("/guides/igcse-homeschooling-guide") } },
+];
+const yearHref = (route: (typeof ROUTES)[number], y: string | number) =>
+  site(`/syllabus/${route.key}/${typeof y === "string" ? y : `${route.unit}-${y}`}`);
+const yearLabel = (y: string | number) => (typeof y === "string" ? y.toUpperCase() : String(y));
+const FREE_GUIDE = { label: "Download our free homeschooling guide", sub: "Your first month, ages 6 to 8", href: site("/guides/starting-homeschooling-first-month") };
+const MORE: { label: string; sub: string; href: string; icon: LucideIcon }[] = [
+  { label: "Problems we solve", sub: "Real worries parents bring to us", href: site("/problems-we-solve"), icon: Puzzle },
+  { label: "FAQ", sub: "Fees, boards, classes and more", href: site("/faq"), icon: MessageCircleQuestion },
+  { label: "Real classes", sub: "Clips from our 1:1 classes", href: site("/real-classes"), icon: PlayCircle },
+  { label: "Blog", sub: "Guides on homeschooling in India", href: site("/blog/"), icon: BookOpen },
+  { label: "A note for parents", sub: "Why we started CuTe", href: site("/parents-note"), icon: Heart },
+];
+const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+const staticLinkStyle = "text-gray-600 hover:text-brand-orange font-medium transition-colors";
+const mobileLinkStyle = "block px-3 py-3 rounded-xl text-base font-medium text-gray-700 hover:text-brand-orange hover:bg-gray-50 transition-colors";
+const mobileSubLink = "block py-1.5 text-[15px] text-gray-700 hover:text-brand-orange";
+
+// One desktop dropdown: opens on hover or click, panel centred under the button.
+function NavDropdown({ label, open, onOpen, onClose, onToggle, children }: {
+  label: string; open: boolean; onOpen: () => void; onClose: () => void; onToggle: () => void; children: ReactNode;
+}) {
+  return (
+    <div className="relative" onMouseEnter={onOpen} onMouseLeave={onClose}>
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-haspopup="true"
+        className={`${staticLinkStyle} inline-flex items-center gap-1 whitespace-nowrap ${open ? "text-brand-orange" : ""}`}>
+        {label} <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <div className="absolute left-1/2 -translate-x-1/2 top-full pt-3 z-50">{children}</div>}
+    </div>
+  );
+}
+
+function YearChips({ route, cols, onPick }: { route: (typeof ROUTES)[number]; cols: string; onPick?: () => void }) {
+  return (
+    <div className={`grid ${cols} gap-1.5`}>
+      {YEARS.map((y) => (
+        <a key={y} href={yearHref(route, y)} {...ext} onClick={onPick}
+          title={`${route.name} ${typeof y === "string" ? y.toUpperCase() : `${route.unitName} ${y}`}`}
+          className={`text-center rounded-lg border border-gray-200 py-1.5 font-semibold text-gray-700 hover:border-brand-orange hover:text-brand-orange ${typeof y === "string" ? "text-xs leading-5" : ""}`}>
+          {yearLabel(y)}
+        </a>
+      ))}
+    </div>
+  );
+}
+
 function Navbar({ userData, setUserData }: NavbarProps) {
   const [showLinks, setShowLinks] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0); 
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [mobileMenu, setMobileMenu] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  // Close an open desktop menu on a click outside it or on Escape.
+  useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenMenu(null);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenMenu(null); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openMenu]);
+
+  const menuProps = (id: string) => ({
+    open: openMenu === id,
+    onOpen: () => setOpenMenu(id),
+    onClose: () => setOpenMenu((m) => (m === id ? null : m)),
+    onToggle: () => setOpenMenu((m) => (m === id ? null : id)),
+  });
+  const closeMenu = () => setOpenMenu(null);
 
   const toggleLinks = () => setShowLinks(!showLinks);
 
@@ -32,21 +130,15 @@ function Navbar({ userData, setUserData }: NavbarProps) {
 
   const isLoggedIn = !!localStorage.getItem("jwtoken");
 
-  // 🚨 Define your main website URL here so it's easy to change!
-  const MAIN_SITE = "https://curiousteamlearning.com";
-
-  // Same menu as the website's top bar (website repo: src/templates/base.html). Keep the two in step.
-  const SITE_LINKS = [
-    { label: "About Us", href: `${MAIN_SITE}/about` },
-    { label: "Programs", href: `${MAIN_SITE}/#plans` },
-    { label: "Problems", mobileLabel: "Problems We Solve", href: `${MAIN_SITE}/problems-we-solve` },
-    { label: "FAQ", href: `${MAIN_SITE}/faq` },
-    { label: "Blog", href: `${MAIN_SITE}/blog/` },
-    { label: "Contact Us", href: `${MAIN_SITE}/contact` },
-  ];
-
-  const staticLinkStyle = "text-gray-600 hover:text-brand-orange font-medium transition-colors";
-  const mobileLinkStyle = "block px-3 py-3 rounded-xl text-base font-medium text-gray-700 hover:text-brand-orange hover:bg-gray-50 transition-colors";
+  const mobileSection = (id: string, label: string, children: ReactNode) => (
+    <div>
+      <button type="button" onClick={() => setMobileMenu((m) => (m === id ? null : id))} aria-expanded={mobileMenu === id}
+        className={`${mobileLinkStyle} w-full flex items-center justify-between`}>
+        {label} <ChevronDown className={`w-4 h-4 transition-transform ${mobileMenu === id ? "rotate-180" : ""}`} />
+      </button>
+      {mobileMenu === id && <div className="pl-6 pr-3 pb-3">{children}</div>}
+    </div>
+  );
 
   return (
     <>
@@ -62,10 +154,59 @@ function Navbar({ userData, setUserData }: NavbarProps) {
             <GlobalSearch />
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex space-x-6 xl:space-x-7 mx-6">
-              {SITE_LINKS.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className={`${staticLinkStyle} whitespace-nowrap`}>{l.label}</a>
-              ))}
+            <nav ref={navRef} className="hidden lg:flex items-center gap-6 xl:gap-7 mx-6" aria-label="Main">
+              <a href={site("/about")} {...ext} className={`${staticLinkStyle} whitespace-nowrap`}>About Us</a>
+
+              <NavDropdown label="Programs" {...menuProps("programs")}>
+                <div className="w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 text-sm">
+                  {PROGRAMS.map((p) => (
+                    <a key={p.href} href={p.href} {...ext} onClick={closeMenu} className="block rounded-xl px-3 py-2 hover:bg-[#f7f4f1]">
+                      <span className="block font-semibold text-gray-900">{p.label}</span><span className="text-gray-500">{p.sub}</span>
+                    </a>
+                  ))}
+                  <div className="border-t border-gray-100 my-1" />
+                  {PROGRAM_EXTRAS.map((p) => (
+                    <a key={p.href} href={p.href} {...ext} onClick={closeMenu} className="block rounded-xl px-3 py-2 text-gray-700 hover:bg-[#f7f4f1] hover:text-brand-orange">{p.label}</a>
+                  ))}
+                </div>
+              </NavDropdown>
+
+              <NavDropdown label="Resources" {...menuProps("resources")}>
+                <div className="w-[34rem] bg-white rounded-2xl shadow-xl border border-gray-100 p-5 text-sm">
+                  <div className="grid grid-cols-2 gap-6">
+                    {ROUTES.map((r) => (
+                      <div key={r.key}>
+                        <a href={site(`/syllabus/${r.key}`)} {...ext} onClick={closeMenu} className="font-bold text-brand-blue hover:text-brand-orange">{r.name}</a>
+                        <p className="text-gray-500 text-xs mt-0.5 mb-3">{r.sub}</p>
+                        <YearChips route={r} cols="grid-cols-5" onPick={closeMenu} />
+                        <a href={r.guide.href} {...ext} onClick={closeMenu} className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:text-brand-orange">
+                          <FileText className="w-4 h-4" /> {r.guide.label}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                  <a href={site("/syllabus")} {...ext} onClick={closeMenu} className="mt-4 flex items-center justify-between rounded-xl bg-[#f7f4f1] px-4 py-2.5 font-semibold text-brand-blue hover:text-brand-orange">
+                    Compare both routes <ArrowRight className="w-4 h-4" />
+                  </a>
+                  <a href={FREE_GUIDE.href} {...ext} onClick={closeMenu} className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-brand-orange text-white px-4 py-3 hover:bg-[#e66000] transition">
+                    <span className="flex items-center gap-2 font-semibold"><Download className="w-5 h-5" /> {FREE_GUIDE.label}</span>
+                    <span className="text-white/85 text-xs">{FREE_GUIDE.sub}</span>
+                  </a>
+                </div>
+              </NavDropdown>
+
+              <NavDropdown label="More" {...menuProps("more")}>
+                <div className="w-72 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 text-sm">
+                  {MORE.map(({ label, sub, href, icon: Icon }) => (
+                    <a key={href} href={href} {...ext} onClick={closeMenu} className="flex gap-3 rounded-xl px-3 py-2 hover:bg-[#f7f4f1]">
+                      <Icon className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
+                      <span><span className="block font-semibold text-gray-900">{label}</span><span className="text-gray-500">{sub}</span></span>
+                    </a>
+                  ))}
+                </div>
+              </NavDropdown>
+
+              <a href={site("/contact")} {...ext} className={`${staticLinkStyle} whitespace-nowrap`}>Contact Us</a>
             </nav>
 
             {/* Desktop Login Button / Profile Actions & Mobile Menu Button */}
@@ -142,11 +283,44 @@ function Navbar({ userData, setUserData }: NavbarProps) {
         
         {/* Mobile Nav Dropdown */}
         {showLinks && (
-          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0">
+          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0 max-h-[calc(100vh-5rem)] overflow-y-auto">
             <div className="px-4 pt-2 pb-4 space-y-1">
-              {SITE_LINKS.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" onClick={toggleLinks} className={mobileLinkStyle}>{l.mobileLabel || l.label}</a>
+              <a href={site("/about")} {...ext} onClick={toggleLinks} className={mobileLinkStyle}>About Us</a>
+              {mobileSection("programs", "Programs", (
+                <>
+                  {PROGRAMS.map((p) => (
+                    <a key={p.href} href={p.href} {...ext} onClick={toggleLinks} className={mobileSubLink}>{p.label} ({p.sub.toLowerCase()})</a>
+                  ))}
+                  {PROGRAM_EXTRAS.map((p) => (
+                    <a key={p.href} href={p.href} {...ext} onClick={toggleLinks} className={mobileSubLink}>{p.label}</a>
+                  ))}
+                </>
               ))}
+              {mobileSection("resources", "Resources", (
+                <>
+                  {ROUTES.map((r) => (
+                    <div key={r.key} className="mb-3">
+                      <a href={site(`/syllabus/${r.key}`)} {...ext} onClick={toggleLinks} className="block py-1.5 text-[15px] font-semibold text-brand-blue">{r.name}</a>
+                      <YearChips route={r} cols="grid-cols-7" onPick={toggleLinks} />
+                    </div>
+                  ))}
+                  {ROUTES.map((r) => (
+                    <a key={r.guide.href} href={r.guide.href} {...ext} onClick={toggleLinks} className={mobileSubLink}>{r.guide.label}</a>
+                  ))}
+                  <a href={site("/syllabus")} {...ext} onClick={toggleLinks} className={mobileSubLink}>Compare both routes</a>
+                  <a href={FREE_GUIDE.href} {...ext} onClick={toggleLinks} className="flex items-center gap-2 mt-1 rounded-xl bg-brand-orange text-white px-3 py-2.5 text-[15px] font-semibold">
+                    <Download className="w-4 h-4" /> {FREE_GUIDE.label}
+                  </a>
+                </>
+              ))}
+              {mobileSection("more", "More", (
+                <>
+                  {MORE.map((m) => (
+                    <a key={m.href} href={m.href} {...ext} onClick={toggleLinks} className={mobileSubLink}>{m.label}</a>
+                  ))}
+                </>
+              ))}
+              <a href={site("/contact")} {...ext} onClick={toggleLinks} className={mobileLinkStyle}>Contact Us</a>
               <NavLink to="/homeschool-application" onClick={toggleLinks} className="block px-3 py-3 rounded-xl text-base font-bold text-brand-orange hover:bg-orange-50 transition-colors">Book a free discovery call</NavLink>
 
               {/* If NOT logged in, show the login button here */}
