@@ -120,6 +120,25 @@ function Navbar({ userData, setUserData }: NavbarProps) {
 
   const toggleLinks = () => setShowLinks(!showLinks);
 
+  // The phone menu closes on a tap anywhere outside it (or on Escape), not only on its button.
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!showLinks) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (mobileMenuRef.current?.contains(t) || mobileMenuBtnRef.current?.contains(t)) return;
+      setShowLinks(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setShowLinks(false); };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showLinks]);
+
   const toggleNotifications = () => {
     setShowNotifications(!showNotifications);
     if (showProfile) setShowProfile(false);
@@ -273,7 +292,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
               )}
 
               {/* 🚨 Mobile Menu Toggle Button (Restored to the right side with new icon!) */}
-              <button id="mobile-menu-btn" onClick={toggleLinks} className="lg:hidden text-gray-600 hover:text-brand-orange p-2 focus:outline-none transition-colors">
+              <button id="mobile-menu-btn" ref={mobileMenuBtnRef} onClick={toggleLinks} aria-expanded={showLinks} aria-label={showLinks ? "Close menu" : "Open menu"} className="lg:hidden text-gray-600 hover:text-brand-orange p-2 focus:outline-none transition-colors">
                 {showLinks ? <X className="w-6 h-6" /> : <AlignRight className="w-6 h-6" />}
               </button>
             </div>
@@ -283,7 +302,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
         
         {/* Mobile Nav Dropdown */}
         {showLinks && (
-          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0 max-h-[calc(100vh-5rem)] short:max-h-[calc(100dvh-3.5rem-3rem)] overflow-y-auto">
+          <div ref={mobileMenuRef} className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0 max-h-[calc(100vh-5rem)] short:max-h-[calc(100dvh-3.5rem-3rem)] overflow-y-auto">
             <div className="px-4 pt-2 pb-4 space-y-1">
               <a href={site("/about")} {...ext} onClick={toggleLinks} className={mobileLinkStyle}>About Us</a>
               {mobileSection("programs", "Programs", (
