@@ -560,7 +560,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       </div>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex-1 overflow-hidden bg-slate-50 relative flex flex-col pb-16 md:pb-0 rail:pb-0">
+      <div className="flex-1 overflow-hidden bg-slate-50 relative flex flex-col pb-16 short:pb-12 md:pb-0 rail:pb-0">
         
         {/* DYNAMIC HEADER */}
         <div className="h-48 md:h-56 bg-slate-900 absolute top-0 left-0 w-full rounded-b-[3rem] shadow-inner overflow-hidden z-0">
@@ -588,7 +588,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
         </div>
 
         {/* TOP BAR */}
-        <div className="absolute top-4 md:top-6 left-4 right-4 md:left-1/2 md:right-auto md:-translate-x-1/2 z-90 flex items-center justify-between md:justify-center">
+        <div className="absolute top-4 short:top-2 md:top-6 left-4 right-4 md:left-1/2 md:right-auto md:-translate-x-1/2 z-90 flex items-center justify-between md:justify-center">
           <button 
             onClick={() => setIsSidebarOpen(true)}
             className="md:hidden w-10 h-10 flex items-center justify-center bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white shadow-lg hover:bg-white/20 active:scale-95 transition-all"
@@ -619,12 +619,12 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
               setShowNotifications={setShowNotifications}
               closeNotification={() => setShowNotifications(false)}
               setUnreadCount={setUnreadCount} 
-              customClasses="fixed bottom-[76px] left-1/2 -translate-x-1/2 w-[92vw] max-w-sm rounded-2xl shadow-2xl rail:bottom-auto rail:top-20 rail:left-auto rail:right-22 rail:translate-x-0 rail:w-96 md:absolute md:bottom-auto md:top-20 md:left-1/2 md:-translate-x-1/2 md:w-96" 
+              customClasses="fixed bottom-[76px] short:bottom-14 short:max-h-[70vh] left-1/2 -translate-x-1/2 w-[92vw] max-w-sm rounded-2xl shadow-2xl rail:bottom-auto rail:top-20 rail:left-auto rail:right-22 rail:translate-x-0 rail:w-96 md:absolute md:bottom-auto md:top-20 md:left-1/2 md:-translate-x-1/2 md:w-96" 
             />
           </div>
         </div>
         
-        <div className="relative z-0 px-0 pt-16 pb-0 md:p-8 max-w-7xl mx-auto w-full mt-2 md:mt-8 flex-1 flex flex-col min-h-0">
+        <div className="relative z-0 px-0 pt-16 short:pt-12 pb-0 md:p-8 max-w-7xl mx-auto w-full mt-2 short:mt-0 md:mt-8 flex-1 flex flex-col min-h-0">
           
           {isPremiumTeacher && ["syllabus", "my-courses"].includes(currentView) && (
             <div className="mb-6 mx-4 md:mx-0 bg-white px-6 py-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 overflow-x-auto custom-scrollbar shrink-0">
@@ -765,23 +765,23 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       </div>
 
       {/* MOBILE NAVBAR */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white flex items-center z-1000 pb-safe shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.1)] border-t border-gray-100 rail:static rail:order-last rail:h-full rail:w-18 rail:shrink-0 rail:flex-col rail:justify-center rail:gap-2 rail:pb-0 rail:border-t-0 rail:border-l rail:shadow-[-10px_0_20px_-5px_rgba(0,0,0,0.08)]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 short:h-12 bg-white flex items-center z-1000 pb-safe shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.1)] border-t border-gray-100 rail:static rail:order-last rail:h-full rail:w-18 rail:shrink-0 rail:flex-col rail:justify-center rail:gap-2 rail:pb-0 rail:border-t-0 rail:border-l rail:shadow-[-10px_0_20px_-5px_rgba(0,0,0,0.08)]">
         <button onClick={() => navigate("/")} className="flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full text-gray-400 hover:text-brand-orange transition-colors">
           <Home size={24} strokeWidth={2} />
-          <span className="text-[10px] font-bold mt-1">Home</span>
+          <span className="text-[10px] font-bold mt-1 short:hidden">Home</span>
         </button>
         <button onClick={(e) => { e.stopPropagation(); setShowNotifications(!showNotifications); }} className="flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full text-gray-400 hover:text-brand-orange transition-colors">
           <div className="relative">
             <Bell size={24} strokeWidth={2} className={unreadCount > 0 ? "text-brand-orange" : ""} />
             {unreadCount > 0 && <span className="absolute -top-1 -right-1 bg-brand-orange text-white text-[9px] font-black w-4 h-4 flex items-center justify-center rounded-full border border-white">{unreadCount > 9 ? "9+" : unreadCount}</span>}
           </div>
-          <span className="text-[10px] font-bold mt-1">Alerts</span>
+          <span className="text-[10px] font-bold mt-1 short:hidden">Alerts</span>
         </button>
         <button onClick={(e) => { e.stopPropagation(); setShowProfile(!showProfile); }} className={`flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full transition-colors ${showProfile ? "text-brand-orange" : "text-gray-400 hover:text-brand-orange"}`}>
           <div className={`w-6 h-6 rounded-full flex items-center justify-center overflow-hidden border-[1.5px] ${showProfile ? "border-brand-orange" : "border-transparent"}`}>
             {userData?.Photo ? <img src={optimizeImage(userData.Photo)} alt="Profile" className="w-full h-full object-cover" /> : <User size={20} strokeWidth={2} className={showProfile ? "text-brand-orange" : "text-gray-400"} />}
           </div>
-          <span className="text-[10px] font-bold mt-1">Profile</span>
+          <span className="text-[10px] font-bold mt-1 short:hidden">Profile</span>
         </button>
       </div>
 

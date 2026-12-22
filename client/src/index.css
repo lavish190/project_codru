@@ -7,6 +7,11 @@
    iPhone Duo. Phones held upright keep the bottom bar; 768px and up keep the sidebar. */
 @custom-variant rail (@media (min-width: 600px) and (max-width: 767.98px) and (pointer: coarse));
 
+/* "short": small, short touch screens such as Galaxy Z Flip cover screens (Flip6 about
+   274x285, Flip7/8 about 361x399). The bars get slimmer and drop their labels so the
+   page keeps room. Kept below 600px wide so it never overlaps "rail". */
+@custom-variant short (@media (max-width: 599.98px) and (max-height: 480px) and (pointer: coarse));
+
 /* =========================================
 1. CuTe Learning Brand Theme Variables
    ========================================= */

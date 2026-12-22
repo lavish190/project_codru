@@ -144,7 +144,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
     <>
       <header className="sticky top-0 z-50 bg-white shadow-md font-body">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
+          <div className="flex justify-between items-center h-20 short:h-14">
             
             {/* 🚨 LOGO (Restored to just being a Home Link) */}
             <a href={`${MAIN_SITE}/`} className="shrink-0 flex items-center gap-2 cursor-pointer">
@@ -283,7 +283,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
         
         {/* Mobile Nav Dropdown */}
         {showLinks && (
-          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0 max-h-[calc(100vh-5rem)] overflow-y-auto">
+          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl absolute w-full left-0 max-h-[calc(100vh-5rem)] short:max-h-[calc(100dvh-3.5rem-3rem)] overflow-y-auto">
             <div className="px-4 pt-2 pb-4 space-y-1">
               <a href={site("/about")} {...ext} onClick={toggleLinks} className={mobileLinkStyle}>About Us</a>
               {mobileSection("programs", "Programs", (
@@ -360,7 +360,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
           📱 MOBILE BOTTOM NAVBAR (Social Context)
           ========================================= */}
       {isLoggedIn && (
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white flex items-center z-1000 pb-safe shadow-[0_-15px_30px_-5px_rgba(0,0,0,0.15)] border-t border-gray-100 rail:top-0 rail:left-auto rail:h-auto rail:w-18 rail:flex-col rail:justify-center rail:gap-2 rail:pb-0 rail:border-t-0 rail:border-l rail:shadow-[-10px_0_20px_-5px_rgba(0,0,0,0.08)]">
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 short:h-12 bg-white flex items-center z-1000 pb-safe shadow-[0_-15px_30px_-5px_rgba(0,0,0,0.15)] border-t border-gray-100 rail:top-0 rail:left-auto rail:h-auto rail:w-18 rail:flex-col rail:justify-center rail:gap-2 rail:pb-0 rail:border-t-0 rail:border-l rail:shadow-[-10px_0_20px_-5px_rgba(0,0,0,0.08)]">
           
           {/* Dashboard Bottom Button */}
           <NavLink 
@@ -375,7 +375,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
             className="flex flex-col items-center justify-center flex-1 h-full rail:flex-none rail:h-18 rail:w-full text-gray-400 hover:text-brand-blue transition-colors"
           >
             <LayoutDashboard size={24} strokeWidth={2} />
-            <span className="text-[10px] font-bold mt-1">Dashboard</span>
+            <span className="text-[10px] font-bold mt-1 short:hidden">Dashboard</span>
           </NavLink>
 
           {/* Notifications Bottom Button */}
@@ -395,7 +395,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-bold mt-1">Alerts</span>
+            <span className="text-[10px] font-bold mt-1 short:hidden">Alerts</span>
           </button>
 
           {/* Profile Bottom Button */}
@@ -415,7 +415,7 @@ function Navbar({ userData, setUserData }: NavbarProps) {
                 <User size={20} strokeWidth={2} className={showProfile ? "text-brand-orange" : "text-gray-400"} />
               )}
             </div>
-            <span className="text-[10px] font-bold mt-1">Profile</span>
+            <span className="text-[10px] font-bold mt-1 short:hidden">Profile</span>
           </button>
 
         </nav>
