@@ -13,17 +13,8 @@
   max-height: 100%; /* Add this line */
 }
 
-/* Optional: Make the horizontal scrollbar look cleaner */
-.custom-scrollbar::-webkit-scrollbar {
-  height: 8px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(237, 127, 35, 0.3); /* Brand orange, but subtle */
-  border-radius: 10px;
-}
+/* The Report path's scrollbar uses .scrollbar-dark from index.css. (A .custom-scrollbar
+   rule here used to restyle every scroll area in the app once this page was opened.) */
 
 /* --- Static Twinkling Stars --- */
 .static-star {

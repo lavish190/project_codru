@@ -126,7 +126,7 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
             {/* ==========================================
                 1. DESKTOP VIEW (CLEAN TABLE)
             ========================================== */}
-            <div className="hidden md:block overflow-x-auto custom-scrollbar min-h-[400px]">
+            <div className="hidden md:block overflow-x-auto overscroll-x-contain custom-scrollbar min-h-[400px]">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50/50 border-b border-gray-100 text-[11px] font-black text-gray-400 uppercase tracking-widest">

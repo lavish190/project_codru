@@ -627,7 +627,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
         <div className="relative z-0 px-0 pt-16 short:pt-12 pb-0 md:p-8 max-w-7xl mx-auto w-full mt-2 short:mt-0 md:mt-8 flex-1 flex flex-col min-h-0">
           
           {isPremiumTeacher && ["syllabus", "my-courses"].includes(currentView) && (
-            <div className="mb-6 mx-4 md:mx-0 bg-white px-6 py-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 overflow-x-auto custom-scrollbar shrink-0">
+            <div className="mb-6 mx-4 md:mx-0 bg-white px-6 py-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 overflow-x-auto overscroll-x-contain custom-scrollbar shrink-0">
               <span className="text-sm font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">Viewing:</span>
               <div className="flex items-center gap-2">
                 {currentView === "syllabus" && (

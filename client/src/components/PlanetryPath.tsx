@@ -8,6 +8,7 @@ import { Rocket } from "lucide-react";
 import DraggableBox from "./DraggableBox";
 import PlanetryAnimatedBackground from "./PlanetryAnimatedBackground";
 import TaskModal from "./TaskModal";
+import { attachWheelScrollX } from "../utils/wheelScrollX";
 
 // 🚨 THE CRASH FIX: Vite ESM Interop
 // We manually unwrap the default exports so React doesn't crash on an object!
@@ -95,19 +96,11 @@ const PlanetryPath = () => {
     }
   }, [tasks, positions]);
 
+  // The mouse wheel moves the path sideways (trackpad swipes and pinch zoom still work)
   useEffect(() => {
     const scrollContainer = scrollContainerRef.current;
-    const handleWheel = (event: WheelEvent) => {
-      if (scrollContainer) {
-        event.preventDefault(); 
-        scrollContainer.scrollLeft += event.deltaY;
-      }
-    };
-    if (scrollContainer) {
-      scrollContainer.addEventListener("wheel", handleWheel, { passive: false });
-      return () => scrollContainer.removeEventListener("wheel", handleWheel);
-    }
-  }, []); 
+    return scrollContainer ? attachWheelScrollX(scrollContainer) : undefined;
+  }, []);
 
   const handlePositionChange = (id: string, x: number, y: number) => {
     const newY = Math.min(Math.max(y, 50), containerHeight - 50);
@@ -182,7 +175,7 @@ const PlanetryPath = () => {
         </div>
       </div>
 
-      <div className="planetry-scroll-container w-full h-full overflow-x-auto overflow-y-hidden absolute inset-0 custom-scrollbar" ref={scrollContainerRef}>
+      <div className="planetry-scroll-container w-full h-full overflow-x-auto overflow-y-hidden overscroll-x-contain absolute inset-0 scrollbar-dark" ref={scrollContainerRef}>
         <div className="planetry-scroll-content relative z-10 h-full" style={{ width: `${containerWidth}px` }}>
           <MemoizedBackground taskCount={tasks.length} />
           

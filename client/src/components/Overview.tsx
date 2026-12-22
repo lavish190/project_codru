@@ -182,7 +182,7 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
                 </div>
               )}
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar p-6 relative">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-6 relative">
                 <WidgetComponent data={data[item.id]} rawData={data} user={user} />
                 {isEditMode && <div className="absolute inset-0 bg-brand-blue/5 pointer-events-none" />}
               </div>

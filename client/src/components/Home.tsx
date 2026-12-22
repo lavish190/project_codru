@@ -31,7 +31,7 @@ const Home = ({ userData }: HomeProps) => {
   }
 
   return (
-    // Clean, normal wrapper. The global CSS will hide the scrollbar automatically.
+    // Clean, normal wrapper. The page scrolls with the window.
     <div className="bg-slate-50 min-h-screen py-8 pb-24">
       <div className="max-w-2xl mx-auto space-y-8 px-4 sm:px-0 relative">
         

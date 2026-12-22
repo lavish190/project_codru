@@ -243,7 +243,7 @@ const MyPosts = ({
       
       {/* TABS NAVIGATION (Hidden in Feed View) */}
       {isOwner && viewMode === "grid" && (
-        <div className="flex gap-1.5 sm:gap-4 border-b border-gray-100 pb-3 overflow-x-auto custom-scrollbar whitespace-nowrap">
+        <div className="flex gap-1.5 sm:gap-4 border-b border-gray-100 pb-3 overflow-x-auto overscroll-x-contain custom-scrollbar whitespace-nowrap">
           <button onClick={() => setActiveTab("published")} className={`flex items-center gap-1.5 sm:gap-2 font-bold text-sm sm:text-base px-3 sm:px-4 py-2 rounded-xl transition shrink-0 ${activeTab === "published" ? "bg-brand-blue text-white" : "text-gray-500 hover:bg-gray-50"}`}>
             <CheckCircle2 size={16} /> Published ({publishedPosts.length})
           </button>

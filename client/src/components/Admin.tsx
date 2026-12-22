@@ -636,7 +636,7 @@ function Admin() {
             Pending Staff Approvals
           </h2>
           {loadingPending ? <div className="flex justify-center p-4"><Loader2 className="animate-spin text-brand-orange" /></div> : (
-            <div className="flex gap-4 overflow-x-auto pb-2 custom-scrollbar">
+            <div className="flex gap-4 overflow-x-auto overscroll-x-contain pb-2 custom-scrollbar">
               {pendingTeachers.map((teacher) => (
                 <div key={teacher._id} className="min-w-70 flex items-center justify-between p-3 bg-slate-50 rounded-2xl border border-slate-100">
                   <div className="flex items-center gap-3">
@@ -665,7 +665,7 @@ function Admin() {
             Pending Parent Verifications
           </h2>
           {loadingPending ? <div className="flex justify-center p-4"><Loader2 className="animate-spin text-rose-500" /></div> : (
-            <div className="flex gap-4 overflow-x-auto pb-2 custom-scrollbar">
+            <div className="flex gap-4 overflow-x-auto overscroll-x-contain pb-2 custom-scrollbar">
               {pendingParents.map((parent) => (
                 <div key={parent._id} className="min-w-70 flex items-center justify-between p-3 bg-rose-50/50 rounded-2xl border border-rose-100">
                   <div className="flex items-center gap-3">
