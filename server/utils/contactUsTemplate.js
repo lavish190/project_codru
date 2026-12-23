@@ -1,5 +1,7 @@
 // Change the parameters to accept countryCode and phone instead of subject
 const contactUsTemplate = (userName, userEmail, countryCode, phone, message) => {
+  // Works with "+91" + "9876543210" and with "" + "919876543210"
+  const phoneDigits = `${countryCode || ""}${phone || ""}`.replace(/\D/g, "");
   const LOGO_URL = "https://res.cloudinary.com/da6jhcsmm/image/upload/v1772999280/logo_no_bg1_mfmk8x.png";
 
   return `
@@ -15,7 +17,7 @@ const contactUsTemplate = (userName, userEmail, countryCode, phone, message) => 
         
         <p style="margin: 10px 0;"><strong style="color: #64748b;">Name:</strong> ${userName}</p>
         <p style="margin: 10px 0;"><strong style="color: #64748b;">Email:</strong> ${userEmail}</p>
-        <p style="margin: 10px 0;"><strong style="color: #64748b;">Phone:</strong> ${countryCode} ${phone}</p>
+        <p style="margin: 10px 0;"><strong style="color: #64748b;">Phone:</strong> +${phoneDigits}</p>
         
         <div style="margin-top: 25px; padding: 20px; background-color: #f8fafc; border-radius: 12px; color: #334155; line-height: 1.6; font-style: italic;">
           "${message}"
@@ -25,7 +27,7 @@ const contactUsTemplate = (userName, userEmail, countryCode, phone, message) => 
           <a href="mailto:${userEmail}" style="background-color: #1765a4; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 12px; font-weight: bold; display: inline-block; margin-right: 10px;">
             Reply via Email
           </a>
-          <a href="https://wa.me/${countryCode.replace('+', '')}${phone}" style="background-color: #25D366; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 12px; font-weight: bold; display: inline-block;">
+          <a href="https://wa.me/${phoneDigits}" style="background-color: #25D366; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 12px; font-weight: bold; display: inline-block;">
             Chat on WhatsApp
           </a>
         </div>

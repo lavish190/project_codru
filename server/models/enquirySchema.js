@@ -13,15 +13,16 @@ const enquirySchema = new mongoose.Schema({
     lowercase: true, // Converts email to lowercase
     match: [/.+@.+\..+/, "Please enter a valid email address"], // Email validation
   },
+  // Older enquiries only: new ones keep the country code inside `phone`
   countryCode: {
     type: String,
-    required: true,
-    match: [/^\+\d{1,4}$/, "Please enter a valid country code"], // Country code validation (e.g., +91, +1)
+    match: [/^\+\d{1,4}$/, "Please enter a valid country code"], // e.g. +91, +1
   },
+  // Digits with country code, e.g. "917300199100" (any country, so NRI numbers fit too)
   phone: {
     type: String,
     required: true,
-    match: [/^\d{10}$/, "Please enter a valid 10-digit phone number"], // Phone number validation
+    match: [/^\d{8,15}$/, "Please enter a valid phone number"],
   },
   city: {
     type: String,
