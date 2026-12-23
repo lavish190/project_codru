@@ -1,5 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { ShieldAlert, Loader2 } from "lucide-react";
+import PageHeader from "./PageHeader";
+import { friendlyAlertText } from "../utils/waText";
 import { DataGrid, GridColDef, GridToolbar } from "@mui/x-data-grid";
 
 // 🚨 Added our MUI v6 theme survival kit!
@@ -54,6 +56,9 @@ export default function AdminAuditLog() {
     { 
       field: "timestamp", 
       headerName: "Date & Time", 
+      type: "dateTime",
+      // sort by the real moment (the raw values were compared as text before)
+      valueGetter: (value: any) => (value ? new Date(value) : null),
       flex: 1, 
       minWidth: 180,
       renderCell: (params) => (
@@ -85,7 +90,7 @@ export default function AdminAuditLog() {
       minWidth: 250,
       renderCell: (params) => (
         <span className="text-gray-800 font-medium whitespace-normal leading-tight py-2">
-          {params.value}
+          {friendlyAlertText(params.value)}
         </span>
       )
     },
@@ -117,19 +122,11 @@ export default function AdminAuditLog() {
   if (loading) return <div className="flex justify-center p-10"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div>;
 
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 animate-fade-in flex flex-col h-175">
-      
-      {/* Header */}
-      <div className="mb-6">
-        <h2 className="text-xl font-display font-bold text-gray-800 flex items-center gap-2">
-          <ShieldAlert className="w-6 h-6 text-brand-orange" />
-          Security & Activity Log
-        </h2>
-        <p className="text-sm text-gray-500">Master record of all platform notifications and triggers.</p>
-      </div>
+    <div className="w-full animate-fade-in flex flex-col">
+      <PageHeader icon={<ShieldAlert />} title="Audit Log" subtitle="Every alert and action on the platform, newest first" />
 
       {/* MUI DataGrid */}
-      <div className="flex-1 w-full bg-white rounded-xl overflow-hidden border border-gray-100">
+      <div className="w-full h-[70vh] min-h-110 bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm">
         {/* 🚨 Wraps perfectly with the safeTheme preserving MUI v6 architecture */}
         <ThemeProvider theme={patchedTheme}>
           <DataGrid

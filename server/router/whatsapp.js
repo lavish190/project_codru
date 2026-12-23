@@ -230,6 +230,24 @@ const moveContactFolder = async (contact, toOther, reason) => {
     return updated;
 };
 
+// Plain words for message types we can't show as text (chat bubble and alerts)
+const WA_TYPE_WORDS = {
+    image: "a photo", document: "a document", audio: "a voice message", voice: "a voice message",
+    video: "a video", sticker: "a sticker", location: "a location", contacts: "a contact card",
+    reaction: "a reaction", button: "a button reply", interactive: "a reply",
+    unsupported: "a message WhatsApp can't show here"
+};
+const waTypeWords = (type) => WA_TYPE_WORDS[type] || "a message WhatsApp can't show here";
+const waTypeText = (msg, type) => {
+    if (type === "audio" || type === "voice") return "🎤 Voice message";
+    if (type === "video") return msg.video?.caption || "🎥 Video";
+    if (type === "sticker") return "Sticker";
+    if (type === "location") return `📍 ${[msg.location?.name, msg.location?.address].filter(Boolean).join(", ") || "Location"}`;
+    if (type === "contacts") return `👤 ${msg.contacts?.[0]?.name?.formatted_name || "Contact card"}`;
+    if (type === "reaction") return `Reacted ${msg.reaction?.emoji || ""}`.trim();
+    return "[Message WhatsApp can't show here]";
+};
+
 // Names that only mean "we don't know this person's name yet"
 const isPlaceholderName = (name, phone) => !name || name === "New Student" || name === "Unknown Student" || name === phone;
 
@@ -265,7 +283,7 @@ const handleIncomingMessage = async (req, value, msg, contactInfo) => {
         // marketing messages with carousels/cards, polls, view-once media)
         msgText = "[Message WhatsApp can't show here]";
     } else {
-        msgText = `[Unsupported message type: ${msgType}]`;
+        msgText = waTypeText(msg, msgType);
     }
 
     let savedMessage;
@@ -348,7 +366,7 @@ const handleIncomingMessage = async (req, value, msg, contactInfo) => {
             sendAutoNotification(
                 req.app,
                 admin._id,
-                `💬 WhatsApp: ${shownName} sent ${msgType === 'text' ? `"${previewText}"` : `an ${msgType}`}`,
+                `💬 WhatsApp: ${shownName} sent ${msgType === 'text' ? `"${previewText}"` : waTypeWords(msgType)}`,
                 "whatsapp-crm",
                 "WhatsApp Bot"
             )

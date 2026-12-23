@@ -5,8 +5,9 @@ import {
   Select, MenuItem, TextField, InputAdornment, Button, Snackbar, Alert, DialogTitle, DialogActions 
 } from "@mui/material";
 import { CheckCircle as CheckCircleIcon, Cancel as CancelIcon, Visibility as VisibilityIcon } from "@mui/icons-material";
-import { FileText, Search, Award, Calendar, AlertTriangle, Plus, Printer, CheckCheck, Loader2 } from "lucide-react";
+import { FileText, Search, Award, Calendar, AlertTriangle, Plus, Printer, CheckCheck, Loader2, Zap } from "lucide-react";
 import dayjs from "dayjs";
+import PageHeader from "./PageHeader";
 
 function AdminGridSearch() {
   const apiRef = useGridApiContext();
@@ -430,15 +431,20 @@ export default function AdminInternships() {
   const CustomToolbar = useCallback((props: any) => {
     return (
       <Toolbar {...props} className="border-b border-gray-100 bg-gray-50/50 w-full">
-        <h2 className="text-xl md:text-2xl font-display font-bold text-brand-blue tracking-tight">Internship Applications</h2>
         <div className="md:flex-1 flex md:justify-end"><AdminGridSearch /></div>
       </Toolbar>
     );
   }, []);
 
   return (
-    <div className="flex flex-col gap-6 h-full w-full">
-      <div className="h-[calc(100dvh-9rem)] md:h-[80vh] w-full bg-white overflow-hidden flex flex-col">
+    <div className="flex flex-col h-full w-full">
+      <PageHeader
+        icon={<Zap />}
+        title="Internship Management"
+        subtitle={`${applications.length} applications`}
+        className="px-4 md:px-6 pt-4 md:pt-6 mb-4!"
+      />
+      <div className="h-[calc(100dvh-14rem)] md:h-[72vh] w-full bg-white overflow-hidden flex flex-col">
         <DataGrid
           rows={applications} columns={columns} loading={loading} getRowId={(row) => row._id} disableRowSelectionOnClick
           slots={{ toolbar: CustomToolbar }} showToolbar getRowHeight={() => 'auto'} getEstimatedRowHeight={() => 100}

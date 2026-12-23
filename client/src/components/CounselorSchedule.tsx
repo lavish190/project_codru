@@ -2,9 +2,9 @@ import React, { useState, useEffect } from "react";
 import { Button, IconButton, TextField, Autocomplete, Tooltip } from "@mui/material";
 import { 
   Save, Plus, Trash2, Globe, Calendar as CalendarIcon, 
-  Loader2, Copy, ClipboardPaste, X, ChevronLeft, ChevronRight, Info, RotateCcw, Check, Lock
-} from "lucide-react";
+  Loader2, Copy, ClipboardPaste, X, ChevronLeft, ChevronRight, Info, RotateCcw, Check, Lock, CalendarDays } from "lucide-react";
 import Muialert from "./Muialert"; 
+import PageHeader from "./PageHeader";
 
 // --- HELPERS ---
 const generateTimeOptions = () => {
@@ -286,7 +286,8 @@ const CounselorSchedule: React.FC = () => {
 
   return (
     <div className="w-full h-full flex flex-col pb-10">
-      
+      <PageHeader icon={<CalendarDays />} title="My Schedule" subtitle="When families can book a call with you" className="mb-2!" />
+
       {/* SETTINGS BAR */}
       <div className="flex flex-col md:flex-row md:items-center gap-6 justify-between mb-4 mt-2">
         <div className="flex items-center gap-3">

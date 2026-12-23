@@ -4,13 +4,13 @@ import {
   Calendar as CalendarIcon, Clock, User, Phone, Mail, 
   CheckCircle2, XCircle, FileText, ChevronLeft, ChevronRight, 
   Loader2, Save, ArrowRight, Video, Filter, Edit3,
-  BrainCircuit, Compass, Award, Rocket, CheckSquare, Eye, ExternalLink, RefreshCw, X, File, LayoutDashboard, Calculator, BookOpen, AlertTriangle, CalendarDays
-} from "lucide-react";
+  BrainCircuit, Compass, Award, Rocket, CheckSquare, Eye, ExternalLink, RefreshCw, X, File, LayoutDashboard, Calculator, BookOpen, AlertTriangle, CalendarDays, Users } from "lucide-react";
 import { Button, TextField, Chip, Drawer, IconButton, Tabs, Tab, MenuItem, Select, FormControl, Autocomplete, Dialog } from "@mui/material";
 
 import RecommendationView from "./Admission/Stage3_Recommendation/RecommendationView";
 import { yearlyFeeForDuration } from "../utils/pricing";
 import { browserTimeZone, classEndDate, formatClassTimeRange, formatTime, isValidTimeZone, localDateKey, localTimeKey, parseDateKey, timeZoneLabel, zonedWallClockToDate } from "../utils/time";
+import PageHeader from "./PageHeader";
 
 // --- Interfaces ---
 // Start of a parent's reschedule request. New requests hold the exact UTC start;
@@ -642,24 +642,20 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const activeFilteredAdmissions = filteredData(admissions);
 
   return (
-    <div className="max-w-7xl mx-auto p-3 md:p-5 space-y-4">
+    <div className="w-full space-y-4">
       {/* 🧭 DESK HEADER */}
-      <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-50 text-[#1765a4] rounded-xl"><LayoutDashboard size={24} /></div>
-            <div>
-              <h1 className="text-xl font-display font-bold text-slate-800">Admissions Desk</h1>
-              <p className="text-xs text-slate-500">Manage schedules and student pipelines.</p>
-            </div>
-          </div>
-          <div className="flex bg-slate-100 p-1 rounded-xl">
+        <PageHeader
+          icon={<Users />}
+          title="Admissions Desk"
+          subtitle="Calls and the admission pipeline"
+          actions={<div className="flex bg-slate-100 p-1 rounded-xl">
             <button onClick={() => setViewMode("schedule")} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${viewMode === "schedule" ? "bg-white text-[#1765a4] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}><CalendarIcon size={16} /> Daily Schedule</button>
             <button onClick={() => setViewMode("pipeline")} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${viewMode === "pipeline" ? "bg-white text-[#1765a4] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}><Compass size={16} /> Stage Pipeline</button>
-          </div>
-        </div>
+          </div>}
+        />
 
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+      <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
           <TextField size="small" placeholder="Search parent/email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px', height: '36px', fontSize: '12px', minWidth: '200px' } }} />
           {userData?.isAdmin && (
             <>

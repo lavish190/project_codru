@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bookmark, Heart, MessageCircle, Loader2 } from "lucide-react";
+import PageHeader from "./PageHeader";
+import EmptyState from "./EmptyState";
 
 const SavedPosts = () => {
   const [savedPosts, setSavedPosts] = useState<any[]>([]);
@@ -32,15 +34,14 @@ const SavedPosts = () => {
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-2 mb-6">
-        <Bookmark className="w-6 h-6 text-brand-orange fill-current" />
-        <h2 className="text-2xl font-bold text-gray-800">Saved Posts</h2>
-      </div>
-      
+      <PageHeader icon={<Bookmark />} title="Saved Posts" subtitle={`${savedPosts.length} saved`} />
+
       {savedPosts.length === 0 ? (
-        <div className="text-center bg-white rounded-3xl p-10 border border-gray-100 shadow-sm">
-          <p className="text-gray-500">You haven't saved any posts yet.</p>
-        </div>
+        <EmptyState
+          icon={<Bookmark />}
+          title="No saved posts yet"
+          text="Tap the bookmark on any post in the CuTe feed to keep it here."
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {savedPosts.map((post) => (

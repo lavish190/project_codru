@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Loader2, Maximize, ChevronRight, ChevronDown, Move, Save, Settings2, X, Layout } from 'lucide-react';
+import { Loader2, Maximize, ChevronRight, ChevronDown, Move, Save, Settings2, X, Layout, LayoutDashboard } from 'lucide-react';
 
 // Widget Imports
 import TasksWidget from './widgets/TasksWidget';
@@ -14,6 +14,7 @@ import AuditWidget from './widgets/AuditWidget';
 import UsersWidget from './widgets/UsersWidget';
 import WhatsAppWidget from './widgets/WhatsAppWidget';
 import StudentWidget from './widgets/StudentWidget';
+import PageHeader, { headerButtonPrimary, headerButtonSecondary } from "./PageHeader";
 
 const WIDGET_CONFIG: any = {
   tasks: { roles: ['cute_team', 'admin', 'verified_teacher'], component: TasksWidget },
@@ -135,21 +136,22 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
 
   return (
     <div className="w-full pb-20">
-      <div className="flex justify-between items-center mb-8 px-2">
-        <div>
-           <h2 className="text-2xl font-black text-slate-800 tracking-tight">COMMAND CENTER</h2>
-           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Personalized Workspace</p>
-        </div>
-        <button 
-          onClick={() => {
-            if (isEditMode) saveLayoutToDB(layout);
-            setIsEditMode(!isEditMode);
-          }}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-black transition-all ${isEditMode ? 'bg-brand-blue text-white shadow-lg' : 'bg-white text-slate-600 border border-slate-200 hover:border-brand-blue'}`}
-        >
-          {isEditMode ? <><Save size={16} /> SAVE LAYOUT</> : <><Settings2 size={16} /> CUSTOMIZE</>}
-        </button>
-      </div>
+      <PageHeader
+        icon={<LayoutDashboard />}
+        title="Command Center"
+        subtitle="Your workspace"
+        actions={
+          <button
+            onClick={() => {
+              if (isEditMode) saveLayoutToDB(layout);
+              setIsEditMode(!isEditMode);
+            }}
+            className={isEditMode ? headerButtonPrimary : headerButtonSecondary}
+          >
+            {isEditMode ? <><Save size={16} /> Save layout</> : <><Settings2 size={16} /> Customize</>}
+          </button>
+        }
+      />
 
       <div className="flex flex-wrap gap-6 items-start">
         {layout.map((item, index) => {

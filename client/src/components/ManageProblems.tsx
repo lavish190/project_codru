@@ -3,6 +3,7 @@ import {
   Lightbulb, Plus, Edit, Trash2, Loader2, Search, Star, Eye, Heart, TrendingUp, ArrowLeft, ExternalLink, FileText,
 } from "lucide-react";
 import Muialert from "./Muialert";
+import PageHeader, { headerButtonPrimary, headerButtonSecondary } from "./PageHeader";
 
 // "Problems we solve" on the website: one hub page (/problems-we-solve) and one page per
 // problem (/problems/<slug>). Saving here rebuilds the site about a minute later.
@@ -164,20 +165,18 @@ const ManageProblems = () => {
     return (
       <div className="w-full pb-6">
         {toast}
-        <button onClick={() => setEditing(null)} className="flex items-center gap-1.5 text-sm font-bold text-gray-500 hover:text-brand-blue mb-4">
-          <ArrowLeft size={16} /> All problems
-        </button>
+        <PageHeader
+          icon={<Lightbulb />}
+          title={isNew ? "New problem" : "Edit problem"}
+          subtitle={isNew ? "Problems We Solve" : (
+            <a href={`${SITE}/problems/${(editing as Problem).slug}`} target="_blank" rel="noreferrer" className="hover:text-brand-blue inline-flex items-center gap-1 normal-case tracking-normal">
+              /problems/{(editing as Problem).slug} <ExternalLink size={11} />
+            </a>
+          )}
+          actions={<button type="button" onClick={() => setEditing(null)} className={headerButtonSecondary}><ArrowLeft size={16} /> All problems</button>}
+        />
 
         <div className="w-full space-y-5">
-          <div>
-            <h2 className="text-xl md:text-2xl font-display font-bold text-gray-900">{isNew ? "New problem" : "Edit problem"}</h2>
-            {!isNew && (
-              <a href={`${SITE}/problems/${(editing as Problem).slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-brand-blue mt-1 hover:underline">
-                /problems/{(editing as Problem).slug} <ExternalLink size={12} />
-              </a>
-            )}
-          </div>
-
           <div>
             <label className={labelCls}>Problem, in a parent's words</label>
             <input className={inputCls} value={form.title} maxLength={140} onChange={(e) => set("title", e.target.value)} placeholder="e.g. My child is on a screen all day" />
@@ -275,22 +274,12 @@ const ManageProblems = () => {
   return (
     <div className="w-full pb-6">
       {toast}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-orange-50 text-brand-orange flex items-center justify-center shrink-0">
-            <Lightbulb className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl md:text-2xl font-display font-bold text-gray-900">Problems We Solve</h2>
-            <a href={`${SITE}/problems-we-solve`} target="_blank" rel="noreferrer" className="text-xs font-bold text-gray-500 uppercase tracking-widest mt-0.5 hover:text-brand-blue inline-flex items-center gap-1">
-              Website page <ExternalLink size={11} />
-            </a>
-          </div>
-        </div>
-        <button onClick={() => openEditor("new")} className="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-blue text-white text-sm font-bold shadow-md shadow-brand-blue/20 hover:bg-blue-700 transition">
-          <Plus size={16} /> Add problem
-        </button>
-      </div>
+      <PageHeader
+        icon={<Lightbulb />}
+        title="Problems We Solve"
+        subtitle={<a href={`${SITE}/problems-we-solve`} target="_blank" rel="noreferrer" className="hover:text-brand-blue inline-flex items-center gap-1">Website page <ExternalLink size={11} /></a>}
+        actions={<button onClick={() => openEditor("new")} className={headerButtonPrimary}><Plus size={16} /> Add problem</button>}
+      />
 
       <div className="flex flex-col md:flex-row gap-3 mb-4">
         <div className="relative flex-1">

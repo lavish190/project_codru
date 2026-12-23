@@ -43,6 +43,8 @@ import { optimizeImage } from "../utils/image";
 import { ROSTER_CHANGED_EVENT } from "../utils/apiCache";
 import { UserData } from "../App";
 import { AnimatePresence, motion } from "framer-motion";
+import PageHeader, { headerButtonPrimary } from "./PageHeader";
+import EmptyState from "./EmptyState";
 
 // 2. LAZY LOAD Role-Specific Components (Users only download what they can access!)
 const Admin = lazy(() => import("./Admin"));
@@ -366,7 +368,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
         premiumItems.push({ text: "My Courses", icon: <Backpack size={22} />, view: "my-courses" });
       }
       if (userData.Role === "Student") premiumItems.push({ text: "Report", icon: <TrendingUp size={22} />, view: "report" });
-      if (isPremiumTeacher) premiumItems.push({ text: "My students", icon: <GraduationCap size={22} />, view: "management" });
+      if (isPremiumTeacher) premiumItems.push({ text: "My Students", icon: <GraduationCap size={22} />, view: "management" });
     }
 
     const parentItems = [];
@@ -626,6 +628,12 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
         
         <div className="relative z-0 px-0 pt-16 short:pt-12 pb-0 md:p-8 max-w-7xl mx-auto w-full mt-2 short:mt-0 md:mt-8 flex-1 flex flex-col min-h-0">
           
+          {currentView === "my-courses" && !isParent && (
+            <div className="mb-4 mx-4 md:mx-0 bg-white px-5 md:px-6 py-4 rounded-3xl shadow-sm border border-gray-100 shrink-0">
+              <PageHeader icon={<Backpack />} title="My Courses" subtitle="Skill development courses" className="mb-0!" />
+            </div>
+          )}
+
           {isPremiumTeacher && ["syllabus", "my-courses"].includes(currentView) && (
             <div className="mb-6 mx-4 md:mx-0 bg-white px-6 py-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 overflow-x-auto overscroll-x-contain custom-scrollbar shrink-0">
               <span className="text-sm font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">Viewing:</span>
@@ -728,34 +736,28 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                 {currentView === "manage-blogs" && isTeamMember && <ManageBlogs userData={userData} />}
 
                 {currentView === "the-village" && isParent && (
-                  <div className="flex flex-col items-center justify-center h-full text-center">
-                    <div className="w-24 h-24 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mb-4">
-                      <Heart size={48} />
-                    </div>
-                    <h2 className="text-3xl font-display font-bold text-gray-800">The Village</h2>
-                    <p className="text-gray-500 mt-2 max-w-md mx-auto">An anonymous, safe space to ask parenting questions and receive guidance from experts and students.</p>
-                    <p className="text-sm font-bold text-rose-500 mt-4 uppercase tracking-widest bg-rose-50 px-4 py-2 rounded-full">Coming Soon</p>
-                  </div>
+                  <>
+                    <PageHeader icon={<Heart />} title="The Village" subtitle="Coming soon" />
+                    <EmptyState
+                      icon={<Heart />}
+                      title="A safe space for parents is on its way"
+                      text="Ask parenting questions anonymously and get answers from experts and students."
+                    />
+                  </>
                 )}
                 {currentView === "expert-connect" && isParent && (
                   isVerifiedParent ? (
-                    <ExpertConnect userData={userData} /> 
+                    <ExpertConnect userData={userData} />
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-full text-center p-8">
-                      <div className="w-24 h-24 bg-rose-50 text-rose-300 rounded-full flex items-center justify-center mb-6">
-                        <ShieldAlert size={48} />
-                      </div>
-                      <h2 className="text-2xl font-bold text-gray-800">Verification Required</h2>
-                      <p className="text-gray-500 mt-3 max-w-md mx-auto leading-relaxed">
-                        To protect our community and ensure a safe space, please request Admin Verification to unlock direct 1-on-1 messaging.
-                      </p>
-                      <button 
-                        onClick={() => setShowUnlockModal(true)}
-                        className="mt-8 px-8 py-3.5 bg-rose-500 text-white font-black tracking-wide rounded-full hover:bg-rose-600 transition shadow-lg shadow-rose-500/30 active:scale-95"
-                      >
-                        REQUEST VERIFICATION
-                      </button>
-                    </div>
+                    <>
+                      <PageHeader icon={<MessageCircle />} title="Expert Connect" subtitle="One-to-one messages with experts" />
+                      <EmptyState
+                        icon={<ShieldAlert />}
+                        title="Verification needed"
+                        text="To keep the community safe, ask an admin to verify your account. Then you can message experts directly."
+                        action={<button onClick={() => setShowUnlockModal(true)} className={headerButtonPrimary}>Request verification</button>}
+                      />
+                    </>
                   )
                 )}
               </Suspense>

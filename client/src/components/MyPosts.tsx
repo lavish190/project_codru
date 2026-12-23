@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
-import { Loader2, Trash2, Edit3, X, Eye, Clock, FileText, CheckCircle2, ChevronLeft, Globe } from "lucide-react";
+import { Loader2, Trash2, Edit3, X, Eye, Clock, FileText, CheckCircle2, ChevronLeft, Globe, Rss, PenLine } from "lucide-react";
 import PostRenderer from "./PostRenderer"; 
 import RichTextEditor from "./LazyRichTextEditor";
 import SocialLengthCounter, { socialLimitError, editSocialProblem } from "./SocialLengthCounter"; 
 import PostCard from "./PostCard"; 
 import Muialert from "./Muialert";
 import { optimizeImage } from "../utils/image";
+import PageHeader, { headerButtonPrimary } from "./PageHeader";
+import EmptyState from "./EmptyState";
 
 interface MyPostsProps {
   preloadedPosts?: any[] | null;
@@ -265,6 +267,16 @@ const MyPosts = ({
         document.body
       )}
       
+      {isOwner && !isPublicProfile && viewMode === "grid" && (
+        <PageHeader
+          icon={<Rss />}
+          title="My Posts"
+          subtitle="What you've shared on the CuTe feed"
+          actions={<button type="button" onClick={() => navigate("/")} className={headerButtonPrimary}><PenLine size={16} /> New post</button>}
+          className="mb-0!"
+        />
+      )}
+
       {/* TABS NAVIGATION (Hidden in Feed View) */}
       {isOwner && viewMode === "grid" && (
         <div className="flex gap-1.5 sm:gap-4 border-b border-gray-100 pb-3 overflow-x-auto overscroll-x-contain custom-scrollbar whitespace-nowrap">
@@ -298,7 +310,24 @@ const MyPosts = ({
             </div>
           </div>
         ) : (
-          <div className="text-center p-10 text-gray-400 font-medium">No active drafts found on this device.</div>
+          <EmptyState icon={<FileText />} title="No drafts" text="A post you start in the feed and don't send is kept here, on this device." />
+        )
+      )}
+
+      {/* Nothing to show yet */}
+      {viewMode === "grid" && !isLoading && (activeTab === "published" || activeTab === "scheduled") &&
+        (activeTab === "published" ? publishedPosts : scheduledPosts).length === 0 && (
+        isPublicProfile || !isOwner ? (
+          <EmptyState icon={<Rss />} title="No posts yet" text="When they share something on the CuTe feed, it shows up here." />
+        ) : activeTab === "published" ? (
+          <EmptyState
+            icon={<Rss />}
+            title="You haven't posted yet"
+            text="Share a thought, a question or a class moment with the CuTe community."
+            action={<button type="button" onClick={() => navigate("/")} className={headerButtonPrimary}><PenLine size={16} /> Write your first post</button>}
+          />
+        ) : (
+          <EmptyState icon={<Clock />} title="Nothing scheduled" text="Pick a time with the clock on the Post button and the post waits here until then." />
         )
       )}
 

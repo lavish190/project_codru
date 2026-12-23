@@ -1,3 +1,5 @@
+import { headerButtonPrimary } from "./PageHeader";
+import EmptyState from "./EmptyState";
 import React, { useState, useEffect } from 'react';
 import { 
   Code, Bot, Cpu, PenTool, Edit3, Palette, ScrollText, 
@@ -238,24 +240,20 @@ const MyCourses: React.FC<MyCoursesProps> = ({ role, selectedStudentUsername }) 
     <div className="space-y-6 animate-in fade-in duration-500 relative">
       {role === 'Teacher' && selectedStudentUsername && (
         <div className="flex justify-end mb-4">
-          <button onClick={() => setIsEnrollModalOpen(true)} className="flex items-center gap-2 px-5 py-2.5 bg-brand-orange text-white font-bold rounded-xl shadow-md hover:bg-orange-600 active:scale-95 transition">
-            <PlusCircle size={18} /> Assign New Course
+          <button onClick={() => setIsEnrollModalOpen(true)} className={headerButtonPrimary}>
+            <PlusCircle size={16} /> Assign course
           </button>
         </div>
       )}
 
       {role === 'Teacher' && !selectedStudentUsername ? (
-        <div className="bg-white rounded-3xl p-10 text-center border border-gray-100 shadow-sm flex flex-col items-center mt-4">
-          <User size={48} className="text-gray-200 mb-4" />
-          <h3 className="font-display text-xl font-bold text-gray-800 mb-2">Select a Student</h3>
-          <p className="text-gray-500 text-sm max-w-sm">Please select a student from your class list above to view, manage, or assign their skill development courses.</p>
-        </div>
+        <EmptyState icon={<User />} title="Pick a student" text="Choose a student in the bar above to see, manage or assign their skill courses." />
       ) : courses.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 text-center border border-gray-100 shadow-sm flex flex-col items-center mt-4">
-          <Sparkles size={48} className="text-gray-200 mb-4" />
-          <h3 className="font-display text-xl font-bold text-gray-800 mb-2">No Active Courses</h3>
-          <p className="text-gray-500 text-sm max-w-sm">{role === 'Teacher' ? "This student isn't enrolled in any skill courses yet." : "You haven't enrolled in any skill development courses yet."}</p>
-        </div>
+        <EmptyState
+          icon={<Sparkles />}
+          title="No courses yet"
+          text={role === 'Teacher' ? "This student isn't enrolled in any skill courses yet." : "You haven't joined any skill development courses yet."}
+        />
       ) : (
         courses.map((course) => {
           const theme = getCourseTheme(course.courseName);
