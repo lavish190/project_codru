@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { socket } from '../socket';
-import { Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
+import { MessageSquare, Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import { friendlyWaMessage } from "../utils/waText";
@@ -692,7 +692,10 @@ const WhatsAppChat: React.FC = () => {
                 `}>
                     <div className="p-4 border-b border-gray-100 bg-white">
                         <div className="flex items-center justify-between mb-3">
-                            <h2 className="text-lg font-display font-bold text-brand-blue">Live Support</h2>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-9 h-9 rounded-full bg-orange-50 text-brand-orange flex items-center justify-center shrink-0"><MessageSquare size={18} /></div>
+                                <h2 className="text-lg font-display font-bold text-gray-900 truncate">WhatsApp CRM</h2>
+                            </div>
                             <div className="flex gap-2">
                                 <button 
                                     onClick={() => setShowTemplateManager(true)}

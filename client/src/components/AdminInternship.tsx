@@ -22,7 +22,7 @@ function AdminGridSearch() {
         input: { startAdornment: ( <InputAdornment position="start"><Search size={16} className="text-gray-400" /></InputAdornment> ) }
       }}
       sx={{ 
-        width: "100%", maxWidth: "300px",
+        width: { xs: "100%", md: "300px" },
         '& .MuiOutlinedInput-root': { borderRadius: '14px', bgcolor: 'white', marginRight: '8px', '& fieldset': { borderColor: '#e2e8f0' } } 
       }}
     />
@@ -428,28 +428,28 @@ export default function AdminInternships() {
     },
   ];
 
-  const CustomToolbar = useCallback((props: any) => {
+  const CustomToolbar = useCallback(({ count, ...props }: any) => {
     return (
-      <Toolbar {...props} className="border-b border-gray-100 bg-gray-50/50 w-full">
-        <div className="md:flex-1 flex md:justify-end"><AdminGridSearch /></div>
+      <Toolbar {...props} className="border-b border-gray-100 bg-white w-full">
+        <PageHeader
+          icon={<Zap />}
+          title="Internship Management"
+          subtitle={`${count} applications`}
+          actions={<AdminGridSearch />}
+          className="mb-0! w-full"
+        />
       </Toolbar>
     );
   }, []);
 
   return (
     <div className="flex flex-col h-full w-full">
-      <PageHeader
-        icon={<Zap />}
-        title="Internship Management"
-        subtitle={`${applications.length} applications`}
-        className="px-4 md:px-6 pt-4 md:pt-6 mb-4!"
-      />
-      <div className="h-[calc(100dvh-14rem)] md:h-[72vh] w-full bg-white overflow-hidden flex flex-col">
+      <div className="flex-1 min-h-0 w-full bg-white overflow-hidden flex flex-col">
         <DataGrid
           rows={applications} columns={columns} loading={loading} getRowId={(row) => row._id} disableRowSelectionOnClick
-          slots={{ toolbar: CustomToolbar }} showToolbar getRowHeight={() => 'auto'} getEstimatedRowHeight={() => 100}
+          slots={{ toolbar: CustomToolbar }} slotProps={{ toolbar: { count: applications.length } as any }} showToolbar getRowHeight={() => 'auto'} getEstimatedRowHeight={() => 100}
           getRowClassName={(params) => (params.row.status === 'rejected' || params.row.status === 'completed') ? 'opacity-60 bg-slate-50 grayscale-[20%]' : ''}
-          sx={{ border: 'none', '& .MuiDataGrid-toolbar': { flex: '0 0 auto', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'stretch', md: 'center' }, justifyContent: 'space-between', gap: { xs: 1.5, md: 0 }, px: { xs: 2, md: 5 }, py: { xs: 2, md: 3 } }, '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc', fontWeight: '900' } }}
+          sx={{ border: 'none', '& .MuiDataGrid-toolbar': { flex: '0 0 auto', flexDirection: { xs: 'column', md: 'row' }, alignItems: { xs: 'stretch', md: 'center' }, justifyContent: 'space-between', gap: { xs: 1.5, md: 0 }, px: { xs: 2, md: 3 }, py: { xs: 2, md: 2.5 }, minHeight: 'auto' }, '& .MuiDataGrid-columnHeaders': { bgcolor: '#f8fafc', fontWeight: '900' } }}
         />
       </div>
 
