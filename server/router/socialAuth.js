@@ -8,7 +8,36 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const PendingSocialConnect = require("../models/pendingSocialConnectSchema");
 
-const PROVIDERS = ["linkedin", "facebook"];
+const PROVIDERS = ["linkedin", "linkedin_page", "facebook"];
+const { isStaff } = require("../middleware/requireRole");
+
+// The company page uses its own LinkedIn app (Community Management API must be the only
+// product on it), so it has its own client id, secret and redirect URI.
+const LINKEDIN_PAGE_SCOPES = "w_organization_social r_organization_admin";
+const liPageEnv = () => ({
+  clientId: process.env.LINKEDIN_PAGE_CLIENT_ID,
+  clientSecret: process.env.LINKEDIN_PAGE_CLIENT_SECRET,
+  redirectUri: process.env.LINKEDIN_PAGE_REDIRECT_URI,
+});
+
+// Pages (organizations) the person is an administrator of, with their names
+const fetchAdminOrganizations = async (accessToken) => {
+  const headers = {
+    Authorization: `Bearer ${accessToken}`,
+    "LinkedIn-Version": process.env.LINKEDIN_API_VERSION || "202611",
+    "X-Restli-Protocol-Version": "2.0.0",
+  };
+  const aclRes = await fetch("https://api.linkedin.com/rest/organizationAcls?q=roleAssignee&role=ADMINISTRATOR&state=APPROVED", { headers });
+  const acl = await aclRes.json().catch(() => ({}));
+  if (!aclRes.ok) throw new Error(acl.message || `LinkedIn page list failed (${aclRes.status})`);
+  const urns = [...new Set((acl.elements || []).map((e) => e.organization).filter(Boolean))];
+  return Promise.all(urns.map(async (urn) => {
+    const id = urn.split(":").pop();
+    const orgRes = await fetch(`https://api.linkedin.com/rest/organizations/${encodeURIComponent(id)}`, { headers });
+    const org = orgRes.ok ? await orgRes.json().catch(() => ({})) : {};
+    return { pageId: urn, name: org.localizedName || `LinkedIn page ${id}` };
+  }));
+};
 
 // OAuth "state": signed, short-lived, tied to the user and provider
 const makeState = (userId, provider) =>
@@ -74,6 +103,10 @@ router.get('/auth/connections', authenticate, async (req, res) => {
     const connections = await SocialConnection.find({ userId });
     
     const fbConnection = connections.find(c => c.provider === 'facebook' && c.accessToken);
+    const liPageRaw = connections.find(c => c.provider === 'linkedin_page' && c.accessToken);
+    const liPage = linkedinStatus(liPageRaw);
+    // With a refresh token the server renews the page login by itself
+    const liPageOk = liPageRaw && (liPage.connected || !!liPageRaw.refreshToken);
     const liRaw = connections.find(c => c.provider === 'linkedin' && c.accessToken);
     const li = linkedinStatus(liRaw);
     const liConnection = li.connected ? liRaw : null;
@@ -104,7 +137,13 @@ router.get('/auth/connections', authenticate, async (req, res) => {
       facebookPagePhoto: fbPageId ? pagePictureUrl(fbPageId) : null,
       facebookPages: fbConnection && fbConnection.pages ? fbConnection.pages.map(p => ({ id: p.pageId, name: p.name, picture: pagePictureUrl(p.pageId) })) : [],
       defaultFacebookPageId: fbConnection ? fbConnection.defaultPageId : null,
-      defaultFacebookPageName: defaultFacebookPageName
+      defaultFacebookPageName: defaultFacebookPageName,
+
+      linkedinPage: !!liPageOk,
+      linkedinPageName: liPageRaw ? liPageRaw.profileName : null,
+      linkedinPageExpired: !!(liPageRaw && !liPageOk),
+      linkedinPageExpiresAt: liPageRaw && !liPageRaw.refreshToken ? (liPage.expiresAt || null) : null,
+      linkedinPageConnectedAt: liPageRaw ? (liPage.connectedAt || null) : null,
     });
   } catch (err) {
     console.error("Error fetching connections:", err);
@@ -134,6 +173,15 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
     }
 
     // If they pass the security check, generate the Auth URL
+    if (provider === 'linkedin_page') {
+      // Posting as the company page is for the CuTe team only
+      if (!isStaff(user)) return res.status(403).json({ error: "Only the CuTe team can connect the company LinkedIn page." });
+      const env = liPageEnv();
+      if (!env.clientId || !env.redirectUri) return res.status(503).json({ error: "The LinkedIn page app is not set up on the server yet." });
+      const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(env.clientId)}&redirect_uri=${encodeURIComponent(env.redirectUri)}&scope=${encodeURIComponent(LINKEDIN_PAGE_SCOPES)}&state=${encodeURIComponent(makeState(userId, 'linkedin_page'))}`;
+      return res.json({ url });
+    }
+
     if (provider === 'linkedin') {
       const linkedInAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${process.env.LINKEDIN_CLIENT_ID}&redirect_uri=${process.env.LINKEDIN_REDIRECT_URI}&scope=w_member_social%20profile%20openid&state=${encodeURIComponent(makeState(userId, 'linkedin'))}`; 
       return res.json({ url: linkedInAuthUrl });
@@ -231,6 +279,47 @@ router.get('/auth/:provider/callback', async (req, res, next) => {
     } catch (err) {
       console.error("LinkedIn OAuth Error:", err);
       return res.redirect(`${frontendUrl}/?error=LinkedInTokenExchangeFailed`);
+    }
+  }
+
+  // --- LINKEDIN COMPANY PAGE CALLBACK ---
+  if (provider === 'linkedin_page') {
+    try {
+      const env = liPageEnv();
+      const tokenResponse = await fetch('https://www.linkedin.com/oauth/v2/accessToken', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          grant_type: 'authorization_code',
+          code: String(code || ''),
+          client_id: env.clientId,
+          client_secret: env.clientSecret,
+          redirect_uri: env.redirectUri,
+        }),
+      });
+      const tokenData = await tokenResponse.json();
+      if (!tokenResponse.ok) throw new Error(tokenData.error_description || 'token exchange failed');
+
+      const pages = await fetchAdminOrganizations(tokenData.access_token);
+      if (pages.length === 0) return res.redirect(`${frontendUrl}/dashboard?view=integrations&error=no_linkedin_pages_found`);
+      // LINKEDIN_ORGANIZATION_ID picks the page when the person runs several
+      const wanted = (process.env.LINKEDIN_ORGANIZATION_ID || '').trim();
+      const page = pages.find((p) => wanted && p.pageId.endsWith(`:${wanted}`)) || pages[0];
+
+      return holdForConfirmation({
+        providerAccountId: page.pageId,
+        profileName: page.name,
+        accessToken: tokenData.access_token,
+        tokenExpiresAt: new Date(Date.now() + tokenData.expires_in * 1000),
+        tokenIssuedAt: new Date(),
+        refreshToken: tokenData.refresh_token || undefined,
+        expiryWarningsSent: [],
+        defaultPageId: page.pageId,
+        pages,
+      });
+    } catch (err) {
+      console.error("LinkedIn page OAuth Error:", err);
+      return res.redirect(`${frontendUrl}/?error=LinkedInPageConnectFailed`);
     }
   }
 

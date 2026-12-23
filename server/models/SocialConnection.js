@@ -8,7 +8,7 @@ const socialConnectionSchema = new mongoose.Schema({
   },
   provider: { 
     type: String, 
-    enum: ['linkedin', 'facebook', 'substack', 'meta', 'x'], // Added 'facebook'
+    enum: ['linkedin', 'linkedin_page', 'facebook', 'substack', 'meta', 'x'], // linkedin_page = posting as the company page
     required: true 
   },
   providerAccountId: { 
