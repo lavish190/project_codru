@@ -13,23 +13,22 @@
     "@google/generative-ai": "^0.24.1",
     "@huggingface/transformers": "^3.8.1",
     "@react-oauth/google": "^0.13.5",
-    "axios": "^1.16.1",
+    "axios": "~1.22.0",
     "bcrypt": "^6.0.0",
-    "body-parser": "^2.2.2",
+    "body-parser": "^2.4.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
+    "dayjs": "^1.11.21",
     "dotenv": "^17.4.2",
-    "exceljs": "^4.4.0",
-    "express": "^5.2.1",
-    "form-data": "^4.0.5",
+    "express": "^5.3.0",
+    "form-data": "^4.0.7",
     "framer-motion": "^12.38.0",
     "googleapis": "^171.4.0",
     "jsonwebtoken": "^9.0.3",
     "moment-timezone": "^0.6.4",
-    "mongoose": "^9.6.2",
-    "multer": "^2.1.1",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
     "node-cron": "^4.2.1",
-    "nodemailer": "^8.0.5",
     "nodemon": "^3.1.14",
     "path": "^0.12.7",
     "pdf-parse": "^1.1.1",
@@ -37,12 +36,12 @@
     "phonepe-pg-sdk-node": "^2.0.2",
     "server": "file:",
     "slugify": "^1.6.9",
-    "socket.io": "^4.8.3",
-    "web-push": "^3.6.7",
-    "xlsx": "^0.18.5"
+    "socket.io": "^4.8.4",
+    "web-push": "^3.6.7"
   },
   "overrides": {
-    "jwa": "^1.4.2"
+    "jwa": "^1.4.2",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/pdfmake": "^0.3.2"

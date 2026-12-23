@@ -1316,7 +1316,7 @@ app.put("/update-report/:username", authenticate, async (req, res) => {
           },
         },
       },
-      { new: true } 
+      { returnDocument: "after" } 
     );
 
     if (!student) {
@@ -1759,7 +1759,7 @@ app.put("/admin/god-mode-edit/:id", authenticate, async (req, res) => {
     const updatedUser = await User.findByIdAndUpdate(
       userId,
       { $set: updates }, 
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!updatedUser) {
@@ -1820,7 +1820,7 @@ app.post("/admin/assign-student", authenticate, async (req, res) => {
     const student = await User.findOneAndUpdate(
       { username: studentUsername },
       { assignedTeacher: teacherUsername },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!student) return res.status(404).json({ error: "Student not found" });
@@ -1868,7 +1868,7 @@ app.put("/admin/unassign-student/:username", authenticate, async (req, res) => {
     const student = await User.findOneAndUpdate(
       { username: req.params.username },
       { assignedTeacher: "" }, 
-      { new: true }
+      { returnDocument: "after" }
     );
 
     // 3. 🚨 AUTO-TRIGGER: Notify Student

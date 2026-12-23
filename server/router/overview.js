@@ -281,7 +281,7 @@ router.put('/user/dashboard-layout', authenticate, async (req, res) => {
         const updatedUser = await User.findByIdAndUpdate(
             userId, 
             { $set: { dashboardLayout: layout } },
-            { new: true } // Returns the updated document
+            { returnDocument: 'after' } // Returns the updated document
         );
 
         res.status(200).json({ message: "Layout persistent!", layout: updatedUser.dashboardLayout });

@@ -64,7 +64,7 @@ const linkPlanLeadToCrm = async (planLead) => {
     // WhatsApp-only leads are often named after the phone number or "New Student"
     if (!lead.name || lead.name === lead.phoneNumber || lead.name === "New Student") set.name = planLead.name;
     if (Object.keys(set).length) update.$set = set;
-    lead = await Lead.findByIdAndUpdate(lead._id, update, { new: true });
+    lead = await Lead.findByIdAndUpdate(lead._id, update, { returnDocument: "after" });
   }
 
   if (!planLead.crmLeadId || String(planLead.crmLeadId) !== String(lead._id)) {
@@ -87,7 +87,7 @@ const recordBrochureView = async (planLeadId, app) => {
       $or: [{ lastViewedAt: null }, { lastViewedAt: { $exists: false } }, { lastViewedAt: { $lte: cutoff } }]
     },
     { $inc: { viewCount: 1 }, $set: { lastViewedAt: now } },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!planLead) return { counted: false, isFirstView: false, planLead: null };

@@ -350,7 +350,7 @@ const postDueLinkedInVideos = async (app) => {
       const item = await LinkedInVideoPost.findOneAndUpdate(
         { status: 'scheduled', scheduledAt: { $lte: new Date() } },
         { $set: { status: 'posting', postingStartedAt: new Date() }, $inc: { attempts: 1 } },
-        { sort: { scheduledAt: 1 }, new: true }
+        { sort: { scheduledAt: 1 }, returnDocument: 'after' }
       );
       if (!item) break;
       await postOne(app, item);

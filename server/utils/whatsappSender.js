@@ -39,7 +39,7 @@ const touchContact = (to, lastMessage, contactName) =>
       $set: { lastMessage, lastSeen: new Date() },
       ...(contactName ? { $setOnInsert: { name: contactName } } : {})
     },
-    { upsert: true, new: true, strict: false }
+    { upsert: true, returnDocument: "after", strict: false }
   );
 
 const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, senderName = "System Template", contactName = null }) => {

@@ -143,7 +143,7 @@ router.post('/send', staffOnly, async (req, res) => {
                 },
                 { 
                     upsert: true, 
-                    new: true, 
+                    returnDocument: 'after', 
                     // THIS IS THE FIX: It tells Mongoose to ignore schema strictness here
                     strict: false 
                 }
@@ -221,7 +221,7 @@ const moveContactFolder = async (contact, toOther, reason) => {
     const updated = await Contact.findByIdAndUpdate(
         contact._id,
         { $set: { isOther: !!toOther, otherReason: toOther ? reason : "" } },
-        { new: true }
+        { returnDocument: 'after' }
     );
     await Lead.updateMany(
         { phoneNumber: { $in: phoneVariants(contact.phoneNumber) } },
@@ -317,7 +317,7 @@ const handleIncomingMessage = async (req, value, msg, contactInfo) => {
             $setOnInsert: { name: senderName, ...(isJunkType ? { isOther: true, otherReason: "auto" } : {}) },
             $inc: { unreadCount: 1 }
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true, strict: false }
+        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, strict: false }
     );
     // An auto-filed chat comes back to the inbox as soon as a real message arrives.
     // A chat the team moved to Other by hand stays there.
@@ -325,7 +325,7 @@ const handleIncomingMessage = async (req, value, msg, contactInfo) => {
         savedContact = await moveContactFolder(savedContact, false, "");
     }
     if (isPlaceholderName(savedContact.name, fromNumber) && !isPlaceholderName(senderName, fromNumber)) {
-        savedContact = await Contact.findByIdAndUpdate(savedContact._id, { $set: { name: senderName } }, { new: true });
+        savedContact = await Contact.findByIdAndUpdate(savedContact._id, { $set: { name: senderName } }, { returnDocument: 'after' });
     }
 
     // Chats in "Other" never become CRM leads, and nobody is pinged about them
@@ -399,7 +399,7 @@ const handleStatusUpdate = async (req, statusObj) => {
     const filter = STATUS_RANK[status]
         ? { wa_id, status: { $in: [...lowerStates, 'received', null] } }
         : { wa_id };
-    const updatedMessage = await Message.findOneAndUpdate(filter, { $set: updateData }, { new: true });
+    const updatedMessage = await Message.findOneAndUpdate(filter, { $set: updateData }, { returnDocument: 'after' });
 
     if (updatedMessage && req.app.get("io")) emitToStaff(req, "whatsapp_status_update", updatedMessage);
 };
@@ -486,7 +486,7 @@ router.post('/contacts', staffOnly, async (req, res) => {
                     lastSeen: new Date()
                 }
             },
-            { upsert: true, new: true, setDefaultsOnInsert: true, strict: false }
+            { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, strict: false }
         );
 
         await Lead.findOneAndUpdate(
@@ -636,7 +636,7 @@ router.post('/templates', staffOnly, async (req, res) => {
                     isActive: true
                 }
             },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
         res.status(200).json(savedTemplate);
     } catch (error) { res.status(500).json({ error: "Failed to save template." }); }
@@ -789,7 +789,7 @@ router.put('/leads/:id/status', staffOnly, async (req, res) => {
         const updatedLead = await Lead.findByIdAndUpdate(
             req.params.id,
             { $set: { status: status } },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
         if (!updatedLead) return res.status(404).json({ error: "Lead not found." });
 
