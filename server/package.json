@@ -11,7 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "~4.3.2",
     "@react-oauth/google": "^0.13.5",
     "axios": "~1.22.0",
     "bcrypt": "^6.0.0",
@@ -29,7 +29,6 @@
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "node-cron": "^4.2.1",
-    "nodemon": "^3.1.14",
     "path": "^0.12.7",
     "pdf-parse": "^1.1.1",
     "pdfmake": "^0.3.11",
@@ -44,6 +43,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@types/pdfmake": "^0.3.2"
+    "@types/pdfmake": "^0.3.2",
+    "nodemon": "^3.1.14"
   }
 }

@@ -2,9 +2,7 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const { google } = require("googleapis");
-const pdfParse = require("pdf-parse");
 const { Readable } = require("stream");
-const { GoogleGenerativeAI, SchemaType } = require("@google/generative-ai");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -15,6 +13,7 @@ const { requireAdmin } = require("../middleware/requireRole");
 const OTP = require("../models/otpSchema"); 
 const { checkOtp } = require("../utils/otp");
 const { toTitleCase } = require('../utils/formatters');
+const { readResume } = require('../utils/resumeDetails');
 const upload = multer({ storage: multer.memoryStorage() });
 
 // Resumes: PDF only, at most 5 MB (I3)
@@ -166,20 +165,9 @@ const auth = new google.auth.JWT({
 });
 const drive = google.drive({ version: "v3", auth });
 
-// 3. Initialize Gemini
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const resumeSchema = {
-  type: SchemaType.OBJECT,
-  properties: {
-    name: { type: SchemaType.STRING, description: "Candidate's full name" },
-    email: { type: SchemaType.STRING, description: "Candidate's email address" },
-    phone: { type: SchemaType.STRING, description: "10-digit mobile number" }
-  },
-  required: ["name", "email", "phone"]
-};
 
 // ==========================================
-// STEP 1: Upload to Drive & Parse with AI
+// STEP 1: Upload to Drive & read name, email and phone from the resume
 // ==========================================
 router.post("/parse-resume", resumeRateLimit, (req, res, next) => {
   resumeUpload.single("resume")(req, res, (err) => {
@@ -196,22 +184,9 @@ router.post("/parse-resume", resumeRateLimit, (req, res, next) => {
       return res.status(400).json({ error: "That file isn't a valid PDF." });
     }
 
-    // 1. Parse PDF Text (only the first part goes to the AI, to keep costs bounded)
-    const pdfData = await pdfParse(req.file.buffer);
-    const resumeText = String(pdfData.text || "").slice(0, 20000);
-
-    // 2. Extract Details with Gemini AI
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: resumeSchema,
-      },
-    });
-
-    const prompt = `Extract candidate details from this resume text. If you cannot find a phone or email, return an empty string for that field.\n\n${resumeText}`;
-    const result = await model.generateContent(prompt);
-    const extractedData = JSON.parse(result.response.text());
+    // 1. Read name, email and phone with plain rules (utils/resumeDetails.js). No AI, and the
+    //    resume never leaves the server. Anything it can't find stays "" for the applicant to type.
+    const extractedData = await readResume(req.file.buffer);
 
     // ==========================================
     // 🚨 EXTRACT USER ID FROM TOKEN (IF IT EXISTS)

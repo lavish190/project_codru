@@ -6,10 +6,11 @@ WORKDIR /app
 
 # Copy package files and install dependencies
 # CPU only: don't download the large CUDA (GPU) files the model runtime offers
-ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
+ENV ONNXRUNTIME_NODE_INSTALL=skip
 
+# Live libraries only: dev tools (nodemon, type files) are not needed to run the server
 COPY package*.json ./
-RUN npm install
+RUN npm install --omit=dev
 
 # Copy the rest of your server code
 COPY . .
