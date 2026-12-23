@@ -6,6 +6,7 @@
 //     date,time,file,caption[,title][,timezone]
 //     2027-01-04,11:00,b12-03-pressure.mp4,"Why does a pin go in so easily? ..."
 //   date = YYYY-MM-DD, time = HH:mm (24 h), timezone defaults to Asia/Kolkata.
+//   An .srt with the same name as a video (clip.mp4 + clip.srt) is uploaded as its captions.
 // - Every 15 minutes the server reads schedule.csv and saves each row (LinkedInVideoPost).
 //   Editing the file is how a time or caption changes; a row taken out of the file is dropped.
 // - Every minute the server posts what is due: it downloads the clip from Drive, uploads it
@@ -74,8 +75,8 @@ const downloadText = async (fileId) => {
   return String(data || '');
 };
 
-const downloadToTemp = async (fileId) => {
-  const tmp = path.join(os.tmpdir(), `li-video-${crypto.randomBytes(6).toString('hex')}.mp4`);
+const downloadToTemp = async (fileId, ext = '.mp4') => {
+  const tmp = path.join(os.tmpdir(), `li-video-${crypto.randomBytes(6).toString('hex')}${ext}`);
   const res = await drive().files.get({ fileId, alt: 'media', supportsAllDrives: true }, { responseType: 'stream' });
   await pipeline(res.data, fs.createWriteStream(tmp));
   return tmp;
@@ -151,7 +152,9 @@ const syncLinkedInVideoSchedule = async () => {
     if (!file) problems.push(`${row.fileName} is in ${SCHEDULE_FILE} but not in the folder`);
     const existing = await LinkedInVideoPost.findOne({ folderId, fileName: row.fileName });
     if (existing && (existing.status === 'posted' || existing.status === 'posting')) continue;
-    const update = { caption: row.caption, title: row.title, scheduledAt: row.scheduledAt, driveFileId: file ? file.id : null };
+    // Captions: an .srt with the same name next to the video (clip.mp4 -> clip.srt)
+    const srt = byName.get(row.fileName.replace(/\.[^.]+$/, '') + '.srt');
+    const update = { caption: row.caption, title: row.title, scheduledAt: row.scheduledAt, driveFileId: file ? file.id : null, captionsFileId: srt ? srt.id : null };
     // A failed or dropped row comes back when the file gives it a new time (or lists it again)
     const reopen = !existing || existing.status === 'removed' ||
       (existing.status === 'failed' && existing.scheduledAt.getTime() !== row.scheduledAt.getTime());
@@ -223,15 +226,30 @@ const pageConnection = async () => {
 };
 
 // Uploads one video file for the page; returns the video URN once LinkedIn has processed it
-const uploadVideo = async (filePath, orgUrn, token) => {
+const uploadVideo = async (filePath, orgUrn, token, captionsPath = null) => {
   const size = (await fs.promises.stat(filePath)).size;
   if (size > MAX_VIDEO_BYTES) throw new Error('The video is larger than LinkedIn allows (5 GB).');
   const init = await (await liFetch('https://api.linkedin.com/rest/videos?action=initializeUpload', token, {
     method: 'POST',
-    body: JSON.stringify({ initializeUploadRequest: { owner: orgUrn, fileSizeBytes: size, uploadCaptions: false, uploadThumbnail: false } }),
+    body: JSON.stringify({ initializeUploadRequest: { owner: orgUrn, fileSizeBytes: size, uploadCaptions: !!captionsPath, uploadThumbnail: false } }),
   })).json();
-  const { video, uploadToken = '', uploadInstructions = [] } = init.value || {};
+  const { video, uploadToken = '', uploadInstructions = [], captionsUploadUrl } = init.value || {};
   if (!video || !uploadInstructions.length) throw new Error('LinkedIn did not start the video upload.');
+
+  // Captions (SRT) matter on LinkedIn, where videos autoplay muted. Best effort: a failed
+  // caption upload is logged and the video still goes out.
+  if (captionsPath && captionsUploadUrl) {
+    try {
+      const res = await fetch(captionsUploadUrl, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
+        body: await fs.promises.readFile(captionsPath),
+      });
+      if (!res.ok) console.warn(`[LinkedIn page videos] captions upload failed (${res.status})`);
+    } catch (err) {
+      console.warn('[LinkedIn page videos] captions upload failed:', err.message);
+    }
+  }
 
   const handle = await fs.promises.open(filePath, 'r');
   const partIds = [];
@@ -291,11 +309,13 @@ const notifyFailure = async (app, conn, item, err) => {
 const postOne = async (app, item) => {
   let conn = null;
   let tmp = null;
+  let tmpSrt = null;
   try {
     conn = await pageConnection();
     if (!item.driveFileId) throw new Error(`${item.fileName} was not found in the Drive folder.`);
     tmp = await downloadToTemp(item.driveFileId);
-    const videoUrn = await uploadVideo(tmp, conn.providerAccountId, conn.accessToken);
+    if (item.captionsFileId) tmpSrt = await downloadToTemp(item.captionsFileId, '.srt').catch(() => null);
+    const videoUrn = await uploadVideo(tmp, conn.providerAccountId, conn.accessToken, tmpSrt);
     await LinkedInVideoPost.updateOne({ _id: item._id }, { $set: { videoUrn } });
     const postUrn = await createPagePost({ orgUrn: conn.providerAccountId, token: conn.accessToken, videoUrn, caption: item.caption, title: item.title });
     await LinkedInVideoPost.updateOne({ _id: item._id }, { $set: { status: 'posted', postUrn, postedAt: new Date(), error: null } });
@@ -307,6 +327,7 @@ const postOne = async (app, item) => {
     await notifyFailure(app, conn, item, err);
   } finally {
     if (tmp) fs.promises.unlink(tmp).catch(() => {});
+    if (tmpSrt) fs.promises.unlink(tmpSrt).catch(() => {});
   }
 };
 

@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const linkedinVideoPostSchema = new mongoose.Schema({
   fileName: { type: String, required: true },      // as written in schedule.csv
   driveFileId: String,                             // filled in when the file is found in the folder
+  captionsFileId: String,                          // same-name .srt in the folder, uploaded as captions
   folderId: { type: String, required: true },
   caption: { type: String, default: '' },
   title: { type: String, default: '' },            // shown under the video on LinkedIn (optional)
