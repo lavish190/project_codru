@@ -22,10 +22,11 @@ import { Dialog, DialogContent, IconButton, TextField, Button, Tooltip, Switch, 
 
 import { useTheme, alpha, lighten, darken } from "@mui/material/styles";
 
-import { Loader2, Send, X, Megaphone, Link as LinkIcon, Search } from "lucide-react";
+import { Loader2, Send, X, Megaphone, Link as LinkIcon, Search, UserCog } from "lucide-react";
 
 // Components
 import Muialert from "./Muialert";
+import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 const BroadcastModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   const [data, setData] = useState({ title: "", message: "", link: "" });
@@ -567,15 +568,8 @@ function Admin() {
     return (
       <Toolbar {...props} className="border-b border-gray-100 bg-gray-50/50 w-full">
       
-      {/* 1. LEFT: Title */}
-      <div className="md:flex-1">
-        <h2 className="text-xl md:text-2xl md:px-3 font-display font-bold text-brand-blue tracking-tight">
-          User Management
-        </h2>
-      </div>
-
       {/* 2. MIDDLE: Controls with Gap and Pulse */}
-      <div className="md:flex-1 flex justify-between md:justify-center items-center gap-3 md:gap-8">
+      <div className="md:flex-1 flex justify-between md:justify-start items-center gap-3 md:gap-8">
         <div 
           className={`px-4 py-1 rounded-full border-2 transition-all duration-500 flex items-center ${
             godMode ? 'god-pulse-active' : 'border-transparent bg-white/50'
@@ -598,14 +592,6 @@ function Admin() {
             sx={{ margin: 0 }}
           />
         </div>
-
-        <button 
-          onClick={() => setIsBroadcastOpen(true)}
-          className="bg-brand-orange text-white px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-brand-orange/10"
-        >
-          <Megaphone size={16} strokeWidth={3} />
-          <span className="text-xs uppercase tracking-wider">Broadcast</span>
-        </button>
       </div>
 
       {/* 3. RIGHT: Search */}
@@ -627,6 +613,18 @@ function Admin() {
         }
         .god-pulse-active { animation: god-pulse 2s infinite !important; border-style: solid !important; }
       `}</style>
+
+      <PageHeader
+        icon={<UserCog />}
+        title="Manage Users"
+        subtitle={`${users.length} accounts`}
+        className="px-4 md:px-6 pt-4 md:pt-6 mb-4!"
+        actions={
+          <button onClick={() => setIsBroadcastOpen(true)} className={headerButtonPrimary}>
+            <Megaphone size={16} /> Broadcast
+          </button>
+        }
+      />
 
       {/* Pending TEACHER Approvals */}
       {pendingTeachers.length > 0 && (

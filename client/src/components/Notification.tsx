@@ -3,6 +3,7 @@ import { socket } from '../socket';
 import { Bell, Loader2, CheckCheck, X } from "lucide-react";
 import { useNavigate } from "react-router-dom"; 
 import { openNotificationLink } from "../utils/notificationLinks";
+import { friendlyAlertText } from "../utils/waText";
 
 interface NotificationProps {
   closeNotification: () => void;
@@ -224,7 +225,7 @@ const Notification = ({
                 }`}
               >
                 <p className="text-sm pr-6 leading-snug font-bold text-gray-800">
-                  {notification.message}
+                  {friendlyAlertText(notification.message)}
                 </p>
                 <div className="flex justify-between items-center mt-2">
                   <small className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">

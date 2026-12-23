@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Info, CheckCircle2, ChevronDown, UserCircle, ExternalLink, Loader2, AlertTriangle, RefreshCw } from "lucide-react";
+import { Info, CheckCircle2, ChevronDown, UserCircle, ExternalLink, Loader2, AlertTriangle, RefreshCw, Globe } from "lucide-react";
 import { UserData } from "../App";
+import PageHeader from "./PageHeader";
 
 const LinkedinIcon = ({ className }: { className?: string }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -253,10 +254,13 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
 
   return (
     <div className="bg-white min-h-full">
-      <div className="p-4 sm:p-6 border-b border-gray-100 bg-slate-50">
-        <h2 className="text-xl font-display font-bold text-gray-900">Social Media Integrations</h2>
-        <p className="text-sm text-gray-500 mt-1">Manage connected accounts and view exactly how CuTe Learning uses your data.</p>
-      </div>
+      <PageHeader
+        icon={<Globe />}
+        title="Integrations"
+        subtitle="Connected social accounts"
+        className="px-4 sm:px-6 pt-4 sm:pt-6 mb-0!"
+      />
+      <p className="px-4 sm:px-6 pt-2 text-sm text-gray-500">See which accounts are connected and exactly how CuTe Learning uses your data.</p>
 
       <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
         {notice && (

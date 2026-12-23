@@ -5,6 +5,7 @@ import { Image as ImageIcon, X, Loader2, Send, FileText, AlertCircle, Eye, Setti
 import Muialert from "./Muialert";
 import RichTextEditor from "./LazyRichTextEditor";
 import { UserData } from "../App";
+import PageHeader, { headerButtonSecondary } from "./PageHeader";
 
 // A downloadable file on the blog, stored in the company Drive "Blog Resources" folder
 interface BlogResource {
@@ -366,32 +367,25 @@ const CreateBlog = ({ userData, editBlogData, onEditComplete }: CreateBlogProps)
 
       
       <div className="w-full pb-10">
-        {!isEditMode && (
-          <div className="bg-blue-50 border border-brand-blue/20 rounded-2xl p-4 mb-8 flex items-start gap-3">
-            <AlertCircle className="w-6 h-6 text-brand-blue shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-brand-blue">Marketing Blog Publisher</h3>
-              <p className="text-sm text-brand-blue/80 mt-1">Blogs published here are sent directly to the public-facing marketing website. Drafts are auto-saved to your browser.</p>
-            </div>
-          </div>
-        )}
+        <PageHeader
+          icon={isEditMode ? <Settings2 /> : <FileText />}
+          title={isEditMode ? "Edit Article" : "Publish Blog"}
+          subtitle={isEditMode ? "Changes go live on the website blog" : "Goes live on the website blog. Drafts save in this browser"}
+          actions={<>
+            {isEditMode && (
+              <button type="button" onClick={onEditComplete} className={headerButtonSecondary}>
+                <ArrowLeft className="w-4 h-4" /> Back
+              </button>
+            )}
+            <button type="button" onClick={() => setShowPreview(true)} className={headerButtonSecondary}>
+              <Eye className="w-4 h-4" /> Preview
+            </button>
+          </>}
+        />
 
         <form onSubmit={handleSubmit} className="bg-white rounded-3xl shadow-sm border border-gray-100">
           
-          <div className="p-6 border-b border-gray-50 bg-slate-50 flex items-center justify-between rounded-t-3xl">
-            <div className="flex items-center gap-3">
-              {isEditMode && (
-                <button type="button" onClick={onEditComplete} className="p-2 hover:bg-blue-100 bg-blue-50 text-brand-blue rounded-full transition-colors mr-1">
-                  <ArrowLeft className="w-5 h-5" />
-                </button>
-              )}
-              {isEditMode ? <Settings2 className="text-brand-blue w-6 h-6" /> : <FileText className="text-brand-orange w-6 h-6" />}
-              <h2 className="text-xl font-display font-bold text-gray-800">{isEditMode ? "Edit Article" : "Write a New Article"}</h2>
-            </div>
-            <button type="button" onClick={() => setShowPreview(true)} className="flex items-center gap-2 bg-white border border-gray-200 text-gray-600 px-4 py-2 rounded-full text-sm font-bold shadow-sm hover:border-brand-blue hover:text-brand-blue transition-colors">
-              <Eye className="w-4 h-4" /> Preview
-            </button>
-          </div>
+
 
           <div className="p-6 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

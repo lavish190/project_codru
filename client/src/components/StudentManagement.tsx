@@ -15,10 +15,11 @@ import ErrorOutline from '@mui/icons-material/ErrorOutlined';
 import { CircularProgress } from "@mui/material";
 
 // Lucide icons
-import { Search, X, UserPlus, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
+import { Search, X, UserPlus, CheckCircle2, Loader2, AlertTriangle, GraduationCap } from 'lucide-react';
 
 // The sleek Toast Component
 import Muialert from "./Muialert";
+import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 interface StudentManagementProps {
   userData: any;
@@ -196,22 +197,16 @@ const StudentManagement: React.FC<StudentManagementProps> = ({ userData }) => {
 
   return (
     <div className="relative w-full pb-12 md:pb-6">
-      <div className="flex justify-between items-center mb-8 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-        <div>
-          <h2 className="text-2xl font-display font-bold text-brand-blue">My Students</h2>
-          <p className="text-sm text-gray-400">{students.length} of 5 slots filled</p>
-        </div>
-        
-        {/* Mobile Round Button vs Desktop Full Button */}
-        <button 
-          onClick={() => setAddModalOpen(true)}
-          disabled={students.length >= 5}
-          className={`w-12 h-12 md:w-auto md:h-auto md:px-6 md:py-3 rounded-full md:rounded-2xl font-bold flex items-center justify-center gap-2 transition shadow-md ${students.length >= 5 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-brand-orange text-white hover:bg-orange-600 active:scale-95'}`}
-        >
-          <PersonAdd />
-          <span className="hidden md:inline">Claim Student</span>
-        </button>
-      </div>
+      <PageHeader
+        icon={<GraduationCap />}
+        title="My Students"
+        subtitle={`${students.length} of 5 places filled`}
+        actions={
+          <button onClick={() => setAddModalOpen(true)} disabled={students.length >= 5} className={headerButtonPrimary}>
+            <PersonAdd fontSize="small" /> Claim student
+          </button>
+        }
+      />
 
       {loading ? (
         <div className="flex w-full items-center justify-center py-20">

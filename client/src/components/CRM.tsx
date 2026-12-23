@@ -5,9 +5,9 @@ import {
     MoreVertical, Phone, Clock, User as UserIcon, Calendar,
     Plus, Trash2, Edit2, Users, X, CheckCircle2, AlertCircle, GripVertical,
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
-    Eye, FileText, MessageCircle
-} from 'lucide-react';
+    Eye, FileText, MessageCircle, Briefcase } from 'lucide-react';
 import { wheelScrollX } from '../utils/wheelScrollX';
+import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
 
@@ -508,14 +508,12 @@ const CRM = () => {
 
     return (
         <div className="w-full h-full flex flex-col min-h-0 relative">
-            {/* HEADER */}
-            <div className="flex flex-col md:flex-row justify-between items-center md:items-start mb-6 gap-4 shrink-0 w-full">
-                <div className="text-center md:text-left w-full md:w-auto">
-                    <h2 className="text-3xl font-display font-bold text-brand-blue">Management</h2>
-                    <p className="text-gray-500 font-medium text-sm mt-1">Track leads and manage team tasks.</p>
-                </div>
-
-                <div className="hidden md:flex items-center gap-3 w-auto">
+            <PageHeader
+                icon={<Briefcase />}
+                title="Management"
+                subtitle="Leads and team tasks"
+                className="shrink-0"
+                actions={<div className="hidden md:flex items-center gap-3">
                     <div className="flex bg-slate-100 p-1 rounded-xl">
                         <button onClick={() => setActiveTab('tasks')} className={`flex items-center gap-2 px-6 py-2 text-sm font-bold rounded-lg transition-all ${activeTab === 'tasks' ? 'bg-white text-brand-blue shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
                             <CheckSquare size={16} /> Tasks
@@ -528,15 +526,14 @@ const CRM = () => {
                         </button>
                     </div>
 
-                    <button 
+                    <button
                         onClick={() => activeTab === 'pipeline' ? setShowLeadModal(true) : openNewTaskModal()}
-                        className="bg-brand-orange text-white px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 transition shadow-md whitespace-nowrap active:scale-95"
+                        className={headerButtonPrimary}
                     >
-                        <Plus size={18} strokeWidth={3} />
-                        <span>New {activeTab === 'pipeline' ? 'Lead' : 'Task'}</span>
+                        <Plus size={16} strokeWidth={3} /> New {activeTab === 'pipeline' ? 'lead' : 'task'}
                     </button>
-                </div>
-            </div>
+                </div>}
+            />
 
             {/* MAIN CONTENT AREA */}
             <div className="flex-1 min-h-0 bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden flex flex-col mb-26 md:mb-0">

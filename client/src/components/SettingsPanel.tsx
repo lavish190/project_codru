@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { openNotificationLink } from "../utils/notificationLinks";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Bell, BellOff, ArrowRight, CheckCheck, Loader2, AlertTriangle } from "lucide-react";
+import { Bell, BellOff, ArrowRight, CheckCheck, Loader2, AlertTriangle, Settings as SettingsIcon } from "lucide-react";
 import {
   TextField,
   Button,
@@ -21,6 +21,8 @@ import { Visibility, VisibilityOff } from "@mui/icons-material";
 import Muialert from "./Muialert";
 import Popup from "./Popup"; 
 import { ThemeContext } from "../context/ThemeContext";
+import PageHeader from "./PageHeader";
+import { friendlyAlertText } from "../utils/waText";
 
 interface SettingsPanelProps {
   userData: any;
@@ -445,7 +447,7 @@ const NotificationSettings = ({ userData, setUserData }: SettingsPanelProps) => 
                   <span className={`text-sm block transition-colors ${
                     notif.isRead ? "text-gray-500 font-medium" : "text-gray-900 font-bold"
                   }`}>
-                    {notif.message}
+                    {friendlyAlertText(notif.message)}
                   </span>
                   <span className="text-[10px] font-medium text-gray-400 mt-2 block">
                     {new Date(notif.date).toLocaleDateString()} • {new Date(notif.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -517,11 +519,7 @@ const SettingsPanel = ({ userData, setUserData }: SettingsPanelProps) => {
     <div className="w-full h-full flex flex-col overflow-hidden">
       
       {/* --- HEADING --- */}
-      <div className="mb-6 md:mb-8 px-4 shrink-0">
-        <h2 className="text-3xl font-display font-bold text-brand-blue text-center md:text-left">
-          Settings
-        </h2>
-      </div>
+      <PageHeader icon={<SettingsIcon />} title="Settings" subtitle="Account, password and alerts" className="px-4 shrink-0" />
 
       {/* --- TAB NAVIGATION --- */}
       <div className="sticky top-0 z-30 bg-white flex justify-center md:justify-start space-x-6 md:space-x-8 border-b border-gray-100 pt-2 pb-4 mb-6 hide-scrollbar px-4 shrink-0">

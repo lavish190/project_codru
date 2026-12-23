@@ -4,6 +4,7 @@ import { socket } from '../socket';
 import { Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { wheelScrollX } from '../utils/wheelScrollX';
+import { friendlyWaMessage } from "../utils/waText";
 
 export interface WhatsAppMessage {
     _id: string;
@@ -778,7 +779,7 @@ const WhatsAppChat: React.FC = () => {
                                             {contact.name || "Unknown"}
                                         </h4>
                                         <p className="text-xs text-slate-400 truncate">
-                                            {contact.lastMessage || "No messages yet"}
+                                            {friendlyWaMessage(contact.lastMessage) || "No messages yet"}
                                         </p>
                                     </div>
 
@@ -938,7 +939,7 @@ const WhatsAppChat: React.FC = () => {
                                                                     </a>
                                                                 )}
 
-                                                                <p className="leading-relaxed whitespace-pre-wrap">{msg.messageBody}</p>
+                                                                <p className={`leading-relaxed whitespace-pre-wrap ${/can't show here$/.test(friendlyWaMessage(msg.messageBody)) ? "italic text-slate-500" : ""}`}>{friendlyWaMessage(msg.messageBody)}</p>
                                                                 <p className="text-[10px] mt-1 text-slate-400 text-left">{msgTime}</p>
                                                             </div>
 
@@ -988,7 +989,7 @@ const WhatsAppChat: React.FC = () => {
 
                                                                     {/* Only show the paragraph tag if there's actually a text caption */}
                                                                     {msg.messageBody && msg.messageBody.trim() !== "" && msg.messageBody !== "[Sent image]" && (
-                                                                        <p className="leading-relaxed whitespace-pre-wrap">{msg.messageBody}</p>
+                                                                        <p className={`leading-relaxed whitespace-pre-wrap ${/can't show here$/.test(friendlyWaMessage(msg.messageBody)) ? "italic text-slate-500" : ""}`}>{friendlyWaMessage(msg.messageBody)}</p>
                                                                     )}
                                                                 </div>
                                                                 

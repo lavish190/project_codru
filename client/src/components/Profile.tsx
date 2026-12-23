@@ -1,3 +1,4 @@
+import { UserRound } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import {
   TextField, Radio, RadioGroup, FormControlLabel, FormControl,
@@ -7,6 +8,7 @@ import { PhotoCamera, Save, Add, Remove } from "@mui/icons-material";
 
 // 🚨 IMPORT YOUR CUSTOM DATE PICKER HERE
 import FunDatePicker from "./FunDatePicker";
+import PageHeader from "./PageHeader";
 
 const Profile = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -163,36 +165,13 @@ const Profile = () => {
 
   return (
     <>
+    <PageHeader icon={<UserRound />} title="Personal Profile" subtitle="Your details. Fields with * are required" />
     <div className="animate-fade-in-up bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-      
-      {/* 🚨 UPDATED: Header with Orange branding and Logo */}
-      <div className="bg-brand-blue text-white p-6 md:p-8 relative overflow-hidden flex flex-col md:flex-row items-center justify-center min-h-35">
-  
-        {/* LOGO */}
-        {/* On mobile: relative (stacks normally). Decreased bottom margin to 'mb-2'. On desktop: absolute on the left! */}
-        <div className="relative md:absolute md:left-8 z-10 mb-0 md:mb-0">
-          <img 
-            src="/logo.svg" 
-            alt="Logo" 
-            className="w-16 h-16 sm:w-20 sm:h-20 md:w-28 md:h-28 object-contain drop-shadow-md" 
-            draggable="false"
-          />
-        </div>
-
-        {/* TEXT */}
-        <div className="text-center relative z-10"> 
-          <h1 className="text-lg sm:text-xl md:text-3xl font-display font-bold">
-            Curious Team Learning Pvt. Ltd
-          </h1>
-        </div>
-        
-      </div>
-
-      <div className="p-8 md:p-12">
+      <div className="p-6 md:p-10">
         <div className="flex flex-col md:flex-row justify-between items-center mb-10 pb-6 border-b border-gray-100">
           <div>
-            <h2 className="text-2xl font-display font-bold text-gray-800">Admission Profile</h2>
-            <p className="text-gray-500 text-sm mt-1">Please fill out all required fields.</p>
+            <h3 className="text-lg font-display font-bold text-gray-800">{formData.name || "Your profile"}</h3>
+            <p className="text-gray-500 text-sm mt-1">Keep your photo and details up to date.</p>
           </div>
 
           {/* Avatar Section */} 

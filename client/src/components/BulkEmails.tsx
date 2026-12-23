@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CloudDownload, Send, Loader2 } from 'lucide-react';
+import { CloudDownload, Send, Loader2, Mail } from 'lucide-react';
+import PageHeader from "./PageHeader";
 
 // 1. Your Interface
 export interface TrackerNode {
@@ -161,7 +162,9 @@ const BulkEmails = ({ userData }: { userData: any }) => {
 
   // 5. The UI Render
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center min-h-[60vh] p-8">
+    <div className="w-full h-full flex flex-col">
+      <PageHeader icon={<Mail />} title="Bulk Emails" subtitle="Send one email to a list from a spreadsheet" />
+      <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-8 bg-white rounded-3xl border border-gray-100 shadow-sm">
       
       {/* Hidden Input */}
       <input
@@ -182,9 +185,10 @@ const BulkEmails = ({ userData }: { userData: any }) => {
           <div className="w-32 h-32 bg-[#F2FCF5] rounded-full flex items-center justify-center mb-6 shadow-sm border border-green-50 group-hover:shadow-md group-hover:bg-green-50 transition-all">
             <CloudDownload size={56} className="text-[#34A853]" strokeWidth={2.5} />
           </div>
-          <h2 className="text-[26px] font-bold text-slate-900 tracking-tight">
-            Import from Spreadsheet
-          </h2>
+          <h3 className="text-xl font-display font-bold text-gray-900">
+            Import from spreadsheet
+          </h3>
+          <p className="text-sm text-gray-500 mt-1">Excel or CSV file with the email addresses</p>
         </button>
 
       ) : (
@@ -242,6 +246,7 @@ const BulkEmails = ({ userData }: { userData: any }) => {
 
       )}
 
+      </div>
     </div>
   );
 };

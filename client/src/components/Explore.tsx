@@ -32,6 +32,21 @@ export default function Explore({ currentUser }: any) {
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
+  // Who the user follows and what they saved, so the cards show the right Follow and Save state
+  const [followingUsernames, setFollowingUsernames] = useState<string[]>([]);
+  const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
+  useEffect(() => {
+    const token = localStorage.getItem("jwtoken");
+    if (!token) return;
+    const headers = { Authorization: `Bearer ${token}` };
+    fetch(`${import.meta.env.VITE_API}profile`, { headers })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => { if (data?.user?.following) setFollowingUsernames(data.user.following.map((f: any) => f.username)); })
+      .catch(() => {});
+    fetch(`${import.meta.env.VITE_API}saved-posts/ids`, { headers })
+      .then((r) => (r.ok ? r.json() : [])).then((ids) => Array.isArray(ids) && setSavedPostIds(ids)).catch(() => {});
+  }, []);
+
   // Remember the scroll spot for Back
   useLayoutEffect(() => { // layout effect: stops before the next page can move the scroll
     const stopTracking = trackScrollY(scrollYRef);
@@ -194,6 +209,8 @@ export default function Explore({ currentUser }: any) {
                   key={post._id} 
                   post={post} 
                   currentUser={currentUser} 
+                  followingUsernames={followingUsernames}
+                  defaultIsSaved={savedPostIds.includes(post._id)}
                 />
               ))}
             </div>

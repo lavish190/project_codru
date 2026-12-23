@@ -5,6 +5,7 @@ import Muialert from "./Muialert";
 import CreateBlog from "./CreateBlog";
 import { UserData } from "../App";
 import { optimizeImage } from "../utils/image";
+import PageHeader from "./PageHeader";
 
 interface ManageBlogsProps {
   userData: UserData;
@@ -78,20 +79,14 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
   }
 
   return (
-    <div className="max-w-6xl mx-auto w-full pb-10 sm:px-4">
+    <div className="w-full pb-10">
       
       {/* 🚨 HEADER & SEGMENTED TABS (APPLE STYLE) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 px-4 sm:px-0">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl md:text-2xl font-display font-bold text-gray-900">Manage Articles</h2>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mt-0.5">Marketing Blog</p>
-          </div>
-        </div>
-
+      <PageHeader
+        icon={<FileText />}
+        title="Manage Blogs"
+        subtitle="Website blog articles"
+        actions={
         <div className="bg-gray-100/80 backdrop-blur-sm p-1 rounded-xl flex items-center shadow-inner self-start md:self-auto w-full md:w-auto">
           {(["all", "published", "scheduled"] as FilterType[]).map(type => (
             <button
@@ -107,7 +102,8 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
             </button>
           ))}
         </div>
-      </div>
+        }
+      />
 
       <div className="bg-white md:rounded-3xl shadow-sm border-y md:border border-gray-100 overflow-hidden">
         
