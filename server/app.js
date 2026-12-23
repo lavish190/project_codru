@@ -28,7 +28,7 @@ const transporter = require('./utils/transporter'); // Adjust the path if needed
 const paymentRoutes = require("./router/paymentRoutes");
 const PlanLead = require("./models/planLeadSchema");
 const { userBrochureTemplate, adminBrochureTemplate } = require("./utils/brochureTemplates");
-const { linkPlanLeadToCrm, recordBrochureView } = require("./utils/leadSync");
+const { linkPlanLeadToCrm, linkEnquiryToCrm, recordBrochureView } = require("./utils/leadSync");
 const { normalizePhone } = require("./utils/phone");
 
 dotenv.config({ path: "./config.env" });
@@ -141,6 +141,7 @@ const ContactInfo = require("./models/trainingSchema");
 const Blog = require("./models/postSchema.js");
 const Course = require("./models/courseSchema");
 const CourseEnrollment = require("./models/courseEnrollmentSchema");
+const { hiddenTestAccountIds } = require("./utils/testAccounts");
 
 app.use(require("./router/userauth.js"));
 app.use(require("./router/postAuth.js"));
@@ -155,6 +156,7 @@ app.use(require('./router/whatsapp'));
 app.use(require('./router/crm')); 
 app.use(require('./router/overview'));
 app.use(require('./router/admissionRoutes.js'));
+app.use(require('./router/parentChild'));
 app.use(require('./router/socialAuth'));
 app.use(require('./router/linkedinVideos'));
 app.use(require('./router/classVideos'));
@@ -896,6 +898,14 @@ app.post("/contactus", async (req, res) => {
 
     await newEnquiry.save();
 
+    // 🔗 One CRM lead per person: the message is added to (or starts) the CRM lead for this phone
+    let crmLink = null;
+    try {
+      crmLink = await linkEnquiryToCrm(newEnquiry);
+    } catch (crmErr) {
+      console.error("[Enquiry] CRM link failed:", crmErr.message);
+    }
+
     // 4. Prepare HTML for the Email
     const supportEmailHtml = contactUsTemplate(name, email, "", fullPhone, message);
 
@@ -921,7 +931,7 @@ app.post("/contactus", async (req, res) => {
         sendAutoNotification(
           req.app, 
           admin._id, 
-          `📩 New Website Enquiry from ${name}`, 
+          `📩 New Website Enquiry from ${name}${crmLink ? (crmLink.created ? " (new CRM lead)" : " (added to their CRM lead)") : ""}`, 
           "crm", 
           name 
         )
@@ -1446,7 +1456,9 @@ app.get("/get-user-profile", authenticate, async (req, res) => {
 app.get("/all-students", authenticate, requireAdmin, async (req, res) => {
   try {
     // We only want users whose role is exactly "Student"
-    const students = await User.find({ role: "Student" })
+    // Demo students (test accounts) are left out
+    const testIds = await hiddenTestAccountIds(req.user);
+    const students = await User.find({ role: "Student", ...(testIds.length ? { _id: { $nin: testIds } } : {}) })
       .select(PRIVATE_USER_FIELDS) // No hashes, push keys or notifications
       .lean(); // Makes the query faster and returns plain objects
 

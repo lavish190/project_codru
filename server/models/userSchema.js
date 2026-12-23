@@ -25,6 +25,8 @@ const userSchema = new mongoose.Schema({
   isAdmin: { type: Boolean, default: false },
   role: { type: String, default: "User" }, 
   isBanned: { type: Boolean, default: false },
+  // Demo account: hidden from staff screens, search and the feed (utils/testAccounts.js)
+  isTestAccount: { type: Boolean, default: false },
   // Bumped when the password changes; login tokens with an older version stop working (U10)
   tokenVersion: { type: Number, default: 0 },
   socialOverride: { type: Boolean, default: false }, // 🚨 NEW: Admin toggle for student social media access

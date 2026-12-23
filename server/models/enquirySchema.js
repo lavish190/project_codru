@@ -37,6 +37,8 @@ const enquirySchema = new mongoose.Schema({
     type: Date,
     default: Date.now, // Automatically sets the current date and time
   },
+  // The CRM lead this message was added to (utils/leadSync.js linkEnquiryToCrm)
+  crmLeadId: { type: mongoose.Schema.Types.ObjectId, ref: "Lead", default: null },
 });
 
 

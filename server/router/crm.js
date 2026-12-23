@@ -18,6 +18,7 @@ const canTouchTask = async (req, res) => {
     return task;
 };
 const { normalizePhone, phoneVariants } = require('../utils/phone');
+const { hiddenTestAccountIds } = require("../utils/testAccounts");
 
 // Toggle CuTe Team Status
 router.put('/user/toggle-team/:username', authenticate, requireAdmin, async (req, res) => {
@@ -131,6 +132,9 @@ router.get('/tasks', authenticate, async (req, res) => {
         // 🚨 THE MAGIC: If the CRM asks for all tasks, AND the user is Staff...
         if (req.query.scope === 'all' && (req.user.isAdmin || req.user.isCuTeTeam)) {
             dbQuery = {}; // Erase the filter, fetch the whole database!
+            // ...except tasks given to demo accounts
+            const testIds = await hiddenTestAccountIds(req.user);
+            if (testIds.length) dbQuery.assignedTo = { $nin: testIds };
         }
 
         const tasks = await Task.find(dbQuery)

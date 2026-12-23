@@ -55,6 +55,7 @@ const cleanupPostImages = async (urls, ownerId, { excludePostId } = {}) => {
   return result;
 };
 const slugify = require('slugify');
+const { hiddenTestAccountIds, getTestAccounts } = require("../utils/testAccounts");
 
 // LinkedIn and Facebook: how to post to each and where each keeps the id of our copy.
 const SOCIAL_PLATFORMS = {
@@ -235,9 +236,10 @@ router.get("/posts", authenticate, async (req, res) => {
     if (followedPosts.length < limit) {
       const remainingLimit = limit - followedPosts.length;
       
+      const testIds = await hiddenTestAccountIds(req.user); // demo accounts' posts stay out
       globalPosts = await Post.find({
           status: { $ne: "scheduled" },
-          userId: { $nin: priorityUserIds } // Exclude the ones we just fetched
+          userId: { $nin: [...priorityUserIds, ...testIds] } // Exclude the ones we just fetched
         })
         .sort({ createdAt: -1 })
         .skip(skip) // Keeps pagination accurate
@@ -989,18 +991,24 @@ router.get("/search", authenticate, async (req, res) => {
     const searchTerm = escapeRegex(q.replace(/^#/, ''));
     if (!searchTerm) return res.status(200).json({ users: [], posts: [] });
 
+    // Demo accounts and their posts are left out (unless a demo account is searching)
+    const testIds = await hiddenTestAccountIds(req.user);
+    const notTest = testIds.length ? { $nin: testIds } : null;
+
     // 2. Search Users (Matches name or username)
     const users = await User.find({
       $or: [
         { name: { $regex: searchTerm, $options: "i" } },
         { username: { $regex: searchTerm, $options: "i" } }
-      ]
+      ],
+      ...(notTest ? { _id: notTest } : {})
     }).select("name username photo").limit(10);
 
     // 3. Search Posts (Matches text content or hashtags)
     const posts = await Post.find({
       status: { $ne: "scheduled" },
-      content: { $regex: searchTerm, $options: "i" }
+      content: { $regex: searchTerm, $options: "i" },
+      ...(notTest ? { userId: notTest } : {})
     })
       .populate("userId", "name username photo")
       .populate("likedBy", "name username photo")
@@ -1020,7 +1028,9 @@ router.get("/search", authenticate, async (req, res) => {
 // ==========================================
 router.get("/posts/export", async (req, res) => {
   try {
-    const posts = await Post.find({ status: { $ne: "scheduled" } })
+    // The public website never shows demo accounts' posts
+    const { ids: testIds } = await getTestAccounts();
+    const posts = await Post.find({ status: { $ne: "scheduled" }, ...(testIds.length ? { userId: { $nin: testIds } } : {}) })
       .populate("userId", "name username photo")
       .sort({ createdAt: -1 });
     
@@ -1262,7 +1272,9 @@ router.post("/blogs", authenticate, requireStaff, async (req, res) => {
 router.get("/blogs/export", async (req, res) => {
   try {
     // 🚨 THE FIX: Use $ne to include older blogs that don't have the status field yet!
-    const blogs = await Blog.find({ status: { $ne: "scheduled" } }).sort({ createdAt: -1 });
+    // The public website never shows blogs written from demo accounts
+    const { ids: testIds } = await getTestAccounts();
+    const blogs = await Blog.find({ status: { $ne: "scheduled" }, ...(testIds.length ? { authorId: { $nin: testIds } } : {}) }).sort({ createdAt: -1 });
     
     const formattedBlogs = await Promise.all(blogs.map(async (blog) => {
       let currentSlug = blog.slug;
