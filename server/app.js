@@ -867,31 +867,37 @@ app.get("/auth/google/callback", async (req, res) => {
 // /botenroll (old robotics course enrolment form) was removed (A22).
 app.post("/contactus", async (req, res) => {
   try {
-    // 1. Extract the exact fields from your frontend form
-    // (Removed 'subject', added 'countryCode' and 'phone')
-    const { name, email, countryCode, phone, city, message } = req.body;
+    // 1. Extract the fields from the website form
+    const { name, email, city, message } = req.body;
 
-    // 2. Validate all required fields based on your Schema
-    if (!name || !email || !countryCode || !phone || !message) {
+    // The website sends one phone number with the country code in front
+    // (e.g. "+917300199100"), the same as the brochure form. A separate
+    // countryCode ("+91") is still accepted. Saved as digits with country code.
+    const codeDigits = String(req.body.countryCode || "").replace(/\D/g, "");
+    const phoneDigits = String(req.body.phone || "").replace(/\D/g, "");
+    const fullPhone = codeDigits ? codeDigits + phoneDigits : normalizePhone(phoneDigits);
+
+    // 2. Validate the required fields
+    if (!name || !email || !phoneDigits || !message) {
       return res.status(400).json({ error: "Please fill in all required fields." });
+    }
+    if (!/^\d{8,15}$/.test(fullPhone)) {
+      return res.status(400).json({ error: "Please enter a valid phone number with its country code." });
     }
 
     // 3. Save to MongoDB First
     const newEnquiry = new Enquiry({
         name,
         email,
-        countryCode,
-        phone,
+        phone: fullPhone,
         city: city || "", // City is optional in your schema
-        message 
+        message
     });
-    
-    await newEnquiry.save(); 
+
+    await newEnquiry.save();
 
     // 4. Prepare HTML for the Email
-    // Since 'subject' is gone, we just pass a hardcoded title to your template
-    const emailTitle = "New Website Enquiry"; 
-    const supportEmailHtml = contactUsTemplate(name, email, countryCode, phone, message);
+    const supportEmailHtml = contactUsTemplate(name, email, "", fullPhone, message);
 
     // 5. Send Email to Admin/Support Team
     const mailOptions = {
@@ -899,7 +905,7 @@ app.post("/contactus", async (req, res) => {
       to: process.env.EMAIL, 
       replyTo: email,
       // Added the phone number to the email subject line so you see it instantly!
-      subject: `📩 Enquiry from ${name} (${countryCode} ${phone})`,
+      subject: `📩 Enquiry from ${name} (+${fullPhone})`,
       html: supportEmailHtml
     };
 
