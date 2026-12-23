@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import NotFound from "./NotFound";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useNavigationType } from "react-router-dom";
 import { Loader2, Grid } from "lucide-react";
 import Publicprofilepopup from "./Publicprofilepopup";
 import MyPosts from "./MyPosts";
+import BackButton from "./BackButton";
 import { optimizeImage } from "../utils/image";
 
 function Publicprofile() {
@@ -18,6 +19,13 @@ function Publicprofile() {
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
 
   const currentUsername = localStorage.getItem("Username");
+  const navigationType = useNavigationType();
+
+  // A newly opened profile starts at the top (Back keeps the spot the user left)
+  useEffect(() => {
+    if (navigationType !== "POP") window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [username]);
 
   useEffect(() => {
     const checkFollower = async () => {
@@ -92,6 +100,13 @@ function Publicprofile() {
     }
   };
 
+  // Every post card shows this person's name and photo
+  const profilePosts = useMemo(() => (user?.posts || []).map((p: any) =>
+    p.userId && typeof p.userId === "object"
+      ? p
+      : { ...p, userId: { _id: user._id, name: user.name, username: user.username, photo: user.photo } }
+  ), [user]);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-[60vh]">
@@ -111,6 +126,7 @@ function Publicprofile() {
   return (
     <div className="relative min-h-screen">
     <div className={`max-w-4xl mx-auto py-8 px-4 sm:px-0 transition-all ${showPopup ? "blur-sm" : ""}`}>
+      <BackButton className="mb-4 -ml-1" />
       
       {/* Profile Header Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center sm:items-start gap-8">
@@ -206,7 +222,7 @@ function Publicprofile() {
       {/* The beautiful Posts Grid! */}
       <div className="w-full mt-4">
         <MyPosts 
-          preloadedPosts={user.posts} 
+          preloadedPosts={profilePosts} 
           isOwner={currentUsername === user.username} 
         />
       </div>

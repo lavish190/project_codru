@@ -1166,9 +1166,17 @@ router.get("/profile/:username", async (req, res) => {
       .select(PUBLIC_PROFILE_FIELDS)
       .populate({ path: "followers following", select: PUBLIC_USER_CARD_FIELDS })
       .populate({
-        path: "posts", // IMPORTANT: Change this to "posts" if you renamed it in your userSchema.js!
-        options: { sort: { createdAt: -1 } }
-    });
+        // Only live posts (scheduled ones stay private until they go out), each with its
+        // author and commenters filled in so the cards can show names and photos
+        path: "posts",
+        match: { status: { $ne: "scheduled" } },
+        options: { sort: { createdAt: -1 } },
+        populate: [
+          { path: "userId", select: PUBLIC_USER_CARD_FIELDS },
+          { path: "comments.user", select: PUBLIC_USER_CARD_FIELDS },
+          { path: "comments.replies.user", select: PUBLIC_USER_CARD_FIELDS }
+        ]
+      });
 
     if (!user) {
       return res

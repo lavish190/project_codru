@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { Loader2, Trash2, Edit3, X, Eye, Clock, FileText, CheckCircle2, ChevronLeft, Globe } from "lucide-react";
 import PostRenderer from "./PostRenderer"; 
 import RichTextEditor from "./LazyRichTextEditor";
@@ -45,8 +45,27 @@ const MyPosts = ({
 
   // --- TABS & VIEWS ---
   const [activeTab, setActiveTab] = useState<"published" | "scheduled" | "drafts">("published");
-  const [viewMode, setViewMode] = useState<"grid" | "feed">("grid"); 
-  const [startPostId, setStartPostId] = useState<string | null>(null); 
+  // On someone's profile, tapping a post opens the list at that post. It is its own page
+  // (?post=<id>), so the Back button (browser, phone or mouse) returns to the grid.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const startPostId = isPublicProfile ? searchParams.get("post") : null;
+  const viewMode: "grid" | "feed" = startPostId ? "feed" : "grid";
+  const lastOpenedRef = useRef<string | null>(null);
+  const openPost = (postId: string) => {
+    lastOpenedRef.current = postId;
+    const next = new URLSearchParams(searchParams);
+    next.set("post", postId);
+    setSearchParams(next, { state: { openedFromGrid: true } });
+  };
+  const backToGrid = () => {
+    if ((location.state as any)?.openedFromGrid) navigate(-1);
+    else {
+      const next = new URLSearchParams(searchParams);
+      next.delete("post");
+      setSearchParams(next, { replace: true });
+    }
+  };
 
   const [localDraft, setLocalDraft] = useState<string | null>(null);
   const [localDraftSchedule, setLocalDraftSchedule] = useState<string | null>(null);
@@ -117,15 +136,20 @@ const MyPosts = ({
   const scheduledPosts = posts.filter(p => p.status === "scheduled");
 
   useEffect(() => {
+    if (isLoading) return;
     if (viewMode === "feed" && startPostId) {
+      lastOpenedRef.current = startPostId;
       setTimeout(() => {
-        const element = document.getElementById(`feed-post-${startPostId}`);
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 150);
+        document.getElementById(`feed-post-${startPostId}`)?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
+      }, 50);
+    } else if (viewMode === "grid" && lastOpenedRef.current) {
+      // back on the grid: show the post the user had opened
+      const id = lastOpenedRef.current;
+      setTimeout(() => {
+        document.getElementById(`grid-post-${id}`)?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "center" });
+      }, 50);
     }
-  }, [viewMode, startPostId]);
+  }, [viewMode, startPostId, isLoading]);
 
   const handleDeletePost = (postId: string) => {
     setPostToDelete(postId);
@@ -286,11 +310,9 @@ const MyPosts = ({
             return (
               <div 
                 key={post._id} 
+                id={`grid-post-${post._id}`}
                 onClick={() => {
-                  if (isPublicProfile) {
-                    setStartPostId(post._id);
-                    setViewMode("feed");
-                  }
+                  if (isPublicProfile) openPost(post._id);
                 }}
                 className={`group bg-white rounded-2xl border border-gray-100 shadow-sm transition-all overflow-hidden h-64 relative flex flex-col ${isPublicProfile ? 'cursor-pointer hover:shadow-lg' : ''}`}
               >
@@ -350,7 +372,7 @@ const MyPosts = ({
         <div className="animate-in slide-in-from-bottom-4 duration-300">
           <div className="sticky top-16 md:top-20 z-50 bg-slate-50/90 backdrop-blur-md py-4 border-b border-gray-100 mb-6 flex items-center justify-between px-2">
             <button 
-              onClick={() => setViewMode("grid")}
+              onClick={backToGrid}
               className="flex items-center gap-1.5 font-bold text-gray-600 hover:text-brand-blue transition-colors px-3 py-1.5 rounded-full hover:bg-white border border-transparent hover:border-gray-200"
             >
               <ChevronLeft size={20} /> Back to Grid
@@ -362,7 +384,7 @@ const MyPosts = ({
           
           <div className="max-w-2xl mx-auto space-y-6 pb-20">
             {(activeTab === "published" ? publishedPosts : scheduledPosts).map((post: any) => (
-              <div key={post._id} id={`feed-post-${post._id}`} className="scroll-mt-32">
+              <div key={post._id} id={`feed-post-${post._id}`} className="scroll-mt-36 md:scroll-mt-44">
                 <PostCard 
                   post={post} 
                   defaultIsSaved={savedPostIds.includes(post._id)} 
