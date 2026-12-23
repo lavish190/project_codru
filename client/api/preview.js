@@ -114,10 +114,14 @@ const metaFor = async (path) => {
       if (!u) throw new Error("no user");
       const name = u.name || u.username;
       const role = u.role && u.role !== "User" ? u.role.toLowerCase() : "member";
+      const posts = Array.isArray(u.posts) ? u.posts.length : 0;
+      // The person's photo, except for students: children get the CuTe card instead
+      const isStudent = String(u.role || "").toLowerCase() === "student";
       return {
         ...DEFAULT_META,
         title: `${name} | CuTe Learning`,
-        description: `${name} is a ${role} on CuTe Learning. See their posts and follow them.`,
+        description: `${name} is a ${role} on CuTe Learning${posts ? ` with ${posts} post${posts === 1 ? "" : "s"}` : ""}. See their posts and follow them.`,
+        image: !isStudent && u.photo ? shareImage(u.photo) : SHARE_IMAGE,
         type: "profile",
       };
     } catch {
