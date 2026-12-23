@@ -1,9 +1,30 @@
 {
   "rewrites": [
     {
+      "source": "/:path(homeschool-application|work-with-us|signup|signin|explore|enroll)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|TelegramBot|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Discordbot|SkypeUriPreview|Pinterest|redditbot|Embedly|vkShare|Iframely|Snapchat|Viber|KakaoTalk|Mastodon|Bluesky|Google-PageRenderer|MicrosoftPreview).*"
+        }
+      ],
+      "destination": "/api/preview?path=/:path"
+    },
+    {
+      "source": "/:section(post|profile|plan-details)/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|TelegramBot|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Discordbot|SkypeUriPreview|Pinterest|redditbot|Embedly|vkShare|Iframely|Snapchat|Viber|KakaoTalk|Mastodon|Bluesky|Google-PageRenderer|MicrosoftPreview).*"
+        }
+      ],
+      "destination": "/api/preview?path=/:section/:id"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
-  
 }
