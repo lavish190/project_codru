@@ -34,6 +34,7 @@ const transporter = require('../utils/transporter'); // Adjust the path if neede
 // Import Middleware & Helpers
 const authenticate = require("../middleware/authenticate"); 
 const sendAutoNotification = require("../utils/notify"); 
+const { hiddenTestAccountIds } = require("../utils/testAccounts");
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -515,6 +516,9 @@ router.get("/api/counselor/discovery-calls", authenticate, async (req, res) => {
     if (!req.user.isAdmin) {
       query.counselor = req.user._id; 
     }
+    // Demo families stay out of the staff desk
+    const testIds = await hiddenTestAccountIds(req.user);
+    if (testIds.length) query.parent = { $nin: testIds };
 
     const bookings = await Booking.find(query)
       .populate({ 
@@ -1260,6 +1264,9 @@ router.get("/api/counselor/admissions", authenticate, async (req, res) => {
     if (!req.user.isAdmin) {
       query.assignedCounselor = req.user._id;
     }
+    // Demo families stay out of the staff desk
+    const testIds = await hiddenTestAccountIds(req.user);
+    if (testIds.length) query.parent = { $nin: testIds };
     
     const admissions = await Admission.find(query)
       .populate({ path: "parent", select: "name email phone username photo timeZone", model: User })

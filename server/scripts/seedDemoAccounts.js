@@ -6,6 +6,8 @@
 //   - parent: admission at stage 6 with the student linked, the same classes, the chat
 //   - the teacher is marked a verified teacher and the parent a verified parent
 //   - all three follow each other and have a few alerts in the bell
+//   - all three are marked test accounts (isTestAccount): the Admissions Desk, CRM task
+//     board, student lists, search, the feed and the website leave them and their data out
 //
 //   docker exec -it devsync-backend node scripts/seedDemoAccounts.js --dry-run
 //   docker exec -it devsync-backend node scripts/seedDemoAccounts.js
@@ -57,7 +59,7 @@ const manifests = () => mongoose.connection.collection("demo_seed_runs");
 // Profile fields this script may change; their old values are kept for --remove
 const TRACKED_FIELDS = [
   "role", "isVerifiedStaff", "staffApprovalRequested", "isVerifiedParent", "parentVerificationRequested",
-  "assignedTeacher", "classSemester", "schoolCollege", "subjects", "qualifications",
+  "assignedTeacher", "classSemester", "schoolCollege", "subjects", "qualifications", "isTestAccount",
 ];
 
 const firstName = (user) => String(user.name || user.username).trim().split(/\s+/)[0];
@@ -305,11 +307,11 @@ const run = async () => {
   // Profile changes
   const kid = firstName(student);
   const profile = {
-    student: { role: "Student", assignedTeacher: teacher.username, classSemester: "Class 7",
+    student: { role: "Student", isTestAccount: true, assignedTeacher: teacher.username, classSemester: "Class 7",
       schoolCollege: "CuTe Learning (homeschool, NIOS route)", subjects: ["Mathematics", "Science", "English", "Social Science", "Hindi"] },
-    teacher: { role: "Teacher", isVerifiedStaff: true, staffApprovalRequested: false,
+    teacher: { role: "Teacher", isTestAccount: true, isVerifiedStaff: true, staffApprovalRequested: false,
       ...(teacher.qualifications ? {} : { qualifications: "CuTe teacher: Maths, Science and Robotics" }) },
-    parent: { role: "Parent", isVerifiedParent: true, parentVerificationRequested: false },
+    parent: { role: "Parent", isTestAccount: true, isVerifiedParent: true, parentVerificationRequested: false },
   };
   console.log("\nProfile changes:");
   for (const [kind, fields] of Object.entries(profile)) {

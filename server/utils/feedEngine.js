@@ -18,6 +18,7 @@ const PostSeen = require("../models/postSeenSchema");
 const PostInteraction = require("../models/postInteractionSchema");
 const { embed, EMBEDDING_MODEL, isEnabled } = require("./embeddings");
 const { postPlainText, extractHashtags, countComments, lastCommentTime } = require("./postText");
+const { hiddenTestAccountIds } = require("./testAccounts");
 
 const BATCH_SIZE = 5;
 const MAX_BATCH_BYTES = 1024 * 1024; // a batch also stops early past 1 MB of data
@@ -224,12 +225,14 @@ const rankStep = async (filter, ctx, now) => {
 };
 
 const buildContext = async (userId, now) => {
-  const [profile, user, bannedIds, seenRows] = await Promise.all([
+  const [profile, user, banned, seenRows] = await Promise.all([
     FeedProfile.findOne({ userId }).lean(),
-    User.findById(userId).select("following").lean(),
+    User.findById(userId).select("following isTestAccount").lean(),
     User.find({ isBanned: true }).distinct("_id"),
     PostSeen.find({ userId }).select("postId lastSeenAt commentCountAtSeen").lean()
   ]);
+  // Demo accounts' posts are left out, except for the demo accounts themselves
+  const bannedIds = [...banned, ...(await hiddenTestAccountIds(user))];
   const authorScore = new Map();
   const tagScore = new Map();
   const toScores = (list, map) => {
@@ -405,10 +408,12 @@ const countNewSince = async (userId, since) => {
   const when = new Date(since);
   if (isNaN(when.getTime())) return 0;
   const uid = new mongoose.Types.ObjectId(String(userId));
-  const [bannedIds, seenIds] = await Promise.all([
+  const [banned, seenIds, viewer] = await Promise.all([
     User.find({ isBanned: true }).distinct("_id"),
-    PostSeen.find({ userId: uid, lastSeenAt: { $gte: when } }).distinct("postId")
+    PostSeen.find({ userId: uid, lastSeenAt: { $gte: when } }).distinct("postId"),
+    User.findById(uid).select("isTestAccount").lean()
   ]);
+  const bannedIds = [...banned, ...(await hiddenTestAccountIds(viewer))];
   return Post.countDocuments({
     status: { $ne: "scheduled" },
     createdAt: { $gt: when },

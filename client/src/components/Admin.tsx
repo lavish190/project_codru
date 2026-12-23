@@ -454,13 +454,21 @@ function Admin() {
     { field: "username", headerName: "Username", flex: 1, minWidth: 120, editable: godMode },
     { field: "email", headerName: "Email", flex: 1.5, minWidth: 200, editable: godMode },
     { 
-      field: "role", headerName: "Role", width: 120,
+      field: "role", headerName: "Role", width: 160,
       renderCell: (params) => (
-        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
-          params.value === 'Student' ? 'bg-blue-100 text-blue-700' : params.value === 'Parent' ? 'bg-rose-100 text-rose-700' : 'bg-orange-100 text-orange-700'
-        }`}>
-          {params.value || 'User'}
-        </span>
+        <div className="flex items-center gap-1.5 h-full">
+          <span className={`px-3 py-1.5 leading-none rounded-full text-[10px] font-black uppercase tracking-widest ${
+            params.value === 'Student' ? 'bg-blue-100 text-blue-700' : params.value === 'Parent' ? 'bg-rose-100 text-rose-700' : 'bg-orange-100 text-orange-700'
+          }`}>
+            {params.value || 'User'}
+          </span>
+          {/* Demo account: left out of the Admissions Desk, CRM tasks, search and the feed */}
+          {params.row.isTestAccount && (
+            <Tooltip title="Test account: hidden from the Admissions Desk, CRM tasks, search and the feed">
+              <span className="px-1.5 py-1 leading-none rounded border border-slate-300 bg-slate-50 text-slate-500 text-[9px] font-black uppercase tracking-wider">Test</span>
+            </Tooltip>
+          )}
+        </div>
       )
     },
     { 

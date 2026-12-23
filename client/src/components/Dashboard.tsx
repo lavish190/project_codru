@@ -26,7 +26,8 @@ import {
   FileText,
   Settings2,
   Globe, // 🚨 Added Globe icon for Integrations
-  Lightbulb
+  Lightbulb,
+  Sprout
 } from "lucide-react";
 
 // 1. Keep universal components statically imported (everyone needs these instantly)
@@ -66,6 +67,7 @@ const CreateBlog = lazy(() => import("./CreateBlog"));
 const ManageBlogs = lazy(() => import("./ManageBlogs"));
 const ManageProblems = lazy(() => import("./ManageProblems"));
 const ExpertConnect = lazy(() => import("./ExpertConnect"));
+const ChildProgress = lazy(() => import("./ChildProgress"));
 const HandshakeDrawer = lazy(() => import("./HandshakeDrawer"));
 
 // 🚨 LAZY LOAD INTEGRATIONS
@@ -131,6 +133,9 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   // async team check has finished, so we know the list is complete (RC3)
   const allowedViewsRef = useRef<string[]>([]);
   const [teamChecked, setTeamChecked] = useState(!!userData?.isAdmin);
+  // A parent's child, linked through their admission. No linked child = no child page at all.
+  const [linkedChild, setLinkedChild] = useState<{ firstName: string } | null>(null);
+  const [childChecked, setChildChecked] = useState(false);
 
   const [overviewStats, setOverviewStats] = useState<any>(null);
   const [isOverviewLoading, setIsOverviewLoading] = useState(true);
@@ -156,6 +161,26 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     
     checkTeamStatus();
   }, [userData?.isAdmin]);
+
+  useEffect(() => {
+    if (!userData?._id) return;
+    let cancelled = false;
+    const checkLinkedChild = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API}api/parent/my-child`, {
+          headers: { Authorization: `Bearer ${localStorage.getItem("jwtoken")}` },
+        });
+        const data = res.ok ? await res.json() : null;
+        if (!cancelled) setLinkedChild(data?.linked ? { firstName: data.child?.firstName || "Child" } : null);
+      } catch {
+        if (!cancelled) setLinkedChild(null);
+      } finally {
+        if (!cancelled) setChildChecked(true);
+      }
+    };
+    checkLinkedChild();
+    return () => { cancelled = true; };
+  }, [userData?._id]);
 
   useEffect(() => {
     const syncViewWithStorage = () => {
@@ -372,6 +397,9 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     }
 
     const parentItems = [];
+    if (linkedChild) {
+      parentItems.push({ text: `${linkedChild.firstName}'s Progress`, icon: <Sprout size={22} />, view: "child-progress" });
+    }
     if (isParent) {
       parentItems.push({ text: "The Village", icon: <Heart size={22} />, view: "the-village" });
       parentItems.push({ text: "Expert Connect", icon: <MessageCircle size={22} />, view: "expert-connect", isLocked: isUnverifiedParent });
@@ -504,21 +532,21 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   },[
     activeTab, currentView, isStudent, hasAdminOverride, // 🚨 Dependencies updated
     isPremiumTeacher, isUnverifiedTeacher, isParent, isUnverifiedParent, 
-    isCounselor, isTeamMember, userData.isAdmin, handleNavigation, SignOut
+    isCounselor, isTeamMember, userData.isAdmin, handleNavigation, SignOut, linkedChild
   ]);
 
   // RC3: a page this user can't open (admin link for a non-admin, a page saved before a
   // role change) would show an empty screen, so fall back to Overview. Waits until the
   // user and the team check have loaded, so a slow load never bounces a real page.
   useEffect(() => {
-    if (!userData?._id || !teamChecked) return;
+    if (!userData?._id || !teamChecked || !childChecked) return;
     if (currentView !== "Overview" && !allowedViewsRef.current.includes(currentView)) {
       setCurrentView("Overview");
       setActiveTab("Overview");
       localStorage.setItem("currentView", "Overview");
       localStorage.setItem("activeTab", "Overview");
     }
-  }, [currentView, userData?._id, teamChecked, getDrawerContent]);
+  }, [currentView, userData?._id, teamChecked, childChecked, getDrawerContent]);
 
   return (
     <div className="fixed inset-0 flex h-dvh w-full bg-slate-50 overflow-hidden font-body overscroll-none">
@@ -734,6 +762,8 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                 {currentView === "admin-internship" && userData?.isAdmin && <AdminInternship />}
                 {currentView === "create-blog" && isTeamMember && <CreateBlog userData={userData} />}
                 {currentView === "manage-blogs" && isTeamMember && <ManageBlogs userData={userData} />}
+
+                {currentView === "child-progress" && linkedChild && <ChildProgress />}
 
                 {currentView === "the-village" && isParent && (
                   <>

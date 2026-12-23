@@ -35,6 +35,7 @@ const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent w
 const transporter = require('../utils/transporter'); // Adjust the path if needed
 const Admission = require("../models/Admission");
 const AuditLog = require("../models/auditLogSchema");
+const { hiddenTestAccountIds } = require("../utils/testAccounts");
 
 // ==========================================
 // UPDATE SYLLABUS PROGRESS (Checkmark or Doubt)
@@ -1132,7 +1133,8 @@ router.get("/profile", authenticate, async (req, res) => {
 //userlist for sending follow request
 router.get("/userlist", authenticate, async (req, res) => {
   try {
-    const users = await User.find().select("_id username name ");
+    const testIds = await hiddenTestAccountIds(req.user);
+    const users = await User.find(testIds.length ? { _id: { $nin: testIds } } : {}).select("_id username name ");
     res.status(200).json({success:true, message:" users fatches successfully",users});
   } catch (error) {
     console.error("Error fetching user list:", error);
@@ -1289,11 +1291,13 @@ router.get("/search-users", authenticate, async (req, res) => {
     if (!query) return res.status(200).json([]);
 
     // Finds users where username OR name matches the query (case-insensitive)
+    const testIds = await hiddenTestAccountIds(req.user);
     const users = await User.find({
       $or: [
         { username: { $regex: query, $options: "i" } },
         { name: { $regex: query, $options: "i" } }
-      ]
+      ],
+      ...(testIds.length ? { _id: { $nin: testIds } } : {})
     })
     .select("name username photo role isVerifiedStaff isAdmin") // Only send what we need for the search results
     .limit(8);
@@ -1317,8 +1321,10 @@ router.get("/search-students", authenticate, async (req, res) => {
     // If the input is empty, return nothing
     if (!searchQuery) return res.status(200).json([]);
 
+    const testIds = await hiddenTestAccountIds(req.user);
     const students = await User.find({
       role: "Student", // Only search for students
+      ...(testIds.length ? { _id: { $nin: testIds } } : {}),
       $or: [
         { name: { $regex: searchQuery, $options: "i" } },
         { username: { $regex: searchQuery, $options: "i" } }

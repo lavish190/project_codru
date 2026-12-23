@@ -31,6 +31,7 @@ export const DASHBOARD_VIEWS: Record<string, string> = {
   management: "Management", // teacher: my students
   "the-village": "The Village (Q&A)",
   "expert-connect": "Expert Connect",
+  "child-progress": "Child's Progress", // parent with a linked child only
   "counselor-schedule": "My Schedule",
   "admissions-desk": "Admissions Desk",
   "create-blog": "Publish Blog",
@@ -58,6 +59,7 @@ const VIEW_ALIASES: Record<string, string> = {
   admin: "manage-users",
   "admin/audit": "admin-audit-log",
   calendar: "schedule",
+  "my-child": "child-progress",
 };
 
 // Old page paths that moved
