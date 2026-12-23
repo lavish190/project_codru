@@ -15,7 +15,7 @@ router.get('/linkedin-videos', authenticate, requireStaff, async (req, res) => {
     const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
     const items = await LinkedInVideoPost.find({ status: { $ne: 'removed' }, scheduledAt: { $gte: since } })
       .select(FIELDS).sort({ scheduledAt: 1 }).limit(200).lean();
-    res.json({ folderSet: !!(process.env.LINKEDIN_VIDEO_FOLDER_ID || '').trim(), items });
+    res.json({ items });
   } catch (err) {
     console.error('LinkedIn videos list error:', err);
     res.status(500).json({ error: 'Could not load the LinkedIn video schedule' });

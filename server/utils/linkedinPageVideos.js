@@ -1,7 +1,7 @@
 // Class clips posted to the CuTe LinkedIn company page on a schedule.
 //
 // How it works (owner's plan, Dec 23 2026):
-// - The team puts the month's videos in one Google Drive folder (env LINKEDIN_VIDEO_FOLDER_ID),
+// - The team puts the month's videos in one Google Drive folder ("LinkedIn_Videos"; env LINKEDIN_VIDEO_FOLDER_ID can change it),
 //   that admin@curiousteamlearning.com can open (the server reads Drive as that account), with a schedule.csv:
 //     date,time,file,caption[,title][,timezone]
 //     2027-01-04,11:00,b12-03-pressure.mp4,"Why does a pin go in so easily? ..."
@@ -27,7 +27,8 @@ const { SOCIAL_LIMITS } = require('./socialLimits');
 const { zonedDateTime } = require('./timezone');
 
 const LINKEDIN_VERSION = () => process.env.LINKEDIN_API_VERSION || '202611';
-const FOLDER_ID = () => (process.env.LINKEDIN_VIDEO_FOLDER_ID || '').trim();
+// Owner's "LinkedIn_Videos" Drive folder (Dec 23 2026); env can point somewhere else later
+const FOLDER_ID = () => (process.env.LINKEDIN_VIDEO_FOLDER_ID || '1NZ-4-ASZP9KN7mfxak8xex399cv4E4Lv').trim();
 const SCHEDULE_FILE = 'schedule.csv';
 const LATE_LIMIT_MS = 6 * 60 * 60 * 1000;      // a post more than 6 h late is skipped, not sent
 const STUCK_MS = 45 * 60 * 1000;               // a post still "posting" after this is marked failed
