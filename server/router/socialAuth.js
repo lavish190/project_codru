@@ -13,7 +13,9 @@ const { isStaff } = require("../middleware/requireRole");
 
 // The company page uses its own LinkedIn app (Community Management API must be the only
 // product on it), so it has its own client id, secret and redirect URI.
-const LINKEDIN_PAGE_SCOPES = "w_organization_social r_organization_admin";
+// LinkedIn grants these with the Community Management API (rw_organization_admin includes reading
+// which pages the person runs). LINKEDIN_PAGE_SCOPES can override them, space separated.
+const LINKEDIN_PAGE_SCOPES_DEFAULT = "w_organization_social rw_organization_admin";
 const liPageEnv = () => ({
   clientId: process.env.LINKEDIN_PAGE_CLIENT_ID,
   clientSecret: process.env.LINKEDIN_PAGE_CLIENT_SECRET,
@@ -178,7 +180,7 @@ router.get('/auth/:provider/connect', authenticate, async (req, res) => {
       if (!isStaff(user)) return res.status(403).json({ error: "Only the CuTe team can connect the company LinkedIn page." });
       const env = liPageEnv();
       if (!env.clientId || !env.redirectUri) return res.status(503).json({ error: "The LinkedIn page app is not set up on the server yet." });
-      const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(env.clientId)}&redirect_uri=${encodeURIComponent(env.redirectUri)}&scope=${encodeURIComponent(LINKEDIN_PAGE_SCOPES)}&state=${encodeURIComponent(makeState(userId, 'linkedin_page'))}`;
+      const url = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${encodeURIComponent(env.clientId)}&redirect_uri=${encodeURIComponent(env.redirectUri)}&scope=${encodeURIComponent((process.env.LINKEDIN_PAGE_SCOPES || LINKEDIN_PAGE_SCOPES_DEFAULT).trim())}&state=${encodeURIComponent(makeState(userId, 'linkedin_page'))}`;
       return res.json({ url });
     }
 
