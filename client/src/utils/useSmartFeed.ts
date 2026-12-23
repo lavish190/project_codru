@@ -89,7 +89,10 @@ export const useSmartFeed = (refreshTrigger?: number) => {
       for (const entry of entries) {
         const id = (entry.target as HTMLElement).dataset.postId;
         if (!id || seenSentRef.current.has(id)) continue;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+        // half the card on screen, or for a card taller than the screen, half the screen
+        const screen = entry.rootBounds?.height || window.innerHeight;
+        const enough = entry.isIntersecting && (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= screen * 0.5);
+        if (enough) {
           if (!timersRef.current.has(id)) {
             timersRef.current.set(id, window.setTimeout(() => {
               timersRef.current.delete(id);
@@ -102,7 +105,7 @@ export const useSmartFeed = (refreshTrigger?: number) => {
           if (t) { clearTimeout(t); timersRef.current.delete(id); }
         }
       }
-    }, { threshold: [0, 0.5] });
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] });
     const interval = window.setInterval(() => flushSeen(false), FLUSH_EVERY_MS);
     return () => {
       observerRef.current?.disconnect();
