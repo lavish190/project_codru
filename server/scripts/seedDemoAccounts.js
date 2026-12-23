@@ -6,6 +6,7 @@
 //   - parent: admission at stage 6 with the student linked, the same classes, the chat
 //   - the teacher is marked a verified teacher and the parent a verified parent
 //   - all three follow each other and have a few alerts in the bell
+//   - each gets a tidy Overview (Command Center) layout: widgets sized and ordered for that role
 //   - all three are marked test accounts (isTestAccount): the Admissions Desk, CRM task
 //     board, student lists, search, the feed and the website leave them and their data out
 //
@@ -60,7 +61,28 @@ const manifests = () => mongoose.connection.collection("demo_seed_runs");
 const TRACKED_FIELDS = [
   "role", "isVerifiedStaff", "staffApprovalRequested", "isVerifiedParent", "parentVerificationRequested",
   "assignedTeacher", "classSemester", "schoolCollege", "subjects", "qualifications", "isTestAccount",
+  "dashboardLayout",
 ];
+
+// Overview (Command Center) layout per account: w = width (1 = a third, 2 = two thirds, 3 = full),
+// h = height (sm 300px, md 450px). Each row adds up to 3, with the same height in a row.
+const OVERVIEW_LAYOUTS = {
+  student: [
+    { id: "syllabus", w: 2, h: "sm" }, { id: "classes", w: 1, h: "sm" },
+    { id: "courses", w: 2, h: "md" }, { id: "last_planet", w: 1, h: "md" },
+    { id: "feed", w: 3, h: "sm" },
+  ],
+  teacher: [
+    { id: "tasks", w: 2, h: "md" }, { id: "classes", w: 1, h: "md" },
+    { id: "syllabus", w: 2, h: "md" }, { id: "student_roster", w: 1, h: "md" },
+    { id: "courses", w: 2, h: "md" }, { id: "feed", w: 1, h: "md" },
+  ],
+  parent: [
+    { id: "classes", w: 2, h: "sm" }, { id: "support_circle", w: 1, h: "sm" },
+    { id: "feed", w: 3, h: "sm" },
+  ],
+};
+const layoutKey = (layout) => JSON.stringify((layout || []).map(({ id, w, h }) => ({ id, w, h })));
 
 const firstName = (user) => String(user.name || user.username).trim().split(/\s+/)[0];
 const maskEmail = (email = "") => email.replace(/^(.).*?(.)?@/, (m, a, b) => `${a}***${b || ""}@`);
@@ -308,16 +330,23 @@ const run = async () => {
   const kid = firstName(student);
   const profile = {
     student: { role: "Student", isTestAccount: true, assignedTeacher: teacher.username, classSemester: "Class 7",
-      schoolCollege: "CuTe Learning (homeschool, NIOS route)", subjects: ["Mathematics", "Science", "English", "Social Science", "Hindi"] },
+      schoolCollege: "CuTe Learning (homeschool, NIOS route)", subjects: ["Mathematics", "Science", "English", "Social Science", "Hindi"],
+      dashboardLayout: OVERVIEW_LAYOUTS.student },
     teacher: { role: "Teacher", isTestAccount: true, isVerifiedStaff: true, staffApprovalRequested: false,
-      ...(teacher.qualifications ? {} : { qualifications: "CuTe teacher: Maths, Science and Robotics" }) },
-    parent: { role: "Parent", isTestAccount: true, isVerifiedParent: true, parentVerificationRequested: false },
+      ...(teacher.qualifications ? {} : { qualifications: "CuTe teacher: Maths, Science and Robotics" }),
+      dashboardLayout: OVERVIEW_LAYOUTS.teacher },
+    parent: { role: "Parent", isTestAccount: true, isVerifiedParent: true, parentVerificationRequested: false,
+      dashboardLayout: OVERVIEW_LAYOUTS.parent },
   };
   console.log("\nProfile changes:");
   for (const [kind, fields] of Object.entries(profile)) {
     const changes = Object.entries(fields)
-      .filter(([f, v]) => JSON.stringify(users[kind][f] ?? null) !== JSON.stringify(v))
-      .map(([f, v]) => `${f} → ${Array.isArray(v) ? v.join(", ") : v}`);
+      .filter(([f, v]) => f === "dashboardLayout"
+        ? layoutKey(users[kind][f]) !== layoutKey(v)
+        : JSON.stringify(users[kind][f] ?? null) !== JSON.stringify(v))
+      .map(([f, v]) => f === "dashboardLayout"
+        ? `Overview layout → ${v.map((x) => x.id).join(", ")}`
+        : `${f} → ${Array.isArray(v) ? v.join(", ") : v}`);
     console.log(`  @${users[kind].username}: ${changes.length ? changes.join("; ") : "none"}`);
   }
 
@@ -376,7 +405,8 @@ const run = async () => {
   for (const u of [student, teacher, parent]) {
     const kept = oldManifest?.originals?.[u.id];
     const current = u.toObject();
-    originals[u.id] = kept || Object.fromEntries(TRACKED_FIELDS.map((f) => [f, current[f] ?? null]));
+    // A field tracked since that first run (like dashboardLayout) takes its value from now
+    originals[u.id] = { ...Object.fromEntries(TRACKED_FIELDS.map((f) => [f, current[f] ?? null])), ...(kept || {}) };
   }
   const manifest = {
     _id: MANIFEST_ID,

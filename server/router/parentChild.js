@@ -13,6 +13,7 @@ const Event = require("../models/eventSchema");
 const CourseEnrollment = require("../models/courseEnrollmentSchema");
 const ConnectionRequest = require("../models/connectionRequestSchema");
 const { UserNode } = require("../models/syllabusNodeSchema");
+const { summariseSyllabus, SUMMARY_FIELDS } = require("../utils/syllabusSummary");
 
 const firstName = (name, fallback) => String(name || fallback || "").trim().split(/\s+/)[0] || fallback;
 
@@ -48,53 +49,6 @@ router.get("/api/parent/my-child", authenticate, async (req, res) => {
   }
 });
 
-// Syllabus Tracker nodes -> progress per course and subject, plus open doubts.
-// Counts every node, like the child's own Syllabus Tracker, so both show the same %.
-const summariseSyllabus = (nodes) => {
-  const byCourse = new Map();
-  for (const n of nodes) {
-    if (!byCourse.has(n.course)) byCourse.set(n.course, []);
-    byCourse.get(n.course).push(n);
-  }
-
-  return [...byCourse.entries()].map(([course, list]) => {
-    const byId = new Map(list.map((n) => [String(n._id), n]));
-    // Walk up to the top node (the subject) of each node
-    const subjectOf = (n) => {
-      let cur = n;
-      for (let i = 0; i < 20 && cur.parentId && byId.has(String(cur.parentId)); i++) cur = byId.get(String(cur.parentId));
-      return cur;
-    };
-    const subjects = new Map();
-    const doubts = [];
-    for (const n of list) {
-      const top = subjectOf(n);
-      const key = String(top._id);
-      if (!subjects.has(key)) subjects.set(key, { title: top.title, order: top.order || 0, total: 0, completed: 0, doubts: 0 });
-      const s = subjects.get(key);
-      s.total += 1;
-      if (n.status === "completed") s.completed += 1;
-      if (n.hasDoubt) {
-        s.doubts += 1;
-        const parent = n.parentId ? byId.get(String(n.parentId)) : null;
-        doubts.push({ title: n.title, subject: top.title, chapter: parent && String(parent._id) !== key ? parent.title : "" });
-      }
-    }
-    const total = list.length;
-    const completed = list.filter((n) => n.status === "completed").length;
-    return {
-      course,
-      total,
-      completed,
-      percent: total ? Math.round((completed / total) * 100) : 0,
-      subjects: [...subjects.values()]
-        .sort((a, b) => a.order - b.order)
-        .map(({ order, ...s }) => ({ ...s, percent: s.total ? Math.round((s.completed / s.total) * 100) : 0 })),
-      doubts: doubts.slice(0, 30),
-    };
-  });
-};
-
 router.get("/api/parent/child-progress", authenticate, async (req, res) => {
   try {
     const found = await findLinkedChild(req.user._id);
@@ -106,7 +60,7 @@ router.get("/api/parent/child-progress", authenticate, async (req, res) => {
       child.assignedTeacher
         ? User.findOne({ username: child.assignedTeacher }).select("name username photo").lean()
         : null,
-      UserNode.find({ username: child.username }).select("course title parentId level order status hasDoubt").lean(),
+      UserNode.find({ username: child.username }).select(SUMMARY_FIELDS).lean(),
       CourseEnrollment.find({ studentId: child._id }).populate({ path: "teacherId", model: User, select: "name username" }).sort({ updatedAt: -1 }).lean(),
       // Classes are events the child is invited to (the teacher creates them)
       Event.find({ guests: child.username, date: { $gte: new Date(now.getTime() - 2 * 60 * 60 * 1000) } })

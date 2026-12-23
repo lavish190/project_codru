@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import NotFound from "./NotFound";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from "@mui/material";
 import { useParams, useNavigate, useNavigationType } from "react-router-dom";
-import { Loader2, Grid } from "lucide-react";
+import { Loader2, Grid, Share2, Check } from "lucide-react";
 import Publicprofilepopup from "./Publicprofilepopup";
 import MyPosts from "./MyPosts";
 import BackButton from "./BackButton";
@@ -72,6 +72,25 @@ function Publicprofile() {
   const handleShowPopup = (popupType: string) => {
     setType(popupType);
     setShowPopup(true);
+  };
+
+  // Share the profile link. Apps that show link previews (WhatsApp, Telegram...) get the
+  // person's name and picture from api/preview.js.
+  const [linkCopied, setLinkCopied] = useState(false);
+  const handleShare = async () => {
+    if (!user?.username) return;
+    const url = `https://app.curiousteamlearning.com/profile/${encodeURIComponent(user.username)}`;
+    // Phones open their share sheet; computers copy the link
+    if (navigator.share && window.matchMedia?.("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: `${user.name || user.username} on CuTe Learning`, url }); return; } catch (err: any) { if (err?.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this link", url);
+    }
   };
 
   const handleFollow = async () => {
@@ -162,8 +181,8 @@ function Publicprofile() {
               </div>
             </div>
             
-            {/* Action Button */}
-            <div className="mt-4 sm:mt-0">
+            {/* Action Buttons */}
+            <div className="mt-4 sm:mt-0 flex items-center gap-2">
               {user.username !== currentUsername ? (
                 <button 
                   onClick={handleFollow}
@@ -185,6 +204,17 @@ function Publicprofile() {
                   Edit Profile
                 </button>
               )}
+              <button
+                onClick={handleShare}
+                aria-label="Share profile"
+                title={linkCopied ? "Link copied" : "Share profile"}
+                className={`h-11 px-3.5 rounded-full border transition-colors flex items-center gap-1.5 text-sm font-bold active:scale-95 ${
+                  linkCopied ? "bg-green-50 border-green-200 text-green-600" : "bg-white border-gray-200 text-gray-600 hover:text-green-600 hover:border-green-200"
+                }`}
+              >
+                {linkCopied ? <Check size={18} /> : <Share2 size={18} strokeWidth={1.75} />}
+                {linkCopied && <span>Copied</span>}
+              </button>
             </div>
           </div>
 

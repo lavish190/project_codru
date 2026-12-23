@@ -8,7 +8,8 @@ const Lead = require('../models/Lead');
 const ConnectionRequest = require('../models/connectionRequestSchema'); 
 const Event = require('../models/eventSchema'); 
 const Post = require('../models/postSchema'); 
-const Syllabus = require('../models/syllabusSchema');
+const { UserNode } = require('../models/syllabusNodeSchema');
+const { summariseSyllabus, SUMMARY_FIELDS } = require('../utils/syllabusSummary');
 
 // const CourseEnrollment = require('../models/courseEnrollmentSchema'); // Uncomment if active
 
@@ -146,70 +147,13 @@ router.get('/dashboard-overview', authenticate, async (req, res) => {
         // 4. SYLLABUS & ACTIVE PROJECT
         if (hasRole(['student'])) {
             dataPromises.push((async () => {
-                // A. TRUE SYLLABUS TOTALS
-                let subjectMap = {};
-                
+                // A. COURSE PROGRESS, read from the Syllabus Tracker (same numbers as the tracker page)
                 try {
-                    const targetClass = req.user.classSemester;
-                    if (targetClass) {
-                        const syllabusDocs = await Syllabus.find({ classSemester: targetClass }).lean();
-                        
-                        // Calculate master totals
-                        syllabusDocs.forEach(syllabus => {
-                            if (!syllabus.subjects) return;
-                            syllabus.subjects.forEach(subject => {
-                                const subjName = subject.title || "General";
-                                if (!subjectMap[subjName]) subjectMap[subjName] = { total: 0, completed: 0 };
-                                
-                                // Flatten and count leaf nodes
-                                if (subject.chapters) {
-                                    subject.chapters.forEach(chapter => {
-                                        if (chapter.topics) {
-                                            chapter.topics.forEach(topic => {
-                                                if (topic.subtopics && topic.subtopics.length > 0) {
-                                                    topic.subtopics.forEach(sub => {
-                                                        if (sub.subSubtopics && sub.subSubtopics.length > 0) {
-                                                            subjectMap[subjName].total += sub.subSubtopics.length;
-                                                        } else {
-                                                            subjectMap[subjName].total++;
-                                                        }
-                                                    });
-                                                } else {
-                                                    subjectMap[subjName].total++;
-                                                }
-                                            });
-                                        }
-                                    });
-                                }
-                            });
-                        });
-                    }
-
-                    // Map user progress
-                    if (req.user.syllabus && req.user.syllabus.length > 0) {
-                        req.user.syllabus.forEach(item => {
-                            const subj = item.subject ? item.subject : "General";
-                            // Safely check if status contains completed
-                            if (item.status && item.status.toLowerCase().includes('completed')) {
-                                if (!subjectMap[subj]) subjectMap[subj] = { total: 1, completed: 0 };
-                                subjectMap[subj].completed++;
-                            }
-                        });
-                    }
-
-                    const topSubjects = Object.keys(subjectMap)
-                        .filter(key => subjectMap[key].total > 0)
-                        .map(key => ({
-                            name: key,
-                            percentage: Math.min(Math.round((subjectMap[key].completed / subjectMap[key].total) * 100), 100)
-                        }))
-                        .sort((a, b) => b.percentage - a.percentage) // Sort by highest completion
-                        .slice(0, 3);
-
-                    responseData.syllabus = topSubjects;
+                    const nodes = await UserNode.find({ username }).select(SUMMARY_FIELDS).lean();
+                    responseData.syllabus = { mode: 'student', courses: summariseSyllabus(nodes) };
                 } catch (e) {
                     console.error("Syllabus tracking failed:", e);
-                    responseData.syllabus = [];
+                    responseData.syllabus = { mode: 'student', courses: [] };
                 }
 
                 // B. PROJECT ROADMAP
@@ -223,6 +167,58 @@ router.get('/dashboard-overview', authenticate, async (req, res) => {
                     };
                 } else {
                     responseData.skill_track = null;
+                }
+            })());
+        }
+
+        // 4b. CLASS INSIGHTS (Teachers): their students and the doubts they marked in the Syllabus Tracker
+        if (hasRole(['teacher'])) {
+            dataPromises.push((async () => {
+                try {
+                    // Same roster as the My Students page (/my-students)
+                    const students = await User.find({
+                        $or: [{ role: 'Student' }, { role: 'student' }, { Role: 'Student' }, { Role: 'student' }],
+                        assignedTeacher: username,
+                    }).select('name username photo').lean();
+                    const usernames = students.map((st) => st.username);
+                    const doubtNodes = usernames.length
+                        ? await UserNode.find({ username: { $in: usernames }, $or: [{ hasDoubt: true }, { status: 'completed_with_doubt' }] })
+                            .select('username course title parentId').lean()
+                        : [];
+                    // Name each doubt with its subject (the top node), like the tracker does
+                    const parentIds = [...new Set(doubtNodes.map((n) => String(n.parentId)).filter((id) => id !== 'null'))];
+                    const ancestors = new Map();
+                    let frontier = parentIds;
+                    for (let depth = 0; depth < 8 && frontier.length; depth++) {
+                        const found = await UserNode.find({ _id: { $in: frontier } }).select('title parentId').lean();
+                        found.forEach((n) => ancestors.set(String(n._id), n));
+                        frontier = found.map((n) => n.parentId && String(n.parentId)).filter((id) => id && !ancestors.has(id));
+                    }
+                    const subjectOf = (n) => {
+                        let cur = n;
+                        for (let i = 0; i < 20 && cur.parentId && ancestors.has(String(cur.parentId)); i++) cur = ancestors.get(String(cur.parentId));
+                        return cur === n ? '' : cur.title;
+                    };
+                    const nameOf = new Map(students.map((st) => [st.username, st.name || st.username]));
+                    const byTopic = new Map();
+                    doubtNodes.forEach((n) => {
+                        const subject = subjectOf(n);
+                        const key = `${subject}::${n.title}`;
+                        if (!byTopic.has(key)) byTopic.set(key, { title: n.title, subject, students: new Set() });
+                        byTopic.get(key).students.add(nameOf.get(n.username) || n.username);
+                    });
+                    const doubts = [...byTopic.values()]
+                        .map((d) => ({ title: d.title, subject: d.subject, count: d.students.size, students: [...d.students].slice(0, 3) }))
+                        .sort((a, b) => b.count - a.count || a.title.localeCompare(b.title))
+                        .slice(0, 12);
+                    responseData.syllabus = {
+                        mode: 'teacher',
+                        students: students.map((st) => ({ username: st.username, name: st.name || st.username, photo: st.photo || '' })),
+                        doubts,
+                    };
+                } catch (e) {
+                    console.error("Class insights failed:", e);
+                    responseData.syllabus = { mode: 'teacher', students: [], doubts: [] };
                 }
             })());
         }
@@ -266,6 +262,27 @@ router.get('/dashboard-overview', authenticate, async (req, res) => {
     }
 });
 
+
+// ==========================================
+// ONE STUDENT'S COURSE PROGRESS (Overview syllabus card, teacher view)
+// The student themself, their assigned teacher, admins and the CuTe team can see it.
+// ==========================================
+router.get('/dashboard-overview/syllabus/:username', authenticate, async (req, res) => {
+    try {
+        const target = String(req.params.username || '').trim();
+        const student = await User.findOne({ username: target }).select('name username assignedTeacher').lean();
+        if (!student) return res.status(404).json({ error: "Student not found." });
+        const me = req.user;
+        const allowed = me.username === student.username || me.isAdmin === true || me.isCuTeTeam === true ||
+            (student.assignedTeacher && student.assignedTeacher === me.username);
+        if (!allowed) return res.status(403).json({ error: "You can only see your own students." });
+        const nodes = await UserNode.find({ username: student.username }).select(SUMMARY_FIELDS).lean();
+        res.json({ student: { username: student.username, name: student.name || student.username }, courses: summariseSyllabus(nodes) });
+    } catch (error) {
+        console.error("Student syllabus summary failed:", error);
+        res.status(500).json({ error: "Could not load this student's progress." });
+    }
+});
 
 // ==========================================
 // 🚨 NEW: SAVE DASHBOARD LAYOUT SIZE & ORDER
