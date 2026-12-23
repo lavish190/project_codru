@@ -273,7 +273,7 @@ const MyPosts = ({
           title="My Posts"
           subtitle="What you've shared on the CuTe feed"
           actions={<button type="button" onClick={() => navigate("/")} className={headerButtonPrimary}><PenLine size={16} /> New post</button>}
-          className="mb-0!"
+          className="mb-5!"
         />
       )}
 

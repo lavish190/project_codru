@@ -512,7 +512,7 @@ const CRM = () => {
                 icon={<Briefcase />}
                 title="Management"
                 subtitle="Leads and team tasks"
-                className="shrink-0"
+                className="shrink-0 px-4 md:px-6 pt-4 md:pt-6 mb-4!"
                 actions={<div className="hidden md:flex items-center gap-3">
                     <div className="flex bg-slate-100 p-1 rounded-xl">
                         <button onClick={() => setActiveTab('tasks')} className={`flex items-center gap-2 px-6 py-2 text-sm font-bold rounded-lg transition-all ${activeTab === 'tasks' ? 'bg-white text-brand-blue shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
@@ -536,7 +536,7 @@ const CRM = () => {
             />
 
             {/* MAIN CONTENT AREA */}
-            <div className="flex-1 min-h-0 bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden flex flex-col mb-26 md:mb-0">
+            <div className="flex-1 min-h-0 bg-white border-t border-gray-100 overflow-hidden flex flex-col mb-26 md:mb-0">
                 
                 {/* TOOLBAR */}
                 <div className="p-4 border-b border-gray-100 bg-gray-50/50 flex flex-wrap gap-4 items-center shrink-0 z-20 overflow-visible">

@@ -122,11 +122,11 @@ export default function AdminAuditLog() {
   if (loading) return <div className="flex justify-center p-10"><Loader2 className="w-8 h-8 animate-spin text-brand-orange" /></div>;
 
   return (
-    <div className="w-full animate-fade-in flex flex-col">
-      <PageHeader icon={<ShieldAlert />} title="Audit Log" subtitle="Every alert and action on the platform, newest first" />
+    <div className="w-full h-full animate-fade-in flex flex-col">
+      <PageHeader icon={<ShieldAlert />} title="Audit Log" subtitle="Every alert and action on the platform, newest first" className="px-4 md:px-6 pt-4 md:pt-6 mb-4! shrink-0" />
 
       {/* MUI DataGrid */}
-      <div className="w-full h-[70vh] min-h-110 bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm">
+      <div className="w-full flex-1 min-h-0 bg-white overflow-hidden border-t border-gray-100">
         {/* 🚨 Wraps perfectly with the safeTheme preserving MUI v6 architecture */}
         <ThemeProvider theme={patchedTheme}>
           <DataGrid
