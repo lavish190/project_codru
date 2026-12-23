@@ -118,6 +118,10 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
   const [selectedPageId, setSelectedPageId] = useState<string>("");
   const [linkedinExpiry, setLinkedinExpiry] = useState<{ expiresAt: string | null; connectedAt: string | null; expired: boolean }>({ expiresAt: null, connectedAt: null, expired: false });
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  // Company LinkedIn page (CuTe team only): posts the scheduled class videos from Drive
+  const isTeam = !!((userData as any)?.isAdmin || (userData as any)?.isCuTeTeam);
+  const [linkedinPage, setLinkedinPage] = useState<{ connected: boolean; name: string; expired: boolean; expiresAt: string | null; connectedAt: string | null }>({ connected: false, name: "", expired: false, expiresAt: null, connectedAt: null });
+  const [pageVideos, setPageVideos] = useState<{ fileName: string; scheduledAt: string; status: string; error?: string }[]>([]);
 
   useEffect(() => {
     // Back from LinkedIn/Facebook: confirm the connection for this logged-in account
@@ -125,7 +129,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
       const params = new URLSearchParams(window.location.search);
       const key = params.get("social_connect");
       const provider = params.get("provider");
-      if (!key || (provider !== "linkedin" && provider !== "facebook")) return;
+      if (!key || (provider !== "linkedin" && provider !== "linkedin_page" && provider !== "facebook")) return;
       params.delete("social_connect");
       params.delete("provider");
       const rest = params.toString();
@@ -138,7 +142,7 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
         });
         const data = await res.json().catch(() => ({}));
         setNotice(res.ok
-          ? { type: "success", text: `${provider === "linkedin" ? "LinkedIn" : "Meta"} connected.` }
+          ? { type: "success", text: `${provider === "linkedin" ? "LinkedIn" : provider === "linkedin_page" ? "LinkedIn page" : "Meta"} connected.` }
           : { type: "error", text: data.error || "Could not connect. Please try again." });
       } catch {
         setNotice({ type: "error", text: "Could not connect. Please try again." });
@@ -156,6 +160,10 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
           const data = await res.json();
           setConnections({ facebook: data.facebook, linkedin: data.linkedin });
           setLinkedinExpiry({ expiresAt: data.linkedinExpiresAt || null, connectedAt: data.linkedinConnectedAt || null, expired: !!data.linkedinExpired });
+          setLinkedinPage({
+            connected: !!data.linkedinPage, name: data.linkedinPageName || "", expired: !!data.linkedinPageExpired,
+            expiresAt: data.linkedinPageExpiresAt || null, connectedAt: data.linkedinPageConnectedAt || null
+          });
           
           if (data.facebook && data.facebookPages) {
             setFacebookPages(data.facebookPages);
@@ -175,31 +183,44 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
         setIsLoading(false);
       }
     };
+    const fetchPageVideos = async () => {
+      if (!isTeam) return;
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API}linkedin-videos`, {
+          headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` }
+        });
+        if (res.ok) setPageVideos((await res.json()).items || []);
+      } catch { /* the card just shows no schedule */ }
+    };
     fetchConnections();
+    fetchPageVideos();
   }, []);
 
-  const handleConnect = async (provider: 'facebook' | 'linkedin') => {
+  const handleConnect = async (provider: 'facebook' | 'linkedin' | 'linkedin_page') => {
     try {
       const token = localStorage.getItem("jwtoken");
       const res = await fetch(`${import.meta.env.VITE_API}auth/${provider}/connect`, {
         headers: { "Authorization": `Bearer ${token}` }
       });
       const data = await res.json();
-      if (data.url) window.location.href = data.url; 
+      if (data.url) window.location.href = data.url;
+      else if (data.error) setNotice({ type: "error", text: data.error });
     } catch (error) {
       console.error(`Failed to initiate ${provider} connection`, error);
     }
   };
 
-  const handleDisconnect = async (provider: 'facebook' | 'linkedin') => {
-    if (!window.confirm(`Are you sure you want to disconnect ${provider === 'facebook' ? 'Meta' : 'LinkedIn'}?`)) return;
+  const handleDisconnect = async (provider: 'facebook' | 'linkedin' | 'linkedin_page') => {
+    const label = provider === 'facebook' ? 'Meta' : provider === 'linkedin_page' ? 'the LinkedIn page (scheduled videos stop posting)' : 'LinkedIn';
+    if (!window.confirm(`Are you sure you want to disconnect ${label}?`)) return;
     try {
       const res = await fetch(`${import.meta.env.VITE_API}auth/${provider}/disconnect`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` }
       });
       if (!res.ok) throw new Error("Failed");
-      setConnections(prev => ({ ...prev, [provider]: false }));
+      if (provider === "linkedin_page") setLinkedinPage({ connected: false, name: "", expired: false, expiresAt: null, connectedAt: null });
+      else setConnections(prev => ({ ...prev, [provider]: false }));
       if (provider === "linkedin") setLinkedinExpiry({ expiresAt: null, connectedAt: null, expired: false });
     } catch (error) {
       setNotice({ type: "error", text: "Could not disconnect. Please try again." });
@@ -388,6 +409,65 @@ export default function SocialIntegrations({ userData }: IntegrationsProps) {
             />
           )}
         </div>
+
+        {/* LINKEDIN COMPANY PAGE (CuTe team): scheduled class videos from Google Drive */}
+        {isTeam && (() => {
+          const upcoming = pageVideos.filter((v) => v.status === "scheduled");
+          const next = upcoming[0];
+          const failed = pageVideos.filter((v) => v.status === "failed");
+          const posted = pageVideos.filter((v) => v.status === "posted").length;
+          const when = (d: string) => new Date(d).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+          return (
+            <div className={`flex flex-col p-4 sm:p-5 border rounded-2xl transition-all duration-300 ${linkedinPage.connected ? 'border-[#0A66C2]/20 bg-blue-50/30' : 'border-gray-200 bg-white hover:border-blue-200'}`}>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex gap-3 sm:gap-4 items-start w-full">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-[#0A66C2] flex items-center justify-center shadow-md">
+                    <LinkedinIcon className="w-5 h-5 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-gray-900 flex items-center gap-2">
+                      LinkedIn Page
+                      {linkedinPage.connected && <CheckCircle2 className="w-4 h-4 text-[#0A66C2]" />}
+                    </h3>
+                    {linkedinPage.connected ? (
+                      <div className="flex items-center gap-2 mt-1.5 mb-2 bg-white w-max max-w-full px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
+                        <span className="text-xs font-semibold text-gray-700 truncate">Posting as <span className="text-gray-900">{linkedinPage.name}</span></span>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-500 mb-2 mt-1">Posts the scheduled class videos from the Google Drive folder to the company page.</p>
+                    )}
+                    <p className="text-xs text-gray-600">
+                      {next ? <>Next video: <span className="font-semibold text-gray-800">{when(next.scheduledAt)}</span> · {upcoming.length} scheduled</> : "No videos scheduled."}
+                      {posted > 0 && <> · {posted} posted</>}
+                    </p>
+                    {failed.length > 0 && (
+                      <p className="text-xs text-red-600 mt-1" title={failed.map((f) => `${f.fileName}: ${f.error || ""}`).join("\n")}>
+                        {failed.length} could not be posted (latest: {failed[failed.length - 1].fileName}: {failed[failed.length - 1].error})
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <button
+                  onClick={() => linkedinPage.connected ? handleDisconnect('linkedin_page') : handleConnect('linkedin_page')}
+                  className={`shrink-0 px-6 py-2.5 rounded-xl font-bold text-sm transition-all w-full sm:w-auto ${
+                    linkedinPage.connected
+                      ? "bg-white border border-gray-200 text-gray-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 shadow-sm"
+                      : "bg-[#0A66C2] text-white shadow-md shadow-blue-200 hover:bg-blue-700"
+                  }`}
+                >
+                  {linkedinPage.connected ? "Disconnect" : (linkedinPage.expired ? "Reconnect" : "Connect")}
+                </button>
+              </div>
+              {linkedinPage.expiresAt && (linkedinPage.connected || linkedinPage.expired) && (
+                <LinkedInExpiryTimer
+                  expiresAt={linkedinPage.expiresAt}
+                  connectedAt={linkedinPage.connectedAt}
+                  onReconnect={() => handleConnect('linkedin_page')}
+                />
+              )}
+            </div>
+          );
+        })()}
 
       </div>
     </div>

@@ -14,6 +14,7 @@ const { publishToLinkedIn, publishToFacebook, notifySocialFailure } = require('.
 const { runBrochureFollowUps } = require('./brochureFollowUp');
 const { indexMissingPosts } = require('./feedEngine');
 const { syncYouTubeVideos } = require('./youtubeSync');
+const { syncLinkedInVideoSchedule, postDueLinkedInVideos } = require('./linkedinPageVideos');
 const Problem = require('../models/problemSchema');
 const { dayKey } = require('./problemTrend');
 
@@ -192,15 +193,18 @@ const remindLinkedInExpiry = async (app) => {
   try {
     const now = Date.now();
     const soon = new Date(now + 7 * 24 * 60 * 60 * 1000);
-    const connections = await SocialConnection.find({ provider: 'linkedin', tokenExpiresAt: { $ne: null, $lte: soon } });
+    const connections = await SocialConnection.find({ provider: { $in: ['linkedin', 'linkedin_page'] }, tokenExpiresAt: { $ne: null, $lte: soon } });
     for (const conn of connections) {
+      // A page connection with a refresh token is renewed by the server (utils/linkedinPageVideos.js)
+      if (conn.provider === 'linkedin_page' && conn.refreshToken) continue;
+      const what = conn.provider === 'linkedin_page' ? "LinkedIn page connection (used for the scheduled page videos)" : "LinkedIn connection";
       const msLeft = new Date(conn.tokenExpiresAt).getTime() - now;
       const stage = msLeft <= 0 ? "expired" : msLeft <= 24 * 60 * 60 * 1000 ? "1d" : "7d";
       if ((conn.expiryWarningsSent || []).includes(stage)) continue;
       const days = Math.max(1, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
       const message = stage === "expired"
-        ? "🔗 Your LinkedIn connection has expired. Reconnect it in Integrations so your posts keep going to LinkedIn."
-        : `🔗 Your LinkedIn connection ends in ${days} day${days === 1 ? "" : "s"}. Reconnect it in Integrations to keep posting.`;
+        ? `🔗 Your ${what} has expired. Reconnect it in Integrations so posts keep going to LinkedIn.`
+        : `🔗 Your ${what} ends in ${days} day${days === 1 ? "" : "s"}. Reconnect it in Integrations to keep posting.`;
       await SocialConnection.updateOne({ _id: conn._id }, { $addToSet: { expiryWarningsSent: stage } });
       await sendAutoNotification(app, conn.userId, message, 'integrations', 'System')
         .catch((err) => console.error("LinkedIn expiry reminder failed:", err.message));
@@ -258,6 +262,12 @@ const startAllCronJobs = (app) => {
 
   // 1b. LINKEDIN CONNECTION EXPIRY REMINDERS (daily, 10:00 IST)
   cron.schedule('30 4 * * *', () => { remindLinkedInExpiry(app); });
+
+  // 1c. LINKEDIN PAGE VIDEOS: read schedule.csv from Drive every 15 min, post due clips every minute
+  cron.schedule('*/15 * * * *', () => {
+    syncLinkedInVideoSchedule().catch((err) => console.error('[LinkedIn page videos] schedule read failed:', err.message));
+  });
+  cron.schedule('* * * * *', () => { postDueLinkedInVideos(app); });
 
   // 1d. BOOKING MEET LINKS (every 5 min, AD9): create calendar events Google failed to
   // create at booking time, and copy real Meet links onto bookings still showing the fallback.
