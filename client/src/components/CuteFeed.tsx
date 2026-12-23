@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Muialert from "./Muialert";
-import { Loader2, Edit3, X, Globe, Clock, CheckCircle2, ArrowUp } from "lucide-react";
+import { Loader2, Edit3, X, Globe, Clock, CheckCircle2, ArrowUp, ArrowDown, RotateCw } from "lucide-react";
 import { useSmartFeed } from "../utils/useSmartFeed";
+import { usePullToRefresh, PULL_TRIGGER_PX } from "../utils/usePullToRefresh";
 import { UserData } from "../App";
 import PostCard from "./PostCard"; 
 import RichTextEditor from "./LazyRichTextEditor";
@@ -74,6 +75,25 @@ const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     reset();
   };
+
+  // Pull down at the top of the feed (phones, tablets) for a fresh feed
+  const pull = usePullToRefresh(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    reset();
+  }, !postToEdit);
+  const pullIndicator = pull > 0 && createPortal(
+    <div className="fixed inset-x-0 top-16 md:top-20 short:top-14 z-40 flex justify-center pointer-events-none" aria-hidden="true">
+      <div
+        className="w-10 h-10 rounded-full bg-white shadow-lg border border-gray-100 flex items-center justify-center text-brand-orange"
+        style={{ transform: `translateY(${pull - 30}px)`, opacity: Math.min(1, pull / 30) }}
+      >
+        {pull >= PULL_TRIGGER_PX
+          ? <RotateCw className="w-5 h-5" />
+          : <ArrowDown className="w-5 h-5" style={{ transform: `rotate(${(pull / PULL_TRIGGER_PX) * 180}deg)` }} />}
+      </div>
+    </div>,
+    document.body
+  );
 
   const handleDeletePost = async (postId: string) => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
@@ -195,6 +215,7 @@ const CuteFeed = ({ refreshTrigger }: CuteFeedProps) => {
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-0 sm:space-y-6 py-0 sm:py-6 pb-20 sm:px-4 relative">
+      {pullIndicator}
       {newCount > 0 && (
         <div className="sticky top-3 z-20 flex justify-center pointer-events-none">
           <button

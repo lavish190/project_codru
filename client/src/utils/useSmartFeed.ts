@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNavigationType } from "react-router-dom";
+import { trackScrollY } from "./trackScrollY";
 
 // The smart CuTe feed on the screen:
 // - 5 posts at a time; the next 5 load when the second-to-last card comes into view
@@ -7,13 +9,31 @@ import { useCallback, useEffect, useRef, useState } from "react";
 //   because sendBeacon can't send the login token)
 // - after 60+ seconds away, the app asks "anything new?" and shows a "New posts" pill
 //   only if there is something; nothing changes while the platform is quiet
-// - the list lives only in memory, so closing the app starts a fresh feed
+// - the list lives only in memory, so closing the app starts a fresh feed. Going Back to the
+//   feed (from a profile, a post or search) puts the same list back at the same scroll spot
+//   instead of starting over, as long as it is from the last 30 minutes
+// - returning to the app window (or tab) after 60+ seconds also asks "anything new?"
 // If the server has the smart feed switched off, it falls back to the old GET /posts.
 
 const API = import.meta.env.VITE_API;
 const SEEN_AFTER_MS = 1500;
 const FLUSH_EVERY_MS = 5000;
 const CHECK_NEW_AFTER_AWAY_MS = 60 * 1000;
+const RESTORE_WITHIN_MS = 30 * 60 * 1000;
+
+// The feed as it was when the user left it, so Back can put it back. Memory only.
+type FeedSnapshot = {
+  posts: any[];
+  shown: string[];
+  seenSent: string[];
+  dividerIndex: number | null;
+  end: boolean;
+  loadedAt: string;
+  scrollY: number;
+  savedAt: number;
+  trigger?: number;
+};
+let snapshot: FeedSnapshot | null = null;
 
 const authHeaders = (): Record<string, string> => {
   const token = localStorage.getItem("jwtoken");
@@ -37,6 +57,14 @@ export const useSmartFeed = (refreshTrigger?: number) => {
   const modeRef = useRef<FeedMode>("loading");
   const loadedAtRef = useRef<string>(new Date().toISOString());
   const sessionRef = useRef(0); // ignores answers from a feed that was reset meanwhile
+  const navigationType = useNavigationType();
+  const firstLoadRef = useRef(true);
+  const restoredForRef = useRef<number | undefined>(undefined); // set when the feed was put back from Back
+  const postsRef = useRef<any[]>([]);
+  const dividerRef = useRef<number | null>(null);
+  const scrollYRef = useRef(0);
+  useEffect(() => { postsRef.current = posts; }, [posts]);
+  useEffect(() => { dividerRef.current = dividerIndex; }, [dividerIndex]);
 
   // ---- seen tracking ----
   const seenSentRef = useRef<Set<string>>(new Set());
@@ -61,7 +89,10 @@ export const useSmartFeed = (refreshTrigger?: number) => {
       for (const entry of entries) {
         const id = (entry.target as HTMLElement).dataset.postId;
         if (!id || seenSentRef.current.has(id)) continue;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+        // half the card on screen, or for a card taller than the screen, half the screen
+        const screen = entry.rootBounds?.height || window.innerHeight;
+        const enough = entry.isIntersecting && (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= screen * 0.5);
+        if (enough) {
           if (!timersRef.current.has(id)) {
             timersRef.current.set(id, window.setTimeout(() => {
               timersRef.current.delete(id);
@@ -74,7 +105,7 @@ export const useSmartFeed = (refreshTrigger?: number) => {
           if (t) { clearTimeout(t); timersRef.current.delete(id); }
         }
       }
-    }, { threshold: [0, 0.5] });
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] });
     const interval = window.setInterval(() => flushSeen(false), FLUSH_EVERY_MS);
     return () => {
       observerRef.current?.disconnect();
@@ -173,31 +204,98 @@ export const useSmartFeed = (refreshTrigger?: number) => {
     }
   }, [flushSeen, loadMore, loadLegacy]);
 
-  useEffect(() => { reset(); }, [refreshTrigger, reset]);
+  const checkNew = useCallback(async () => {
+    if (modeRef.current !== "smart") return;
+    try {
+      const res = await fetch(`${API}feed/new?since=${encodeURIComponent(loadedAtRef.current)}`, { headers: authHeaders() });
+      if (res.ok) setNewCount((await res.json()).count || 0);
+    } catch { /* try again next time */ }
+  }, []);
+
+  // Puts back the feed the user left, at the same scroll spot. Returns false if there is none.
+  const restore = useCallback(() => {
+    const snap = snapshot;
+    if (!snap || Date.now() - snap.savedAt > RESTORE_WITHIN_MS || snap.trigger !== refreshTrigger) return false;
+    modeRef.current = "smart";
+    setMode("smart");
+    shownRef.current = snap.shown;
+    seenSentRef.current = new Set(snap.seenSent);
+    endRef.current = snap.end;
+    loadedAtRef.current = snap.loadedAt;
+    setPosts(snap.posts);
+    setDividerIndex(snap.dividerIndex);
+    setEnd(snap.end);
+    // twice: once the cards are on screen, and again after pictures have taken their space
+    requestAnimationFrame(() => window.scrollTo({ top: snap.scrollY, behavior: "instant" as ScrollBehavior }));
+    window.setTimeout(() => window.scrollTo({ top: snap.scrollY, behavior: "instant" as ScrollBehavior }), 350);
+    checkNew();
+    return true;
+  }, [refreshTrigger, checkNew]);
+
+  useEffect(() => {
+    const first = firstLoadRef.current;
+    firstLoadRef.current = false;
+    if (first && navigationType === "POP" && restore()) {
+      restoredForRef.current = refreshTrigger;
+      return;
+    }
+    if (restoredForRef.current !== undefined && restoredForRef.current === refreshTrigger) return; // dev double run
+    restoredForRef.current = undefined;
+    reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTrigger, reset]);
+
+  // Remember where the user is, and keep the feed for Back when they leave this page
+  useLayoutEffect(() => { // layout effect: stops before the next page can move the scroll
+    const stopTracking = trackScrollY(scrollYRef);
+    return () => {
+      stopTracking();
+      snapshot = modeRef.current === "smart" && postsRef.current.length > 0
+        ? {
+            posts: postsRef.current,
+            shown: shownRef.current,
+            seenSent: [...seenSentRef.current],
+            dividerIndex: dividerRef.current,
+            end: endRef.current,
+            loadedAt: loadedAtRef.current,
+            scrollY: scrollYRef.current,
+            savedAt: Date.now(),
+            trigger: refreshTrigger
+          }
+        : null;
+    };
+  }, [refreshTrigger]);
 
   // ---- "anything new?" after being away ----
+  // Away = the tab was hidden, or (on a laptop) another window was in front.
   useEffect(() => {
-    let hiddenAt = 0;
-    const onVisibility = async () => {
+    let awayAt = 0;
+    const leave = () => { if (!awayAt) awayAt = Date.now(); };
+    const comeBack = () => {
+      const away = awayAt ? Date.now() - awayAt : 0;
+      awayAt = 0;
+      if (away >= CHECK_NEW_AFTER_AWAY_MS) checkNew();
+    };
+    const onVisibility = () => {
       if (document.visibilityState === "hidden") {
-        hiddenAt = Date.now();
+        leave();
         flushSeen(true);
-        return;
+      } else {
+        comeBack();
       }
-      if (modeRef.current !== "smart" || !hiddenAt || Date.now() - hiddenAt < CHECK_NEW_AFTER_AWAY_MS) return;
-      try {
-        const res = await fetch(`${API}feed/new?since=${encodeURIComponent(loadedAtRef.current)}`, { headers: authHeaders() });
-        if (res.ok) setNewCount((await res.json()).count || 0);
-      } catch { /* try again next time */ }
     };
     const onPageHide = () => flushSeen(true);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", leave);
+    window.addEventListener("focus", comeBack);
     window.addEventListener("pagehide", onPageHide);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("focus", comeBack);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [flushSeen]);
+  }, [flushSeen, checkNew]);
 
   return { mode, posts, setPosts, dividerIndex, end, loadingMore, error, newCount, loadMore, reset, trackCard };
 };

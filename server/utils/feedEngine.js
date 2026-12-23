@@ -2,7 +2,8 @@
 //
 // Order of every batch (a "waterfall"):
 //   1. the user's own post from the last 10 minutes (so they see it went live)
-//   2. unseen posts from people they follow
+//   2. unseen posts from people they follow (anything from the last 2 days newest first,
+//      so a fresh post from someone they follow is always on top)
 //   3. unseen posts from everyone else
 //   -> "You're all caught up" only once there is truly nothing unseen left
 //   4. revisit: posts they saw before, ones with new replies first, until every post is shown
@@ -25,6 +26,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const TASTE_HALF_LIFE_MS = 30 * DAY; // interests halve every 30 days
 const RECENCY_HALF_LIFE_MS = 3 * DAY; // a 3-day-old post counts half as "new"
 const OWN_POST_PIN_MS = 10 * 60 * 1000;
+const FRESH_FOLLOWED_MS = 2 * DAY; // followed posts this new skip the taste ranking
 const MAX_AFFINITIES = 200;
 const WEIGHTS = { like: 1, share: 2, comment: 3, save: 4 };
 
@@ -339,7 +341,13 @@ const nextBatch = async (userId, shownIds = []) => {
       ...base, _id: { $nin: [...excludeUnseen, ...notPicked()] },
       userId: { $in: followIds, ...(ctx.bannedIds.length ? { $nin: ctx.bannedIds } : {}) }
     }, ctx, now);
-    take(ranked, "followed", BATCH_SIZE - picked.length);
+    const isFresh = (p) => now - new Date(p.createdAt).getTime() < FRESH_FOLLOWED_MS;
+    const fresh = ranked.filter(isFresh).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    for (const p of fresh.slice(0, BATCH_SIZE - picked.length)) { // in time order, same author allowed
+      picked.push({ ...p, feedReason: "followed" });
+      shown.add(String(p._id));
+    }
+    take(ranked.filter((p) => !isFresh(p)), "followed", BATCH_SIZE - picked.length);
   }
 
   // 3. unseen from everyone else

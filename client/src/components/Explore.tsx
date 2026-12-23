@@ -1,8 +1,14 @@
-import { useState, useEffect } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useSearchParams, Link, useNavigationType } from "react-router-dom";
+import BackButton from "./BackButton";
 import { Search, Loader2, Hash, Users, LayoutList } from "lucide-react";
 import PostCard from "./PostCard"; // Adjust path if needed
 import { optimizeImage } from "../utils/image";
+import { trackScrollY } from "../utils/trackScrollY";
+
+// Results already fetched in this visit, so Back from a profile or post shows them at once,
+// at the same scroll spot, instead of loading again from the top. Memory only.
+const resultCache = new Map<string, { results: { users: any[]; posts: any[] }; scrollY: number }>();
 
 export default function Explore({ currentUser }: any) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,17 +19,43 @@ export default function Explore({ currentUser }: any) {
   const [query, setQuery] = useState(initialQuery);
   const [activeTab, setActiveTab] = useState<"top" | "accounts" | "tags">("top");
   
+  const navigationType = useNavigationType();
+  const scrollYRef = useRef(0);
+
   const [isLoading, setIsLoading] = useState(false);
-  const [results, setResults] = useState({ users: [], posts: [] });
+  // Back to this page: start with the results already shown, so the old scroll spot exists
+  const [results, setResults] = useState<{ users: any[]; posts: any[] }>(() =>
+    (navigationType === "POP" && resultCache.get(initialQuery)?.results) || { users: [], posts: [] }
+  );
 
   // Swipe State
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
+  // Remember the scroll spot for Back
+  useLayoutEffect(() => { // layout effect: stops before the next page can move the scroll
+    const stopTracking = trackScrollY(scrollYRef);
+    return () => {
+      stopTracking();
+      const cached = resultCache.get(initialQuery);
+      if (cached) cached.scrollY = scrollYRef.current;
+    };
+  }, [initialQuery]);
+
   // Fetch results whenever the URL query changes
   useEffect(() => {
     if (!initialQuery) return;
     setQuery(initialQuery);
+
+    const cached = resultCache.get(initialQuery);
+    if (navigationType === "POP" && cached) {
+      setResults(cached.results);
+      const top = cached.scrollY;
+      requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" as ScrollBehavior }));
+      const again = setTimeout(() => window.scrollTo({ top, behavior: "instant" as ScrollBehavior }), 300); // after images settle
+      return () => clearTimeout(again);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     
     const fetchResults = async () => {
       setIsLoading(true);
@@ -35,6 +67,7 @@ export default function Explore({ currentUser }: any) {
         if (res.ok) {
           const data = await res.json();
           setResults(data);
+          resultCache.set(initialQuery, { results: data, scrollY: 0 });
         }
       } catch (error) {
         console.error("Explore Search Error:", error);
@@ -87,6 +120,7 @@ export default function Explore({ currentUser }: any) {
 
   return (
     <div className="max-w-2xl mx-auto pt-4 sm:pt-8 pb-24 px-4 sm:px-0 animate-in fade-in duration-500">
+      <BackButton className="mb-4 -ml-1" />
       
       {/* Mobile Search Bar */}
       <form onSubmit={handleSearch} className="md:hidden relative mb-6">
