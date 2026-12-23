@@ -285,7 +285,7 @@ router.post("/parse-resume", resumeRateLimit, (req, res, next) => {
             phone: extractedData.phone || "",
           }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: "after" }
       );
     }
 
@@ -357,7 +357,7 @@ router.post("/submit-application", async (req, res) => {
         },
         programDetails: program.details
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
 
     // 4. Send success + the token (if a new account was made)
@@ -483,7 +483,7 @@ router.post("/request-certificate/:id", authenticate, async (req, res) => {
     const application = await Internship.findOneAndUpdate(
       { _id: req.params.id, user_id: req.userId, status: "approved" },
       { status: "feedback_submitted" }, // 🚨 Triggers Admin 'Certify' button!
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!application) {
@@ -633,7 +633,7 @@ router.post("/admin/reject/:id", authenticate, requireAdmin, async (req, res) =>
         status: "rejected",
         rejectionDate: new Date() // Triggers the 30-day cooldown
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!app) return res.status(404).json({ error: "Application not found." });
@@ -710,7 +710,7 @@ router.put("/admin/update-print-status/:id", authenticate, requireAdmin, async (
     const app = await Internship.findByIdAndUpdate(
       req.params.id,
       { printStatus: printStatus },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!app) return res.status(404).json({ error: "Application not found." });

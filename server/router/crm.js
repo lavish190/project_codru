@@ -110,7 +110,7 @@ router.put('/tasks/:id', authenticate, async (req, res) => { // 🚨 Added authe
                     leadId      // 🚨 Now linked leads will actually save!
                 } 
             }, 
-            { new: true }
+            { returnDocument: 'after' }
         ).populate('leadId', 'name phoneNumber').populate('assignedTo', 'name username photo');
 
         res.status(200).json(updatedTask);
@@ -155,7 +155,7 @@ router.put('/tasks/:id/status', authenticate, async (req, res) => {
         const updatedTask = await Task.findByIdAndUpdate(
             req.params.id,
             { $set: { status: status } },
-            { new: true }
+            { returnDocument: 'after' }
         );
         res.status(200).json(updatedTask);
     } catch (error) {
@@ -225,7 +225,7 @@ router.put('/leads/:id', staffOnly, async (req, res) => {
     try {
         // Tracking fields are maintained by the server; a stale edit form must not overwrite them
         const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, ...updates } = req.body;
-        const lead = await Lead.findByIdAndUpdate(req.params.id, updates, { new: true })
+        const lead = await Lead.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after' })
                                .populate('assignedTo', 'name username photo');
         res.status(200).json(lead);
     } catch (error) { res.status(500).json({ error: "Failed" }); }

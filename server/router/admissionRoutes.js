@@ -464,7 +464,7 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
           "leadDetails.currentSchooling": currentSchooling
         }
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
 
     // In-App Notification
@@ -587,7 +587,7 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
             "stage1_Discovery.completedAt": new Date()
           }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: "after" }
       );
 
       if (req.app && req.app.get("io")) {
@@ -853,7 +853,7 @@ router.post("/api/assessment/submit-form", authenticate, async (req, res) => {
           "liveTest.deadline": deadlineDate 
         } 
       },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!assessment) {
       return res.status(200).json({ message: "Form already submitted.", assessment: await Assessment.findById(existing._id) });
@@ -863,7 +863,7 @@ router.post("/api/assessment/submit-form", authenticate, async (req, res) => {
     const admission = await Admission.findOneAndUpdate(
       { parent: req.user._id },
       { $set: { "stage2_Assessment.status": "questionnaire_done" } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     // 3. Notify the assigned Counselor (Optional)
@@ -1100,7 +1100,7 @@ router.delete("/api/assessment/document/:fileId", authenticate, async (req, res)
     const updatedAssessment = await Assessment.findOneAndUpdate(
       { parent: req.user._id },
       { $pull: { documents: { driveFileId: fileId } } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     res.status(200).json({ 
@@ -1182,7 +1182,7 @@ router.post("/api/assessment/upload-test-answers", authenticate, upload.array("f
       { 
         $push: { documents: { $each: uploadedFiles } },$set: { "liveTest.status": "completed" }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     // Update Stage in Admission Pipeline
@@ -1313,7 +1313,7 @@ router.put("/api/counselor/autosave-dossier/:admissionId", authenticate, async (
           "stage3_Recommendation.scholarshipPercent": safeScholarship,
         }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!updatedAdmission) return res.status(404).json({ error: "Admission not found." });
 
@@ -1354,7 +1354,7 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
           "liveTest.status": "completed"
         } 
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     // The parent gets 7 days to book the plan review call, counted from the teacher's approval
@@ -1379,7 +1379,7 @@ router.post("/api/counselor/complete-stage2", authenticate, async (req, res) => 
           "stage3_Recommendation.feePaid": false
         }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     res.status(200).json({ message: "Stage 2 completed! Student moved to Stage 3.", admission });
@@ -1509,7 +1509,7 @@ router.put("/api/counselor/complete-stage3-call/:admissionId", authenticate, asy
       {
         $set: { "stage3_Recommendation.status": "call_completed" }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!admission) return res.status(404).json({ error: "Admission not found." });
 
@@ -1856,7 +1856,7 @@ router.post("/api/parent/request-class-change/:classId", authenticate, async (re
           }
         }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!admission) return res.status(404).json({ error: "Class not found." });
 
@@ -1929,7 +1929,7 @@ router.put("/api/counselor/update-single-class/:admissionId/:classId", authentic
           "stage4_ClassesBegin.scheduledClasses.$.rescheduleRequest.isPending": false 
         }
       },
-      { new: true }
+      { returnDocument: "after" }
     ).populate("parent");
 
     // 🚨 NEW: Re-sort the classes chronologically in the database
@@ -2057,7 +2057,7 @@ router.put("/api/counselor/complete-stage4/:admissionId", authenticate, async (r
     try {
         const admission = await Admission.findByIdAndUpdate(req.params.admissionId, 
             { $set: { admissionStage: 5, "stage4_ClassesBegin.status": "completed" } },
-            { new: true }
+            { returnDocument: "after" }
         );
         if (!admission) return res.status(404).json({ error: "Admission not found." });
         res.status(200).json({ message: "Moved to Stage 5: Confirmation!", admission });
@@ -2110,7 +2110,7 @@ router.put("/api/counselor/autosave-stage4/:admissionId", authenticate, async (r
     if (meetLink !== undefined) update["stage4_ClassesBegin.meetLink"] = String(meetLink || "").trim();
     if (Object.keys(update).length === 0) return res.status(200).json({ message: "Nothing to save." });
 
-    const admission = await Admission.findByIdAndUpdate(req.params.admissionId, { $set: update }, { new: true });
+    const admission = await Admission.findByIdAndUpdate(req.params.admissionId, { $set: update }, { returnDocument: "after" });
     if (!admission) return res.status(404).json({ error: "Admission not found." });
     res.status(200).json({ message: "Stage 4 autosaved securely." });
   } catch (error) {
@@ -2143,7 +2143,7 @@ router.put("/api/counselor/stage5-checklist/:admissionId", authenticate, async (
     const admission = await Admission.findByIdAndUpdate(
       req.params.admissionId,
       { $set: { [updatePath]: !!value } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!admission) return res.status(404).json({ error: "Admission not found." });
 
@@ -2204,7 +2204,7 @@ router.put("/api/parent/stage5-draft", authenticate, async (req, res) => {
           "stage5_Confirmation.draftStudentDetails.studentDob": studentDob,
         }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!admission) return res.status(404).json({ error: "Admission record not found." });
@@ -2306,7 +2306,7 @@ router.post("/api/parent/create-student-account", authenticate, async (req, res)
           "stage5_Confirmation.studentUser": studentUser._id // the student is now tied to this family's admission
         } 
       },
-      { new: true }
+      { returnDocument: "after" }
     ).populate("stage4_ClassesBegin.scheduledClasses.eventId"); // 🚨 Populates the event to get the Google Calendar ID
 
     // ==========================================
@@ -2392,7 +2392,7 @@ router.put("/api/counselor/complete-stage6/:admissionId", authenticate, async (r
                 "stage6_Observation.teacherBaselineNotes": teacherBaselineNotes // 🚨 Save them!
               } 
             },
-            { new: true }
+            { returnDocument: "after" }
         );
         if (!admission) return res.status(404).json({ error: "Admission not found." });
         res.status(200).json({ message: "Induction complete! Student is fully enrolled.", admission });

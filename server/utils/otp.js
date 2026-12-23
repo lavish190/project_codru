@@ -25,7 +25,7 @@ const checkOtp = async (key, code) => {
   const record = await OTP.findOneAndUpdate(
     { email: key, attempts: { $lt: MAX_OTP_ATTEMPTS } },
     { $inc: { attempts: 1 } },
-    { sort: { createdAt: -1 }, new: true }
+    { sort: { createdAt: -1 }, returnDocument: "after" }
   );
   if (!record) {
     return { ok: false, message: "Invalid or expired OTP. Please request a new one." };

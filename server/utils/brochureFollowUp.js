@@ -159,7 +159,7 @@ const processLead = async (app, planLead, now, config) => {
   const claimed = await PlanLead.findOneAndUpdate(
     { _id: planLead._id, "followUp.stage": stage === 0 ? { $in: [0, null] } : stage, "followUp.optedOut": { $ne: true } },
     { $set: { "followUp.stage": stage + 1 } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!claimed) return false;
 

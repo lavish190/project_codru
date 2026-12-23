@@ -110,7 +110,7 @@ router.put("/course/:courseId", authenticate, async (req, res) => {
           ...(studentAcceptedGraduation !== undefined && { studentAcceptedGraduation })
         }
       },
-      { new: true } 
+      { returnDocument: "after" } 
     );
 
     if (!updatedCourse) return res.status(404).json({ error: "Course not found" });

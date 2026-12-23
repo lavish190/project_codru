@@ -49,7 +49,7 @@ const syncLegacyAdmissions = async () => {
             admissionStage: defaultStage
           }
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: "after" }
       );
 
       syncedCount++;

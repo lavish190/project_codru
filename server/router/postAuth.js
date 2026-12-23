@@ -413,13 +413,13 @@ router.post("/posts/:postId/like", authenticate, async (req, res) => {
     let post = await Post.findOneAndUpdate(
       { _id: postId, likedBy: { $ne: userId } },
       { $push: { likedBy: userId }, $inc: { likes: 1 } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!post) {
       post = await Post.findOneAndUpdate(
         { _id: postId, likedBy: userId },
         { $pull: { likedBy: userId }, $inc: { likes: -1 } },
-        { new: true }
+        { returnDocument: "after" }
       );
       if (!post) return res.status(404).json({ error: "Post not found" });
       hasLiked = true;

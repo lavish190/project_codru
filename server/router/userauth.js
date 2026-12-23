@@ -1435,7 +1435,7 @@ router.put("/admin/verify-teacher/:id", authenticate, async (req, res) => {
         isVerifiedStaff: true,
         staffApprovalRequested: false // 🚨 Clears them from the waiting list
       },
-      { new: true } // Returns the updated document so we have their email!
+      { returnDocument: "after" } // Returns the updated document so we have their email!
     );
 
     if (!updatedTeacher) {
@@ -1495,7 +1495,7 @@ router.put("/admin/reject-teacher/:id", authenticate, async (req, res) => {
       { 
         staffApprovalRequested: false // 🚨 Just clears the flag, doesn't verify them
       },
-      { new: true } // 🚨 Added this so we can grab their email for the notification!
+      { returnDocument: "after" } // 🚨 Added this so we can grab their email for the notification!
     );
 
     if (!updatedTeacher) {
@@ -1541,7 +1541,7 @@ router.put("/admin/verify-parent/:id", authenticate, async (req, res) => {
         isVerifiedParent: true,
         parentVerificationRequested: false 
       },
-      { new: true } 
+      { returnDocument: "after" } 
     );
 
     if (!updatedParent) {
@@ -1592,7 +1592,7 @@ router.put("/admin/reject-parent/:id", authenticate, async (req, res) => {
     const updatedParent = await User.findByIdAndUpdate(
       parentId,
       { parentVerificationRequested: false },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updatedParent) {

@@ -63,7 +63,7 @@ const applyOrderState = async (orderId, statusResponse, app, source = "status") 
     const order = await Order.findOneAndUpdate(
       { orderId, status: { $in: OPEN_ORDER_STATES } },
       { $set: { status: "SUCCESS", ...paymentFieldsFrom(statusResponse) } },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!order) return Order.findOne({ orderId }); // someone else already finished it
 
@@ -82,7 +82,7 @@ const applyOrderState = async (orderId, statusResponse, app, source = "status") 
         },
         $unset: { "stage4_ClassesBegin.refundWindowEndsAt": "" },
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!updatedAdmission) {
@@ -110,7 +110,7 @@ const applyOrderState = async (orderId, statusResponse, app, source = "status") 
     return order;
   }
   if (state === "FAILED") {
-    return Order.findOneAndUpdate({ orderId, status: { $in: OPEN_ORDER_STATES } }, { $set: { status: "FAILED" } }, { new: true })
+    return Order.findOneAndUpdate({ orderId, status: { $in: OPEN_ORDER_STATES } }, { $set: { status: "FAILED" } }, { returnDocument: "after" })
       .then((o) => o || Order.findOne({ orderId }));
   }
   return Order.findOne({ orderId });

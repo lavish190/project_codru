@@ -417,7 +417,7 @@ router.post('/auth/:provider/finalize', authenticate, async (req, res) => {
     await SocialConnection.findOneAndUpdate(
       { userId: pending.userId, provider },
       { ...pending.data, updatedAt: new Date() },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: "after" }
     );
     res.json({ success: true, provider });
   } catch (err) {
