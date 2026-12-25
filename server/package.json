@@ -30,7 +30,7 @@
     "multer": "^2.5.0",
     "node-cron": "^4.2.1",
     "path": "^0.12.7",
-    "pdf-parse": "^1.1.1",
+    "pdfjs-dist": "~5.4.624",
     "pdfmake": "^0.3.11",
     "phonepe-pg-sdk-node": "^2.0.2",
     "server": "file:",

@@ -5,7 +5,12 @@
 // a confident match it stays empty and the applicant types it in the form, which is better
 // than showing someone else's name. Resumes saved as pictures have no text at all, so all
 // three stay empty for those and the applicant fills them in.
-const pdfParse = require("pdf-parse");
+// PDF text comes from Mozilla's PDF.js (pdfjs-dist), the same reader Firefox uses. It opens
+// far more PDFs than the old pdf-parse 1 (built on PDF.js from 2018). It only ships as an
+// ES module, so it's loaded once with import().
+let pdfjsPromise;
+const loadPdfjs = () => (pdfjsPromise ||= import("pdfjs-dist/legacy/build/pdf.mjs"));
+const MAX_PAGES = 10; // a resume is a few pages; don't spend time on a 200-page upload
 
 const MAX_TEXT = 20000;
 const EMAIL_RE = /[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
@@ -231,18 +236,30 @@ const joinLine = (items) => {
   return text;
 };
 
-// Same lines as pdf-parse's own page reader (a new line whenever the height changes),
-// plus the spacing above and page 1's font sizes, to spot the name as the biggest text.
-const readResume = async (buffer) => {
-  let pageNo = 0;
-  const page1 = [];
-  const pagerender = (pageData) => {
-    pageNo += 1;
-    const thisPage = pageNo;
-    return pageData.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false }).then((content) => {
+// Lines are built the way pdf-parse built them (a new line whenever the height changes),
+// plus page 1's font sizes, to spot the name as the biggest text.
+const readPdfText = async (buffer) => {
+  const pdfjs = await loadPdfjs();
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(buffer),
+    isEvalSupported: false, // never run code from inside a PDF
+    enableXfa: false,
+    disableFontFace: true,
+    useSystemFonts: false,
+    stopAtErrors: false, // read what it can from a damaged file
+    verbosity: 0,
+  });
+  try {
+    const doc = await task.promise;
+    const page1 = [];
+    const pages = [];
+    for (let n = 1; n <= Math.min(doc.numPages, MAX_PAGES); n++) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
       const lines = [];
       let lastY;
       for (const item of content.items) {
+        if (typeof item.str !== "string") continue; // marked-content markers carry no text
         const [, , , d, x, y] = item.transform;
         const piece = { str: item.str, x, end: x + (item.width || 0), size: Math.abs(d) || item.height || 0 };
         if (lastY === y && lines.length) lines[lines.length - 1].push(piece);
@@ -250,29 +267,38 @@ const readResume = async (buffer) => {
         lastY = y;
       }
       const texts = lines.map(joinLine);
-      if (thisPage === 1) {
+      if (n === 1) {
         lines.forEach((items, i) => {
           if (texts[i].trim()) page1.push({ text: texts[i].trim(), size: Math.max(...items.map((it) => it.size)) });
         });
       }
-      return texts.join("\n");
-    });
-  };
+      pages.push(texts.join("\n"));
+      page.cleanup();
+    }
+    let info = {};
+    try { info = (await doc.getMetadata()).info || {}; } catch { /* no metadata is fine */ }
+    return { text: pages.join("\n\n"), info, page1 };
+  } finally {
+    await task.destroy();
+  }
+};
+
+const readResume = async (buffer) => {
   let data;
   try {
-    data = await pdfParse(buffer, { pagerender });
+    data = await readPdfText(buffer);
   } catch (err) {
-    // Our PDF reader can't open a few unusual PDFs. Let the upload go on with empty boxes
-    // for the applicant to fill, instead of stopping the application with an error.
+    // A broken or password-locked PDF: let the upload go on with empty boxes for the
+    // applicant to fill, instead of stopping the application with an error.
     console.warn("[Resume] Could not read the PDF text:", err && err.message);
     return { name: "", email: "", phone: "" };
   }
-  const bigLines = page1
+  const bigLines = data.page1
     .map((l) => ({ text: l.text.trim(), size: l.size }))
     .filter((l) => l.text)
     .sort((a, b) => b.size - a.size)
     .map((l) => l.text);
-  return extractResumeDetails(data.text, data.info || {}, bigLines);
+  return extractResumeDetails(data.text, data.info, bigLines);
 };
 
 module.exports = { readResume, extractResumeDetails };

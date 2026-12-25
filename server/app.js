@@ -157,6 +157,7 @@ app.use(require('./router/crm'));
 app.use(require('./router/overview'));
 app.use(require('./router/admissionRoutes.js'));
 app.use(require('./router/parentChild'));
+app.use(require('./router/demoSeed'));
 app.use(require('./router/socialAuth'));
 app.use(require('./router/linkedinVideos'));
 app.use(require('./router/classVideos'));

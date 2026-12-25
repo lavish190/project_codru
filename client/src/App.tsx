@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   Route,
   Routes,
@@ -274,100 +274,154 @@ function App() {
 
   }, []);
 
-  useEffect(() => {
+  // ==========================================
+  // Who is signed in: always read the full profile (role, verified badges, admin...)
+  // from the server for the CURRENT token. Before, it was read only once when the app
+  // first opened, so after signing in without a reload the dashboard showed only the
+  // name, photo and admin flag, and "verified" stayed false until a refresh.
+  // ==========================================
+  const [profileUser, setProfileUser] = useState<string | null>(null); // username whose profile is loaded
+  const [profileFailed, setProfileFailed] = useState(false); // server unreachable: don't hold pages forever
+  const loadedTokenRef = useRef<string | null>(null);
+  const loadingTokenRef = useRef<string | null>(null);
+  const failedTokenRef = useRef<string | null>(null);
 
-    const initializeAuth = async () => {
+  const loadProfile = useCallback(async (activeToken: string) => {
+    loadingTokenRef.current = activeToken;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const delays = [0, 1500, 4000]; // try again on a network slip or a server hiccup
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const tokenFromUrl = urlParams.get('token');
-      const isNewUser = urlParams.get('new') === 'true';
+    for (const delay of delays) {
+      if (delay) await wait(delay);
+      // Signed out, or someone else signed in meanwhile: this load is no longer wanted
+      if (localStorage.getItem("jwtoken") !== activeToken) break;
 
-      if (tokenFromUrl) {
-        localStorage.setItem("jwtoken", tokenFromUrl);
-      }
+      try {
+        const res = await fetch(`${import.meta.env.VITE_API}profile`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${activeToken}` }
+        });
 
-      if (isNewUser) {
-        setShowRolePopup(true);
-      }
-
-      if (tokenFromUrl || isNewUser) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-
-      const activeToken = localStorage.getItem("jwtoken");
-
-      if (activeToken) {
-
-        try {
-          const res = await fetch(
-            `${import.meta.env.VITE_API}profile`,
-            {
-              method: "GET",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${activeToken}`
-              }
-            }
-          );
-
-          // 🚨 Intercept expired/invalid tokens and auto-logout!
-          if (res.status === 401) {
-            console.warn("Token expired. Auto-logging out...");
-            localStorage.removeItem("jwtoken");
-            localStorage.removeItem("Username");
-            localStorage.removeItem("userId");
-            localStorage.removeItem("Photo");
-            localStorage.removeItem("Name");
-            
-            // Redirect to signin smoothly
-            window.location.href = "/signin";
-            return;
-          }
-
-          const data = await res.json();
-
-          if (res.ok && data.user) {
-            // ==========================================
-            // 🚨 SMART RENEWAL: Save the new token if backend provided one
-            // ==========================================
-            if (data.newToken) {
-              console.log("Session automatically extended for 14 days.");
-              localStorage.setItem("jwtoken", data.newToken);
-            }
-
-            localStorage.setItem("Username", data.user.username);
-            localStorage.setItem("userId", data.user._id);
-            localStorage.setItem("Photo", data.user.photo || "");
-            localStorage.setItem("Name", data.user.name || "");
-
-            setUserData({
-              _id: data.user._id,
-              Photo: data.user.photo?.toString() || "",
-              Name: data.user.name?.toString() || "",
-              Role: data.user.role?.toString() || "",
-              isAdmin: data.user.isAdmin || false,
-              isVerifiedStaff: data.user.isVerifiedStaff || false,
-              staffApprovalRequested: data.user.staffApprovalRequested || false,
-              isVerifiedParent: data.user.isVerifiedParent || false,
-              parentVerificationRequested: data.user.parentVerificationRequested || false,
-              dashboardLayout: data.user.dashboardLayout || [],
-              isCuTeTeam: data.user.isCuTeTeam || false,
-              isCounselor: data.user.isCounselor || false,
-            });
-
-            setIsServerVerified(true);
-          }
-        } catch (error) {
-          console.error("Network error fetching user profile:", error);
-        } finally {
-          setIsAuthLoading(false);
+        // 🚨 Intercept expired/invalid tokens and auto-logout!
+        if (res.status === 401) {
+          console.warn("Token expired. Auto-logging out...");
+          ["jwtoken", "Username", "userId", "Photo", "Name"].forEach((k) => localStorage.removeItem(k));
+          window.location.href = "/signin";
+          return;
         }
-      } else {
+
+        if (res.status >= 500) continue;
+        const data = await res.json();
+        if (!res.ok || !data.user) break;
+
+        // 🚨 SMART RENEWAL: Save the new token if backend provided one
+        let savedToken = activeToken;
+        if (data.newToken && localStorage.getItem("jwtoken") === activeToken) {
+          console.log("Session automatically extended for 14 days.");
+          localStorage.setItem("jwtoken", data.newToken);
+          savedToken = data.newToken;
+        }
+
+        localStorage.setItem("Username", data.user.username);
+        localStorage.setItem("userId", data.user._id);
+        localStorage.setItem("Photo", data.user.photo || "");
+        localStorage.setItem("Name", data.user.name || "");
+
+        setUserData({
+          _id: data.user._id,
+          Photo: data.user.photo?.toString() || "",
+          Name: data.user.name?.toString() || "",
+          Role: data.user.role?.toString() || "",
+          isAdmin: data.user.isAdmin || false,
+          isVerifiedStaff: data.user.isVerifiedStaff || false,
+          staffApprovalRequested: data.user.staffApprovalRequested || false,
+          isVerifiedParent: data.user.isVerifiedParent || false,
+          parentVerificationRequested: data.user.parentVerificationRequested || false,
+          dashboardLayout: data.user.dashboardLayout || [],
+          isCuTeTeam: data.user.isCuTeTeam || false,
+          isCounselor: data.user.isCounselor || false,
+        });
+
+        loadedTokenRef.current = savedToken;
+        setProfileUser(data.user.username);
+        setProfileFailed(false);
+        setIsServerVerified(true);
+        if (loadingTokenRef.current === activeToken) loadingTokenRef.current = null;
         setIsAuthLoading(false);
+        return;
+      } catch (error) {
+        console.error("Network error fetching user profile:", error);
       }
-    };
-    initializeAuth();
+    }
+
+    // Couldn't load it: let pages open as before, and try again on the next page change,
+    // when the tab comes back into view or when the internet returns
+    if (loadingTokenRef.current === activeToken) loadingTokenRef.current = null;
+    failedTokenRef.current = activeToken;
+    setProfileFailed(true);
+    setIsAuthLoading(false);
   }, []);
+
+  // Load the profile whenever the saved token isn't the one we loaded it for
+  // (first open, sign-in, sign-up, switching accounts)
+  const syncProfile = useCallback(() => {
+    const token = localStorage.getItem("jwtoken");
+    if (!token) {
+      loadedTokenRef.current = null;
+      setProfileUser(null);
+      setIsAuthLoading(false);
+      return;
+    }
+    if (token === loadedTokenRef.current || token === loadingTokenRef.current) return;
+    // A different sign-in than the one that failed: hold its pages until it loads
+    if (token !== failedTokenRef.current) setProfileFailed(false);
+    loadProfile(token);
+  }, [loadProfile]);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tokenFromUrl = urlParams.get('token');
+    const isNewUser = urlParams.get('new') === 'true';
+
+    if (tokenFromUrl) {
+      localStorage.setItem("jwtoken", tokenFromUrl);
+    }
+
+    if (isNewUser) {
+      setShowRolePopup(true);
+    }
+
+    if (tokenFromUrl || isNewUser) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    syncProfile();
+  }, [syncProfile]);
+
+  // Every page change: a sign-in done inside the app saves a new token and moves on
+  useEffect(() => { syncProfile(); }, [location.key, syncProfile]);
+
+  // Coming back to the tab, internet returning, or another tab signing in
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === "visible") syncProfile(); };
+    window.addEventListener("online", syncProfile);
+    window.addEventListener("storage", syncProfile);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", syncProfile);
+      window.removeEventListener("storage", syncProfile);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [syncProfile]);
+
+  // A signed-in page waits for this person's profile, so the dashboard never opens with
+  // half the details (e.g. the "Unlock Academy" card for a verified teacher). A new token
+  // for the SAME person (password change, renewal) doesn't hold the page.
+  const savedUsername = (localStorage.getItem("Username") || "").toLowerCase();
+  const waitingForProfile =
+    !!localStorage.getItem("jwtoken") &&
+    !profileFailed &&
+    (!profileUser || profileUser.toLowerCase() !== savedUsername);
 
   const hideNavbar =
 
@@ -434,7 +488,7 @@ function App() {
     children: React.ReactElement
   }) => {
 
-    if (isAuthLoading) {
+    if (isAuthLoading || waitingForProfile) {
 
       return (
 

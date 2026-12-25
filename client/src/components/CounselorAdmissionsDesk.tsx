@@ -132,6 +132,41 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const [filterCounselor, setFilterCounselor] = useState<string>("all");
   const [showOnlyMyCalls, setShowOnlyMyCalls] = useState<boolean>(!userData?.isAdmin);
 
+  // "Refresh demo": reruns the demo-account seed so class dates are fresh before a parent
+  // demo. The button only shows when the demo data has been set up on the server.
+  const [demoSeed, setDemoSeed] = useState<{ available: boolean; seededAt: string | null } | null>(null);
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [demoNote, setDemoNote] = useState<{ text: string; error?: boolean } | null>(null);
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API}api/demo-seed/status`, { headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setDemoSeed({ available: !!d.available, seededAt: d.seededAt }))
+      .catch(() => {});
+  }, []);
+  const refreshDemo = async () => {
+    setDemoBusy(true);
+    setDemoNote(null);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API}api/demo-seed/refresh`, {
+        method: "POST", headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setDemoSeed({ available: true, seededAt: data.seededAt });
+        setDemoNote({ text: "Demo refreshed" });
+      } else {
+        setDemoNote({ text: data.error || "Couldn't refresh the demo", error: true });
+      }
+    } catch {
+      setDemoNote({ text: "Network error. Try again.", error: true });
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+  const demoSeededLabel = demoSeed?.seededAt
+    ? new Date(demoSeed.seededAt).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+    : "";
+
   const [dossierOpen, setDossierOpen] = useState(false);
   const [activeDossierData, setActiveDossierData] = useState<{ admission: AdmissionRecord, relatedBookings: BookingRecord[] } | null>(null);
   const [dossierTab, setDossierTab] = useState(0);
@@ -648,10 +683,28 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
           icon={<Users />}
           title="Admissions Desk"
           subtitle="Calls and the admission pipeline"
-          actions={<div className="flex bg-slate-100 p-1 rounded-xl">
+          actions={<>
+            {demoSeed?.available && (
+              <div className="flex items-center gap-2">
+                {demoNote && (
+                  <span className={`text-[11px] font-bold ${demoNote.error ? "text-rose-600" : "text-emerald-600"}`}>{demoNote.text}</span>
+                )}
+                <button
+                  onClick={refreshDemo}
+                  disabled={demoBusy}
+                  title={`Refresh the demo accounts' classes and data so dates start from today${demoSeededLabel ? ` (last refreshed ${demoSeededLabel})` : ""}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:border-[#1765a4] hover:text-[#1765a4] transition disabled:opacity-60"
+                >
+                  {demoBusy ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+                  {demoBusy ? "Refreshing demo…" : "Refresh demo"}
+                </button>
+              </div>
+            )}
+            <div className="flex bg-slate-100 p-1 rounded-xl">
             <button onClick={() => setViewMode("schedule")} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${viewMode === "schedule" ? "bg-white text-[#1765a4] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}><CalendarIcon size={16} /> Daily Schedule</button>
             <button onClick={() => setViewMode("pipeline")} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition ${viewMode === "pipeline" ? "bg-white text-[#1765a4] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}><Compass size={16} /> Stage Pipeline</button>
-          </div>}
+          </div>
+          </>}
         />
 
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
