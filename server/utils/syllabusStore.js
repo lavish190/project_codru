@@ -33,8 +33,8 @@ const attachOldRows = async (usernames) => {
     { $group: { _id: { username: "$username", course: "$course" } } },
     { $sort: { "_id.course": 1 } },
   ]);
-  for (const { _id: { username, course } } of loose) {
-    const header = await findOrCreateHeader(username, course.trim() || "Syllabus");
+  for (const { _id: { username, course = null } } of loose) {
+    const header = await findOrCreateHeader(username, (course || "").trim() || "Syllabus");
     await UserNode.updateMany({ username, course, syllabus: null }, { $set: { syllabus: header._id } });
   }
 };
