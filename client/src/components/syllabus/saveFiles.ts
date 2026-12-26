@@ -27,7 +27,7 @@ export const saveExcel = async (name: string, subjects: TopicNode[]) => {
   const book = new ExcelJS.Workbook();
   book.creator = "CuTe Learning";
   const levels = levelsIn(subjects);
-  const usedNames = new Set<string>();
+  const usedNames = new Set(["history"]); // Excel keeps this one for itself
 
   // Tab names are short and must differ; the full subject name is on the first row
   const tabName = (title: string) => {
