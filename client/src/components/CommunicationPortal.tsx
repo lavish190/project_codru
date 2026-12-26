@@ -5,6 +5,14 @@ import { socket } from '../socket';
 const currentUserId = localStorage.getItem("userId"); 
 const username = localStorage.getItem("Username");
 
+// Where the bubble rests on the right side: above the phone's bottom bar, beside the bar that
+// open foldables have on the right (same widths as md: and rail: in index.css)
+const restingPlace = () => {
+  if (window.innerWidth >= 768) return { x: 32, y: 32 };
+  const rail = window.matchMedia("(min-width: 600px) and (pointer: coarse)").matches;
+  return rail ? { x: 88, y: 32 } : { x: 32, y: 96 };
+};
+
 const CommunicationPortal = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [circle, setCircle] = useState<any[]>([]);
@@ -29,7 +37,7 @@ const CommunicationPortal = () => {
   // ==========================================
   // DRAG & DROP STATE & HANDLERS
   // ==========================================
-  const [position, setPosition] = useState({ x: 32, y: 32 }); // Default snap (bottom right, avoiding navbars)
+  const [position, setPosition] = useState(restingPlace);
   const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<{ startX: number, startY: number, initialX: number, initialY: number } | null>(null);
   const bubbleRef = useRef<HTMLButtonElement>(null);
@@ -73,17 +81,14 @@ const CommunicationPortal = () => {
       const rect = bubbleRef.current.getBoundingClientRect();
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
+      const rest = restingPlace();
       
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
 
-      // 32px padding from the edge (clears scrollbars and fits nicely)
-      // 96px padding from bottom if on mobile so it doesn't hit the bottom nav
-      const isMobile = window.innerWidth < 768;
-      const bottomPadding = isMobile ? 96 : 32;
-
-      const snapX = centerX > screenWidth / 2 ? 32 : screenWidth - rect.width - 32; 
-      const snapY = centerY > screenHeight / 2 ? bottomPadding : screenHeight - rect.height - 32;
+      // 32px padding from the edge (clears scrollbars and fits nicely), more next to the bar
+      const snapX = centerX > screenWidth / 2 ? rest.x : screenWidth - rect.width - 32; 
+      const snapY = centerY > screenHeight / 2 ? rest.y : screenHeight - rect.height - 32;
 
       setPosition({ x: snapX, y: snapY });
     }
@@ -97,6 +102,18 @@ const CommunicationPortal = () => {
       setIsOpen(true);
     }
   };
+
+  // Turned, folded or unfolded: the bar moves, so the bubble goes back to its place
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return; // only the keyboard opened
+      width = window.innerWidth;
+      setPosition(restingPlace());
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   useEffect(() => { scrollToBottom(); }, [chatHistory]);
