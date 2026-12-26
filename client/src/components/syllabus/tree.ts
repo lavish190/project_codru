@@ -25,6 +25,16 @@ export const toTree = (topics: Topic[]): TopicNode[] => {
 // Everything below a topic, without the topic itself
 export const inside = (node: TopicNode): TopicNode[] => node.children.flatMap((child) => [child, ...inside(child)]);
 
+/** The topic with this id and the ones above it, from the subject down */
+export const pathTo = (roots: TopicNode[], id: string): TopicNode[] => {
+  for (const node of roots) {
+    if (node._id === id) return [node];
+    const rest = pathTo(node.children, id);
+    if (rest.length) return [node, ...rest];
+  }
+  return [];
+};
+
 export interface Stats { total: number; done: number; doubts: number; percent: number }
 export const statsOf = (topics: Topic[]): Stats => {
   const done = topics.filter((t) => t.done).length;

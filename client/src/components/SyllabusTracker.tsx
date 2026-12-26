@@ -1,26 +1,25 @@
 import { memo, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BookOpen, CheckCircle, ChevronsDownUp, ChevronsUpDown, Circle, Clock, HelpCircle, ListChecks, PenLine, Plus, RefreshCw,
+  BookOpen, CheckCircle, ChevronsDownUp, ChevronsUpDown, Circle, Clock, Compass, HelpCircle, ListChecks, PenLine, Plus, RefreshCw,
 } from "lucide-react";
 import type { UserData } from "../App";
 import { wheelScrollX } from "../utils/wheelScrollX";
 import EmptyState from "./EmptyState";
 import Muialert from "./Muialert";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
-import { AddSyllabus } from "./syllabus/AddSyllabus";
 import { myUsername, syllabusApi, type Syllabus } from "./syllabus/api";
 import { ClassInsights } from "./syllabus/ClassInsights";
 import { SyllabusActions, type Notify, type Staff } from "./syllabus/SyllabusActions";
-import { Chevron, TopicRow, useOpen } from "./syllabus/TopicList";
+import { Chevron, FoldAll, TopicRow, useRows } from "./syllabus/TopicList";
 import { branchStats, filterTree, firstName, inside, matcher, plural, statsOf, syllabusStats, tickChanges, toTree, type TopicNode } from "./syllabus/tree";
-import { buttonPrimary, buttonSecondary, buttonSmall, Chip, ConfirmDialog, Loading, Offer, ProgressBar, ProgressRing, SearchBox } from "./syllabus/ui";
+import { buttonPrimary, buttonSmall, Chip, ConfirmDialog, Loading, Offer, ProgressBar, ProgressRing, SearchBox } from "./syllabus/ui";
 import { lastOpened, rememberOpened, useSyllabuses } from "./syllabus/useSyllabuses";
 
 // The Syllabus Tracker, for everyone: students, teachers, parents and the team all keep their own
 // syllabuses here. A teacher with nobody chosen sees Class Insights; with a student chosen, that
-// student's syllabuses. A parent can open their linked child's. Topics are changed in the
-// builder (SyllabusExplorer.tsx).
+// student's syllabuses. A parent can open their linked child's. Syllabuses are found, added and
+// changed in the Explorer (SyllabusExplorer.tsx).
 
 interface SyllabusTrackerProps {
   userData: UserData;
@@ -51,7 +50,6 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
   const notify: Notify = (message, kind = "success") => setAlert({ message, kind });
   const { data, error, loading, reload, setMarks, put, patch, drop } = useSyllabuses(username, (message) => notify(message, "error"));
   const [activeId, setActiveId] = useState(() => lastOpened(username));
-  const [adding, setAdding] = useState<"library" | "own" | null>(null);
 
   const list = data?.syllabuses || [];
   const active = list.find((s) => s._id === activeId) || list[0];
@@ -62,13 +60,8 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
     setActiveId(id);
     rememberOpened(username, id);
   };
-  const builderPath = (id?: string) => `/edit-syllabus${self ? "" : `/${encodeURIComponent(username)}`}${id ? `?syllabus=${id}` : ""}`;
-
-  const added = async (id: string, message: string) => {
-    await reload();
-    choose(id);
-    if (message) notify(message);
-  };
+  const openExplorer = (query: string) => navigate(`/edit-syllabus${self ? "" : `/${encodeURIComponent(username)}`}?${query}`);
+  const explore = () => openExplorer("explore");
 
   return (
     <div>
@@ -77,7 +70,7 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
         title={self ? "Syllabus Tracker" : who ? `${who}'s syllabus` : "Syllabus"}
         subtitle={self ? "Learning never stops" : data?.access.solve ? `Only ${who} can tick topics` : "Progress and doubts"}
         actions={data?.access.edit && (
-          <button type="button" onClick={() => setAdding("library")} className={headerButtonPrimary}><Plus size={16} /> {self ? "Add syllabus" : "Give a syllabus"}</button>
+          <button type="button" onClick={explore} className={headerButtonPrimary}>{self ? <><Compass size={16} /> Explore</> : <><Plus size={16} /> Give a syllabus</>}</button>
         )}
       />
 
@@ -89,14 +82,9 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
         <EmptyState
           icon={<BookOpen />}
           title={self ? "What do you want to learn?" : `${who} has no syllabus yet`}
-          text={self ? "Add a class, board or exam from the library, or make your own. Then tick topics as you finish them."
+          text={self ? "Look through every class and exam, add what you like, and tick topics as you finish them."
             : data.access.edit ? "Give one from the library, or one you made." : `It shows here once ${who} or the teacher adds one.`}
-          action={data.access.edit && (
-            <div className="flex flex-wrap justify-center gap-2">
-              <button type="button" onClick={() => setAdding("library")} className={buttonPrimary}><BookOpen size={16} /> Browse the library</button>
-              <button type="button" onClick={() => setAdding("own")} className={buttonSecondary}><PenLine size={16} /> {self ? "Make my own" : "Make a new one"}</button>
-            </div>
-          )}
+          action={data.access.edit && <button type="button" onClick={explore} className={buttonPrimary}><Compass size={16} /> Explore</button>}
         />
       ) : (
         <>
@@ -111,20 +99,28 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
                 <span className={`text-xs tabular-nums ${s._id === active._id ? "text-blue-100" : "text-gray-400"}`}>{syllabusStats(s).percent}%</span>
               </button>
             ))}
+            {data.access.edit && (
+              <button
+                type="button" onClick={explore} title={self ? "Add a syllabus" : "Give a syllabus"} aria-label={self ? "Add a syllabus" : "Give a syllabus"}
+                className="px-3.5 py-2.5 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:text-brand-blue hover:border-brand-blue shrink-0 transition"
+              >
+                <Plus size={16} strokeWidth={3} />
+              </button>
+            )}
           </div>
 
           <OneSyllabus
             key={active._id} syllabus={active} canTick={data.access.tick} canSolve={data.access.solve && !self} student={who}
             onMark={(marks) => setMarks(active, marks)}
             onSolved={(id) => patch(active._id, { topics: active.topics.map((t) => (t._id === id ? { ...t, doubt: false } : t)) })}
-            notify={notify} onEdit={data.access.edit ? () => navigate(builderPath(active._id)) : undefined}
+            notify={notify} onEdit={data.access.edit ? () => openExplorer(`syllabus=${active._id}`) : undefined}
             actions={(
               <SyllabusActions
                 syllabus={active} owner={data.owner} access={data.access} staff={staff} put={put} patch={patch} drop={drop} notify={notify}
                 onClearTicks={() => setMarks(active, new Map(active.topics.filter((t) => t.done).map((t) => [t._id, { done: false }])))}
               >
                 {data.access.edit && (
-                  <button type="button" onClick={() => navigate(builderPath(active._id))} className={`${buttonSmall} bg-brand-blue! border-brand-blue! text-white! hover:bg-blue-700!`}><PenLine size={15} />Edit topics</button>
+                  <button type="button" onClick={() => openExplorer(`syllabus=${active._id}`)} className={`${buttonSmall} bg-brand-blue! border-brand-blue! text-white! hover:bg-blue-700!`}><PenLine size={15} />Edit topics</button>
                 )}
               </SyllabusActions>
             )}
@@ -132,9 +128,6 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
         </>
       )}
 
-      {adding && data && (
-        <AddSyllabus person={data.owner} mine={list} start={adding === "own" ? "own" : undefined} onDone={added} onClose={() => setAdding(null)} />
-      )}
       {error && data && !loading && <p className="mt-4 text-xs text-center text-gray-400">Showing what was loaded before. {error}</p>}
       {alert && <Muialert message={alert.message} severity={alert.kind} onClose={() => setAlert(null)} />}
     </div>
@@ -161,8 +154,6 @@ const OneSyllabus = ({ syllabus, canTick, canSolve, student, onMark, onSolved, n
   const roots = useMemo(() => toTree(syllabus.topics), [syllabus.topics]);
   const stats = useMemo(() => statsOf(syllabus.topics), [syllabus.topics]);
   const mixed = useMemo(() => syllabus.topics.some((t) => !t.custom), [syllabus.topics]);
-  const normal = useOpen(roots.length === 1 ? [roots[0]._id] : []);
-  const found = useOpen();
 
   const searching = query.trim().length > 0;
   const filtering = searching || filter !== "all";
@@ -178,14 +169,8 @@ const OneSyllabus = ({ syllabus, canTick, canSolve, student, onMark, onSolved, n
     return result;
   }, [roots, filter, query, searching, touched]);
 
-  // A new search or filter opens every branch that has a match
-  useEffect(() => {
-    found.setAll([], false);
-    found.show(...shown.open);
-  }, [filter, query]);
-  const list = filtering ? found : normal;
-  const parents = useMemo(() => shown.roots.flatMap((r) => [r, ...inside(r)]).filter((n) => n.children.length), [shown]);
-  const allOpen = parents.length > 0 && parents.every((n) => list.open.has(n._id));
+  const rows = useRows(shown, filtering ? `${filter}|${query}` : "", roots.length === 1 ? [roots[0]._id] : []);
+  const { list } = rows;
 
   const byId = useMemo(() => new Map(roots.flatMap((r) => [r, ...inside(r)]).map((n) => [n._id, n])), [roots]);
   const change = (marks: Map<string, { done?: boolean; doubt?: boolean }>) => {
@@ -266,11 +251,7 @@ const OneSyllabus = ({ syllabus, canTick, canSolve, student, onMark, onSolved, n
                     </Chip>
                   ))}
                 </div>
-                {parents.length > 0 && (
-                  <button type="button" onClick={() => list.setAll(shown.roots, !allOpen)} title={allOpen ? "Close all" : "Open all"} aria-label={allOpen ? "Close all" : "Open all"} className={`${buttonSmall} px-2.5! lg:px-3.5! shrink-0 ml-auto`}>
-                    {allOpen ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}<span className="hidden lg:inline">{allOpen ? "Close all" : "Open all"}</span>
-                  </button>
-                )}
+                <FoldAll rows={rows} className="px-2.5! lg:px-3.5! ml-auto" textClass="hidden lg:inline" />
               </div>
             </div>
           </div>

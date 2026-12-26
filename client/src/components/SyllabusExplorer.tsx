@@ -1,37 +1,43 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, BookOpen, ChevronDown, ChevronRight, ListChecks, ListTree, Lock, Pencil, PenLine, Plus, RefreshCw, Send, ShieldCheck, Trash2, Upload, UserCircle, X,
+  ArrowLeft, BookOpen, ChevronDown, ChevronRight, Compass, Globe, Library as LibraryIcon, ListChecks, ListTree, Lock, Pencil, Plus, RefreshCw, ShieldCheck, Trash2, Upload, UserCircle, X,
 } from "lucide-react";
 import type { UserData } from "../App";
 import { comeBackHere } from "../utils/afterSignIn";
 import EmptyState from "./EmptyState";
 import Muialert from "./Muialert";
-import { AddSyllabus } from "./syllabus/AddSyllabus";
-import { libraryApi, libraryTopics, myUsername, statusOf, syllabusTopics, type LibraryItem, type LibrarySyllabus, type Person, type Syllabus } from "./syllabus/api";
+import { libraryApi, libraryTopics, myUsername, statusOf, syllabusApi, syllabusTopics, type LibraryItem, type LibrarySyllabus, type Person, type Syllabus, type Topic } from "./syllabus/api";
+import { AlsoTaught, Explore } from "./syllabus/Explore";
 import { ImportDialog } from "./syllabus/ImportTopics";
-import { byCategory, LibraryIcon, searchLibrary, sizeText, useLibrary } from "./syllabus/Library";
+import { byCategory, useLibrary } from "./syllabus/library";
 import { LibraryForm } from "./syllabus/LibraryForm";
+import { NewSyllabus } from "./syllabus/NewSyllabus";
 import { SharedBy } from "./syllabus/SharedBy";
 import { GiveDialog, useRoster } from "./syllabus/Sharing";
 import { DownloadMenu, SyllabusActions, type Notify, type Staff } from "./syllabus/SyllabusActions";
+import { SyllabusPreview } from "./syllabus/SyllabusPreview";
 import { TopicEditor } from "./syllabus/TopicEditor";
-import { TopicList } from "./syllabus/TopicList";
 import { firstName, plural, subjectsOf, syllabusStats, toTree } from "./syllabus/tree";
-import { Avatar, buttonPrimary, buttonSecondary, buttonSmall, ConfirmDialog, Loading, SearchBox } from "./syllabus/ui";
+import { Avatar, buttonPrimary, buttonSmall, ConfirmDialog, Loading } from "./syllabus/ui";
 import { lastOpened, rememberOpened, useSyllabuses } from "./syllabus/useSyllabuses";
 
-// The Syllabus Builder: change the topics of your own syllabuses and your students', look through
-// the library and, for admins, change it. What is open is in the address, so it can be linked:
-// /edit-syllabus[/<username>][?syllabus=<id> | ?library=<id>]
+// The Syllabus Explorer, full screen: look around in everything there is to learn, add it to the
+// tracker, and change the topics of your own syllabuses and your students'. Admins change the
+// library here too. What is open is in the address, so it can be linked and Back works:
+// /edit-syllabus[/<username>]
+//   ?explore[=<group>] or ?find=<words>   looking around (syllabus/Explore.tsx)
+//   ?library=<id>[&topic=<id>]            one syllabus of the library (syllabus/SyllabusPreview.tsx)
+//   ?from=<id>                            a teacher's own syllabus, to give to the student
+//   ?syllabus=<id>                        changing a syllabus; also what opens without any of these
 // Anyone else's address shows the syllabuses that person shares.
 
 const SyllabusExplorer = ({ userData }: { userData: UserData }) => {
   const { username } = useParams();
   if (!localStorage.getItem("jwtoken")) return username ? <SharedBy username={username} /> : <SignInFirst />;
   const staff: Staff = { teacher: userData.Role === "Teacher" && userData.isVerifiedStaff, admin: userData.isAdmin };
-  return <Builder owner={username || myUsername()} staff={staff} />;
+  return <Explorer owner={username || myUsername()} staff={staff} />;
 };
 
 export default SyllabusExplorer;
@@ -41,7 +47,7 @@ const SignInFirst = () => {
   return (
     <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center bg-slate-50 p-6 font-body">
       <EmptyState
-        icon={<Lock />} title="Sign in to continue" text="Build your own syllabus, copy ones others share and track what you have learnt."
+        icon={<Lock />} title="Sign in to continue" text="Explore every class and exam, build your own syllabus and track what you have learnt."
         action={<button type="button" onClick={() => { comeBackHere(); navigate("/signin"); }} className={buttonPrimary}>Sign in or sign up</button>}
       />
     </div>
@@ -49,10 +55,13 @@ const SignInFirst = () => {
 };
 
 // ==========================================
-// THE BUILDER
+// THE PAGE
 // ==========================================
-const Builder = ({ owner, staff }: { owner: string; staff: Staff }) => {
+const scrolled = new Map<string, number>(); // how far each step of the history was scrolled, for Back
+
+const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
   const navigate = useNavigate();
+  const { key: step, state: from } = useLocation();
   const [params] = useSearchParams();
   const me = myUsername();
   const self = owner === me;
@@ -61,101 +70,135 @@ const Builder = ({ owner, staff }: { owner: string; staff: Staff }) => {
   const { data, error, denied, reload, put, patch, drop } = useSyllabuses(owner, (message) => notify(message, "error"));
   const library = useLibrary();
   const students = useRoster(staff.teacher);
+  const mine = useMine(!self && (staff.teacher || staff.admin));
   const [browsing, setBrowsing] = useState(false); // phones: the list on the left is a drawer
-  const [adding, setAdding] = useState<{ libraryId: string } | "own" | "library" | null>(null);
   const [newLibrary, setNewLibrary] = useState(false);
   const [editLibrary, setEditLibrary] = useState(false);
 
   const list = data?.syllabuses || [];
+  const have = useMemo(() => new Set(list.map((s) => s.library?._id).filter(Boolean) as string[]), [data]);
+  const person = data?.owner || { username: owner, name: owner };
+  const who = firstName(person.name);
   const libraryId = params.get("library");
+  const mineId = params.get("from");
+  const find = params.get("find") || "";
+  const canEdit = Boolean(data?.access.edit);
+  const exploring = !libraryId && !mineId && (params.has("explore") || Boolean(find) || (canEdit && !list.length));
   const wanted = params.get("syllabus") || lastOpened(owner);
-  const active = libraryId ? null : list.find((s) => s._id === wanted) || list[0] || null;
-  const who = data ? firstName(data.owner.name) : owner;
+  const active = exploring || libraryId || mineId ? null : list.find((s) => s._id === wanted) || list[0] || null;
 
-  // Replaces the address, so Back leaves the builder instead of stepping through every syllabus
-  const go = (person: string, query = "") => {
-    navigate(`/edit-syllabus${person === me ? "" : `/${encodeURIComponent(person)}`}${query}`, { replace: true });
+  // Looking around adds a step to the history, so Back returns to the same place. The list on the
+  // left replaces the step, or Back would have to go through everything that was opened there.
+  const go = (query = "", { to = owner, back = exploring } = {}) => {
     setBrowsing(false);
+    navigate(`/edit-syllabus${to === me ? "" : `/${encodeURIComponent(to)}`}${query}`, back ? { state: { back: true } } : { replace: true, state: from });
   };
-  const open = (id: string, person = owner) => {
-    rememberOpened(person, id);
-    go(person, `?syllabus=${id}`);
+  const goBack = () => (from?.back ? navigate(-1) : go("?explore", { back: false }));
+  const explore = () => go("?explore", { to: canEdit ? owner : me });
+  const openLibrary = (id: string, topicId = "") => go(`?library=${id}${topicId && `&topic=${topicId}`}`, { to: canEdit ? owner : me });
+  const open = (id: string, to = owner) => {
+    rememberOpened(to, id);
+    go(`?syllabus=${id}`, { to });
   };
-  const openLibrary = (id: string) => go(owner, `?library=${id}`);
-  const openTracker = () => navigate("/dashboard", { state: { targetView: "syllabus", student: owner } });
+  const openTracker = (id?: string) => {
+    if (id) rememberOpened(owner, id);
+    navigate("/dashboard", { state: { targetView: "syllabus", student: owner } });
+  };
+
+  const main = useRef<HTMLElement>(null);
+  useLayoutEffect(() => { if (main.current) main.current.scrollTop = scrolled.get(step) || 0; }, [step]);
 
   if (denied) return <SharedBy username={owner} />;
+  // Someone who may only look here (a parent at their child's page) chooses for themselves
+  if (data && !canEdit && (exploring || libraryId)) return <Navigate to={`/edit-syllabus?${params}`} replace />;
 
   const browse = (
     <Browse
-      me={me} owner={data?.owner || { username: owner, name: owner }} loading={!data && !error} list={list} students={students} library={library.items} active={active?._id || libraryId || ""}
-      canAdd={Boolean(data?.access.edit)} admin={staff.admin} onPerson={go} onSyllabus={open} onLibrary={openLibrary}
-      onAdd={() => { setBrowsing(false); setAdding("library"); }} onNewLibrary={() => { setBrowsing(false); setNewLibrary(true); }}
+      me={me} owner={person} loading={!data && !error} list={list} students={students} library={library.items} have={have} active={exploring ? "explore" : active?._id || libraryId || ""}
+      canAdd={canEdit} admin={staff.admin} onPerson={(username) => go("", { to: username })} onSyllabus={open} onLibrary={openLibrary} onExplore={explore}
+      onNewLibrary={() => { setBrowsing(false); setNewLibrary(true); }}
     />
   );
+  const browseButton = (label: string) => (
+    <button type="button" onClick={() => setBrowsing(true)} aria-label="Open the list" className={`md:hidden ${buttonSmall} py-2.5! shrink-0`}><ListTree size={16} />{label}</button>
+  );
+  const makeNew = (onExplore?: () => void) => canEdit && (
+    <NewSyllabus
+      person={person} onExplore={onExplore}
+      onMade={async (id, message) => { await reload(); open(id); notify(message); }}
+    />
+  );
+  const preview = {
+    person, onTrack: openTracker, notify,
+    onAdded: () => { library.load(); reload(); },
+  };
+  const given = mineId ? mine?.find((s) => s._id === mineId) : null;
 
   return (
     <div className="flex bg-white font-body h-[calc(100dvh-5rem)] short:h-[calc(100dvh-3.5rem)] overflow-hidden">
       <aside className="hidden md:block w-72 lg:w-80 shrink-0 border-r border-gray-200 bg-slate-50 overflow-y-auto overscroll-contain">{browse}</aside>
       {browsing && <Drawer onClose={() => setBrowsing(false)}>{browse}</Drawer>}
 
-      <main className="flex-1 min-w-0 overflow-y-auto overscroll-contain px-4 md:px-8 pt-4 md:pt-7 pb-24 rail:pb-10 md:pb-12">
-        {libraryId ? (
+      <main
+        ref={main} onScroll={(e) => { scrolled.set(step, e.currentTarget.scrollTop); }}
+        className="flex-1 min-w-0 overflow-y-auto overscroll-contain px-4 md:px-8 pt-4 md:pt-7 pb-24 rail:pb-10 md:pb-12"
+      >
+        {exploring && (self || data) ? (
+          <>
+            <Explore
+              items={library.items} error={library.error} onRetry={library.load} who={self ? "" : who} have={have} mine={mine || []} group={params.get("explore") || ""} find={find}
+              onFind={(words) => (words ? go(`?find=${encodeURIComponent(words)}`, { back: !find }) : goBack())}
+              onGroup={(name) => go(`?explore=${encodeURIComponent(name)}`)} onOpen={openLibrary} onOpenMine={(id) => go(`?from=${id}`)}
+              before={<BackButton onClick={() => (find || params.get("explore") ? goBack() : openTracker())} />} after={browseButton("")}
+            />
+            {makeNew()}
+          </>
+        ) : libraryId ? (
           <LibraryPage
-            key={libraryId} id={libraryId} staff={staff} editing={staff.admin && editLibrary} onEditing={setEditLibrary} item={library.items?.find((i) => i._id === libraryId)}
-            onBrowse={() => setBrowsing(true)} onBack={() => go(owner)} onAdd={() => setAdding({ libraryId })} onOpenMine={(id) => open(id, me)}
-            onChanged={library.load} notify={notify}
+            key={`${libraryId}|${params.get("topic")}`} id={libraryId} topic={params.get("topic") || ""} staff={staff} editing={staff.admin && editLibrary} onEditing={setEditLibrary}
+            have={list.find((s) => s.library?._id === libraryId)} preview={preview} item={library.items?.find((i) => i._id === libraryId)}
+            onBack={goBack} onExplore={(query) => go(query, { back: true })} onChanged={library.load} browseButton={browseButton("Browse")}
+            onFollow={(query, topicId) => {
+              go(`?library=${libraryId}&topic=${topicId}`, { back: false }); // Back then returns to this topic
+              go(query, { back: true });
+            }}
           />
+        ) : mineId ? (
+          <>
+            <Path onBack={goBack} onExplore={explore} group="My own syllabuses">{browseButton("Browse")}</Path>
+            {given ? <SyllabusPreview key={mineId} source={{ syllabusId: mineId }} name={given.name} topics={given.topics} focus="" {...preview} />
+              : mine ? <EmptyState icon={<BookOpen />} title="Not in your syllabuses any more" /> : <Loading />}
+          </>
         ) : !data ? (
           error ? <EmptyState icon={<RefreshCw />} title="Couldn't load the syllabus" text={error} action={<button type="button" onClick={reload} className={buttonPrimary}>Try again</button>} /> : <Loading />
         ) : !active ? (
           <>
-            <Head title={self ? "My syllabus" : `${who}'s syllabus`} onBack={openTracker} onBrowse={() => setBrowsing(true)} />
-            <EmptyState
-              icon={<BookOpen />} title={self ? "What do you want to learn?" : `${who} has no syllabus yet`}
-              text={data.access.edit ? "Start from the library, or make one with your own topics." : "It shows here once there is one."}
-              action={data.access.edit && <AddButtons self={self} onAdd={setAdding} />}
-            />
+            <Head title={`${who}'s syllabus`} onBack={() => openTracker()}>{browseButton("Browse")}</Head>
+            <EmptyState icon={<BookOpen />} title={`${who} has no syllabus yet`} text="It shows here once there is one." />
           </>
         ) : (
           <>
             <Head
-              label={self ? "My syllabus" : `${who}'s syllabus`} title={active.name} onBack={openTracker} onBrowse={() => setBrowsing(true)}
+              label={self ? "My syllabus" : `${who}'s syllabus`} title={active.name} onBack={() => openTracker()}
               text={`${plural(subjectsOf(active.topics).length, "subject")}, ${plural(active.topics.length, "topic")}`}
               note={active.library ? `Follows ${active.library.name} in the library` : active.copiedFrom ? `Copied from ${active.copiedFrom}` : ""}
-            />
+            >
+              {browseButton("Browse")}
+            </Head>
             <SyllabusActions syllabus={active} owner={data.owner} access={data.access} staff={staff} put={put} patch={patch} drop={drop} notify={notify}>
-              <button type="button" onClick={() => { rememberOpened(owner, active._id); openTracker(); }} className={`${buttonSmall} bg-brand-blue! border-brand-blue! text-white! hover:bg-blue-700!`}><ListChecks size={15} />Track</button>
+              <button type="button" onClick={() => openTracker(active._id)} className={`${buttonSmall} bg-brand-blue! border-brand-blue! text-white! hover:bg-blue-700!`}><ListChecks size={15} />Track</button>
             </SyllabusActions>
             <div className="mt-3">
               <TopicEditor
-                key={active._id} syllabus={active} api={syllabusTopics(active._id)} canEdit={data.access.edit} onChange={put} reload={reload} notify={notify}
-                empty={data.access.edit && <p className="text-sm text-gray-600 bg-blue-50/60 border border-blue-100 rounded-2xl px-4 py-3 mt-3 mb-3">Type the first subject below, paste a list, or use <b>⋯ → Import topics</b> for Excel, a Google Sheet or photos.</p>}
+                key={active._id} syllabus={active} api={syllabusTopics(active._id)} canEdit={canEdit} onChange={put} reload={reload} notify={notify}
+                empty={canEdit && <p className="text-sm text-gray-600 bg-blue-50/60 border border-blue-100 rounded-2xl px-4 py-3 mt-3 mb-3">Type the first subject below, paste a list, or use <b>⋯ → Import topics</b> for Excel, a Google Sheet or photos.</p>}
               />
             </div>
-            {data.access.edit && (
-              <div className="mt-10 border-2 border-dashed border-gray-200 rounded-3xl px-5 py-7 text-center">
-                <p className="text-sm font-bold text-gray-700 mb-4">{self ? "Something else to learn?" : `Give ${who} something else to learn`}</p>
-                <AddButtons self={self} onAdd={setAdding} />
-              </div>
-            )}
+            {makeNew(explore)}
           </>
         )}
       </main>
 
-      {adding && data && (
-        <AddSyllabus
-          person={typeof adding === "object" && !self ? { username: me, name: me } : data.owner} mine={typeof adding === "object" && !self ? [] : list} start={adding === "library" ? undefined : adding}
-          onClose={() => setAdding(null)}
-          onDone={async (id, message) => {
-            library.load();
-            const person = typeof adding === "object" ? me : owner; // "Add to my syllabus" in the library is always for yourself
-            if (person === owner) await reload();
-            open(id, person);
-            if (message) notify(message);
-          }}
-        />
-      )}
       {newLibrary && (
         <LibraryForm
           title="New library syllabus" action="Create" withTopics onClose={() => setNewLibrary(false)}
@@ -173,22 +216,40 @@ const Builder = ({ owner, staff }: { owner: string; staff: Staff }) => {
   );
 };
 
-const AddButtons = ({ self, onAdd }: { self: boolean; onAdd: (what: "library" | "own") => void }) => (
-  <div className="flex flex-wrap justify-center gap-2">
-    <button type="button" onClick={() => onAdd("library")} className={buttonPrimary}><LibraryIcon size={16} /> Browse the library</button>
-    <button type="button" onClick={() => onAdd("own")} className={buttonSecondary}><PenLine size={16} /> {self ? "Make my own" : "Make a new one"}</button>
-  </div>
+// A teacher who chooses something for a student can also give one of their own syllabuses
+const useMine = (on: boolean) => {
+  const [mine, setMine] = useState<Syllabus[] | null>(null);
+  useEffect(() => {
+    if (on) syllabusApi.list(myUsername()).then((r) => setMine(r.syllabuses)).catch(() => setMine([]));
+  }, [on]);
+  return on ? mine : null;
+};
+
+const BackButton = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" onClick={onClick} aria-label="Back" title="Back" className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 shrink-0 transition"><ArrowLeft size={19} /></button>
 );
 
-const Head = ({ label, title, text, note, onBack, onBrowse }: { label?: string; title: string; text?: string; note?: string; onBack: () => void; onBrowse: () => void }) => (
+const Head = ({ label, title, text, note, onBack, children }: { label?: string; title: string; text?: string; note?: string; onBack: () => void; children: ReactNode }) => (
   <div className="flex items-start gap-3 mb-4">
-    <button type="button" onClick={onBack} aria-label="Back" title="Back" className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-700 shrink-0 transition"><ArrowLeft size={19} /></button>
+    <BackButton onClick={onBack} />
     <div className="min-w-0 flex-1">
       {label && <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{label}</p>}
       <h1 className="font-display text-xl md:text-3xl font-bold text-gray-900 leading-tight wrap-break-word">{title}</h1>
       {text && <p className="text-sm font-medium text-gray-500 mt-1">{text}{note && <span className="text-gray-400"> · {note}</span>}</p>}
     </div>
-    <button type="button" onClick={onBrowse} className={`md:hidden ${buttonSmall} shrink-0`}><ListTree size={15} /> Browse</button>
+    {children}
+  </div>
+);
+
+// Explorer › Engineering
+const Path = ({ group, onBack, onExplore, onGroup, children }: { group?: string; onBack: () => void; onExplore: () => void; onGroup?: () => void; children: ReactNode }) => (
+  <div className="flex items-center gap-3 mb-4">
+    <BackButton onClick={onBack} />
+    <nav className="flex-1 min-w-0 flex items-center gap-1.5 text-sm font-bold text-gray-500">
+      <button type="button" onClick={onExplore} className="py-2 hover:text-brand-blue shrink-0">Explorer</button>
+      {group && <><ChevronRight size={14} className="text-gray-300 shrink-0" />{onGroup ? <button type="button" onClick={onGroup} className="py-2 truncate hover:text-brand-blue">{group}</button> : <span className="truncate">{group}</span>}</>}
+    </nav>
+    {children}
   </div>
 );
 
@@ -200,7 +261,7 @@ const Drawer = ({ onClose, children }: { onClose: () => void; children: ReactNod
   }, []);
   return createPortal(
     <div className="md:hidden fixed inset-0 z-10000 bg-slate-900/60 backdrop-blur-sm font-body" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-label="Browse syllabuses" className="relative h-full w-[86%] max-w-sm bg-slate-50 shadow-2xl overflow-y-auto overscroll-contain">
+      <div role="dialog" aria-label="Explorer" className="relative h-full w-[86%] max-w-sm bg-slate-50 shadow-2xl overflow-y-auto overscroll-contain">
         <button type="button" onClick={onClose} aria-label="Close" className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-white border border-gray-200 text-gray-500 flex items-center justify-center"><X size={18} /></button>
         {children}
       </div>
@@ -210,15 +271,14 @@ const Drawer = ({ onClose, children }: { onClose: () => void; children: ReactNod
 };
 
 // ==========================================
-// THE LIST ON THE LEFT: mine, my students', the library
+// THE LIST ON THE LEFT: explore, mine, my students', the library
 // ==========================================
-const Browse = ({ me, owner, loading, list, students, library, active, canAdd, admin, onPerson, onSyllabus, onLibrary, onAdd, onNewLibrary }: {
-  me: string; owner: Person; loading: boolean; list: Syllabus[]; students: Person[] | null; library: LibraryItem[] | null; active: string; canAdd: boolean; admin: boolean;
-  onPerson: (username: string) => void; onSyllabus: (id: string) => void; onLibrary: (id: string) => void; onAdd: () => void; onNewLibrary: () => void;
+const Browse = ({ me, owner, loading, list, students, library, have, active, canAdd, admin, onExplore, onPerson, onSyllabus, onLibrary, onNewLibrary }: {
+  me: string; owner: Person; loading: boolean; list: Syllabus[]; students: Person[] | null; library: LibraryItem[] | null; have: Set<string>; active: string; canAdd: boolean; admin: boolean;
+  onExplore: () => void; onPerson: (username: string) => void; onSyllabus: (id: string) => void; onLibrary: (id: string) => void; onNewLibrary: () => void;
 }) => {
-  const [query, setQuery] = useState("");
   const [openGroups, setOpenGroups] = useState(new Set<string>());
-  const groups = useMemo(() => byCategory(searchLibrary(library || [], query)), [library, query]);
+  const groups = useMemo(() => byCategory(library || []), [library]);
   const self = owner.username === me;
   const people = students || [];
   const visitor = !self && !people.some((s) => s.username === owner.username); // an admin or parent looking at someone
@@ -229,14 +289,15 @@ const Browse = ({ me, owner, loading, list, students, library, active, canAdd, a
       {loading ? <p className="text-xs text-gray-400 px-3 py-2">Loading…</p> : list.map((s) => (
         <NavItem key={s._id} active={active === s._id} onClick={() => onSyllabus(s._id)} icon={<BookOpen size={15} />} label={s.name} hint={`${syllabusStats(s).percent}%`} />
       ))}
-      {canAdd && <button type="button" onClick={onAdd} className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-brand-blue hover:underline"><Plus size={14} strokeWidth={3} /> {self ? "Add a syllabus" : "Give a syllabus"}</button>}
+      {canAdd && <button type="button" onClick={onExplore} className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-brand-blue hover:underline"><Plus size={14} strokeWidth={3} /> {self ? "Add a syllabus" : "Give a syllabus"}</button>}
     </div>
   );
 
   return (
     <div className="p-4 pb-24 rail:pb-8 md:pb-8 space-y-6">
       <section className="space-y-1">
-        <h2 className="font-display font-bold text-lg text-gray-900 px-2 mb-3 flex items-center gap-2"><ListTree size={20} className="text-brand-orange" /> Syllabus Builder</h2>
+        <h2 className="font-display font-bold text-xl text-brand-blue px-2 mb-3 flex items-center gap-2"><Globe size={22} /> Explorer</h2>
+        <div className="pb-3"><NavItem active={active === "explore"} onClick={onExplore} icon={<Compass size={17} />} label="Everything to learn" /></div>
         <PersonRow open={self} onClick={() => onPerson(me)} icon={<UserCircle size={20} className="text-gray-500" />} name="My syllabuses" />
         {self && theirs}
         {visitor && <><PersonRow open onClick={() => onPerson(owner.username)} icon={<Avatar person={owner} size={22} />} name={owner.name} />{theirs}</>}
@@ -257,10 +318,9 @@ const Browse = ({ me, owner, loading, list, students, library, active, canAdd, a
 
       <section>
         <Title action={admin && <button type="button" onClick={onNewLibrary} className="inline-flex items-center gap-1 text-xs font-bold text-brand-blue hover:underline normal-case tracking-normal"><Plus size={13} strokeWidth={3} /> New</button>}>Library</Title>
-        <SearchBox value={query} onChange={setQuery} placeholder="Search a class or exam" className="mb-3 [&_input]:bg-white" />
-        {!library ? <p className="text-xs text-gray-400 px-2">Loading…</p> : !groups.length && <p className="text-xs text-gray-400 px-2">Nothing found.</p>}
+        {!library && <p className="text-xs text-gray-400 px-2">Loading…</p>}
         {groups.map(([category, items]) => {
-          const open = Boolean(query.trim()) || openGroups.has(category) || items.some((i) => i._id === active);
+          const open = openGroups.has(category) || items.some((i) => i._id === active);
           return (
             <div key={category} className="mb-1">
               <button
@@ -277,7 +337,7 @@ const Browse = ({ me, owner, loading, list, students, library, active, canAdd, a
               {open && (
                 <div className="pl-3 space-y-1 mb-2">
                   {items.map((item) => (
-                    <NavItem key={item._id} active={active === item._id} onClick={() => onLibrary(item._id)} icon={<LibraryIcon size={15} />} label={item.name} hint={item.mine ? "Added" : ""} />
+                    <NavItem key={item._id} dark active={active === item._id} onClick={() => onLibrary(item._id)} icon={<LibraryIcon size={15} />} label={item.name} hint={have.has(item._id) ? "Added" : ""} />
                   ))}
                 </div>
               )}
@@ -299,10 +359,10 @@ const PersonRow = ({ open, onClick, icon, name }: { open: boolean; onClick: () =
   </button>
 );
 
-const NavItem = ({ active, onClick, icon, label, hint }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; hint?: string }) => (
+const NavItem = ({ active, onClick, icon, label, hint, dark = false }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; hint?: string; dark?: boolean }) => (
   <button
     type="button" onClick={onClick} aria-current={active}
-    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold transition [&>svg]:shrink-0 ${active ? "bg-brand-blue text-white shadow-md shadow-brand-blue/20" : "bg-white border border-gray-100 text-gray-600 hover:border-brand-blue hover:text-brand-blue"}`}
+    className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-bold transition [&>svg]:shrink-0 ${active ? (dark ? "bg-slate-900 text-white" : "bg-brand-blue text-white shadow-md shadow-brand-blue/20") : "bg-white border border-gray-100 text-gray-600 hover:border-brand-blue hover:text-brand-blue"}`}
   >
     {icon}<span className="flex-1 min-w-0 leading-snug">{label}</span>
     {hint && <span className={`text-[11px] shrink-0 tabular-nums ${active ? "text-blue-100" : "text-gray-400"}`}>{hint}</span>}
@@ -310,21 +370,36 @@ const NavItem = ({ active, onClick, icon, label, hint }: { active: boolean; onCl
 );
 
 // ==========================================
-// ONE LIBRARY SYLLABUS: look, add, give; admins change it for everyone
+// ONE SYLLABUS OF THE LIBRARY: look through it, add it, give it; admins change it for everyone
 // ==========================================
-const LibraryPage = ({ id, item, staff, editing, onEditing, onBrowse, onBack, onAdd, onOpenMine, onChanged, notify }: {
-  id: string; item?: LibraryItem; staff: Staff; editing: boolean; onEditing: (on: boolean) => void; onBrowse: () => void; onBack: () => void;
-  onAdd: () => void; onOpenMine: (id: string) => void; onChanged: () => void; notify: Notify;
-}) => {
-  const [syllabus, setSyllabus] = useState<LibrarySyllabus | null>(null);
-  const [error, setError] = useState<{ message: string; gone: boolean } | null>(null);
-  const [dialog, setDialog] = useState<"give" | "details" | "import" | "remove" | null>(null);
-  const roots = useMemo(() => toTree(syllabus?.topics || []), [syllabus]);
+const opened = new Map<string, LibrarySyllabus>(); // so Back shows it at once
 
+// "Surprise me" opens a syllabus at any of its topics
+const anyTopic = (topics: Topic[]) => {
+  const inner = topics.filter((t) => t.parentId);
+  return inner[Math.floor(Math.random() * inner.length)]?._id || "";
+};
+
+const LibraryPage = ({ id, topic, item, have, staff, editing, preview, browseButton, onEditing, onBack, onExplore, onFollow, onChanged }: {
+  id: string; topic: string; item?: LibraryItem; have?: Syllabus; staff: Staff; editing: boolean; browseButton: ReactNode;
+  preview: { person: Person; notify: Notify; onAdded: () => void; onTrack: (syllabusId: string) => void };
+  onEditing: (on: boolean) => void; onBack: () => void; onExplore: (query: string) => void; onFollow: (query: string, topicId: string) => void; onChanged: () => void;
+}) => {
+  const { notify } = preview;
+  const [syllabus, setSyllabus] = useState<LibrarySyllabus | null>(opened.get(id) || null);
+  const [error, setError] = useState<{ message: string; gone: boolean } | null>(null);
+  const [dialog, setDialog] = useState<"details" | "import" | "remove" | null>(null);
+  const [giving, setGiving] = useState<string[] | null>(null); // the subjects to give
+  const focus = useMemo(() => (topic === "any" ? anyTopic(syllabus?.topics || []) : topic), [Boolean(syllabus)]);
+
+  const show = (next: LibrarySyllabus) => {
+    opened.set(id, next);
+    setSyllabus(next);
+  };
   const load = async () => {
     setError(null);
     try {
-      setSyllabus((await libraryApi.open(id)).syllabus);
+      show((await libraryApi.open(id)).syllabus);
     } catch (err) {
       setError({ message: (err as Error).message, gone: statusOf(err) === 404 });
     }
@@ -332,61 +407,72 @@ const LibraryPage = ({ id, item, staff, editing, onEditing, onBrowse, onBack, on
   useEffect(() => { load(); }, []);
 
   const change = (next: LibrarySyllabus) => {
-    setSyllabus(next);
+    show(next);
     onChanged();
   };
   const close = () => setDialog(null);
+  const category = syllabus?.category || item?.category;
+  const path = (
+    <Path group={category} onBack={onBack} onExplore={() => onExplore("?explore")} onGroup={() => onExplore(`?explore=${encodeURIComponent(category!)}`)}>{browseButton}</Path>
+  );
 
-  if (!syllabus) {
-    return error ? (
+  if (error?.gone || (error && !syllabus)) {
+    return (
       <>
-        <Head title={item?.name || "Library"} onBack={onBack} onBrowse={onBrowse} />
+        {path}
         <EmptyState
           icon={error.gone ? <LibraryIcon /> : <RefreshCw />} title={error.gone ? "Not in the library any more" : "Couldn't load this syllabus"} text={error.message}
           action={!error.gone && <button type="button" onClick={load} className={buttonPrimary}>Try again</button>}
         />
       </>
-    ) : <Loading />;
+    );
   }
+  if (!syllabus) return <>{path}<Loading /></>;
 
-  const size = { subjects: subjectsOf(syllabus.topics).length, topics: syllabus.topics.length };
+  const student = preview.person.username !== myUsername();
+  const editSwitch = staff.admin && (
+    <button
+      type="button" role="switch" aria-checked={editing} onClick={() => onEditing(!editing)}
+      className={`${buttonSmall} ${editing ? "bg-brand-orange! border-brand-orange! text-white!" : ""}`}
+    >
+      <ShieldCheck size={15} />{editing ? "Editing for everyone" : "Edit for everyone"}
+    </button>
+  );
   return (
     <>
-      <Head label={`Library · ${syllabus.category}`} title={syllabus.name} text={sizeText(size)} note={syllabus.description} onBack={onBack} onBrowse={onBrowse} />
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        {item?.mine
-          ? <button type="button" onClick={() => onOpenMine(item.mine!)} className={`${buttonSmall} text-green-600! border-green-200!`}><BookOpen size={15} />Open mine</button>
-          : null}
-        <button type="button" onClick={onAdd} disabled={!size.topics} className={`${buttonSmall} ${item?.mine ? "" : "bg-brand-blue! border-brand-blue! text-white! hover:bg-blue-700!"}`}><Plus size={15} />{item?.mine ? "Add more subjects" : "Add to my syllabus"}</button>
-        {(staff.teacher || staff.admin) && <button type="button" onClick={() => setDialog("give")} disabled={!size.topics} className={buttonSmall}><Send size={15} />Give</button>}
-        {size.topics > 0 && <DownloadMenu name={syllabus.name} tree={() => roots} notify={notify} />}
-        {staff.admin && (
-          <button
-            type="button" role="switch" aria-checked={editing} onClick={() => onEditing(!editing)}
-            className={`${buttonSmall} ${editing ? "bg-brand-orange! border-brand-orange! text-white!" : ""}`}
-          >
-            <ShieldCheck size={15} />{editing ? "Editing for everyone" : "Edit for everyone"}
-          </button>
-        )}
-      </div>
-
+      {path}
       {editing ? (
         <>
-          <div className="mt-4 bg-orange-50 border border-orange-100 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="font-display text-xl md:text-3xl font-bold text-gray-900 leading-tight wrap-break-word mb-3">{syllabus.name}</h1>
+          <div className="bg-orange-50 border border-orange-100 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="text-sm text-gray-700 flex-1 min-w-56">Changes here reach everyone who follows this syllabus. Their ticks and own topics stay.</p>
             <div className="flex flex-wrap gap-1.5">
               <button type="button" onClick={() => setDialog("details")} className={buttonSmall}><Pencil size={14} />Name and group</button>
               <button type="button" onClick={() => setDialog("import")} className={buttonSmall}><Upload size={14} />Import</button>
               <button type="button" onClick={() => setDialog("remove")} className={`${buttonSmall} text-red-500! hover:border-red-300!`}><Trash2 size={14} />Remove</button>
+              {editSwitch}
             </div>
           </div>
           <div className="mt-2"><TopicEditor syllabus={syllabus} api={libraryTopics(id)} canEdit library onChange={change} reload={load} notify={notify} /></div>
         </>
-      ) : roots.length ? (
-        <div className="mt-5"><TopicList roots={roots} /></div>
-      ) : <p className="text-sm text-gray-500 text-center py-16">This syllabus is still empty.</p>}
+      ) : (
+        <SyllabusPreview
+          source={{ libraryId: id }} name={syllabus.name} description={syllabus.description} topics={syllabus.topics} pickSubjects={syllabus.pickSubjects} have={have} focus={focus} {...preview}
+          onGive={!student && (staff.teacher || staff.admin) ? setGiving : undefined}
+          about={(node) => (
+            <AlsoTaught
+              title={node.title} not={id} onOpen={(libraryId, topicId) => onFollow(`?library=${libraryId}&topic=${topicId}`, node._id)}
+              onAll={() => onFollow(`?find=${encodeURIComponent(node.title)}`, node._id)}
+            />
+          )}
+          tools={<>
+            {syllabus.topics.length > 0 && <DownloadMenu name={syllabus.name} tree={() => toTree(syllabus.topics)} notify={notify} />}
+            {editSwitch}
+          </>}
+        />
+      )}
 
-      {dialog === "give" && <GiveDialog name={syllabus.name} source={{ libraryId: id }} onDone={notify} onClose={close} />}
+      {giving && <GiveDialog name={syllabus.name} source={{ libraryId: id }} subjects={giving} onDone={notify} onClose={() => setGiving(null)} />}
       {dialog === "import" && <ImportDialog name={syllabus.name} api={libraryTopics(id)} onClose={close} onDone={(next, message) => { change(next); notify(message); }} />}
       {dialog === "details" && (
         <LibraryForm title="Name and group" action="Save" start={syllabus} onClose={close} onSave={async (fields) => { change((await libraryApi.update(id, fields)).syllabus); notify("Saved."); }} />
@@ -395,7 +481,7 @@ const LibraryPage = ({ id, item, staff, editing, onEditing, onBrowse, onBack, on
         <ConfirmDialog
           title="Remove from the library?" action="Remove" danger icon={<Trash2 />} onClose={close}
           text={<><b>{syllabus.name}</b> can't be added any more. People who already have it keep it.</>}
-          onConfirm={async () => { await libraryApi.remove(id); onChanged(); notify(`${syllabus.name} was removed from the library.`); onBack(); }}
+          onConfirm={async () => { await libraryApi.remove(id); opened.delete(id); onChanged(); notify(`${syllabus.name} was removed from the library.`); onBack(); }}
         />
       )}
     </>

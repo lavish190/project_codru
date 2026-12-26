@@ -1,11 +1,11 @@
 // The builder's topic tree: add (also a whole pasted list), rename, move, remove, put back.
 // The same editor changes a person's syllabus and, for admins, one in the library: `api` decides.
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { ArrowDown, ArrowUp, ChevronsDownUp, ChevronsUpDown, MoreHorizontal, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowUp, MoreHorizontal, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import type { Outline, RemovedTopic, Topic, TopicApi } from "./api";
 import { readList } from "./readFiles";
 import type { Notify } from "./SyllabusActions";
-import { Chevron, indent, TopicRow, useOpen } from "./TopicList";
+import { Chevron, FoldAll, indent, TopicRow, useRows } from "./TopicList";
 import { filterTree, inside, matcher, plural, toTree, type TopicNode } from "./tree";
 import { buttonSecondary, buttonSmall, ConfirmDialog, Dialog, ErrorText, inputClass, SearchBox, Spinner } from "./ui";
 
@@ -44,21 +44,14 @@ export const TopicEditor = <T extends Content>({ syllabus, api, canEdit, onChang
   const roots = useMemo(() => toTree(syllabus.topics), [syllabus.topics]);
   const byId = useMemo(() => new Map(roots.flatMap((r) => [r, ...inside(r)]).map((n) => [n._id, n])), [roots]);
   const mixed = useMemo(() => syllabus.topics.some((t) => t.custom) && syllabus.topics.some((t) => !t.custom), [syllabus.topics]);
-  const normal = useOpen(roots.length === 1 ? [roots[0]._id] : []);
-  const found = useOpen();
 
   const searching = query.trim().length > 0;
   const shown = useMemo(() => {
     const matches = matcher(query);
     return searching ? filterTree(roots, (n) => matches(n.title), true) : { roots, open: new Set<string>() };
   }, [roots, query, searching]);
-  useEffect(() => {
-    found.setAll([], false);
-    found.show(...shown.open);
-  }, [query]);
-  const list = searching ? found : normal;
-  const parents = useMemo(() => shown.roots.flatMap((r) => [r, ...inside(r)]).filter((n) => n.children.length), [shown]);
-  const allOpen = parents.length > 0 && parents.every((n) => list.open.has(n._id));
+  const rows = useRows(shown, searching ? query : "", roots.length === 1 ? [roots[0]._id] : []);
+  const { list } = rows;
 
   // Changes are sent one after another. While more are waiting, the screen keeps what the
   // person did last instead of jumping back to an older answer from the server.
@@ -111,11 +104,11 @@ export const TopicEditor = <T extends Content>({ syllabus, api, canEdit, onChang
     more: (id) => setActing(byId.get(id) || null),
   };
 
-  const rows: ReactNode[] = [];
+  const lines: ReactNode[] = [];
   const draw = (nodes: TopicNode[], depth: number) => nodes.forEach((node, i) => {
     const open = list.open.has(node._id);
     if (renaming === node._id) {
-      rows.push(
+      lines.push(
         <LineInput
           key={`rename-${node._id}`} depth={depth} start={node.title} label={`New name for ${node.title}`} action="Save"
           onSave={async (title) => { setRenaming(null); if (title !== node.title) await run(() => api.renameTopic(node._id, title)).catch(tell); }}
@@ -123,7 +116,7 @@ export const TopicEditor = <T extends Content>({ syllabus, api, canEdit, onChang
         />,
       );
     } else {
-      rows.push(
+      lines.push(
         <Row
           key={node._id} id={node._id} title={node.title} libraryTitle={node.libraryTitle} custom={mixed && Boolean(node.custom)} depth={depth}
           open={open} kids={open ? 0 : inside(node).length} parent={node.children.length > 0} canEdit={canEdit}
@@ -133,7 +126,7 @@ export const TopicEditor = <T extends Content>({ syllabus, api, canEdit, onChang
     }
     if (open) draw(node.children, depth + 1);
     if (adding === node._id) {
-      rows.push(
+      lines.push(
         <LineInput
           key={`add-${node._id}`} depth={depth + 1} label={`Add a topic in ${node.title}`} action="Add" stay count={node.children.length}
           onSave={(title) => add(node._id, [title])} onPasteList={(topics) => add(node._id, topics)} onError={tell} onClose={() => setAdding(null)}
@@ -148,11 +141,7 @@ export const TopicEditor = <T extends Content>({ syllabus, api, canEdit, onChang
       {roots.length > 0 && (
         <div className="sticky top-0 z-20 bg-white py-3 flex items-center gap-2">
           <SearchBox value={query} onChange={setQuery} className="flex-1 max-w-md" />
-          {parents.length > 0 && (
-            <button type="button" onClick={() => list.setAll(shown.roots, !allOpen)} title={allOpen ? "Close all" : "Open all"} aria-label={allOpen ? "Close all" : "Open all"} className={`${buttonSmall} px-3! py-2.5! shrink-0`}>
-              {allOpen ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}<span className="hidden sm:inline">{allOpen ? "Close all" : "Open all"}</span>
-            </button>
-          )}
+          <FoldAll rows={rows} className="px-3! py-2.5!" />
           {canEdit && syllabus.removed.length > 0 && (
             <button type="button" onClick={() => setShowRemoved(true)} title="Topics you removed" className={`${buttonSmall} px-3! py-2.5! shrink-0`}><Undo2 size={15} />{syllabus.removed.length}<span className="hidden sm:inline">removed</span></button>
           )}
@@ -163,9 +152,9 @@ export const TopicEditor = <T extends Content>({ syllabus, api, canEdit, onChang
       {roots.length === 0 && empty}
       {searching && !shown.roots.length && <p className="text-sm text-gray-500 text-center py-14">Nothing here matches "{query.trim()}".</p>}
 
-      {(rows.length > 0 || canEdit) && (
+      {(lines.length > 0 || canEdit) && (
         <div className="border border-gray-200 rounded-2xl bg-white">
-          {rows}
+          {lines}
           {canEdit && !searching && (
             adding === "" || !roots.length ? (
               <LineInput

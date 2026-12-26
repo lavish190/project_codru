@@ -2,7 +2,8 @@
 // Everyone sees their own. A teacher also gets the doubts of the class and every student, a
 // parent their child. The numbers are counted the same way as on the Syllabus Tracker page.
 import { useEffect, useState, type ReactNode } from 'react';
-import { BookOpen, ChartBar, ChevronRight, CircleGauge, HelpCircle, Loader2, RefreshCw, User, UserCircle, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { BookOpen, ChartBar, ChevronRight, CircleGauge, Compass, HelpCircle, Loader2, RefreshCw, User, UserCircle, Zap } from 'lucide-react';
 import { wheelScrollX } from '../../utils/wheelScrollX';
 import { myUsername, type Person } from '../syllabus/api';
 import { firstName, plural } from '../syllabus/tree';
@@ -23,6 +24,7 @@ interface SyllabusWidgetProps {
 const INSIGHTS = 'class-insights';
 
 const SyllabusWidget = ({ data, view = 'circle', onView, onOpenSyllabus }: SyllabusWidgetProps) => {
+  const navigate = useNavigate();
   const me = myUsername();
   const teacher = data?.mode === 'teacher';
   const others = [...(data?.child ? [data.child] : []), ...(data?.students || [])];
@@ -99,8 +101,8 @@ const SyllabusWidget = ({ data, view = 'circle', onView, onOpenSyllabus }: Sylla
         <Empty
           icon={<BookOpen size={28} />}
           title={active === me ? 'What do you want to learn?' : 'No syllabus yet'}
-          text={active === me ? 'Add a class or exam from the library, or make your own, and see how far you are.' : `${who} has nothing in the Syllabus Tracker yet.`}
-          action={active === me && <button type="button" onClick={open} className="mt-3 px-4 py-2 rounded-full bg-brand-blue text-white text-xs font-bold hover:bg-blue-700 transition">Add a syllabus</button>}
+          text={active === me ? 'Look through every class and exam, add what you like, and see here how far you are.' : `${who} has nothing in the Syllabus Tracker yet.`}
+          action={active === me && <button type="button" onClick={() => navigate('/edit-syllabus?explore')} className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-blue text-white text-xs font-bold hover:bg-blue-700 transition"><Compass size={14} /> Explore</button>}
         />
       ) : (
         <>

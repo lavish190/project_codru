@@ -7,9 +7,10 @@ import EmptyState from "./EmptyState";
 import Muialert from "./Muialert";
 import NotFound from "./NotFound";
 import { myUsername, statusOf, syllabusApi, type AddResult } from "./syllabus/api";
-import { sizeText, SubjectPicker } from "./syllabus/Library";
+import { sizeText } from "./syllabus/library";
 import { GiveDialog } from "./syllabus/Sharing";
 import { DownloadMenu, type Notify } from "./syllabus/SyllabusActions";
+import { TopicList } from "./syllabus/TopicList";
 import { plural, subjectsOf, toTree } from "./syllabus/tree";
 import { buttonPrimary, buttonSmall, Loading, Spinner } from "./syllabus/ui";
 import { rememberOpened } from "./syllabus/useSyllabuses";
@@ -50,6 +51,7 @@ const SharedSyllabus = ({ userData }: { userData: UserData }) => {
 
   const topics = data?.syllabus.topics || [];
   const subjects = useMemo(() => subjectsOf(topics), [topics]);
+  const roots = useMemo(() => toTree(topics), [topics]);
   const all = picked.size === subjects.length;
 
   const copy = async () => {
@@ -93,12 +95,12 @@ const SharedSyllabus = ({ userData }: { userData: UserData }) => {
           </div>
         </div>
         <div className="flex flex-wrap gap-2 mt-5">
-          <DownloadMenu name={name} tree={() => toTree(topics)} notify={notify} wide />
+          <DownloadMenu name={name} tree={() => roots} notify={notify} wide />
           {canGive && <button type="button" onClick={() => setGiving(true)} disabled={!picked.size} className={buttonSmall}><Send size={15} />Give to my students</button>}
         </div>
       </div>
 
-      <SubjectPicker topics={topics} picked={picked} onPick={setPicked} />
+      <TopicList roots={roots} picked={roots.length > 1 ? picked : undefined} onPick={setPicked} />
 
       <div className={`sticky z-20 mt-6 ${signedIn ? "bottom-20 rail:bottom-4 md:bottom-4" : "bottom-4"}`}>
         <div className="bg-white border border-gray-200 shadow-xl rounded-3xl px-4 py-3 md:px-5 flex flex-wrap items-center gap-3">

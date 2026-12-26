@@ -6,7 +6,7 @@ import { BookOpen, ChevronRight, RefreshCw, Share2 } from "lucide-react";
 import EmptyState from "../EmptyState";
 import NotFound from "../NotFound";
 import { statusOf, syllabusApi } from "./api";
-import { sizeText } from "./Library";
+import { sizeText } from "./library";
 import { buttonPrimary, Loading } from "./ui";
 
 type Shared = Awaited<ReturnType<typeof syllabusApi.sharedBy>>;

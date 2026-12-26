@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Library as LibraryIcon } from "lucide-react";
 import type { LibraryFields, Outline } from "./api";
 import { FoundTopics, TopicSource } from "./ImportTopics";
-import { useLibrary } from "./Library";
+import { useLibrary } from "./library";
 import { buttonPrimary, buttonSecondary, CheckMark, Dialog, ErrorText, inputClass, labelClass, Spinner } from "./ui";
 
 export const LibraryForm = ({ title, action, start, withTopics = false, onSave, onClose }: {

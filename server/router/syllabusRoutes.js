@@ -18,6 +18,7 @@ const { LibrarySyllabus, MasterNode, UserSyllabus } = require("../models/syllabu
 const store = require("../utils/syllabusStore");
 const { SyllabusError, idOf, buildTree, summarise, readOutline, toOutline, planImport } = require("../utils/syllabusTree");
 const { classInsights } = require("../utils/syllabusInsights");
+const { findInLibrary } = require("../utils/librarySearch");
 const { readPhotos } = require("../utils/syllabusScan");
 const sendAutoNotification = require("../utils/notify");
 
@@ -254,24 +255,30 @@ topicRoutes(`${BASE}/library/:id`, [authenticate, requireAdmin], async (req) => 
 // THE LIBRARY
 // ==========================================
 router.get(`${BASE}/library`, authenticate, handle(async (req, res) => {
-  const [libraries, sizes, mine] = await Promise.all([
+  const [libraries, sizes, subjects, mine] = await Promise.all([
     LibrarySyllabus.find({ listed: true }).sort({ order: 1, name: 1 }).lean(),
-    MasterNode.aggregate([
-      { $match: { archived: { $ne: true } } },
-      { $group: { _id: "$syllabus", topics: { $sum: 1 }, subjects: { $sum: { $cond: [{ $eq: ["$level", 1] }, 1, 0] } } } },
-    ]),
+    MasterNode.aggregate([{ $match: { archived: { $ne: true } } }, { $group: { _id: "$syllabus", topics: { $sum: 1 } } }]),
+    MasterNode.find({ level: 1, archived: { $ne: true } }).sort({ order: 1 }).select("syllabus title").lean(),
     UserSyllabus.find({ username: req.user.username, library: { $ne: null } }).select("library").lean(),
   ]);
-  const sizeOf = new Map(sizes.map((s) => [idOf(s._id), s]));
+  const sizeOf = new Map(sizes.map((s) => [idOf(s._id), s.topics]));
   const mineOf = new Map(mine.map((h) => [idOf(h.library), h._id]));
+  const contentsOf = new Map(libraries.map((l) => [idOf(l._id), []]));
+  subjects.forEach((s) => contentsOf.get(idOf(s.syllabus))?.push(s.title));
   res.json({
     syllabuses: libraries.map((l) => ({
       _id: l._id, name: l.name, category: l.category, description: l.description, pickSubjects: l.pickSubjects,
-      subjects: sizeOf.get(idOf(l._id))?.subjects || 0,
-      topics: sizeOf.get(idOf(l._id))?.topics || 0,
+      contents: contentsOf.get(idOf(l._id)), // the names of its subjects
+      subjects: contentsOf.get(idOf(l._id)).length,
+      topics: sizeOf.get(idOf(l._id)) || 0,
       mine: mineOf.get(idOf(l._id)) || null,
     })),
   });
+}));
+
+// ?q= any words, &not= a library syllabus to leave out ("where else is this taught?")
+router.get(`${BASE}/library/search`, authenticate, handle(async (req, res) => {
+  res.json(await findInLibrary(String(req.query.q || "").slice(0, 300), { not: String(req.query.not || "") }));
 }));
 
 router.get(`${BASE}/library/:id`, authenticate, handle(async (req, res) => {

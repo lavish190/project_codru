@@ -34,12 +34,18 @@ export interface SyllabusList { owner: Person; access: Access; syllabuses: Sylla
 
 export interface LibraryItem {
   _id: string; name: string; category: string; description: string; pickSubjects: boolean;
+  contents: string[]; // the names of its subjects
   subjects: number; topics: number; mine: string | null;
 }
 export interface LibrarySyllabus {
   _id: string; name: string; category: string; description: string; pickSubjects: boolean;
   topics: Topic[]; removed: RemovedTopic[];
 }
+// A search in the whole library: every syllabus that has the topic, and where. `share` is how much
+// of the typed text was found (1 = all of it).
+export interface FoundTopic { _id: string; title: string; path: string[]; inside: number }
+export interface FoundIn { _id: string; name: string; category: string; count: number; topics: FoundTopic[] }
+export interface Found { share: number; results: FoundIn[] }
 export interface LibraryFields { name: string; category: string; description: string; pickSubjects: boolean }
 
 export interface Outline { title: string; children: Outline[] }
@@ -135,6 +141,7 @@ export const syllabusApi = {
 export const libraryApi = {
   list: () => call<{ syllabuses: LibraryItem[] }>("GET", "library"),
   open: (libraryId: string) => call<{ syllabus: LibrarySyllabus; mine: string | null }>("GET", `library/${id(libraryId)}`),
+  search: (words: string, not = "") => call<Found>("GET", `library/search?q=${id(words)}${not && `&not=${id(not)}`}`),
   // Admins only
   create: (fields: LibraryFields & { topics?: Outline[]; syllabusId?: string }) => call<{ syllabus: LibrarySyllabus }>("POST", "library", fields),
   update: (libraryId: string, fields: Partial<LibraryFields>) => call<{ syllabus: LibrarySyllabus }>("PUT", `library/${id(libraryId)}`, fields),

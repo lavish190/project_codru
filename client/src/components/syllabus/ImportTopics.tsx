@@ -1,6 +1,6 @@
 // "Bring in topics": Excel or CSV, a Google Sheets link, a typed list, or photos of a contents
 // page. TopicSource reads any of them and shows what it found, so lines can be taken out before
-// anything is saved. Used for a new syllabus (AddSyllabus) and for one that exists (ImportDialog).
+// anything is saved. Used for a new syllabus (NewSyllabus) and for one that exists (ImportDialog).
 import { useEffect, useRef, useState } from "react";
 import { Camera, ClipboardList, FileSpreadsheet, Link2, Upload, X } from "lucide-react";
 import { syllabusApi, type ImportCounts, type ImportMode, type Outline, type TopicApi } from "./api";
