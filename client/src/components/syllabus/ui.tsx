@@ -1,5 +1,5 @@
 // Small pieces shared by the tracker, the builder and the Overview card
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, Loader2, Search, X } from "lucide-react";
 import { optimizeImage } from "../../utils/image";
@@ -60,7 +60,7 @@ export const ProgressBar = ({ percent, className = "h-2" }: { percent: number; c
 // PEOPLE, SEARCH, CHIPS
 // ==========================================
 export const Avatar = ({ person, size = 32 }: { person: Person; size?: number }) => (
-  <span className="rounded-full bg-[#e8f0f6] text-brand-blue flex items-center justify-center font-bold overflow-hidden shrink-0" style={{ width: size, height: size, fontSize: size * 0.42 }}>
+  <span aria-hidden="true" className="rounded-full bg-[#e8f0f6] text-brand-blue flex items-center justify-center font-bold overflow-hidden shrink-0" style={{ width: size, height: size, fontSize: size * 0.42 }}>
     {person.photo
       ? <img src={optimizeImage(person.photo)} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
       : (person.name || person.username || "?").charAt(0).toUpperCase()}
@@ -209,6 +209,83 @@ export const Dialog = ({ title, subtitle, icon, onClose, onBack, children, foote
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-6 py-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-gray-100 shrink-0">{footer}</div>}
       </div>
+    </div>,
+    document.body,
+  );
+};
+
+// ==========================================
+// A LIST UNDER A BUTTON (on phones it comes up from the bottom)
+// ==========================================
+interface PopoverProps { title: string; subtitle?: string; anchor: RefObject<HTMLElement | null>; onClose: () => void; footer?: ReactNode; children: ReactNode }
+
+export const Popover = (props: PopoverProps) => {
+  const [phone] = useState(() => window.innerWidth < 640 || window.innerHeight < 480);
+  if (!phone) return <Dropdown {...props} />;
+  const { title, subtitle, onClose, footer, children } = props;
+  return <Dialog title={title} subtitle={subtitle} size="sm" onClose={onClose} footer={footer}><div className="-mx-2.5 -my-2">{children}</div></Dialog>;
+};
+
+const DROPDOWN_WIDTH = 320;
+
+const Dropdown = ({ title, anchor, onClose, footer, children }: PopoverProps) => {
+  const panel = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<CSSProperties>({ opacity: 0 });
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Stays with its button, on the side that has room
+  useLayoutEffect(() => {
+    const update = () => {
+      const button = anchor.current?.getBoundingClientRect();
+      if (!button) return;
+      const below = window.innerHeight - button.bottom - 20;
+      const above = button.top - 20;
+      const up = below < 320 && above > below;
+      setPlace({
+        left: Math.max(12, Math.min(button.left + button.right < window.innerWidth ? button.left : button.right - DROPDOWN_WIDTH, window.innerWidth - DROPDOWN_WIDTH - 12)),
+        ...(up ? { bottom: window.innerHeight - button.top + 8 } : { top: button.bottom + 8 }),
+        maxHeight: Math.min(480, up ? above : below),
+      });
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    panel.current?.focus({ preventScroll: true });
+    const onPointer = (e: PointerEvent) => {
+      const at = e.target as Node;
+      if (!panel.current?.contains(at) && !anchor.current?.contains(at)) close.current();
+    };
+    // Closes this list only, not the dialog under it
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      close.current();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey, true);
+      if (!document.activeElement || document.activeElement === document.body) before?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  return createPortal(
+    <div
+      ref={panel} role="dialog" aria-label={title} tabIndex={-1} style={{ width: DROPDOWN_WIDTH, ...place }}
+      className="fixed z-10000 flex flex-col bg-white rounded-3xl border border-gray-100 shadow-2xl outline-none overflow-hidden font-body animate-pop"
+    >
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2">{children}</div>
+      {footer && <div className="shrink-0 p-3 border-t border-gray-100">{footer}</div>}
     </div>,
     document.body,
   );

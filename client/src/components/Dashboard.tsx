@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { normalizeView, tabTitleFor, openCommunicationPortal } from "../utils/notificationLinks";
-import { useNavigate, NavLink, useParams, useLocation } from "react-router-dom";
+import { useNavigate, NavLink, useParams, useLocation, useMatch, useNavigationType, Outlet } from "react-router-dom";
 import { List, ListItem, ListItemButton, ListItemText, ListItemIcon } from "@mui/material";
 import { 
   Loader2, Pen, CalendarClock, ListChecks, User, 
@@ -81,6 +81,9 @@ interface DashboardProps {
 
 const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   const location = useLocation();
+  const arrived = useNavigationType();
+  // The Syllabus Explorer is open over this page (App.tsx). Everything here waits as it is underneath.
+  const exploring = Boolean(useMatch("/edit-syllabus/*"));
   const { section } = useParams();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -131,6 +134,9 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   });
   
   const [activeTab, setActiveTab] = useState(() => tabTitleFor(currentView));
+  // The last link that opened a page here (a notification, a widget, the profile menu). Its page is
+  // loaded again, also when it was open already: the link may be about something new on it.
+  const [link, setLink] = useState(location.key);
   // Views this user may open (filled from the sidebar lists below) and whether the
   // async team check has finished, so we know the list is complete (RC3)
   const allowedViewsRef = useRef<string[]>([]);
@@ -162,7 +168,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     };
     
     checkTeamStatus();
-  }, [userData?.isAdmin]);
+  }, [userData?.isAdmin, link]);
 
   useEffect(() => {
     if (!userData?._id) return;
@@ -182,9 +188,10 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     };
     checkLinkedChild();
     return () => { cancelled = true; };
-  }, [userData?._id]);
+  }, [userData?._id, link]);
 
   useEffect(() => {
+    if (exploring || arrived === "POP") return; // Back, or the Explorer was closed: the page stays as it was
     const syncViewWithStorage = () => {
       const savedView = localStorage.getItem("currentView");
       const savedTab = localStorage.getItem("activeTab");
@@ -193,15 +200,24 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       if (normalizedView && normalizedView !== currentView) {
         setCurrentView(normalizedView);
         if (savedTab) setActiveTab(savedTab);
+        setSelectedStudentUsername(null);
       }
     };
     syncViewWithStorage();
   }, [location]); 
 
-  // Loaded again each time the Overview opens, so its cards show what was just changed
-  // (e.g. topics ticked in the Syllabus Tracker). The older numbers show meanwhile.
+  const openSyllabus = (username: string | null) => { // null = a teacher's Class Insights
+    setSelectedStudentUsername(username);
+    setCurrentView("syllabus");
+    setActiveTab(tabTitleFor("syllabus"));
+    localStorage.setItem("currentView", "syllabus");
+    localStorage.setItem("activeTab", tabTitleFor("syllabus"));
+  };
+
+  // Loaded again each time the Overview opens or the Explorer over it closes, so its cards show
+  // what was just changed (e.g. topics ticked in the Syllabus Tracker). The older numbers show meanwhile.
   useEffect(() => {
-      if (currentView !== "Overview") return;
+      if (currentView !== "Overview" || exploring) return;
       let left = false;
       const fetchOverviewData = async () => {
           try {
@@ -222,12 +238,13 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       };
       fetchOverviewData();
       return () => { left = true; };
-  }, [userData.Role, currentView]);
+  }, [userData.Role, currentView, exploring, link]);
 
   // Open the view a link asks for. The same rules serve the bell, the Settings history
   // and device notifications (utils/notificationLinks.ts): in-app links pass the view in
   // React state, device notifications in ?view=. ?portal= opens the Expert Connect chat.
   useEffect(() => {
+    if (exploring) return;
     const queryParams = new URLSearchParams(location.search);
     const target = normalizeView(location.state?.targetView) || normalizeView(queryParams.get("view"));
     const portal = queryParams.get("portal");
@@ -237,9 +254,13 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       setActiveTab(tabTitleFor(target));
       localStorage.setItem("currentView", target);
       localStorage.setItem("activeTab", tabTitleFor(target));
+      setSelectedStudentUsername(location.state?.student || queryParams.get("student") || null);
+      if (link !== location.key) {
+        setLink(location.key);
+        setTeamChecked(!!userData?.isAdmin); // who may open this page is checked again first (RC3)
+        setChildChecked(false);
+      }
     }
-    const student = location.state?.student || queryParams.get("student");
-    if (student) setSelectedStudentUsername(student);
     if (portal) {
       openCommunicationPortal(portal === "open" ? null : portal);
     }
@@ -269,7 +290,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       window.addEventListener(ROSTER_CHANGED_EVENT, fetchRoster);
       return () => window.removeEventListener(ROSTER_CHANGED_EVENT, fetchRoster);
     }
-  }, [isPremiumTeacher]);
+  }, [isPremiumTeacher, link]);
 
   const handleNavigation = React.useCallback((path: string) => navigate(path), [navigate]);
 
@@ -558,7 +579,8 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   }, [currentView, userData?._id, teamChecked, childChecked, getDrawerContent]);
 
   return (
-    <div className="fixed inset-0 flex h-dvh w-full bg-slate-50 overflow-hidden font-body overscroll-none">
+    <>
+    <div inert={exploring} className="fixed inset-0 flex h-dvh w-full bg-slate-50 overflow-hidden font-body overscroll-none">
       
       {/* DESKTOP SIDEBAR */}
       <div className="hidden md:flex relative w-72 bg-white border-r border-gray-100 flex-col shadow-lg shrink-0 z-110">
@@ -730,7 +752,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
             </div>
           )}
         
-          <div className={`relative flex-1 min-h-0 flex flex-col bg-white transition-all duration-300
+          <div key={link} className={`relative flex-1 min-h-0 flex flex-col bg-white transition-all duration-300
               rounded-t-4xl md:rounded-4xl border-t md:border border-gray-100 border-x-0 md:border-x
               shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] md:shadow-xl
               ${(currentView === "report" || currentView === "whatsapp-crm" || currentView === "schedule" || currentView === "admin-audit-log" || currentView === "admin-internship" || currentView === "crm") 
@@ -753,13 +775,13 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                     <div className="flex justify-center items-center h-64">
                       <Loader2 className="w-10 h-10 animate-spin text-brand-orange" />
                     </div>
-                  ) : <Overview user={userData} data={overviewStats} onOpenSyllabus={(student) => {
-                    setSelectedStudentUsername(student);
-                    setCurrentView("syllabus");
-                    setActiveTab(tabTitleFor("syllabus"));
-                    localStorage.setItem("currentView", "syllabus");
-                    localStorage.setItem("activeTab", tabTitleFor("syllabus"));
-                  }} />
+                  ) : (
+                    <Overview
+                      // Another role has other cards
+                      key={[userData.Role, userData.isAdmin, userData.isCuTeTeam, userData.isVerifiedStaff, userData.isVerifiedParent].join()}
+                      user={userData} data={overviewStats} onOpenSyllabus={openSyllabus}
+                    />
+                  )
                 )}
                 {currentView === "profile" && <Profile />}
                 {currentView === "schedule" && <Calendar role={userData.Role || "student"} currentUserId={userData._id} />}
@@ -911,6 +933,14 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       <HandshakeDrawer />
       {showAlert && <Muialert message={alertMessage} severity={alertSeverity} onClose={() => setShowAlert(false)} />}
     </div>
+
+    {exploring && (
+      // Opened from here, it slides over this page, so that stays visible while the Explorer loads
+      <Suspense fallback={<div className={`fixed inset-0 z-1500 flex items-center justify-center ${arrived === "PUSH" ? "bg-white/70" : "bg-white"}`}><Loader2 className="w-10 h-10 animate-spin text-brand-orange" /></div>}>
+        <Outlet context={openSyllabus} />
+      </Suspense>
+    )}
+    </>
   );
 };
 

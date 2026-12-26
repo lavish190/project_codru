@@ -16,6 +16,7 @@ import Home from "./components/Home";
 import Navbar from "./components/Navbar";
 import Popup from "./components/Popup";
 import NotFound from "./components/NotFound";
+import { SyllabusExplorer } from "./components/syllabus/explorerPage";
 
 const Dashboard = lazy(() => import("./components/Dashboard"));
 const Signin = lazy(() => import("./components/Signin"));
@@ -25,7 +26,6 @@ const Publicprofile = lazy(() => import("./components/Publicprofile"));
 const SinglePost = lazy(() => import("./components/SinglePost"));
 const CommunicationPortal = lazy(() => import("./components/CommunicationPortal"));
 
-const SyllabusExplorer = lazy(() => import("./components/SyllabusExplorer"));
 const SharedSyllabus = lazy(() => import("./components/SharedSyllabus"));
 const TaskForm = lazy(() => import("./components/TaskForm"));
 const PlanViewer = lazy(() => import("./components/PlanViewer"));
@@ -81,6 +81,30 @@ const tellServiceWorker = (message: any) => {
   const sw = navigator.serviceWorker.controller;
   if (sw) { sw.postMessage(message); return; }
   navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage(message)).catch(() => {});
+};
+
+const PageLoading = () => (
+  <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+    <div className="w-8 h-8 border-4 border-brand-orange border-t-transparent rounded-full animate-spin" />
+  </div>
+);
+
+// Outside App on purpose: made inside it, they were new components each time App drew itself, and
+// the whole dashboard behind them was built again on every page change
+const PublicRoute = ({ loading, children }: { loading: boolean; children: React.ReactElement }) => {
+  if (loading) return <PageLoading />;
+  if (localStorage.getItem("jwtoken")) return <Navigate to="/dashboard" replace />;
+  return children;
+};
+
+const ProtectedRoute = ({ loading, children }: { loading: boolean; children: React.ReactElement }) => {
+  const location = useLocation();
+  if (loading) return <PageLoading />;
+  if (!localStorage.getItem("jwtoken")) {
+    sessionStorage.setItem("redirectPath", location.pathname);
+    return <Navigate to="/signin" replace />;
+  }
+  return children;
 };
 
 function App() {
@@ -422,116 +446,11 @@ function App() {
 
     location.pathname.startsWith("/dashboard") ||
 
+    (isAuth && location.pathname.startsWith("/edit-syllabus")) ||
+
     location.pathname.startsWith("/admin") ||
 
     location.pathname.startsWith("/assign-task");
-
-  const PublicRoute = ({
-    children
-  }: {
-    children: React.ReactElement
-  }) => {
-
-    if (isAuthLoading) {
-
-      return (
-
-        <div
-          className="
-          min-h-screen
-          bg-slate-50
-          flex
-          items-center
-          justify-center"
-        >
-
-          <div
-            className="
-            w-8
-            h-8
-            border-4
-            border-brand-orange
-            border-t-transparent
-            rounded-full
-            animate-spin"
-          />
-
-        </div>
-
-      );
-
-    }
-
-    if (localStorage.getItem("jwtoken")) {
-
-      return (
-        <Navigate
-          to="/dashboard"
-          replace
-        />
-      );
-
-    }
-
-    return children;
-
-  };
-
-  const ProtectedRoute = ({
-    children
-  }: {
-    children: React.ReactElement
-  }) => {
-
-    if (isAuthLoading || waitingForProfile) {
-
-      return (
-
-        <div
-          className="
-          min-h-screen
-          bg-slate-50
-          flex
-          items-center
-          justify-center"
-        >
-
-          <div
-            className="
-            w-8
-            h-8
-            border-4
-            border-brand-orange
-            border-t-transparent
-            rounded-full
-            animate-spin"
-          />
-
-        </div>
-
-      );
-
-    }
-
-    if (!localStorage.getItem("jwtoken")) {
-
-      sessionStorage.setItem(
-        "redirectPath",
-        location.pathname
-      );
-
-      return (
-        <Navigate
-          to="/signin"
-          replace
-        />
-      );
-
-    }
-
-    return children;
-
-  };
 
   return (
 
@@ -578,11 +497,7 @@ function App() {
       ) : (
 
         <>
-          <Suspense fallback={
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-              <div className="w-8 h-8 border-4 border-brand-orange border-t-transparent rounded-full animate-spin" />
-            </div>
-          }>
+          <Suspense fallback={<PageLoading />}>
             <Routes>
 
               <Route
@@ -609,7 +524,7 @@ function App() {
               <Route
                 path="/signup"
                 element={
-                  <PublicRoute>
+                  <PublicRoute loading={isAuthLoading}>
                     <Signup />
                   </PublicRoute>
                 }
@@ -618,7 +533,7 @@ function App() {
               <Route
                 path="/signin"
                 element={
-                  <PublicRoute>
+                  <PublicRoute loading={isAuthLoading}>
                     <Signin
                       userData={userData}
                       setUserData={setUserData}
@@ -627,22 +542,49 @@ function App() {
                 }
               />
 
+              {/* The Syllabus Explorer opens over the dashboard, which stays as it is underneath */}
               <Route
-                path="/dashboard/*"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute loading={isAuthLoading || waitingForProfile}>
                     <Dashboard
+                      key={userData._id}
                       userData={userData}
                       setUserData={setUserData}
                     />
                   </ProtectedRoute>
                 }
-              />
+              >
+                <Route
+                  path="/dashboard/*"
+                  element={null}
+                />
+                {isAuth && (
+                  <Route
+                    path="/edit-syllabus/:username?"
+                    element={
+                      <SyllabusExplorer
+                        userData={userData}
+                      />
+                    }
+                  />
+                )}
+              </Route>
+
+              {!isAuth && (
+                <Route
+                  path="/edit-syllabus/:username?"
+                  element={
+                    <SyllabusExplorer
+                      userData={userData}
+                    />
+                  }
+                />
+              )}
 
               <Route
                 path="/update-report/:username"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute loading={isAuthLoading || waitingForProfile}>
                     <TaskForm />
                   </ProtectedRoute>
                 }
@@ -651,15 +593,6 @@ function App() {
               <Route
                 path="/forget-password/:token"
                 element={<ForgetPassword />}
-              />
-
-              <Route
-                path="/edit-syllabus"
-                element={
-                  <SyllabusExplorer
-                    userData={userData}
-                  />
-                }
               />
 
               <Route 
@@ -672,15 +605,6 @@ function App() {
                     }} 
                   />
                 } 
-              />
-
-              <Route
-                path="/edit-syllabus/:username"
-                element={
-                  <SyllabusExplorer
-                    userData={userData}
-                  />
-                }
               />
 
               {/* A syllabus opened from its share link */}

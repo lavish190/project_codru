@@ -8,18 +8,20 @@ import { wheelScrollX } from "../utils/wheelScrollX";
 import EmptyState from "./EmptyState";
 import Muialert from "./Muialert";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
+import type { Staff } from "./syllabus/AddTo";
 import { myUsername, syllabusApi, type Syllabus } from "./syllabus/api";
 import { ClassInsights } from "./syllabus/ClassInsights";
-import { SyllabusActions, type Notify, type Staff } from "./syllabus/SyllabusActions";
+import { useExplorerReady } from "./syllabus/library";
+import { SyllabusActions, type Notify } from "./syllabus/SyllabusActions";
 import { Chevron, FoldAll, TopicRow, useRows } from "./syllabus/TopicList";
 import { branchStats, filterTree, firstName, inside, matcher, plural, statsOf, syllabusStats, tickChanges, toTree, type TopicNode } from "./syllabus/tree";
 import { buttonPrimary, buttonSmall, Chip, ConfirmDialog, Loading, Offer, ProgressBar, ProgressRing, SearchBox } from "./syllabus/ui";
-import { lastOpened, rememberOpened, useSyllabuses } from "./syllabus/useSyllabuses";
+import { rememberOpened, useLastOpened, useSyllabuses } from "./syllabus/useSyllabuses";
 
 // The Syllabus Tracker, for everyone: students, teachers, parents and the team all keep their own
 // syllabuses here. A teacher with nobody chosen sees Class Insights; with a student chosen, that
 // student's syllabuses. A parent can open their linked child's. Syllabuses are found, added and
-// changed in the Explorer (SyllabusExplorer.tsx).
+// changed in the Explorer (SyllabusExplorer.tsx), which opens over this page.
 
 interface SyllabusTrackerProps {
   userData: UserData;
@@ -28,6 +30,7 @@ interface SyllabusTrackerProps {
 }
 
 const SyllabusTracker = ({ userData, selectedStudentUsername, onSelectStudent }: SyllabusTrackerProps) => {
+  useExplorerReady();
   const staff: Staff = { teacher: userData.Role === "Teacher" && userData.isVerifiedStaff, admin: userData.isAdmin };
   if (staff.teacher && !selectedStudentUsername) return <ClassInsights onOpenStudent={onSelectStudent} />;
   const username = selectedStudentUsername || myUsername();
@@ -49,19 +52,16 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
   const [alert, setAlert] = useState<{ message: string; kind: "success" | "error" } | null>(null);
   const notify: Notify = (message, kind = "success") => setAlert({ message, kind });
   const { data, error, loading, reload, setMarks, put, patch, drop } = useSyllabuses(username, (message) => notify(message, "error"));
-  const [activeId, setActiveId] = useState(() => lastOpened(username));
+  const activeId = useLastOpened(username);
 
   const list = data?.syllabuses || [];
   const active = list.find((s) => s._id === activeId) || list[0];
   const self = username === myUsername();
   const who = data ? firstName(data.owner.name) : "";
 
-  const choose = (id: string) => {
-    setActiveId(id);
-    rememberOpened(username, id);
-  };
-  const openExplorer = (query: string) => navigate(`/edit-syllabus${self ? "" : `/${encodeURIComponent(username)}`}?${query}`);
-  const explore = () => openExplorer("explore");
+  const openExplorer = (query: string, to = username) => navigate(`/edit-syllabus${to === myUsername() ? "" : `/${encodeURIComponent(to)}`}?${query}`, { state: { depth: 1 } });
+  // A parent, who may only look at their child's syllabus, explores for themselves
+  const explore = () => openExplorer("explore", data && !data.access.edit ? myUsername() : username);
 
   return (
     <div>
@@ -69,9 +69,7 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
         icon={<ListChecks />}
         title={self ? "Syllabus Tracker" : who ? `${who}'s syllabus` : "Syllabus"}
         subtitle={self ? "Learning never stops" : data?.access.solve ? `Only ${who} can tick topics` : "Progress and doubts"}
-        actions={active && data!.access.edit && (
-          <button type="button" onClick={explore} className={headerButtonPrimary}>{self ? <><Compass size={16} /> Explore</> : <><Plus size={16} /> Give a syllabus</>}</button>
-        )}
+        actions={<button type="button" onClick={explore} className={headerButtonPrimary}><Compass size={16} /> Explore</button>}
       />
 
       {!data ? (
@@ -83,15 +81,15 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
           icon={<BookOpen />}
           title={self ? "What do you want to learn?" : `${who} has no syllabus yet`}
           text={self ? "Look through every class and exam, add what you like, and tick topics as you finish them."
-            : data.access.edit ? "Give one from the library, or one you made." : `It shows here once ${who} or the teacher adds one.`}
-          action={data.access.edit && <button type="button" onClick={explore} className={buttonPrimary}><Compass size={16} /> Explore</button>}
+            : data.access.edit ? "Add one from the library, or one you made." : `It shows here once ${who} or the teacher adds one.`}
+          action={data.access.edit && <button type="button" onClick={explore} className={buttonPrimary}><Compass size={16} /> Start exploring</button>}
         />
       ) : (
         <>
           <div ref={wheelScrollX} className="flex items-center gap-2 overflow-x-auto overscroll-x-contain scrollbar-hide -mx-4 px-4 md:-mx-6 md:px-6 pb-1 mb-4">
             {list.map((s) => (
               <button
-                key={s._id} type="button" onClick={() => choose(s._id)} aria-pressed={s._id === active._id}
+                key={s._id} type="button" onClick={() => rememberOpened(username, s._id)} aria-pressed={s._id === active._id}
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-bold whitespace-nowrap shrink-0 transition ${
                   s._id === active._id ? "bg-brand-blue border-brand-blue text-white shadow-md shadow-brand-blue/20" : "bg-white border-gray-200 text-gray-600 hover:border-brand-blue"}`}
               >
@@ -101,7 +99,7 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
             ))}
             {data.access.edit && (
               <button
-                type="button" onClick={explore} title={self ? "Add a syllabus" : "Give a syllabus"} aria-label={self ? "Add a syllabus" : "Give a syllabus"}
+                type="button" onClick={explore} title="Add a syllabus" aria-label="Add a syllabus"
                 className="px-3.5 py-2.5 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:text-brand-blue hover:border-brand-blue shrink-0 transition"
               >
                 <Plus size={16} strokeWidth={3} />

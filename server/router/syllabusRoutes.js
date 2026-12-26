@@ -282,9 +282,15 @@ router.get(`${BASE}/library/search`, authenticate, handle(async (req, res) => {
 }));
 
 router.get(`${BASE}/library/:id`, authenticate, handle(async (req, res) => {
+  const { username } = req.user;
   const library = await openLibrary(req.params.id);
-  const mine = await UserSyllabus.findOne({ username: req.user.username, library: library._id }).select("_id").lean();
-  res.json({ syllabus: describeLibrary(await store.loadLibraryTree(library)), mine: mine?._id || null });
+  const students = isVerifiedTeacher(req.user) || req.user.isAdmin ? await User.find({ assignedTeacher: username }).select("username").lean() : [];
+  const copies = await UserSyllabus.find({ library: library._id, username: { $in: [username, ...students.map((s) => s.username)] } }).select("username").lean();
+  res.json({
+    syllabus: describeLibrary(await store.loadLibraryTree(library)),
+    mine: copies.find((c) => c.username === username)?._id || null,
+    takenBy: copies.map((c) => c.username), // of this person and their students
+  });
 }));
 
 const libraryFields = (body) => {

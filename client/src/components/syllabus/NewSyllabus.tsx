@@ -1,27 +1,38 @@
-// "Create New" and "Import from Spreadsheet": a syllabus of your own, or for the student a teacher has open
-import { useState, type FormEvent, type ReactNode } from "react";
-import { CloudDownload, Compass, Plus } from "lucide-react";
+// "Create New" and "Import from Spreadsheet": a syllabus of your own, or one a teacher makes for a student
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronDown, CloudDownload } from "lucide-react";
+import { PeopleList, type People } from "./AddTo";
 import { myUsername, syllabusApi, type Outline, type Person } from "./api";
+import { Card, grid, SectionTitle } from "./Explore";
 import { FoundTopics, TopicSource } from "./ImportTopics";
+import { WAYS } from "./looks";
 import { firstName, outlineSize, plural } from "./tree";
-import { buttonPrimary, buttonSecondary, Dialog, ErrorText, inputClass, labelClass, Spinner } from "./ui";
+import { Avatar, buttonPrimary, buttonSecondary, Dialog, ErrorText, inputClass, labelClass, Spinner } from "./ui";
+import { loadAgain } from "./useSyllabuses";
 
 interface NewSyllabusProps {
-  person: Person;
-  onMade: (syllabusId: string, message: string) => Promise<void>; // opens it
+  person: Person; // whose page this is
+  people: People | null; // teachers and admins can make it for someone else
+  onMade: (syllabusId: string, message: string, username: string) => void; // opens it
 }
-type FormProps = NewSyllabusProps & { onClose: () => void };
+interface FormProps { person: Person; choosePerson: ReactNode; onMade: NewSyllabusProps["onMade"]; onClose: () => void }
 
-export const NewSyllabus = ({ person, onMade, onExplore }: NewSyllabusProps & { onExplore?: () => void }) => {
+export const NewSyllabus = ({ person: owner, people, onMade, onExplore }: NewSyllabusProps & { onExplore?: () => void }) => {
   const [way, setWay] = useState<"create" | "import" | null>(null);
-  const form = { person, onMade, onClose: () => setWay(null) };
+  const [chosen, setChosen] = useState("");
+  const person = people?.list.find((p) => p.username === chosen) || owner;
+  const form = {
+    person, onMade, onClose: () => setWay(null),
+    choosePerson: people && people.list.length > 1 && <ChoosePerson person={person} people={people} onChoose={setChosen} />,
+  };
   return (
-    <section className="mt-10 border-2 border-dashed border-gray-200 rounded-4xl px-4 py-8 sm:p-10">
+    <section className={onExplore ? "mt-10" : "mt-14 sm:mt-20"}>
+      {!onExplore && <SectionTitle more="With any topics you like.">Make your own.</SectionTitle>}
       {way === "create" ? <CreateForm {...form} /> : (
-        <div className="flex flex-wrap justify-center gap-x-4 gap-y-6 sm:gap-x-14">
-          {onExplore && <BigButton icon={<Compass size={32} />} tint="bg-orange-50 text-brand-orange" label="Explore" hint="See all there is to learn" onClick={onExplore} />}
-          <BigButton icon={<Plus size={32} />} tint="bg-blue-50 text-brand-blue" label="Create New" hint="With your own topics" onClick={() => setWay("create")} />
-          <BigButton icon={<CloudDownload size={32} />} tint="bg-green-50 text-green-600" label="Import from Spreadsheet" hint="Excel, Google Sheet, list or photo" onClick={() => setWay("import")} />
+        <div className={grid}>
+          {onExplore && <Card look={WAYS.explore} name="Explore" size="See all there is to learn" onClick={onExplore} />}
+          <Card look={WAYS.create} name="Create New" size="With your own topics" onClick={() => setWay("create")} />
+          <Card look={WAYS.bring} name="Import from Spreadsheet" size="Excel, Google Sheet, list or photo" onClick={() => setWay("import")} />
         </div>
       )}
       {way === "import" && <ImportNew {...form} />}
@@ -29,13 +40,21 @@ export const NewSyllabus = ({ person, onMade, onExplore }: NewSyllabusProps & { 
   );
 };
 
-const BigButton = ({ icon, tint, label, hint, onClick }: { icon: ReactNode; tint: string; label: string; hint: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className="group flex flex-col items-center text-center w-34 sm:w-44">
-    <span className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-sm group-hover:scale-105 transition ${tint}`}>{icon}</span>
-    <span className="mt-3 text-sm sm:text-base font-bold text-gray-900 leading-tight">{label}</span>
-    <span className="mt-1 text-xs text-gray-500">{hint}</span>
-  </button>
-);
+const ChoosePerson = ({ person, people, onChoose }: { person: Person; people: People; onChoose: (username: string) => void }) => {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="mb-4">
+      <span className={labelClass}>For</span>
+      <button ref={button} type="button" onClick={() => setOpen(!open)} aria-haspopup="dialog" aria-expanded={open} className={`${inputClass} flex items-center gap-2.5 text-left`}>
+        <Avatar person={person} size={24} />
+        <span className="flex-1 min-w-0 truncate">{person.username === myUsername() ? "Me" : person.name}</span>
+        <ChevronDown size={17} className="text-gray-400 shrink-0" />
+      </button>
+      {open && <PeopleList title="For" one anchor={button} people={people} picked={[person.username]} onPick={([username]) => onChoose(username)} onClose={() => setOpen(false)} />}
+    </div>
+  );
+};
 
 // Saves the new syllabus and opens it
 const useCreate = ({ person, onMade, onClose }: FormProps) => {
@@ -47,7 +66,8 @@ const useCreate = ({ person, onMade, onClose }: FormProps) => {
     try {
       const student = person.username !== myUsername();
       const { syllabus } = await syllabusApi.create(name.trim(), topics, student ? person.username : undefined);
-      await onMade(syllabus._id, student ? `${syllabus.name} is now in ${firstName(person.name)}'s tracker.` : `${syllabus.name} is in your tracker.`);
+      await loadAgain(person.username);
+      onMade(syllabus._id, student ? `${syllabus.name} is now in ${firstName(person.name)}'s tracker.` : `${syllabus.name} is in your tracker.`, person.username);
       onClose();
     } catch (err) {
       setError((err as Error).message);
@@ -66,7 +86,8 @@ const CreateForm = (props: FormProps) => {
     if (name.trim() && !busy) create(name, subject.trim() ? [{ title: subject.trim(), children: [] }] : []);
   };
   return (
-    <form onSubmit={save} className="max-w-md mx-auto">
+    <form onSubmit={save} className="rounded-3xl bg-slate-50 px-5 py-6 sm:p-10 [&>*]:max-w-md [&>*]:mx-auto">
+      {props.choosePerson}
       <label className="block mb-4">
         <span className={labelClass}>Name</span>
         <input autoFocus value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="JEE Mains 2027, Class 8, Learn guitar…" className={inputClass} />
@@ -97,6 +118,7 @@ const ImportNew = (props: FormProps) => {
         </button>
       )}
     >
+      {props.choosePerson}
       <label className="block mb-5">
         <span className={labelClass}>Name</span>
         <input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder="JEE Mains 2027, Class 8, Learn guitar…" className={inputClass} />

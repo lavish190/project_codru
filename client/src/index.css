@@ -228,4 +228,21 @@
   .animate-slide-up {
     animation: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
+
+  /* A small list that opens next to its button */
+  @keyframes pop {
+    from { transform: translateY(-6px) scale(0.96); opacity: 0; }
+  }
+
+  .animate-pop {
+    animation: pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Nothing slides or pops for people who turned motion off on their device */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-slide-up,
+    .animate-pop {
+      animation: none;
+    }
+  }
 }

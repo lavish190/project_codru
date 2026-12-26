@@ -141,7 +141,8 @@ export const syllabusApi = {
 
 export const libraryApi = {
   list: () => call<{ syllabuses: LibraryItem[] }>("GET", "library"),
-  open: (libraryId: string) => call<{ syllabus: LibrarySyllabus; mine: string | null }>("GET", `library/${id(libraryId)}`),
+  // takenBy: you and your students who already have it (missing until the server has this version)
+  open: (libraryId: string) => call<{ syllabus: LibrarySyllabus; mine: string | null; takenBy?: string[] }>("GET", `library/${id(libraryId)}`),
   search: (words: string, not = "") => call<Found>("GET", `library/search?q=${id(words)}${not && `&not=${id(not)}`}`),
   // Admins only
   create: (fields: LibraryFields & { topics?: Outline[]; syllabusId?: string }) => call<{ syllabus: LibrarySyllabus }>("POST", "library", fields),

@@ -1,9 +1,14 @@
 // The library everyone can look through and add from
 import { useEffect, useState } from "react";
 import { libraryApi, type Found, type LibraryItem } from "./api";
+import { loadExplorer } from "./explorerPage";
 import { plural } from "./tree";
 
 let seen: LibraryItem[] | null = null;
+const loadLibrary = async () => {
+  seen = (await libraryApi.list()).syllabuses;
+  return seen;
+};
 
 export const useLibrary = () => {
   const [items, setItems] = useState<LibraryItem[] | null>(seen);
@@ -11,8 +16,7 @@ export const useLibrary = () => {
   const load = async () => {
     setError("");
     try {
-      seen = (await libraryApi.list()).syllabuses;
-      setItems(seen);
+      setItems(await loadLibrary());
     } catch (err) {
       if (!seen) setError((err as Error).message);
     }
@@ -20,6 +24,16 @@ export const useLibrary = () => {
   useEffect(() => { load(); }, []);
   return { items, error, load };
 };
+
+/** For pages with an Explore button (`on`: it is there now): gets the Explorer ready, so it opens at once */
+export const useExplorerReady = (on = true) => useEffect(() => {
+  if (!on) return;
+  const timer = setTimeout(() => {
+    loadExplorer().catch(() => {});
+    if (!seen) loadLibrary().catch(() => {});
+  }, 1000);
+  return () => clearTimeout(timer);
+}, [on]);
 
 // In the order the library gives them: NIOS, Cambridge, exams...
 export const byCategory = (items: LibraryItem[]) => {
