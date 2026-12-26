@@ -93,7 +93,7 @@ const SharedSyllabus = ({ userData }: { userData: UserData }) => {
           </div>
         </div>
         <div className="flex flex-wrap gap-2 mt-5">
-          <DownloadMenu name={name} tree={() => toTree(topics)} notify={notify} />
+          <DownloadMenu name={name} tree={() => toTree(topics)} notify={notify} wide />
           {canGive && <button type="button" onClick={() => setGiving(true)} disabled={!picked.size} className={buttonSmall}><Send size={15} />Give to my students</button>}
         </div>
       </div>

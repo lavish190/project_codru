@@ -753,7 +753,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                     <div className="flex justify-center items-center h-64">
                       <Loader2 className="w-10 h-10 animate-spin text-brand-orange" />
                     </div>
-                  ) : <Overview user={userData} setUserData={setUserData} data={overviewStats} onOpenSyllabus={(student) => {
+                  ) : <Overview user={userData} data={overviewStats} onOpenSyllabus={(student) => {
                     setSelectedStudentUsername(student);
                     setCurrentView("syllabus");
                     setActiveTab(tabTitleFor("syllabus"));

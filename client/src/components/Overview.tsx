@@ -43,14 +43,18 @@ const getHeightClass = (h: string) => {
     return 'h-[450px]'; 
 };
 
+// The layout as last changed in this visit, for when the Overview is opened again before the
+// app is loaded again. Not put in the app's user data: changing that draws the whole
+// dashboard again, so the page would jump back to the top.
+let latestLayout: { userId: string; layout: any[] } | null = null;
+
 interface OverviewProps {
   user: any;
-  setUserData: React.Dispatch<React.SetStateAction<any>>;
   data?: any;
   onOpenSyllabus: (username: string | null) => void;
 }
 
-const Overview = ({ user, setUserData, data, onOpenSyllabus }: OverviewProps) => {
+const Overview = ({ user, data, onOpenSyllabus }: OverviewProps) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [isSavingLayout, setIsSavingLayout] = useState(false);
 
@@ -71,8 +75,9 @@ const Overview = ({ user, setUserData, data, onOpenSyllabus }: OverviewProps) =>
       WIDGET_CONFIG[key].roles.some((r: string) => userRoles.includes(r))
     );
 
-    if (user?.dashboardLayout && user.dashboardLayout.length > 0) {
-      let syncedLayout = user.dashboardLayout.filter((item: any) => allowedKeys.includes(item.id));
+    const savedLayout = latestLayout?.userId === user._id ? latestLayout.layout : user.dashboardLayout;
+    if (savedLayout && savedLayout.length > 0) {
+      let syncedLayout = savedLayout.filter((item: any) => allowedKeys.includes(item.id));
       
       allowedKeys.forEach(key => {
         if (!syncedLayout.find((item: any) => item.id === key)) {
@@ -88,16 +93,15 @@ const Overview = ({ user, setUserData, data, onOpenSyllabus }: OverviewProps) =>
   
   // 2. PERSISTENT SAVE
   const saveLayoutToDB = async (finalLayout: any[], quiet = false) => {
+    latestLayout = { userId: user?._id, layout: finalLayout };
     if (!quiet) setIsSavingLayout(true);
     try {
       const token = localStorage.getItem("jwtoken");
-      const res = await fetch(`${API_URL}/user/dashboard-layout`, {
+      await fetch(`${API_URL}/user/dashboard-layout`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ layout: finalLayout })
       });
-      // Keep it for the next time the Overview opens, before the app is loaded again
-      if (res.ok) setUserData((now: any) => ({ ...now, dashboardLayout: finalLayout }));
     } catch (err) {
       console.error("Save failed:", err);
     } finally {

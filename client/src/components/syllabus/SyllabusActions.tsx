@@ -15,9 +15,9 @@ import { buttonSmall, ConfirmDialog, Menu, NameDialog, type MenuItem } from "./u
 export type Notify = (message: string, kind?: "success" | "error") => void;
 export interface Staff { teacher: boolean; admin: boolean } // a verified teacher, an admin
 
-/** Excel, CSV and PDF. `progress` adds the PDF with ticks and doubts. */
-export const DownloadMenu = ({ name, tree, person, progress = false, notify, label = "Download" }: {
-  name: string; tree: () => TopicNode[]; person?: string; progress?: boolean; notify: Notify; label?: string;
+/** Excel, CSV and PDF. `progress` adds the PDF with ticks and doubts, `wide` shows the word on phones too. */
+export const DownloadMenu = ({ name, tree, person, progress = false, wide = false, notify }: {
+  name: string; tree: () => TopicNode[]; person?: string; progress?: boolean; wide?: boolean; notify: Notify;
 }) => {
   const save = async (make: () => unknown) => {
     try {
@@ -33,7 +33,7 @@ export const DownloadMenu = ({ name, tree, person, progress = false, notify, lab
     { label: "Excel", hint: "Change it and import it again", icon: <FileSpreadsheet />, onClick: () => save(() => saveExcel(name, tree())) },
     { label: "CSV", hint: "For Google Sheets and other apps", icon: <FileText />, onClick: () => save(() => saveCsv(name, tree())) },
   ];
-  return <Menu label={<span className="hidden sm:inline">{label}</span>} title="Download" icon={<Download size={15} />} items={items} />;
+  return <Menu label={<span className={wide ? "" : "hidden sm:inline"}>Download</span>} title="Download" icon={<Download size={15} />} items={items} />;
 };
 
 export const SyllabusActions = ({ syllabus, owner, access, staff, put, patch, drop, notify, onClearTicks, children }: {
