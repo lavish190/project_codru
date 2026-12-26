@@ -1,0 +1,114 @@
+{
+  "key": "ipmat",
+  "version": 1,
+  "name": "IPMAT and JIPMAT (IIMs after Class 12)",
+  "category": "College entrance",
+  "description": "For the five-year management course at IIM Indore, Rohtak and other IIMs. The IIMs do not publish a topic list, so these are the topics that usually come up.",
+  "order": 362,
+  "subjects": [
+    {
+      "title": "Quantitative ability",
+      "children": [
+        {
+          "title": "Numbers and arithmetic",
+          "children": [
+            "Number system",
+            "HCF and LCM",
+            "Averages",
+            "Percentages",
+            "Profit and loss",
+            "Simple and compound interest",
+            "Ratio, proportion and partnership",
+            "Mixtures and alligation",
+            "Time, speed and distance",
+            "Time and work",
+            "Pipes and cisterns"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Linear equations",
+            "Quadratic equations",
+            "Inequalities",
+            "Functions",
+            "Logarithms",
+            "Sequences and series",
+            "Sets",
+            "Matrices and determinants"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Lines, angles and triangles",
+            "Circles and polygons",
+            "Mensuration",
+            "Coordinate geometry",
+            "Trigonometry"
+          ]
+        },
+        {
+          "title": "Modern mathematics",
+          "children": ["Permutations and combinations", "Probability", "Binomial theorem"]
+        }
+      ]
+    },
+    {
+      "title": "Verbal ability",
+      "children": [
+        {
+          "title": "Reading",
+          "children": ["Reading comprehension", "Inferences and assumptions", "Vocabulary in context"]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Error spotting",
+            "Subject-verb agreement",
+            "Tenses",
+            "Prepositions and conjunctions",
+            "Modifiers and parallelism",
+            "Direct and indirect speech"
+          ]
+        },
+        {
+          "title": "Words",
+          "children": ["Synonyms and antonyms", "Idioms and phrases", "Analogies", "Word roots and foreign words"]
+        },
+        { "title": "Sentences", "children": ["Para jumbles", "Sentence completion", "Paragraph completion"] }
+      ]
+    },
+    {
+      "title": "Logical reasoning and data (IPMAT Rohtak and JIPMAT)",
+      "children": [
+        {
+          "title": "Reasoning",
+          "children": [
+            "Series",
+            "Coding-decoding",
+            "Blood relations",
+            "Directions",
+            "Seating arrangements",
+            "Puzzles",
+            "Syllogisms",
+            "Data sufficiency"
+          ]
+        },
+        {
+          "title": "Data interpretation",
+          "children": ["Tables", "Bar graphs and line graphs", "Pie charts", "Caselets"]
+        }
+      ]
+    },
+    {
+      "title": "Personal interview",
+      "children": [
+        {
+          "title": "Preparation",
+          "children": ["Written ability test", "About yourself and your goals", "Current affairs", "School subjects"]
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,8 @@ const { Server } = require("socket.io");
 const { google } = require("googleapis");
 const authenticate = require("./middleware/authenticate"); // Import it
 const { requireAdmin, isStaff, isVerifiedTeacher, canManageStudent, PRIVATE_USER_FIELDS, STAFF_ROOM } = require("./middleware/requireRole");
+const { treesOf, deleteAllSyllabuses } = require("./utils/syllabusStore");
+const { syncLibrary } = require("./utils/syllabusLibrary");
 const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const Post = require("./models/postSchema"); // Check if your path/filename is correct
 const User = require("./models/userSchema");
@@ -150,7 +152,7 @@ app.use(require("./router/courseauth.js"));
 app.use(require("./router/training.js"));
 app.use(require("./router/courseRoutes.js"));
 app.use(require("./router/syllabusRoutes.js"));
-app.use(require("./router/seedroute.js"));
+app.use(require("./router/syllabusOldRoutes.js"));
 app.use(require("./router/notification.js"));
 app.use(require('./router/whatsapp'));
 app.use(require('./router/crm')); 
@@ -1145,7 +1147,10 @@ app.delete("/user/:username", authenticate, async (req, res) => {
       { $pull: { followers: userId, following: userId } }
     );
 
-    // C. (Optional) If you have a Course schema, delete their courses too!
+    // C. Delete their syllabuses, so links they shared stop working too
+    await deleteAllSyllabuses(username);
+
+    // D. (Optional) If you have a Course schema, delete their courses too!
     // await Course.deleteMany({ creator: userId });
 
     // 3. Finally, delete the user document itself
@@ -1752,7 +1757,14 @@ app.get("/my-students/:teacherUsername", authenticate, async (req, res) => {
         assignedTeacher: teacherUsername 
     }).select(PRIVATE_USER_FIELDS);
 
-    res.status(200).json(myStudents);
+    // Open doubts from the Syllabus Tracker
+    const doubts = new Map();
+    (await treesOf(myStudents.map((student) => student.username))).forEach((tree) => {
+      const { username } = tree.header;
+      doubts.set(username, (doubts.get(username) || 0) + tree.nodes.filter((topic) => topic.hasDoubt).length);
+    });
+
+    res.status(200).json(myStudents.map((student) => ({ ...student.toObject(), openDoubts: doubts.get(student.username) || 0 })));
   } catch (error) {
     console.error("Error fetching roster:", error);
     res.status(500).json({ error: "Failed to fetch your students." });
@@ -2785,4 +2797,5 @@ const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
+    syncLibrary(); // adds new syllabuses to the Syllabus Tracker library
 });

@@ -7,16 +7,16 @@ import {
   ExternalLink, 
   Loader2, 
   Rocket, 
-  AlertCircle,
-  CheckCircle2,
+  ListChecks,
   X
 } from 'lucide-react';
 
 interface StudentWidgetProps {
   user?: any;
+  onOpenSyllabus: (username: string) => void;
 }
 
-const StudentWidget: React.FC<StudentWidgetProps> = ({ user }) => {
+const StudentWidget: React.FC<StudentWidgetProps> = ({ user, onOpenSyllabus }) => {
   const navigate = useNavigate();
   const [students, setStudents] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -70,11 +70,7 @@ const StudentWidget: React.FC<StudentWidgetProps> = ({ user }) => {
     }
 
     // Sort: Students with doubts first
-    return list.sort((a, b) => {
-      const aDoubts = (a.syllabus || []).filter((t: any) => t.hasDoubt || t.status === 'completed_with_doubt').length;
-      const bDoubts = (b.syllabus || []).filter((t: any) => t.hasDoubt || t.status === 'completed_with_doubt').length;
-      return bDoubts - aDoubts;
-    }).slice(0, 5); // Show top 5 relevant students
+    return list.sort((a, b) => (b.openDoubts || 0) - (a.openDoubts || 0)).slice(0, 5); // Show top 5 relevant students
   }, [students, searchQuery]);
 
   return (
@@ -127,7 +123,7 @@ const StudentWidget: React.FC<StudentWidgetProps> = ({ user }) => {
           </div>
         ) : filteredStudents.length > 0 ? (
           filteredStudents.map((student) => {
-            const doubtCount = (student.syllabus || []).filter((t: any) => t.hasDoubt || t.status === 'completed_with_doubt').length;
+            const doubtCount = student.openDoubts || 0;
 
             return (
               <div 
@@ -158,17 +154,26 @@ const StudentWidget: React.FC<StudentWidgetProps> = ({ user }) => {
                   </div>
                 </div>
 
-                <button 
-                  onClick={() => navigate(`/update-report/${student.username}`)}
-                  className={`p-2 rounded-xl transition-all shadow-sm active:scale-90 ${
-                    doubtCount > 0 
-                      ? 'bg-rose-500 text-white hover:bg-rose-600' 
-                      : 'bg-slate-900 text-white hover:bg-brand-blue'
-                  }`}
-                  title={doubtCount > 0 ? "Solve Doubts" : "Update Report"}
-                >
-                  <Rocket size={14} />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button 
+                    onClick={() => onOpenSyllabus(student.username)}
+                    className={`p-2 rounded-xl transition-all shadow-sm active:scale-90 ${
+                      doubtCount > 0 
+                        ? 'bg-rose-500 text-white hover:bg-rose-600' 
+                        : 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-brand-blue'
+                    }`}
+                    title={doubtCount > 0 ? "See doubts" : "Open syllabus"}
+                  >
+                    <ListChecks size={14} />
+                  </button>
+                  <button 
+                    onClick={() => navigate(`/update-report/${student.username}`)}
+                    className="p-2 rounded-xl transition-all shadow-sm active:scale-90 bg-slate-900 text-white hover:bg-brand-blue"
+                    title="Update Report"
+                  >
+                    <Rocket size={14} />
+                  </button>
+                </div>
               </div>
             );
           })

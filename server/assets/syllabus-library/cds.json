@@ -1,0 +1,138 @@
+{
+  "key": "cds",
+  "version": 1,
+  "name": "CDS (Army, Navy, Air Force and OTA)",
+  "category": "Defence",
+  "description": "To become an officer or pilot in the forces, after a degree. Held twice a year. Based on the official UPSC notice for CDS 1, 2027. OTA candidates skip Mathematics.",
+  "order": 451,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "English", "children": ["Understanding of English", "Everyday use of words"] }
+      ]
+    },
+    {
+      "title": "General Knowledge",
+      "children": [
+        { "title": "Current events", "children": ["Events in India", "World events"] },
+        {
+          "title": "Everyday science",
+          "children": ["Physics in daily life", "Chemistry in daily life", "Biology and health"]
+        },
+        {
+          "title": "Indian history",
+          "children": ["Ancient India", "Medieval India", "Modern India and the freedom movement"]
+        },
+        { "title": "Geography", "children": ["Physical geography", "Geography of India", "Geography of the world"] }
+      ]
+    },
+    {
+      "title": "Elementary Mathematics (not for OTA)",
+      "children": [
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Number system",
+            "Four operations",
+            "Square roots",
+            "Decimal fractions",
+            "Unitary method",
+            "Time and distance",
+            "Time and work",
+            "Percentages",
+            "Simple and compound interest",
+            "Profit and loss",
+            "Ratio and proportion",
+            "Variation"
+          ]
+        },
+        {
+          "title": "Number theory",
+          "children": [
+            "Division algorithm",
+            "Prime and composite numbers",
+            "Divisibility tests",
+            "Multiples and factors",
+            "Factorisation theorem",
+            "HCF and LCM",
+            "Euclidean algorithm",
+            "Logarithms"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Basic operations and simple factors",
+            "Remainder theorem",
+            "HCF and LCM of polynomials",
+            "Quadratic equations",
+            "Roots and coefficients",
+            "Simultaneous linear equations",
+            "Linear inequations",
+            "Set language and notation",
+            "Rational expressions",
+            "Laws of indices"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Sine, cosine and tangent",
+            "Values at standard angles",
+            "Simple identities",
+            "Trigonometric tables",
+            "Heights and distances"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Lines and angles",
+            "Parallel lines",
+            "Triangles",
+            "Congruency",
+            "Similarity",
+            "Medians and altitudes",
+            "Parallelogram, rectangle and square",
+            "Circles and tangents",
+            "Loci"
+          ]
+        },
+        {
+          "title": "Mensuration",
+          "children": [
+            "Squares, rectangles and parallelograms",
+            "Triangle and circle",
+            "Figures split into simple shapes",
+            "Cuboids",
+            "Cones and cylinders",
+            "Spheres"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Collecting and tabulating data",
+            "Frequency polygons and histograms",
+            "Bar and pie charts",
+            "Measures of central tendency"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SSB interview",
+      "children": [
+        {
+          "title": "Stage 1",
+          "children": ["Officer intelligence rating tests", "Picture perception and discussion test"]
+        },
+        {
+          "title": "Stage 2",
+          "children": ["Psychology tests", "Group testing officer tasks", "Personal interview", "Conference"]
+        }
+      ]
+    }
+  ]
+}

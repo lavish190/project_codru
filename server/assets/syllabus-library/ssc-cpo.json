@@ -1,0 +1,127 @@
+{
+  "key": "ssc-cpo",
+  "version": 1,
+  "name": "SSC CPO (Sub-Inspector)",
+  "category": "Government jobs",
+  "description": "To become a police officer, after a degree: Sub-Inspector in Delhi Police and the central armed police forces.",
+  "order": 544,
+  "subjects": [
+    {
+      "title": "General intelligence and reasoning (Paper 1)",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Analogies",
+            "Similarities and differences",
+            "Space visualisation",
+            "Spatial orientation",
+            "Problem solving and analysis",
+            "Decision making",
+            "Visual memory",
+            "Observation",
+            "Relationship concepts",
+            "Arithmetical reasoning",
+            "Figural classification",
+            "Number series",
+            "Non-verbal series",
+            "Coding and decoding",
+            "Statement and conclusion",
+            "Syllogism",
+            "Venn diagrams",
+            "Pattern folding",
+            "Embedded figures",
+            "Critical thinking",
+            "Emotional and social intelligence"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General knowledge and awareness (Paper 1)",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Current events",
+            "History",
+            "Culture",
+            "Geography",
+            "Economy",
+            "Polity and the Constitution",
+            "Science"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quantitative aptitude (Paper 1)",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Whole numbers, decimals and fractions",
+            "Percentages",
+            "Ratio and proportion",
+            "Square roots",
+            "Averages",
+            "Interest",
+            "Profit, loss and discount",
+            "Partnership",
+            "Mixture and alligation",
+            "Time and distance",
+            "Time and work",
+            "Algebra and surds",
+            "Linear equations and graphs",
+            "Triangles",
+            "Circles",
+            "Polygons and solids",
+            "Trigonometry",
+            "Heights and distances",
+            "Charts and graphs"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English comprehension (Paper 1)",
+      "children": [
+        { "title": "Topics", "children": ["Correct English", "Vocabulary", "Comprehension"] }
+      ]
+    },
+    {
+      "title": "English language (Paper 2)",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Error recognition",
+            "Fill in the blanks",
+            "Vocabulary and spelling",
+            "Grammar",
+            "Sentence structure",
+            "Synonyms and antonyms",
+            "Sentence completion",
+            "Phrases and idioms",
+            "Comprehension"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physical and medical tests",
+      "children": [
+        {
+          "title": "Practice",
+          "children": [
+            "100 metre run",
+            "1.6 km or 800 metre run",
+            "Long jump and high jump",
+            "Shot put",
+            "Medical fitness"
+          ]
+        }
+      ]
+    }
+  ]
+}

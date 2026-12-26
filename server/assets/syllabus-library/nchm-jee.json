@@ -1,0 +1,100 @@
+{
+  "key": "nchm-jee",
+  "version": 1,
+  "name": "NCHM JEE (Hotel Management)",
+  "category": "College entrance",
+  "description": "For a career in hotels, from chef to manager: B.Sc. in Hospitality and Hotel Administration. The five sections are from the official NTA bulletin; it lists no topics, so these are the ones that usually come up.",
+  "order": 368,
+  "subjects": [
+    {
+      "title": "Numerical ability and analytical aptitude",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Number system",
+            "Fractions and decimals",
+            "Percentages",
+            "Profit and loss",
+            "Simple and compound interest",
+            "Ratio and proportion",
+            "Averages",
+            "Time and work",
+            "Time, speed and distance",
+            "Mensuration",
+            "Data interpretation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reasoning and logical deduction",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Series",
+            "Analogy and classification",
+            "Coding-decoding",
+            "Blood relations",
+            "Directions",
+            "Seating arrangements",
+            "Syllogisms",
+            "Statements and conclusions",
+            "Venn diagrams"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General knowledge and current affairs",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "National events",
+            "International events",
+            "Sports and awards",
+            "Food, travel and tourism",
+            "History, geography and culture",
+            "Science and technology"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English language",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Reading comprehension",
+            "Synonyms and antonyms",
+            "Idioms and phrases",
+            "One word substitutes",
+            "Prepositions and articles",
+            "Error spotting",
+            "Fill in the blanks",
+            "Active and passive voice",
+            "Sentence order"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Aptitude for service sector",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Dealing with guests",
+            "Teamwork",
+            "Handling complaints",
+            "Behaviour at work",
+            "Decision making in a situation"
+          ]
+        }
+      ]
+    }
+  ]
+}

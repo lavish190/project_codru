@@ -34,7 +34,8 @@ const ConnectionRequest = require("../models/connectionRequestSchema");
 const CourseEnrollment = require("../models/courseEnrollmentSchema");
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment");
-const { UserNode } = require("../models/syllabusNodeSchema");
+const { UserSyllabus, UserNode } = require("../models/syllabusNodeSchema");
+const { deleteSyllabus } = require("../utils/syllabusStore");
 
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes("--dry-run");
@@ -78,8 +79,8 @@ const OVERVIEW_LAYOUTS = {
     { id: "courses", w: 2, h: "md" }, { id: "feed", w: 1, h: "md" },
   ],
   parent: [
-    { id: "classes", w: 2, h: "sm" }, { id: "support_circle", w: 1, h: "sm" },
-    { id: "feed", w: 3, h: "sm" },
+    { id: "syllabus", w: 2, h: "sm" }, { id: "classes", w: 1, h: "sm" },
+    { id: "feed", w: 2, h: "sm" }, { id: "support_circle", w: 1, h: "sm" },
   ],
 };
 const layoutKey = (layout) => JSON.stringify((layout || []).map(({ id, w, h }) => ({ id, w, h })));
@@ -229,14 +230,20 @@ const connect = async () => {
   }
 };
 
+const removeSyllabus = async ({ username, course, id }) => {
+  const header = await UserSyllabus.findOne(id ? { _id: id } : { username, name: course }).lean();
+  const count = await UserNode.countDocuments(header ? { syllabus: header._id } : { username, course });
+  if (header) await deleteSyllabus(header);
+  else await UserNode.deleteMany({ username, course });
+  return count;
+};
+
 // Takes out everything an earlier run added. restoreFields: also put back the old profile fields.
 const removeDemo = async (manifest, { restoreFields }) => {
   const c = manifest.created || {};
   const del = async (Model, ids) => (ids && ids.length ? (await Model.deleteMany({ _id: { $in: ids } })).deletedCount : 0);
   const counts = {
-    syllabus: c.syllabusCourse
-      ? (await UserNode.deleteMany({ username: c.syllabusCourse.username, course: c.syllabusCourse.course })).deletedCount
-      : 0,
+    syllabus: c.syllabusCourse ? await removeSyllabus(c.syllabusCourse) : 0,
     courses: await del(CourseEnrollment, c.courses),
     classes: await del(Event, c.events),
     tasks: await del(Task, c.tasks),
@@ -323,8 +330,10 @@ const run = async () => {
   ] }).select("_id status");
   const skipChat = existingChat && !ours(oldManifest?.created?.connections, existingChat._id);
   const ownCourse = oldManifest?.created?.syllabusCourse;
-  const courseIsOurs = ownCourse && ownCourse.username === student.username && ownCourse.course === COURSE;
-  const skipSyllabus = !courseIsOurs && await UserNode.exists({ username: student.username, course: COURSE });
+  const sameName = await UserSyllabus.findOne({ username: student.username, name: COURSE }).select("_id").lean();
+  const courseIsOurs = ownCourse && ownCourse.username === student.username && ownCourse.course === COURSE &&
+    (!ownCourse.id || !sameName || String(sameName._id) === String(ownCourse.id));
+  const skipSyllabus = !courseIsOurs && Boolean(sameName || await UserNode.exists({ username: student.username, course: COURSE }));
 
   // Profile changes
   const kid = firstName(student);
@@ -440,10 +449,15 @@ const run = async () => {
 
   // ---------- syllabus tracker ----------
   if (!skipSyllabus) {
+    const syllabus = await UserSyllabus.create({ username: student.username, name: COURSE, givenBy: teacher.username });
+    manifest.created.syllabusCourse = { username: student.username, course: COURSE, id: syllabus._id };
+    await saveManifest();
     const nodes = [];
     const add = (title, level, parentId, order, item = {}) => {
-      const node = { _id: new mongoose.Types.ObjectId(), username: student.username, course: COURSE, title, level,
-        parentId, order, status: item.done ? "completed" : "not_started", hasDoubt: !!item.doubt, isCustom: false };
+      const node = { _id: new mongoose.Types.ObjectId(), username: student.username, course: COURSE, syllabus: syllabus._id,
+        title, level, parentId, order, status: item.done ? "completed" : "not_started", hasDoubt: !!item.doubt, isCustom: false,
+        ...((item.done || item.doubt) && { lastUpdated: daysAgo(1, "18:30") }),
+        ...(item.doubt && { doubtAt: daysAgo(1, "18:30") }) };
       nodes.push(node);
       return node._id;
     };
@@ -455,8 +469,6 @@ const run = async () => {
       });
     });
     await UserNode.insertMany(nodes);
-    manifest.created.syllabusCourse = { username: student.username, course: COURSE };
-    await saveManifest();
   }
 
   // ---------- skill courses ----------

@@ -1,0 +1,156 @@
+{
+  "key": "bank-po",
+  "version": 1,
+  "name": "Bank PO (IBPS PO and SBI PO)",
+  "category": "Government jobs",
+  "description": "To become a banker: probationary officers in public sector banks. Prelims, Mains, a descriptive paper and an interview.",
+  "order": 560,
+  "subjects": [
+    {
+      "title": "Reasoning (Prelims and Mains)",
+      "children": [
+        {
+          "title": "Puzzles and arrangements",
+          "children": [
+            "Linear seating arrangement",
+            "Circular seating arrangement",
+            "Floor and box puzzles",
+            "Scheduling by day and month",
+            "Ordering and ranking"
+          ]
+        },
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Syllogism",
+            "Coded and direct inequalities",
+            "Coding-decoding",
+            "Blood relations",
+            "Direction sense",
+            "Alphanumeric series"
+          ]
+        },
+        {
+          "title": "Mains level",
+          "children": [
+            "Input-output",
+            "Data sufficiency",
+            "Logical reasoning, arguments and assumptions",
+            "Course of action and cause and effect"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quantitative Aptitude (Prelims) and Data Analysis (Mains)",
+      "children": [
+        {
+          "title": "Speed maths",
+          "children": ["Simplification and approximation", "Number series", "Quadratic equations"]
+        },
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Percentages",
+            "Ratio and proportion",
+            "Averages",
+            "Ages",
+            "Partnership",
+            "Mixture and alligation",
+            "Profit, loss and discount",
+            "Simple and compound interest",
+            "Time and work",
+            "Pipes and cisterns",
+            "Time, speed and distance",
+            "Boats and trains",
+            "Mensuration"
+          ]
+        },
+        { "title": "Counting and chance", "children": ["Permutation and combination", "Probability"] },
+        {
+          "title": "Data interpretation",
+          "children": [
+            "Tables",
+            "Bar graphs",
+            "Line graphs",
+            "Pie charts",
+            "Caselets",
+            "Mixed graphs",
+            "Data sufficiency"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English Language (Prelims and Mains)",
+      "children": [
+        {
+          "title": "Reading",
+          "children": ["Reading comprehension", "Cloze test", "Para jumbles", "Paragraph completion"]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Error detection",
+            "Sentence improvement",
+            "Fill in the blanks",
+            "Sentence connectors",
+            "Phrase replacement"
+          ]
+        },
+        {
+          "title": "Vocabulary",
+          "children": ["Synonyms and antonyms", "Idioms and phrases", "Word swap", "Word usage", "Match the columns"]
+        }
+      ]
+    },
+    {
+      "title": "General, Economy and Banking Awareness (Mains)",
+      "children": [
+        {
+          "title": "Banking",
+          "children": [
+            "Banking terms",
+            "Reserve Bank of India and monetary policy",
+            "Types of banks and accounts",
+            "Priority sector and financial inclusion",
+            "Digital banking and payments",
+            "Bad loans and recovery"
+          ]
+        },
+        {
+          "title": "Economy",
+          "children": [
+            "Fiscal policy",
+            "Union Budget",
+            "Economic Survey",
+            "Inflation and growth",
+            "Money and capital markets",
+            "Insurance",
+            "Government schemes"
+          ]
+        },
+        {
+          "title": "Organisations",
+          "children": ["Financial institutions and regulators", "International bodies", "Committees and reports"]
+        },
+        {
+          "title": "Current affairs",
+          "children": ["National news", "International news", "Awards, books and sports", "Summits and agreements"]
+        }
+      ]
+    },
+    {
+      "title": "Descriptive paper (Mains)",
+      "children": [
+        { "title": "Writing", "children": ["Essay", "Comprehension"] }
+      ]
+    },
+    {
+      "title": "Personality test and interview",
+      "children": [
+        { "title": "Interview", "children": ["Personality test", "Group exercise (SBI)", "Personal interview"] }
+      ]
+    }
+  ]
+}

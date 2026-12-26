@@ -1,0 +1,194 @@
+{
+  "key": "ca-foundation",
+  "version": 1,
+  "name": "CA Foundation",
+  "category": "Commerce",
+  "description": "The first step to become a chartered accountant, after Class 12. Based on the ICAI new scheme.",
+  "order": 380,
+  "subjects": [
+    {
+      "title": "Paper 1: Accounting",
+      "children": [
+        {
+          "title": "Theoretical framework",
+          "children": [
+            "Meaning and scope of accounting",
+            "Concepts, principles and conventions",
+            "Capital and revenue items",
+            "Contingent assets and liabilities",
+            "Accounting policies",
+            "Accounting as a measurement discipline",
+            "Accounting standards"
+          ]
+        },
+        {
+          "title": "Accounting process",
+          "children": [
+            "Journal entries",
+            "Ledgers",
+            "Trial balance",
+            "Subsidiary books",
+            "Cash book",
+            "Rectification of errors"
+          ]
+        },
+        "Bank reconciliation statement",
+        "Inventories",
+        "Depreciation and amortisation",
+        "Bills of exchange and promissory notes",
+        {
+          "title": "Final accounts of sole proprietors",
+          "children": ["Non-manufacturing entities", "Manufacturing entities"]
+        },
+        "Financial statements of not-for-profit organisations",
+        "Accounts from incomplete records",
+        {
+          "title": "Partnership and LLP accounts",
+          "children": [
+            "Introduction",
+            "Goodwill",
+            "Admission of a partner",
+            "Retirement of a partner",
+            "Death of a partner",
+            "Dissolution of firms and LLPs"
+          ]
+        },
+        {
+          "title": "Company accounts",
+          "children": [
+            "Introduction",
+            "Issue, forfeiture and reissue of shares",
+            "Issue of debentures",
+            "Bonus and rights issue",
+            "Redemption of preference shares",
+            "Redemption of debentures"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 2: Business Laws",
+      "children": [
+        "Indian regulatory framework",
+        {
+          "title": "The Indian Contract Act, 1872",
+          "children": [
+            "Nature of contracts",
+            "Consideration",
+            "Other essential elements",
+            "Performance of contract",
+            "Breach and its remedies",
+            "Contingent and quasi contracts",
+            "Indemnity and guarantee",
+            "Bailment and pledge",
+            "Agency"
+          ]
+        },
+        {
+          "title": "The Sale of Goods Act, 1930",
+          "children": [
+            "Formation of the contract of sale",
+            "Conditions and warranties",
+            "Transfer of ownership and delivery",
+            "Unpaid seller"
+          ]
+        },
+        {
+          "title": "The Indian Partnership Act, 1932",
+          "children": ["General nature of partnership", "Relations of partners", "Registration and dissolution"]
+        },
+        "The Limited Liability Partnership Act, 2008",
+        "The Companies Act, 2013",
+        "The Negotiable Instruments Act, 1881"
+      ]
+    },
+    {
+      "title": "Paper 3: Quantitative Aptitude",
+      "children": [
+        {
+          "title": "Business mathematics",
+          "children": [
+            "Ratio, proportion, indices and logarithms",
+            "Equations",
+            "Linear inequalities",
+            "Mathematics of finance",
+            "Permutations and combinations",
+            "Sequence and series",
+            "Sets, relations and functions",
+            "Limits and continuity",
+            "Differential calculus",
+            "Integral calculus"
+          ]
+        },
+        {
+          "title": "Logical reasoning",
+          "children": [
+            "Number series, coding-decoding and odd man out",
+            "Direction tests",
+            "Seating arrangements",
+            "Blood relations"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Statistical representation of data",
+            "Sampling",
+            "Measures of central tendency",
+            "Dispersion",
+            "Probability",
+            "Theoretical distributions",
+            "Correlation and regression",
+            "Index numbers"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 4: Business Economics",
+      "children": [
+        {
+          "title": "Nature and scope of business economics",
+          "children": ["Introduction", "Basic problems of an economy and the price mechanism"]
+        },
+        {
+          "title": "Theory of demand and supply",
+          "children": ["Law of demand and elasticity", "Consumer behaviour", "Supply"]
+        },
+        { "title": "Theory of production and cost", "children": ["Theory of production", "Theory of cost"] },
+        {
+          "title": "Price determination in different markets",
+          "children": [
+            "Meaning and types of markets",
+            "Determination of prices",
+            "Price and output under different markets"
+          ]
+        },
+        "Business cycles",
+        { "title": "National income", "children": ["National income accounting", "The Keynesian theory"] },
+        {
+          "title": "Public finance",
+          "children": [
+            "Fiscal functions",
+            "Centre and state finance",
+            "Market failure and government intervention",
+            "The budget process",
+            "Fiscal policy"
+          ]
+        },
+        { "title": "Money market", "children": ["Demand for money", "Supply of money", "Monetary policy"] },
+        {
+          "title": "International trade",
+          "children": [
+            "Theories of trade",
+            "Instruments of trade policy",
+            "Trade negotiations",
+            "Exchange rate",
+            "International capital movements"
+          ]
+        },
+        "Indian economy"
+      ]
+    }
+  ]
+}

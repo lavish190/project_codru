@@ -1,0 +1,61 @@
+{
+  "key": "pte",
+  "version": 1,
+  "name": "PTE Academic",
+  "category": "Study abroad",
+  "description": "Computer-based English test for study in Australia, the UK and other countries.",
+  "order": 404,
+  "subjects": [
+    {
+      "title": "Speaking and Writing",
+      "children": [
+        {
+          "title": "Speaking",
+          "children": [
+            "Read aloud",
+            "Repeat sentence",
+            "Describe image",
+            "Retell lecture",
+            "Answer short question",
+            "Summarise group discussion",
+            "Respond to a situation"
+          ]
+        },
+        { "title": "Writing", "children": ["Summarise written text", "Write essay"] }
+      ]
+    },
+    {
+      "title": "Reading",
+      "children": [
+        {
+          "title": "Question types",
+          "children": [
+            "Fill in the blanks from a drop-down list",
+            "Multiple choice, several answers",
+            "Reorder paragraphs",
+            "Fill in the blanks by dragging",
+            "Multiple choice, single answer"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Listening",
+      "children": [
+        {
+          "title": "Question types",
+          "children": [
+            "Summarise spoken text",
+            "Multiple choice, several answers",
+            "Fill in the blanks by typing",
+            "Highlight correct summary",
+            "Multiple choice, single answer",
+            "Select missing word",
+            "Highlight incorrect words",
+            "Write from dictation"
+          ]
+        }
+      ]
+    }
+  ]
+}

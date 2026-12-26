@@ -1,0 +1,86 @@
+{
+  "key": "nios-class-6",
+  "version": 1,
+  "name": "NIOS Class 6",
+  "category": "NIOS",
+  "description": "NCERT books: Poorvi, Malhar, Ganita Prakash, Curiosity, Exploring Society",
+  "order": 107,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "A Bottle of Dew",
+        "The Raven and the Fox",
+        "Rama to the Rescue",
+        "The Unlikely Best Friends",
+        "A Friend's Prayer",
+        "The Chair",
+        "Neem Baba",
+        "What a Bird Thought",
+        "Spices that Heal Us",
+        "Change of Heart",
+        "The Winner",
+        "Yoga: A Way of Life",
+        "Hamara Bharat: Incredible India!",
+        "The Kites",
+        "Ila Sachani: Embroidering Dreams with her Feet",
+        "National War Memorial"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": ["कहानी, कविता और निबंध को गहराई से पढ़ना", "व्याकरण", "अपनी बात रखना", "निबंध, पत्र तथा रचनात्मक लेखन"]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Patterns in Mathematics",
+        "Lines and Angles",
+        "Number Play",
+        "Data Handling and Presentation",
+        "Prime Time",
+        "Perimeter and Area",
+        "Fractions",
+        "Playing with Constructions",
+        "Symmetry",
+        "The Other Side of Zero"
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "The Wonderful World of Science",
+        "Diversity in the Living World",
+        "Mindful Eating: A Path to a Healthy Body",
+        "Exploring Magnets",
+        "Measurement of Length and Motion",
+        "Materials Around Us",
+        "Temperature and its Measurement",
+        "A Journey through States of Water",
+        "Methods of Separation in Everyday Life",
+        "Living Creatures: Exploring their Characteristics",
+        "Nature's Treasures",
+        "Beyond Earth"
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        "Why Social Science?",
+        "Oceans and Continents",
+        "Landforms and Life",
+        "Timeline and Sources of History",
+        "India, That Is Bharat",
+        "The Beginnings of Indian Civilisation",
+        "India's Cultural Roots",
+        "Unity in Diversity, or 'Many in the One'",
+        "Family and Community",
+        "Grassroots Democracy: Governance",
+        "Grassroots Democracy: Local Government in Rural Areas",
+        "Grassroots Democracy: Local Government in Urban Areas",
+        "The Value of Work",
+        "Economic Activities Around Us"
+      ]
+    }
+  ]
+}

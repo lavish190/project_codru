@@ -1,0 +1,1066 @@
+{
+  "key": "cambridge-grade-9-10",
+  "version": 2,
+  "name": "Cambridge Grade 9 and 10 (IGCSE)",
+  "category": "Cambridge (IGCSE)",
+  "description": "Two years to the IGCSE exams. Most students take 5 to 8 subjects.",
+  "order": 210,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English as a First Language (0500)",
+      "children": [
+        {
+          "title": "Reading (Paper 1)",
+          "children": [
+            "Comprehension",
+            "Summary writing",
+            "Attitudes in a text",
+            "Short answers",
+            "Writers' techniques and effects",
+            "Extended response to reading"
+          ]
+        },
+        {
+          "title": "Directed writing (Paper 2)",
+          "children": ["Analysing texts", "Letters", "Speeches", "Articles", "Reports", "Arguing and persuading"]
+        },
+        { "title": "Composition (Paper 2)", "children": ["Descriptive composition", "Narrative composition"] },
+        {
+          "title": "Coursework portfolio (instead of Paper 2)",
+          "children": ["Writing to discuss, argue or persuade", "Descriptive writing", "Narrative writing"]
+        },
+        { "title": "Speaking and listening", "children": ["Individual talk", "Conversation"] }
+      ]
+    },
+    {
+      "title": "English as a Second Language (0510)",
+      "children": [
+        {
+          "title": "Reading",
+          "children": ["Short answers", "Multiple matching", "Note completion", "Multiple choice"]
+        },
+        { "title": "Writing", "children": ["Informal email", "Article, report, essay or review"] },
+        {
+          "title": "Listening",
+          "children": ["Short extracts", "Completing sentences from a talk", "Matching speakers", "Interview"]
+        },
+        { "title": "Speaking", "children": ["Interview", "Short talk", "Discussion"] },
+        { "title": "Language", "children": ["Grammar", "Vocabulary", "Pronunciation"] }
+      ]
+    },
+    {
+      "title": "Literature in English (0475)",
+      "children": [
+        {
+          "title": "Poetry and prose (Paper 1)",
+          "children": ["Poetry set text", "Prose set text", "Characters and themes", "How writers create meaning"]
+        },
+        { "title": "Drama (Paper 2 or 3)", "children": ["Drama set text", "Passage questions", "Essay questions"] },
+        { "title": "Unseen texts or coursework", "children": ["Unseen poem", "Unseen prose", "Coursework essays"] }
+      ]
+    },
+    {
+      "title": "Mathematics (0580)",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Types of number",
+            "Sets",
+            "Powers and roots",
+            "Fractions, decimals and percentages",
+            "Ordering",
+            "The four operations",
+            "Indices 1",
+            "Standard form",
+            "Estimation",
+            "Limits of accuracy",
+            "Ratio and proportion",
+            "Rates",
+            "Percentages",
+            "Using a calculator",
+            "Time",
+            "Money",
+            "Exponential growth and decay (Extended)",
+            "Surds (Extended)"
+          ]
+        },
+        {
+          "title": "Algebra and graphs",
+          "children": [
+            "Introduction to algebra",
+            "Algebraic manipulation",
+            "Algebraic fractions (Extended)",
+            "Indices 2",
+            "Equations",
+            "Inequalities",
+            "Sequences",
+            "Proportion (Extended)",
+            "Graphs in practical situations",
+            "Graphs of functions",
+            "Sketching curves",
+            "Differentiation (Extended)",
+            "Functions (Extended)"
+          ]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": [
+            "Coordinates",
+            "Drawing linear graphs",
+            "Gradient of linear graphs",
+            "Length and midpoint (Extended)",
+            "Equations of linear graphs",
+            "Parallel lines",
+            "Perpendicular lines (Extended)"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Geometrical terms",
+            "Geometrical constructions",
+            "Scale drawings",
+            "Similarity",
+            "Symmetry",
+            "Angles",
+            "Circle theorems 1",
+            "Circle theorems 2 (Extended)"
+          ]
+        },
+        {
+          "title": "Mensuration",
+          "children": [
+            "Units of measure",
+            "Area and perimeter",
+            "Circles, arcs and sectors",
+            "Surface area and volume",
+            "Compound shapes and parts of shapes"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Pythagoras' theorem",
+            "Right-angled triangles",
+            "Exact trigonometric values (Extended)",
+            "Trigonometric functions (Extended)",
+            "Non-right-angled triangles (Extended)",
+            "Pythagoras' theorem and trigonometry in 3D (Extended)"
+          ]
+        },
+        {
+          "title": "Transformations and vectors",
+          "children": [
+            "Transformations",
+            "Vectors in two dimensions (Extended)",
+            "Magnitude of a vector (Extended)",
+            "Vector geometry (Extended)"
+          ]
+        },
+        {
+          "title": "Probability",
+          "children": [
+            "Introduction to probability",
+            "Relative and expected frequencies",
+            "Probability of combined events",
+            "Conditional probability (Extended)"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Classifying statistical data",
+            "Interpreting statistical data",
+            "Averages and spread",
+            "Statistical charts and diagrams",
+            "Scatter diagrams",
+            "Cumulative frequency diagrams (Extended)",
+            "Histograms (Extended)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Additional Mathematics (0606)",
+      "children": [
+        {
+          "title": "Functions",
+          "children": ["Domain, range and notation", "Inverse and composite functions", "Modulus graphs"]
+        },
+        {
+          "title": "Quadratic functions",
+          "children": ["Maximum and minimum values", "Discriminant and roots", "Quadratic inequalities"]
+        },
+        { "title": "Factors of polynomials", "children": ["Remainder and factor theorems", "Cubic equations"] },
+        {
+          "title": "Equations, inequalities and graphs",
+          "children": [
+            "Modulus equations and inequalities",
+            "Equations by substitution",
+            "Cubic graphs and inequalities"
+          ]
+        },
+        { "title": "Simultaneous equations", "children": ["Elimination and substitution"] },
+        {
+          "title": "Logarithmic and exponential functions",
+          "children": ["Graphs and asymptotes", "Laws of logarithms", "Solving equations with powers"]
+        },
+        {
+          "title": "Straight-line graphs",
+          "children": [
+            "Equations of lines",
+            "Parallel and perpendicular lines",
+            "Midpoint, length and perpendicular bisector",
+            "Turning relationships into straight lines"
+          ]
+        },
+        {
+          "title": "Coordinate geometry of the circle",
+          "children": ["Equation of a circle", "Lines and circles", "Tangents", "Two circles"]
+        },
+        { "title": "Circular measure", "children": ["Radians", "Arc length and sector area"] },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Six trigonometric functions",
+            "Amplitude, period and graphs",
+            "Identities",
+            "Trigonometric equations"
+          ]
+        },
+        { "title": "Permutations and combinations", "children": ["Arrangements", "Selections"] },
+        {
+          "title": "Series",
+          "children": ["Binomial theorem", "Arithmetic progressions", "Geometric progressions", "Sum to infinity"]
+        },
+        {
+          "title": "Vectors in two dimensions",
+          "children": ["Vector notation", "Position and unit vectors", "Adding vectors and velocities"]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Derivatives of standard functions",
+            "Product and quotient rules",
+            "Tangents and normals",
+            "Stationary points",
+            "Rates of change",
+            "Integration",
+            "Definite integrals and areas",
+            "Motion in a straight line"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics (0625)",
+      "children": [
+        {
+          "title": "Motion, forces and energy",
+          "children": [
+            "Physical quantities and measurement",
+            "Motion",
+            "Mass and weight",
+            "Density",
+            "Effects of forces",
+            "Turning effect of forces",
+            "Centre of gravity",
+            "Momentum",
+            "Energy",
+            "Work",
+            "Energy resources",
+            "Power",
+            "Pressure"
+          ]
+        },
+        {
+          "title": "Thermal physics",
+          "children": [
+            "States of matter",
+            "Particle model",
+            "Gases and the absolute scale of temperature",
+            "Thermal expansion",
+            "Specific heat capacity",
+            "Melting, boiling and evaporation",
+            "Conduction",
+            "Convection",
+            "Radiation",
+            "Everyday uses of thermal energy transfer"
+          ]
+        },
+        {
+          "title": "Waves",
+          "children": [
+            "General properties of waves",
+            "Reflection of light",
+            "Refraction of light",
+            "Thin lenses",
+            "Dispersion of light",
+            "Electromagnetic spectrum",
+            "Sound"
+          ]
+        },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Magnetism",
+            "Electric charge",
+            "Electric current",
+            "E.m.f. and potential difference",
+            "Resistance",
+            "Electrical energy and power",
+            "Circuit diagrams and components",
+            "Series and parallel circuits",
+            "Uses of circuit components",
+            "Electrical safety",
+            "Electromagnetic induction",
+            "The a.c. generator",
+            "Magnetic effect of a current",
+            "Force on a current-carrying conductor",
+            "The d.c. motor",
+            "The transformer"
+          ]
+        },
+        {
+          "title": "Nuclear physics",
+          "children": [
+            "The atom",
+            "The nucleus",
+            "Detection of radioactivity",
+            "Alpha, beta and gamma emission",
+            "Radioactive decay",
+            "Half-life",
+            "Safety precautions"
+          ]
+        },
+        {
+          "title": "Space physics",
+          "children": ["The Earth", "The Solar System", "The Sun as a star", "Stars", "The Universe"]
+        },
+        {
+          "title": "Practical skills",
+          "children": ["Experiments and measurements", "Alternative to practical paper"]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry (0620)",
+      "children": [
+        { "title": "States of matter", "children": ["Solids, liquids and gases", "Diffusion"] },
+        {
+          "title": "Atoms, elements and compounds",
+          "children": [
+            "Elements, compounds and mixtures",
+            "Atomic structure and the Periodic Table",
+            "Isotopes",
+            "Ions and ionic bonds",
+            "Simple molecules and covalent bonds",
+            "Giant covalent structures",
+            "Metallic bonding"
+          ]
+        },
+        {
+          "title": "Stoichiometry",
+          "children": ["Formulae", "Relative masses of atoms and molecules", "The mole and the Avogadro constant"]
+        },
+        { "title": "Electrochemistry", "children": ["Electrolysis", "Hydrogen-oxygen fuel cells"] },
+        { "title": "Chemical energetics", "children": ["Exothermic and endothermic reactions"] },
+        {
+          "title": "Chemical reactions",
+          "children": [
+            "Physical and chemical changes",
+            "Rate of reaction",
+            "Reversible reactions and equilibrium",
+            "Redox"
+          ]
+        },
+        {
+          "title": "Acids, bases and salts",
+          "children": ["Properties of acids and bases", "Oxides", "Preparation of salts"]
+        },
+        {
+          "title": "The Periodic Table",
+          "children": [
+            "Arrangement of elements",
+            "Group 1 properties",
+            "Group 7 properties",
+            "Transition elements",
+            "Noble gases"
+          ]
+        },
+        {
+          "title": "Metals",
+          "children": [
+            "Properties of metals",
+            "Uses of metals",
+            "Alloys",
+            "Reactivity series",
+            "Corrosion of metals",
+            "Extraction of metals"
+          ]
+        },
+        { "title": "Chemistry of the environment", "children": ["Water", "Fertilisers", "Air quality and climate"] },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Formulae, functional groups and terminology",
+            "Naming organic compounds",
+            "Fuels",
+            "Alkanes",
+            "Alkenes",
+            "Alcohols",
+            "Carboxylic acids",
+            "Polymers"
+          ]
+        },
+        {
+          "title": "Experimental techniques and chemical analysis",
+          "children": [
+            "Experimental design",
+            "Acid-base titrations",
+            "Chromatography",
+            "Separation and purification",
+            "Identification of ions and gases"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Biology (0610)",
+      "children": [
+        {
+          "title": "Living organisms",
+          "children": ["Characteristics of living organisms", "Classification systems", "Features of organisms"]
+        },
+        { "title": "Organisation of the organism", "children": ["Cell structure", "Size of specimens"] },
+        { "title": "Movement into and out of cells", "children": ["Diffusion", "Osmosis", "Active transport"] },
+        { "title": "Biological molecules and enzymes", "children": ["Biological molecules", "Enzymes"] },
+        { "title": "Plant nutrition", "children": ["Photosynthesis", "Leaf structure"] },
+        {
+          "title": "Human nutrition",
+          "children": ["Diet", "Digestive system", "Physical digestion", "Chemical digestion", "Absorption"]
+        },
+        {
+          "title": "Transport in plants",
+          "children": ["Xylem and phloem", "Water uptake", "Transpiration", "Translocation"]
+        },
+        { "title": "Transport in animals", "children": ["Circulatory systems", "Heart", "Blood vessels", "Blood"] },
+        { "title": "Diseases and immunity", "children": ["Diseases and immunity"] },
+        {
+          "title": "Gas exchange and respiration",
+          "children": ["Gas exchange in humans", "Respiration", "Aerobic respiration", "Anaerobic respiration"]
+        },
+        { "title": "Excretion in humans", "children": ["Excretion in humans"] },
+        {
+          "title": "Coordination and response",
+          "children": [
+            "Coordination and response",
+            "Sense organs",
+            "Hormones",
+            "Homeostasis",
+            "Tropic responses",
+            "Drugs"
+          ]
+        },
+        {
+          "title": "Reproduction",
+          "children": [
+            "Asexual reproduction",
+            "Sexual reproduction",
+            "Sexual reproduction in plants",
+            "Sexual reproduction in humans",
+            "Sex hormones in humans",
+            "Sexually transmitted infections"
+          ]
+        },
+        {
+          "title": "Inheritance",
+          "children": ["Chromosomes, genes and proteins", "Mitosis", "Meiosis", "Monohybrid inheritance"]
+        },
+        { "title": "Variation and selection", "children": ["Variation", "Adaptive features", "Selection"] },
+        {
+          "title": "Organisms and their environment",
+          "children": ["Energy flow", "Food chains and food webs", "Nutrient cycles", "Populations"]
+        },
+        {
+          "title": "Human influences on ecosystems",
+          "children": ["Food supply", "Habitat destruction", "Pollution", "Conservation"]
+        },
+        { "title": "Biotechnology and genetic modification", "children": ["Biotechnology", "Genetic modification"] },
+        { "title": "Practical skills", "children": ["Experiments and drawings", "Alternative to practical paper"] }
+      ]
+    },
+    {
+      "title": "Combined Science (0653)",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Characteristics of living organisms",
+            "Cell structure",
+            "Size of specimens",
+            "Diffusion",
+            "Osmosis",
+            "Active transport",
+            "Biological molecules",
+            "Enzymes",
+            "Photosynthesis",
+            "Leaf structure",
+            "Diet",
+            "Digestive system and digestion",
+            "Xylem and phloem",
+            "Water uptake and transpiration",
+            "Circulatory systems and heart",
+            "Blood vessels and blood",
+            "Diseases and immunity",
+            "Gas exchange in humans",
+            "Respiration",
+            "Drugs",
+            "Sexual reproduction in plants",
+            "Sexual reproduction in humans",
+            "Energy flow",
+            "Food chains and food webs",
+            "Carbon cycle",
+            "Habitat destruction",
+            "Conservation"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Solids, liquids and gases",
+            "Elements, compounds and mixtures",
+            "Atomic structure and the Periodic Table",
+            "Ions and ionic bonds",
+            "Simple molecules and covalent bonds",
+            "Formulas",
+            "Electrolysis",
+            "Exothermic and endothermic reactions",
+            "Physical and chemical changes",
+            "Rate of reaction",
+            "Redox",
+            "Properties of acids and bases",
+            "Oxides",
+            "Preparation of salts",
+            "Arrangement of elements",
+            "Group 1 properties",
+            "Group 7 properties",
+            "Transition elements",
+            "Noble gases",
+            "Properties and uses of metals",
+            "Alloys",
+            "Reactivity series",
+            "Corrosion of metals",
+            "Extraction of metals",
+            "Water",
+            "Air quality and climate",
+            "Fuels",
+            "Alkanes",
+            "Alkenes",
+            "Polymers",
+            "Experimental design",
+            "Chromatography",
+            "Separation and purification",
+            "Identification of ions and gases"
+          ]
+        },
+        {
+          "title": "Physics",
+          "children": [
+            "Physical quantities and measurement",
+            "Motion",
+            "Mass and weight",
+            "Density",
+            "Effects of forces",
+            "Energy",
+            "Work",
+            "Energy resources",
+            "Power",
+            "Pressure",
+            "States of matter",
+            "Particle model",
+            "Pressure changes",
+            "Thermal expansion",
+            "Evaporation",
+            "Conduction",
+            "Convection",
+            "Radiation",
+            "General properties of waves",
+            "Reflection of light",
+            "Refraction of light",
+            "Thin converging lens",
+            "Dispersion of light",
+            "Electromagnetic spectrum",
+            "Sound",
+            "Electric charge",
+            "Electric current",
+            "Voltage",
+            "Resistance",
+            "Electrical energy and power",
+            "Circuit diagrams and components",
+            "Series and parallel circuits",
+            "Electrical safety",
+            "Cells, batteries, generators and motors",
+            "The Solar System",
+            "The Sun as a star",
+            "Life cycle of stars",
+            "Galaxies and the Universe"
+          ]
+        },
+        {
+          "title": "Practical skills",
+          "children": ["Experiments and measurements", "Alternative to practical paper"]
+        }
+      ]
+    },
+    {
+      "title": "Computer Science (0478)",
+      "children": [
+        {
+          "title": "Data representation",
+          "children": ["Number systems", "Text, sound and images", "Data storage and compression"]
+        },
+        {
+          "title": "Data transmission",
+          "children": ["Types and methods of data transmission", "Methods of error detection", "Encryption"]
+        },
+        {
+          "title": "Hardware",
+          "children": ["Computer architecture", "Input and output devices", "Data storage", "Network hardware"]
+        },
+        {
+          "title": "Software",
+          "children": ["Types of software and interrupts", "Programming languages, translators and IDEs"]
+        },
+        {
+          "title": "The internet and its uses",
+          "children": ["The internet and the world wide web", "Digital currency", "Cyber security"]
+        },
+        {
+          "title": "Automated and emerging technologies",
+          "children": ["Automated systems", "Robotics", "Artificial intelligence"]
+        },
+        {
+          "title": "Algorithms, programming and logic",
+          "children": [
+            "Algorithm design and problem-solving",
+            "Programming concepts",
+            "Arrays",
+            "File handling",
+            "Databases",
+            "Boolean logic"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Information and Communication Technology (0417)",
+      "children": [
+        {
+          "title": "Computer systems and devices",
+          "children": [
+            "Hardware and software",
+            "Main components of computer systems",
+            "Operating systems",
+            "Types of computer",
+            "Emerging technologies",
+            "Input devices",
+            "Direct data entry devices",
+            "Output devices",
+            "Storage devices and media"
+          ]
+        },
+        {
+          "title": "Networks and the effects of IT",
+          "children": [
+            "Networks",
+            "Network issues and communication",
+            "Microprocessor-controlled devices",
+            "Health problems from long use of IT"
+          ]
+        },
+        {
+          "title": "ICT applications",
+          "children": [
+            "Communication",
+            "Modelling applications",
+            "Computer controlled systems",
+            "School management systems",
+            "Booking systems",
+            "Banking applications",
+            "Computers in medicine",
+            "Expert systems",
+            "Computers in retail",
+            "Recognition systems",
+            "Satellite systems"
+          ]
+        },
+        {
+          "title": "The systems life cycle",
+          "children": [
+            "Analysis",
+            "Design",
+            "Development and testing",
+            "Implementation",
+            "Documentation",
+            "Evaluation"
+          ]
+        },
+        {
+          "title": "Safety, audience and communication",
+          "children": [
+            "Physical safety",
+            "E-safety",
+            "Security of data",
+            "Audience",
+            "Copyright",
+            "Using email",
+            "Using the internet well"
+          ]
+        },
+        {
+          "title": "Practical work with documents",
+          "children": [
+            "File management",
+            "Images",
+            "Layout, tables, headers and footers",
+            "Styles",
+            "Proofing",
+            "Graphs and charts",
+            "Document production"
+          ]
+        },
+        {
+          "title": "Practical work with data and the web",
+          "children": [
+            "Databases",
+            "Presentations",
+            "Spreadsheet data models",
+            "Spreadsheet data",
+            "Website authoring",
+            "Stylesheets"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Economics (0455)",
+      "children": [
+        {
+          "title": "The basic economic problem",
+          "children": [
+            "The nature of the economic problem",
+            "Factors of production",
+            "Opportunity cost",
+            "Production possibility curves"
+          ]
+        },
+        {
+          "title": "The allocation of resources",
+          "children": [
+            "The role of markets",
+            "Demand",
+            "Supply",
+            "Price determination",
+            "Price changes",
+            "Price elasticity of demand",
+            "Price elasticity of supply",
+            "Market economic system",
+            "Market failure",
+            "Mixed economic system"
+          ]
+        },
+        {
+          "title": "Microeconomic decision-makers",
+          "children": [
+            "Money and banking",
+            "Households",
+            "Workers",
+            "Firms",
+            "Firms and production",
+            "Costs, revenue and objectives",
+            "Types of markets"
+          ]
+        },
+        {
+          "title": "Government and the macroeconomy",
+          "children": [
+            "Government macroeconomic intervention",
+            "Fiscal policy",
+            "Monetary policy",
+            "Supply-side policy",
+            "Economic growth",
+            "Employment and unemployment",
+            "Inflation"
+          ]
+        },
+        {
+          "title": "Economic development",
+          "children": ["Living standards", "Poverty", "Population", "Differences in development between countries"]
+        },
+        {
+          "title": "International trade and globalisation",
+          "children": [
+            "Specialisation and free trade",
+            "Globalisation and trade restrictions",
+            "Foreign exchange rates",
+            "Current account of the balance of payments"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business (0264)",
+      "children": [
+        {
+          "title": "Understanding business activity",
+          "children": [
+            "Business activity",
+            "Economic sectors",
+            "Enterprise, business growth and size",
+            "Types of business organisation",
+            "Business and stakeholder objectives"
+          ]
+        },
+        {
+          "title": "People in business",
+          "children": [
+            "Human resource management",
+            "Organisation and management",
+            "Methods of communication",
+            "Motivating employees"
+          ]
+        },
+        {
+          "title": "Marketing",
+          "children": ["Marketing and the market", "Market research", "Marketing mix", "Legal controls"]
+        },
+        {
+          "title": "Operations management",
+          "children": [
+            "Production of goods and services",
+            "Technology and production",
+            "Sustainable production",
+            "Costs, scale of production and break-even",
+            "Quality",
+            "Location decisions"
+          ]
+        },
+        {
+          "title": "Financial information and decisions",
+          "children": [
+            "Business finance",
+            "Cash flow forecast",
+            "Profit and loss",
+            "Statement of financial position",
+            "Analysis of accounts"
+          ]
+        },
+        {
+          "title": "External influences on business",
+          "children": [
+            "Economic issues",
+            "Business and the international economy",
+            "Business and the environment",
+            "Business and ethical issues",
+            "Pressure groups"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Accounting (0452)",
+      "children": [
+        {
+          "title": "The fundamentals of accounting",
+          "children": ["The purpose of accounting", "The accounting equation"]
+        },
+        {
+          "title": "Sources and recording of data",
+          "children": ["Double entry book-keeping", "Business documents", "Books of prime entry"]
+        },
+        {
+          "title": "Verification of accounting records",
+          "children": ["The trial balance", "Correction of errors", "Bank reconciliation", "Control accounts"]
+        },
+        {
+          "title": "Accounting procedures",
+          "children": [
+            "Capital and revenue spending and receipts",
+            "Depreciation and disposal of assets",
+            "Other payables and receivables",
+            "Irrecoverable debts",
+            "Valuation of inventory"
+          ]
+        },
+        {
+          "title": "Preparation of financial statements",
+          "children": [
+            "Sole traders",
+            "Partnerships",
+            "Limited companies",
+            "Manufacturing accounts",
+            "Clubs and societies",
+            "Incomplete records"
+          ]
+        },
+        {
+          "title": "Analysis and interpretation",
+          "children": [
+            "Accounting ratios",
+            "Interpreting ratios",
+            "Comparing businesses",
+            "Interested parties",
+            "Limits of accounting statements"
+          ]
+        },
+        {
+          "title": "Accounting concepts and modern practice",
+          "children": ["Accounting concepts", "Ethical considerations", "Technology and sustainability"]
+        }
+      ]
+    },
+    {
+      "title": "Geography (0460)",
+      "children": [
+        {
+          "title": "Physical geography",
+          "children": [
+            "Rivers, processes",
+            "Rivers, landforms",
+            "Rivers, opportunities and hazards",
+            "Coasts, processes",
+            "Coasts, landforms",
+            "Coasts, opportunities and hazards",
+            "Antarctic ecosystem and its threats",
+            "Tropical rainforest and its threats",
+            "Earthquakes and volcanoes",
+            "Impacts of tectonic hazards",
+            "Managing tectonic hazards",
+            "Causes of climate change",
+            "Impacts of climate change",
+            "Responses to climate change"
+          ]
+        },
+        {
+          "title": "Human geography",
+          "children": [
+            "Growing and shrinking populations",
+            "Population structures",
+            "International migration",
+            "Where people live",
+            "Opportunities and challenges of urbanisation",
+            "Managing urban growth",
+            "Measuring development",
+            "Uneven development",
+            "Sustainable development",
+            "Changing employment",
+            "Globalisation and transnational corporations",
+            "Tourism",
+            "Food production",
+            "Food supply and demand",
+            "Energy production",
+            "Energy supply and demand"
+          ]
+        },
+        {
+          "title": "Skills and fieldwork",
+          "children": [
+            "Map skills",
+            "Graph skills",
+            "GIS and image skills",
+            "Mathematical skills",
+            "Fieldwork skills, equipment and techniques"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "History (0470)",
+      "children": [
+        {
+          "title": "International relations since 1919",
+          "children": [
+            "Treaty of Versailles",
+            "League of Nations",
+            "Hitler's foreign policy and the road to war in 1939",
+            "Origins of the Cold War",
+            "United States and the spread of communism",
+            "USSR's control over Eastern Europe, 1948 to 1989"
+          ]
+        },
+        {
+          "title": "Depth study (choose one)",
+          "children": [
+            "First World War, 1914 to 1918",
+            "Germany, 1918 to 1945",
+            "Russia, 1905 to 1941",
+            "United States, 1919 to 1941",
+            "Second World War in Europe and the Asia-Pacific"
+          ]
+        },
+        { "title": "Skills", "children": ["Using sources", "Causes and consequences", "Writing longer answers"] }
+      ]
+    },
+    {
+      "title": "Hindi as a Second Language (0549)",
+      "children": [
+        {
+          "title": "Reading Hindi",
+          "children": ["Short answers", "Multiple matching", "Note completion", "Multiple choice"]
+        },
+        { "title": "Writing Hindi", "children": ["Informal email", "Article, report, essay or review"] },
+        {
+          "title": "Listening to Hindi",
+          "children": ["Short extracts", "Completing sentences from a talk", "Matching speakers", "Interview"]
+        },
+        { "title": "Language", "children": ["Grammar", "Vocabulary"] }
+      ]
+    },
+    {
+      "title": "Global Perspectives (0457)",
+      "children": [
+        {
+          "title": "Skills",
+          "children": [
+            "Researching and evaluating information",
+            "Building a line of reasoning",
+            "Reflecting on your learning",
+            "Communicating ideas",
+            "Working together"
+          ]
+        },
+        { "title": "Exam and projects", "children": ["Written exam", "Individual report", "Team project"] },
+        {
+          "title": "Global issues",
+          "children": [
+            "Arts in society",
+            "Change in culture and communities",
+            "Climate change, energy and resources",
+            "Conflict and peace",
+            "Development, trade and aid",
+            "Digital world",
+            "Education for all",
+            "Employment",
+            "Environment, pollution and conservation",
+            "Globalisation",
+            "Health and wellbeing",
+            "Law and criminality",
+            "Media and communication",
+            "Migration and urbanisation",
+            "Political power and action",
+            "Poverty and inequality",
+            "Social identity and inclusion",
+            "Sport and recreation",
+            "Technology, industry and innovation",
+            "Transport, travel and tourism",
+            "Values and beliefs",
+            "Water, food and agriculture"
+          ]
+        }
+      ]
+    }
+  ]
+}

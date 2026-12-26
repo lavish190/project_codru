@@ -1,0 +1,47 @@
+{
+  "key": "nios-class-1",
+  "version": 1,
+  "name": "NIOS Class 1",
+  "category": "NIOS",
+  "description": "NCERT books: Mridang, Sarangi, Joyful Mathematics",
+  "order": 102,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "My Family and Me", "children": ["Two Little Hands", "Greetings"] },
+        { "title": "Life Around Us", "children": ["Picture Time", "The Cap-seller and the Monkeys", "A Farm"] },
+        { "title": "Food", "children": ["Fun with Pictures", "The Food We Eat"] },
+        { "title": "Seasons", "children": ["The Four Seasons", "Anandi's Rainbow"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "परिवार", "children": ["मीना का परिवार", "दादा-दादी", "रीना का दिन", "रानी भी"] },
+        { "title": "जीव-जगत", "children": ["मिठाई", "तीन साथी", "वाह, मेरे घोड़े!", "खतरे में साँप"] },
+        { "title": "हमारा खान-पान", "children": ["आलू की सड़क", "झूलम-झूली", "भुट्टे", "फूली रोटी"] },
+        { "title": "त्योहार और मेले", "children": ["मेला", "बरखा और मेघा", "होली", "जन्मदिवस पर पेड़ लगाओ"] },
+        { "title": "हरी-भरी दुनिया", "children": ["हवा", "कितनी प्यारी है ये दुनिया", "चाँद का बच्चा"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Finding the Furry Cat!",
+        "What is Long? What is Round?",
+        "Mango Treat",
+        "Making 10",
+        "How Many?",
+        "Vegetable Farm",
+        "Lina's Family",
+        "Fun with Numbers",
+        "Utsav",
+        "How do I Spend my Day?",
+        "How Many Times?",
+        "How Much Can We Spend?",
+        "So Many Toys"
+      ]
+    }
+  ]
+}

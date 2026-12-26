@@ -1,0 +1,92 @@
+{
+  "key": "capf-ac",
+  "version": 1,
+  "name": "CAPF Assistant Commandant",
+  "category": "Defence",
+  "description": "To become an officer in the central armed police forces (BSF, CRPF, CISF, ITBP and SSB), after a degree. Based on the official UPSC notice for 2026.",
+  "order": 453,
+  "subjects": [
+    {
+      "title": "General Ability and Intelligence (Paper 1)",
+      "children": [
+        {
+          "title": "General mental ability",
+          "children": ["Logical reasoning", "Quantitative aptitude", "Numerical ability", "Data interpretation"]
+        },
+        {
+          "title": "General science",
+          "children": [
+            "Everyday science and scientific temper",
+            "Information technology",
+            "Biotechnology",
+            "Environmental science"
+          ]
+        },
+        {
+          "title": "Current events",
+          "children": [
+            "Culture, music and the arts",
+            "Literature",
+            "Sports",
+            "Governance",
+            "Social and development issues",
+            "Industry, business and trade",
+            "Globalisation",
+            "International issues and relations"
+          ]
+        },
+        {
+          "title": "Indian polity and economy",
+          "children": [
+            "Political system and the Constitution",
+            "Social systems and public administration",
+            "Economic development",
+            "Regional and international security",
+            "Human rights"
+          ]
+        },
+        {
+          "title": "History of India",
+          "children": ["Social, economic and political history", "Growth of nationalism", "Freedom movement"]
+        },
+        {
+          "title": "Geography",
+          "children": [
+            "Physical geography",
+            "Social and economic geography",
+            "Geography of India",
+            "Geography of the world"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General Studies, Essay and Comprehension (Paper 2)",
+      "children": [
+        {
+          "title": "Essay",
+          "children": [
+            "Modern Indian history and the freedom struggle",
+            "Geography",
+            "Polity and economy",
+            "Security and human rights"
+          ]
+        },
+        {
+          "title": "Comprehension and language",
+          "children": ["Comprehension passages", "Precis writing", "Counter-arguments", "Simple grammar"]
+        }
+      ]
+    },
+    {
+      "title": "Physical test and interview",
+      "children": [
+        {
+          "title": "Physical efficiency test",
+          "children": ["100 metre race", "800 metre race", "Long jump", "Shot put"]
+        },
+        { "title": "Final stage", "children": ["Medical test", "Interview"] }
+      ]
+    }
+  ]
+}

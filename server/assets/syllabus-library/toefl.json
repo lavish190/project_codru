@@ -1,0 +1,57 @@
+{
+  "key": "toefl",
+  "version": 1,
+  "name": "TOEFL iBT",
+  "category": "Study abroad",
+  "description": "English test for study in the US and other countries. Uses the new format that started in 2026.",
+  "order": 403,
+  "subjects": [
+    {
+      "title": "Reading",
+      "children": [
+        {
+          "title": "Task types",
+          "children": ["Complete the words", "Read in daily life", "Read an academic passage"]
+        }
+      ]
+    },
+    {
+      "title": "Listening",
+      "children": [
+        {
+          "title": "Task types",
+          "children": [
+            "Listen and choose a response",
+            "Listen to a conversation",
+            "Listen to an announcement",
+            "Listen to an academic talk"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Writing",
+      "children": [
+        {
+          "title": "Task types",
+          "children": ["Build a sentence", "Write an email", "Write for an academic discussion"]
+        }
+      ]
+    },
+    {
+      "title": "Speaking",
+      "children": [
+        { "title": "Task types", "children": ["Listen and repeat", "Take an interview"] }
+      ]
+    },
+    {
+      "title": "Language base",
+      "children": [
+        {
+          "title": "Vocabulary and grammar",
+          "children": ["Academic vocabulary", "Everyday vocabulary", "Grammar for writing", "Pronunciation"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "key": "mht-cet",
+  "version": 1,
+  "name": "MHT CET (Maharashtra)",
+  "category": "State entrance tests",
+  "description": "For engineering, pharmacy and agriculture in Maharashtra. Mostly Class 12 of the state board, plus chosen Class 11 chapters. Pick PCM or PCB.",
+  "order": 330,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Vectors and error analysis",
+            "Motion in a plane",
+            "Laws of motion",
+            "Gravitation",
+            "Thermal properties of matter",
+            "Sound",
+            "Optics",
+            "Electrostatics",
+            "Semiconductors"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Rotational dynamics",
+            "Mechanical properties of fluids",
+            "Kinetic theory of gases and radiation",
+            "Thermodynamics",
+            "Oscillations",
+            "Superposition of waves",
+            "Wave optics",
+            "Electrostatics (Class 12)",
+            "Current electricity",
+            "Magnetic fields due to electric current",
+            "Magnetic materials",
+            "Electromagnetic induction",
+            "AC circuits",
+            "Dual nature of radiation and matter",
+            "Structure of atoms and nuclei",
+            "Semiconductor devices"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Some basic concepts of chemistry",
+            "Structure of atom",
+            "Chemical bonding",
+            "Redox reactions",
+            "Elements of Groups 1 and 2",
+            "States of matter",
+            "Adsorption and colloids",
+            "Basic principles of organic chemistry",
+            "Hydrocarbons",
+            "Chemistry in everyday life"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Solid state",
+            "Solutions",
+            "Ionic equilibria",
+            "Chemical thermodynamics",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "Elements of Groups 16, 17 and 18",
+            "Transition and inner transition elements",
+            "Coordination compounds",
+            "Halogen derivatives",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Amines",
+            "Biomolecules",
+            "Introduction to polymer chemistry",
+            "Green chemistry and nanochemistry"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Trigonometry",
+            "Straight line",
+            "Circle",
+            "Conic sections",
+            "Probability",
+            "Complex numbers",
+            "Permutations and combinations",
+            "Functions",
+            "Limits",
+            "Continuity"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Mathematical logic",
+            "Matrices",
+            "Trigonometric functions",
+            "Pair of straight lines",
+            "Vectors",
+            "Line and plane",
+            "Linear programming",
+            "Differentiation",
+            "Applications of derivatives",
+            "Indefinite integration",
+            "Definite integration",
+            "Application of definite integration",
+            "Differential equations",
+            "Probability distributions",
+            "Binomial distribution"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Biomolecules",
+            "Respiration and energy transfer",
+            "Human nutrition",
+            "Excretion and osmoregulation"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Reproduction in lower and higher plants",
+            "Reproduction in lower and higher animals",
+            "Inheritance and variation",
+            "Molecular basis of inheritance",
+            "Origin and evolution of life",
+            "Plant water relation",
+            "Plant growth and mineral nutrition",
+            "Respiration and circulation",
+            "Control and coordination",
+            "Human health and diseases",
+            "Enhancement of food production",
+            "Biotechnology",
+            "Organisms and populations",
+            "Ecosystems and energy flow",
+            "Biodiversity, conservation and environmental issues"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,489 @@
+{
+  "key": "bitsat",
+  "version": 1,
+  "name": "BITSAT",
+  "category": "Engineering",
+  "description": "For BITS Pilani, Goa and Hyderabad. Based on the official BITSAT 2026 syllabus. Take Mathematics, or Biology for B.Pharm.",
+  "order": 303,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Units and measurement",
+          "children": ["Units and dimensional analysis", "Precision and significant figures", "Measuring instruments"]
+        },
+        {
+          "title": "Kinematics",
+          "children": [
+            "Vectors",
+            "Motion with constant acceleration",
+            "Projectile motion",
+            "Uniform circular motion",
+            "Relative motion"
+          ]
+        },
+        {
+          "title": "Newton's laws of motion",
+          "children": [
+            "Free body diagrams",
+            "Inclined planes",
+            "Pulleys",
+            "Centripetal force",
+            "Inertial and non-inertial frames"
+          ]
+        },
+        {
+          "title": "Impulse and momentum",
+          "children": ["Conservation of momentum", "Collisions", "Momentum of a system", "Centre of mass"]
+        },
+        {
+          "title": "Work and energy",
+          "children": [
+            "Work",
+            "Kinetic energy and the work-energy theorem",
+            "Power",
+            "Conservative forces",
+            "Conservation of mechanical energy"
+          ]
+        },
+        {
+          "title": "Rotational motion",
+          "children": ["Angular quantities", "Moment of inertia", "Torque", "Angular momentum", "Rolling motion"]
+        },
+        {
+          "title": "Gravitation",
+          "children": ["Law of gravitation", "Potential energy and escape velocity", "Kepler's laws and satellites"]
+        },
+        {
+          "title": "Mechanics of solids and fluids",
+          "children": [
+            "Elasticity",
+            "Pressure and Archimedes' principle",
+            "Viscosity and surface tension",
+            "Bernoulli's theorem"
+          ]
+        },
+        {
+          "title": "Oscillations",
+          "children": ["Simple harmonic motion", "Spring-mass system", "Pendulums", "Damped and forced oscillations"]
+        },
+        {
+          "title": "Waves",
+          "children": ["Progressive waves", "Standing waves", "Superposition and beats", "Doppler effect"]
+        },
+        {
+          "title": "Heat and thermodynamics",
+          "children": [
+            "Kinetic theory of gases",
+            "Thermal equilibrium and temperature",
+            "Specific heat and heat transfer",
+            "First law",
+            "Second law and Carnot engine"
+          ]
+        },
+        {
+          "title": "Electrostatics",
+          "children": [
+            "Coulomb's law",
+            "Electric field and potential",
+            "Gauss's law",
+            "Electric dipole",
+            "Capacitance and dielectrics"
+          ]
+        },
+        {
+          "title": "Current electricity",
+          "children": [
+            "Ohm's law and Joule heating",
+            "DC circuits",
+            "Kirchhoff's laws",
+            "Potentiometer and Wheatstone bridge",
+            "Resistivity"
+          ]
+        },
+        {
+          "title": "Magnetic effect of current",
+          "children": [
+            "Biot-Savart law",
+            "Ampere's law",
+            "Lorentz force",
+            "Current loops",
+            "Galvanometer, voltmeter and ammeter"
+          ]
+        },
+        {
+          "title": "Electromagnetic induction",
+          "children": [
+            "Faraday's and Lenz's laws",
+            "Self and mutual inductance",
+            "Transformers and generators",
+            "Alternating current",
+            "LCR circuits"
+          ]
+        },
+        {
+          "title": "Optics",
+          "children": [
+            "Reflection and refraction",
+            "Lenses and mirrors",
+            "Optical instruments",
+            "Interference",
+            "Diffraction",
+            "Polarisation and the electromagnetic spectrum"
+          ]
+        },
+        {
+          "title": "Modern physics",
+          "children": [
+            "Photoelectric effect and de Broglie wavelength",
+            "Atomic models",
+            "Hydrogen spectrum",
+            "Radioactivity",
+            "Nuclear reactions"
+          ]
+        },
+        {
+          "title": "Electronic devices",
+          "children": [
+            "Energy bands",
+            "Diodes",
+            "LED, photodiode, solar cell and Zener diode",
+            "Transistor",
+            "Logic gates"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "States of matter",
+          "children": ["Measurement and mole concept", "Gaseous state", "Liquid state", "Solid state"]
+        },
+        {
+          "title": "Atomic structure",
+          "children": [
+            "Atomic models",
+            "Quantum mechanics",
+            "Orbitals and quantum numbers",
+            "Electronic configuration"
+          ]
+        },
+        {
+          "title": "Periodicity and bonding",
+          "children": [
+            "Periodic table and trends",
+            "Ionic bonding",
+            "Covalent bonding",
+            "VSEPR and hybridisation",
+            "Molecular orbital theory",
+            "Metallic and hydrogen bonds"
+          ]
+        },
+        {
+          "title": "Thermodynamics",
+          "children": ["Basic concepts", "First law and enthalpy", "Second law and entropy", "Third law"]
+        },
+        {
+          "title": "Physical and chemical equilibria",
+          "children": [
+            "Concentration units",
+            "Solutions and colligative properties",
+            "Physical equilibrium",
+            "Chemical equilibrium",
+            "Ionic equilibrium",
+            "Factors affecting equilibrium"
+          ]
+        },
+        {
+          "title": "Electrochemistry",
+          "children": [
+            "Redox reactions",
+            "Electrochemical cells",
+            "Nernst equation",
+            "Electrolytic conduction",
+            "Electrolysis and corrosion"
+          ]
+        },
+        {
+          "title": "Chemical kinetics",
+          "children": [
+            "Rate of a reaction",
+            "Factors affecting the rate",
+            "Arrhenius equation",
+            "Surface chemistry and colloids"
+          ]
+        },
+        {
+          "title": "Hydrogen and s-block elements",
+          "children": ["Hydrogen and its compounds", "Alkali metals", "Alkaline earth metals"]
+        },
+        {
+          "title": "p-, d- and f-block elements",
+          "children": [
+            "Group trends",
+            "Groups 13 to 18",
+            "Transition elements",
+            "Lanthanoids and actinoids",
+            "Coordination compounds"
+          ]
+        },
+        {
+          "title": "Principles of organic chemistry and hydrocarbons",
+          "children": [
+            "Classification and naming",
+            "Purification and analysis",
+            "Electronic effects",
+            "Alkanes, alkenes and alkynes",
+            "Aromatic hydrocarbons",
+            "Haloalkanes and haloarenes"
+          ]
+        },
+        {
+          "title": "Stereochemistry",
+          "children": ["Conformations and projections", "Geometrical isomerism", "Optical isomerism"]
+        },
+        {
+          "title": "Oxygen and nitrogen compounds",
+          "children": [
+            "Alcohols, phenols and ethers",
+            "Aldehydes and ketones",
+            "Carboxylic acids",
+            "Amines and nitro compounds",
+            "Diazonium salts and cyanides"
+          ]
+        },
+        {
+          "title": "Biological, industrial and environmental chemistry",
+          "children": [
+            "Carbohydrates",
+            "Proteins and nucleic acids",
+            "Vitamins",
+            "Polymers",
+            "Pollution",
+            "Chemicals in medicine and food"
+          ]
+        },
+        {
+          "title": "Experimental chemistry",
+          "children": [
+            "Volumetric analysis",
+            "Qualitative analysis",
+            "Purification methods",
+            "Organic tests",
+            "Laboratory techniques"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English Proficiency",
+      "children": [
+        {
+          "title": "Grammar",
+          "children": [
+            "Determiners, prepositions and modals",
+            "Subject-verb agreement",
+            "Tense",
+            "Voice",
+            "Transformation",
+            "Question tags",
+            "Phrasal verbs and relative clauses"
+          ]
+        },
+        {
+          "title": "Vocabulary",
+          "children": [
+            "Synonyms and antonyms",
+            "Odd word and one word",
+            "Spelling and homophones",
+            "Contextual meaning",
+            "Idioms, phrases and collocations",
+            "Analogy"
+          ]
+        },
+        {
+          "title": "Reading comprehension",
+          "children": ["Main ideas", "Inference", "Figurative language", "Cloze tests", "Summaries"]
+        },
+        {
+          "title": "Composition",
+          "children": ["Order of words and sentences", "Paragraph logic", "Topic sentences", "Linkers"]
+        }
+      ]
+    },
+    {
+      "title": "Logical Reasoning",
+      "children": [
+        {
+          "title": "Verbal reasoning",
+          "children": ["Analogy", "Classification", "Series completion", "Logical deduction", "Chart logic"]
+        },
+        {
+          "title": "Non-verbal reasoning",
+          "children": [
+            "Pattern perception",
+            "Figure formation and analysis",
+            "Paper cutting",
+            "Figure matrix",
+            "Rule detection"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Complex numbers",
+            "Quadratic equations",
+            "Arithmetic and geometric progressions",
+            "Logarithms and exponential series",
+            "Permutations and combinations",
+            "Binomial theorem",
+            "Matrices and determinants",
+            "Sets, relations and functions",
+            "Logic and induction",
+            "Linear inequalities"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Ratios, functions and identities",
+            "Trigonometric equations",
+            "Inverse trigonometric functions"
+          ]
+        },
+        {
+          "title": "Two dimensional geometry",
+          "children": ["Coordinates", "Straight lines", "Circles", "Conic sections"]
+        },
+        {
+          "title": "Three dimensional geometry",
+          "children": ["Direction cosines and ratios", "Lines", "Planes", "Distances and angles"]
+        },
+        {
+          "title": "Differential calculus",
+          "children": [
+            "Domain, range and graphs",
+            "Limits and continuity",
+            "Differentiation",
+            "Tangents and normals",
+            "Maxima and minima",
+            "Mean value theorems"
+          ]
+        },
+        {
+          "title": "Integral calculus",
+          "children": ["Indefinite integrals", "Definite integrals", "Methods of integration", "Areas"]
+        },
+        {
+          "title": "Differential equations",
+          "children": ["Order and degree", "Variables separable", "Homogeneous and linear equations"]
+        },
+        {
+          "title": "Probability",
+          "children": [
+            "Addition and multiplication rules",
+            "Conditional probability",
+            "Bayes' theorem",
+            "Independent events",
+            "Random variables"
+          ]
+        },
+        {
+          "title": "Vectors",
+          "children": ["Direction ratios and cosines", "Addition", "Dot and cross products", "Scalar triple product"]
+        },
+        { "title": "Statistics", "children": ["Measures of dispersion", "Frequency distributions"] },
+        { "title": "Linear programming", "children": ["Forming a problem", "Graphical method", "Feasible region"] },
+        {
+          "title": "Mathematical modelling",
+          "children": ["Turning real problems into mathematics", "Solving models"]
+        }
+      ]
+    },
+    {
+      "title": "Biology (for B.Pharm)",
+      "children": [
+        {
+          "title": "Diversity in living world",
+          "children": [
+            "Biology and its branches",
+            "Classification and naming",
+            "Five kingdoms",
+            "Plant groups",
+            "Animal groups"
+          ]
+        },
+        {
+          "title": "Cell",
+          "children": ["Cell theory and organelles", "Mitosis and meiosis", "Biomolecules", "Enzymes"]
+        },
+        {
+          "title": "Genetics and evolution",
+          "children": [
+            "Mendelian inheritance",
+            "Gene interaction and linkage",
+            "DNA replication, transcription and translation",
+            "Gene regulation",
+            "Origin of life and evolution"
+          ]
+        },
+        {
+          "title": "Structure and function in plants",
+          "children": [
+            "Tissues and plant parts",
+            "Water, transpiration and minerals",
+            "Photosynthesis",
+            "Respiration"
+          ]
+        },
+        {
+          "title": "Structure and function in animals",
+          "children": [
+            "Tissues",
+            "Digestion",
+            "Breathing",
+            "Circulation",
+            "Excretion",
+            "Movement",
+            "Nervous and hormonal control"
+          ]
+        },
+        {
+          "title": "Reproduction and growth in plants",
+          "children": [
+            "Reproduction",
+            "Pollination and fertilisation",
+            "Growth regulators",
+            "Seed germination",
+            "Plant movements"
+          ]
+        },
+        {
+          "title": "Reproduction in humans",
+          "children": ["Reproductive systems", "Menstrual cycle", "Fertilisation and development", "Birth control"]
+        },
+        {
+          "title": "Ecology and environment",
+          "children": ["Ecosystem", "Food webs and energy flow", "Biodiversity", "Environmental issues"]
+        },
+        {
+          "title": "Biology and human welfare",
+          "children": ["Animal husbandry", "Diseases", "Cancer and AIDS", "Drug abuse", "Immunity", "Plant breeding"]
+        },
+        {
+          "title": "Biotechnology",
+          "children": ["Microbes and their uses", "Recombinant DNA technology", "Uses in health and agriculture"]
+        }
+      ]
+    }
+  ]
+}

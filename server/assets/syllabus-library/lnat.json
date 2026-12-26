@@ -1,0 +1,48 @@
+{
+  "key": "lnat",
+  "version": 1,
+  "name": "LNAT (law)",
+  "category": "Study abroad",
+  "description": "For future lawyers: law degrees at several UK universities.",
+  "order": 407,
+  "subjects": [
+    {
+      "title": "Section A: multiple choice",
+      "children": [
+        {
+          "title": "Reading arguments",
+          "children": [
+            "Finding the main argument",
+            "Literal and implied meaning",
+            "Assumptions",
+            "Inferences",
+            "Fact and opinion",
+            "Tone and purpose",
+            "Strengthening and weakening an argument"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Section B: essay",
+      "children": [
+        {
+          "title": "Writing",
+          "children": [
+            "Choosing one of three questions",
+            "Building an argument",
+            "Dealing with the other side",
+            "Clear and short writing",
+            "Reaching a conclusion"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Practice",
+      "children": [
+        { "title": "Exam practice", "children": ["Reading quality newspapers", "Timed practice papers"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "key": "eapcet",
+  "version": 1,
+  "name": "EAPCET (Andhra Pradesh and Telangana)",
+  "category": "State entrance tests",
+  "description": "For engineering, agriculture and pharmacy in Andhra Pradesh and Telangana. Based on both years of Intermediate. Pick MPC or BiPC.",
+  "order": 332,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Functions",
+            "Mathematical induction",
+            "Matrices",
+            "Complex numbers",
+            "De Moivre's theorem",
+            "Quadratic expressions",
+            "Theory of equations",
+            "Permutations and combinations",
+            "Binomial theorem",
+            "Partial fractions"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Ratios and transformations",
+            "Trigonometric equations",
+            "Inverse trigonometric functions",
+            "Hyperbolic functions",
+            "Properties of triangles"
+          ]
+        },
+        { "title": "Vector algebra", "children": ["Addition of vectors", "Product of vectors"] },
+        {
+          "title": "Measures of dispersion and probability",
+          "children": ["Measures of dispersion", "Probability", "Random variables and distributions"]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": [
+            "Locus",
+            "Change of axes",
+            "Straight line",
+            "Pair of straight lines",
+            "Circle",
+            "System of circles",
+            "Parabola",
+            "Ellipse",
+            "Hyperbola",
+            "Three dimensional coordinates",
+            "Direction cosines and ratios",
+            "Plane"
+          ]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Limits and continuity",
+            "Differentiation",
+            "Applications of derivatives",
+            "Integration",
+            "Definite integrals",
+            "Differential equations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Mechanics",
+          "children": [
+            "Physical world",
+            "Units and measurements",
+            "Motion in a straight line",
+            "Motion in a plane",
+            "Laws of motion",
+            "Work, energy and power",
+            "Rotational motion",
+            "Oscillations",
+            "Gravitation"
+          ]
+        },
+        {
+          "title": "Matter and heat",
+          "children": [
+            "Mechanical properties of solids",
+            "Mechanical properties of fluids",
+            "Thermal properties of matter",
+            "Thermodynamics",
+            "Kinetic theory"
+          ]
+        },
+        { "title": "Waves and optics", "children": ["Waves", "Ray optics", "Wave optics"] },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Electric charges and fields",
+            "Potential and capacitance",
+            "Current electricity",
+            "Moving charges and magnetism",
+            "Magnetism and matter",
+            "Electromagnetic induction",
+            "Alternating current",
+            "Electromagnetic waves"
+          ]
+        },
+        {
+          "title": "Modern physics",
+          "children": [
+            "Dual nature of radiation and matter",
+            "Atoms",
+            "Nuclei",
+            "Semiconductor electronics",
+            "Communication systems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Physical chemistry",
+          "children": [
+            "Atomic structure",
+            "Periodicity in properties",
+            "Chemical bonding",
+            "States of matter",
+            "Stoichiometry",
+            "Thermodynamics",
+            "Chemical equilibrium, acids and bases",
+            "Solid state",
+            "Solutions",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "Surface chemistry"
+          ]
+        },
+        {
+          "title": "Inorganic chemistry",
+          "children": [
+            "Hydrogen and its compounds",
+            "s-block elements",
+            "p-block elements",
+            "Metallurgy",
+            "d- and f-block elements",
+            "Coordination compounds",
+            "Environmental chemistry"
+          ]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Basic principles and techniques",
+            "Hydrocarbons",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Compounds with nitrogen",
+            "Polymers",
+            "Biomolecules",
+            "Chemistry in everyday life"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Botany",
+      "children": [
+        {
+          "title": "Chapters",
+          "children": [
+            "Diversity in the living world",
+            "Morphology of plants",
+            "Reproduction in plants",
+            "Plant systematics",
+            "Cell structure and function",
+            "Internal organisation of plants",
+            "Plant ecology",
+            "Plant physiology",
+            "Microbiology",
+            "Genetics",
+            "Molecular biology",
+            "Biotechnology",
+            "Plants, microbes and human welfare"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Zoology",
+      "children": [
+        {
+          "title": "Chapters",
+          "children": [
+            "Diversity of the living world",
+            "Structural organisation in animals",
+            "Invertebrate phyla",
+            "Phylum Chordata",
+            "Locomotion and reproduction in Protozoa",
+            "Biology and human welfare",
+            "Study of the cockroach",
+            "Ecology and environment",
+            "Digestion and breathing",
+            "Circulation and excretion",
+            "Muscular, skeletal and nervous systems",
+            "Endocrine system and immunity",
+            "Human reproduction",
+            "Genetics",
+            "Organic evolution",
+            "Applied biology"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1080 @@
+{
+  "key": "cambridge-grade-11-12",
+  "version": 2,
+  "name": "Cambridge Grade 11 and 12 (AS and A Level)",
+  "category": "Cambridge (IGCSE)",
+  "description": "AS Level in the first year, A Level in the second. Most students take 3 or 4 subjects.",
+  "order": 212,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Mathematics (9709)",
+      "children": [
+        {
+          "title": "Pure Mathematics 1",
+          "children": [
+            "Quadratics",
+            "Functions",
+            "Coordinate geometry",
+            "Circular measure",
+            "Trigonometry",
+            "Series",
+            "Differentiation",
+            "Integration"
+          ]
+        },
+        {
+          "title": "Pure Mathematics 2",
+          "children": [
+            "Algebra",
+            "Logarithmic and exponential functions",
+            "Trigonometry",
+            "Differentiation",
+            "Integration",
+            "Numerical solution of equations"
+          ]
+        },
+        {
+          "title": "Pure Mathematics 3",
+          "children": [
+            "Algebra",
+            "Logarithmic and exponential functions",
+            "Trigonometry",
+            "Differentiation",
+            "Integration",
+            "Numerical solution of equations",
+            "Vectors",
+            "Differential equations",
+            "Complex numbers"
+          ]
+        },
+        {
+          "title": "Mechanics",
+          "children": [
+            "Forces and equilibrium",
+            "Motion in a straight line",
+            "Momentum",
+            "Newton's laws of motion",
+            "Energy, work and power"
+          ]
+        },
+        {
+          "title": "Probability and Statistics 1",
+          "children": [
+            "Representation of data",
+            "Permutations and combinations",
+            "Probability",
+            "Discrete random variables",
+            "The normal distribution"
+          ]
+        },
+        {
+          "title": "Probability and Statistics 2",
+          "children": [
+            "The Poisson distribution",
+            "Linear combinations of random variables",
+            "Continuous random variables",
+            "Sampling and estimation",
+            "Hypothesis tests"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Further Mathematics (9231)",
+      "children": [
+        {
+          "title": "Further Pure Mathematics 1",
+          "children": [
+            "Roots of polynomial equations",
+            "Rational functions and graphs",
+            "Summation of series",
+            "Matrices",
+            "Polar coordinates",
+            "Vectors",
+            "Proof by induction"
+          ]
+        },
+        {
+          "title": "Further Pure Mathematics 2",
+          "children": [
+            "Hyperbolic functions",
+            "Matrices",
+            "Differentiation",
+            "Integration",
+            "Complex numbers",
+            "Differential equations"
+          ]
+        },
+        {
+          "title": "Further Mechanics",
+          "children": [
+            "Motion of a projectile",
+            "Equilibrium of a rigid body",
+            "Circular motion",
+            "Hooke's law",
+            "Linear motion under a variable force",
+            "Momentum"
+          ]
+        },
+        {
+          "title": "Further Probability and Statistics",
+          "children": [
+            "Continuous random variables",
+            "Inference using normal and t-distributions",
+            "Chi-squared tests",
+            "Non-parametric tests",
+            "Probability generating functions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics (9702)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Physical quantities and units",
+              "children": ["Physical quantities", "SI units", "Errors and uncertainties", "Scalars and vectors"]
+            },
+            { "title": "Kinematics", "children": ["Equations of motion"] },
+            {
+              "title": "Dynamics",
+              "children": ["Momentum and Newton's laws", "Non-uniform motion", "Conservation of momentum"]
+            },
+            {
+              "title": "Forces, density and pressure",
+              "children": ["Turning effects of forces", "Equilibrium of forces", "Density and pressure"]
+            },
+            {
+              "title": "Work, energy and power",
+              "children": ["Energy conservation", "Gravitational potential energy and kinetic energy"]
+            },
+            { "title": "Deformation of solids", "children": ["Stress and strain", "Elastic and plastic behaviour"] },
+            {
+              "title": "Waves",
+              "children": [
+                "Progressive waves",
+                "Transverse and longitudinal waves",
+                "Doppler effect for sound",
+                "Electromagnetic spectrum",
+                "Polarisation"
+              ]
+            },
+            {
+              "title": "Superposition",
+              "children": ["Stationary waves", "Diffraction", "Interference", "The diffraction grating"]
+            },
+            {
+              "title": "Electricity",
+              "children": ["Electric current", "Potential difference and power", "Resistance and resistivity"]
+            },
+            { "title": "D.C. circuits", "children": ["Practical circuits", "Kirchhoff's laws", "Potential dividers"] },
+            { "title": "Particle physics", "children": ["Atoms, nuclei and radiation", "Fundamental particles"] }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            { "title": "Motion in a circle", "children": ["Uniform circular motion", "Centripetal acceleration"] },
+            {
+              "title": "Gravitational fields",
+              "children": [
+                "Gravitational field",
+                "Force between point masses",
+                "Field of a point mass",
+                "Gravitational potential"
+              ]
+            },
+            {
+              "title": "Temperature",
+              "children": ["Thermal equilibrium", "Temperature scales", "Specific heat capacity and latent heat"]
+            },
+            { "title": "Ideal gases", "children": ["The mole", "Equation of state", "Kinetic theory of gases"] },
+            { "title": "Thermodynamics", "children": ["Internal energy", "First law of thermodynamics"] },
+            {
+              "title": "Oscillations",
+              "children": ["Simple harmonic motion", "Energy in simple harmonic motion", "Damping and resonance"]
+            },
+            {
+              "title": "Electric fields",
+              "children": [
+                "Electric fields and field lines",
+                "Uniform electric fields",
+                "Force between point charges",
+                "Field of a point charge",
+                "Electric potential"
+              ]
+            },
+            {
+              "title": "Capacitance",
+              "children": ["Capacitors and capacitance", "Energy stored in a capacitor", "Discharging a capacitor"]
+            },
+            {
+              "title": "Magnetic fields",
+              "children": [
+                "Concept of a magnetic field",
+                "Force on a current-carrying conductor",
+                "Force on a moving charge",
+                "Magnetic fields due to currents",
+                "Electromagnetic induction"
+              ]
+            },
+            {
+              "title": "Alternating currents",
+              "children": ["Characteristics of alternating currents", "Rectification and smoothing"]
+            },
+            {
+              "title": "Quantum physics",
+              "children": [
+                "Energy and momentum of a photon",
+                "Photoelectric effect",
+                "Wave-particle duality",
+                "Energy levels and line spectra"
+              ]
+            },
+            { "title": "Nuclear physics", "children": ["Mass defect and binding energy", "Radioactive decay"] },
+            { "title": "Medical physics", "children": ["Ultrasound", "X-rays", "PET scanning"] },
+            {
+              "title": "Astronomy and cosmology",
+              "children": ["Standard candles", "Stellar radii", "Hubble's law and the Big Bang"]
+            }
+          ]
+        },
+        { "title": "Practical skills", "children": ["AS practical skills", "Planning, analysis and evaluation"] }
+      ]
+    },
+    {
+      "title": "Chemistry (9701)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Atomic structure",
+              "children": [
+                "Particles in the atom",
+                "Isotopes",
+                "Electrons, energy levels and orbitals",
+                "Ionisation energy"
+              ]
+            },
+            {
+              "title": "Atoms, molecules and stoichiometry",
+              "children": [
+                "Relative masses",
+                "The mole and the Avogadro constant",
+                "Formulae",
+                "Reacting masses and volumes"
+              ]
+            },
+            {
+              "title": "Chemical bonding",
+              "children": [
+                "Electronegativity",
+                "Ionic bonding",
+                "Metallic bonding",
+                "Covalent and coordinate bonding",
+                "Shapes of molecules",
+                "Intermolecular forces",
+                "Dot-and-cross diagrams"
+              ]
+            },
+            { "title": "States of matter", "children": ["The gaseous state", "Bonding and structure"] },
+            { "title": "Chemical energetics", "children": ["Enthalpy change", "Hess's law"] },
+            { "title": "Electrochemistry", "children": ["Redox processes and oxidation numbers"] },
+            { "title": "Equilibria", "children": ["Reversible reactions and dynamic equilibrium", "Acids and bases"] },
+            {
+              "title": "Reaction kinetics",
+              "children": ["Rate of reaction", "Effect of temperature and activation energy", "Catalysts"]
+            },
+            {
+              "title": "Inorganic chemistry",
+              "children": [
+                "Periodicity of physical and chemical properties",
+                "Group 2",
+                "Group 17",
+                "Nitrogen and sulfur"
+              ]
+            },
+            {
+              "title": "Organic chemistry",
+              "children": [
+                "Formulae, functional groups and naming",
+                "Types of organic reactions",
+                "Shapes and isomerism",
+                "Alkanes",
+                "Alkenes",
+                "Halogenoalkanes",
+                "Alcohols",
+                "Aldehydes and ketones",
+                "Carboxylic acids",
+                "Esters",
+                "Amines and nitriles",
+                "Addition polymerisation",
+                "Organic synthesis"
+              ]
+            },
+            { "title": "Analytical techniques", "children": ["Infrared spectroscopy", "Mass spectrometry"] }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            {
+              "title": "Chemical energetics",
+              "children": [
+                "Lattice energy and Born-Haber cycles",
+                "Enthalpies of solution and hydration",
+                "Entropy change",
+                "Gibbs free energy change"
+              ]
+            },
+            {
+              "title": "Electrochemistry",
+              "children": ["Electrolysis", "Electrode potentials and the Nernst equation"]
+            },
+            { "title": "Equilibria", "children": ["Acids, bases, pH and buffers", "Partition coefficients"] },
+            {
+              "title": "Reaction kinetics",
+              "children": ["Rate equations and rate constants", "Catalysts in more depth"]
+            },
+            {
+              "title": "Inorganic chemistry",
+              "children": [
+                "Group 2 trends",
+                "Properties of transition elements",
+                "Complexes and ligands",
+                "Colour of complexes",
+                "Stereoisomerism in complexes",
+                "Stability constants"
+              ]
+            },
+            {
+              "title": "Organic chemistry",
+              "children": [
+                "Naming aromatic compounds",
+                "Optical isomerism",
+                "Arenes",
+                "Halogen compounds",
+                "Alcohols",
+                "Phenol",
+                "Carboxylic acids",
+                "Acyl chlorides",
+                "Esters",
+                "Amines",
+                "Phenylamine and azo compounds",
+                "Amides",
+                "Amino acids",
+                "Condensation polymerisation",
+                "Organic synthesis"
+              ]
+            },
+            {
+              "title": "Analytical techniques",
+              "children": [
+                "Thin-layer chromatography",
+                "Gas-liquid chromatography",
+                "Carbon-13 NMR spectroscopy",
+                "Proton NMR spectroscopy"
+              ]
+            }
+          ]
+        },
+        { "title": "Practical skills", "children": ["AS practical skills", "Planning, analysis and evaluation"] }
+      ]
+    },
+    {
+      "title": "Biology (9700)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Cell structure",
+              "children": ["The microscope in cell studies", "Cells as the basic units of life"]
+            },
+            {
+              "title": "Biological molecules",
+              "children": ["Testing for biological molecules", "Carbohydrates and lipids", "Proteins", "Water"]
+            },
+            { "title": "Enzymes", "children": ["Mode of action of enzymes", "Factors that affect enzyme action"] },
+            {
+              "title": "Cell membranes and transport",
+              "children": ["Fluid mosaic membranes", "Movement into and out of cells"]
+            },
+            {
+              "title": "The mitotic cell cycle",
+              "children": ["Replication and division of nuclei and cells", "Chromosome behaviour in mitosis"]
+            },
+            {
+              "title": "Nucleic acids and protein synthesis",
+              "children": ["Nucleic acids and replication of DNA", "Protein synthesis"]
+            },
+            { "title": "Transport in plants", "children": ["Structure of transport tissues", "Transport mechanisms"] },
+            {
+              "title": "Transport in mammals",
+              "children": ["The circulatory system", "Transport of oxygen and carbon dioxide", "The heart"]
+            },
+            { "title": "Gas exchange", "children": ["The gas exchange system"] },
+            { "title": "Infectious diseases", "children": ["Infectious diseases", "Antibiotics"] },
+            { "title": "Immunity", "children": ["The immune system", "Antibodies and vaccination"] }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            { "title": "Energy and respiration", "children": ["Energy", "Respiration"] },
+            { "title": "Photosynthesis", "children": ["Photosynthesis as energy transfer", "Limiting factors"] },
+            { "title": "Homeostasis", "children": ["Homeostasis in mammals", "Homeostasis in plants"] },
+            {
+              "title": "Control and coordination",
+              "children": ["Control and coordination in mammals", "Control and coordination in plants"]
+            },
+            {
+              "title": "Inheritance",
+              "children": ["Passing information to offspring", "Genes and the phenotype", "Gene control"]
+            },
+            {
+              "title": "Selection and evolution",
+              "children": ["Variation", "Natural and artificial selection", "Evolution"]
+            },
+            {
+              "title": "Classification, biodiversity and conservation",
+              "children": ["Classification", "Biodiversity", "Conservation"]
+            },
+            {
+              "title": "Genetic technology",
+              "children": [
+                "Principles of genetic technology",
+                "Genetic technology in medicine",
+                "Genetically modified organisms in agriculture"
+              ]
+            }
+          ]
+        },
+        { "title": "Practical skills", "children": ["AS practical skills", "Planning, analysis and evaluation"] }
+      ]
+    },
+    {
+      "title": "Computer Science (9618)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Information representation",
+              "children": ["Data representation", "Graphics and sound", "Compression"]
+            },
+            { "title": "Communication", "children": ["Networks including the internet"] },
+            { "title": "Hardware", "children": ["Computers and their components", "Logic gates and logic circuits"] },
+            {
+              "title": "Processor fundamentals",
+              "children": ["CPU architecture", "Assembly language", "Bit manipulation"]
+            },
+            { "title": "System software", "children": ["Operating systems", "Language translators"] },
+            { "title": "Security, privacy and data integrity", "children": ["Data security", "Data integrity"] },
+            { "title": "Ethics and ownership", "children": ["Ethics and ownership"] },
+            { "title": "Databases", "children": ["Database concepts", "Database management systems", "DDL and DML"] },
+            {
+              "title": "Algorithm design and problem-solving",
+              "children": ["Computational thinking skills", "Algorithms"]
+            },
+            {
+              "title": "Data types and structures",
+              "children": ["Data types and records", "Arrays", "Files", "Abstract data types"]
+            },
+            { "title": "Programming", "children": ["Programming basics", "Constructs", "Structured programming"] },
+            {
+              "title": "Software development",
+              "children": ["Program development life cycle", "Program design", "Program testing and maintenance"]
+            }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            {
+              "title": "Data representation",
+              "children": ["User-defined data types", "File organisation and access", "Floating-point numbers"]
+            },
+            {
+              "title": "Communication and internet technologies",
+              "children": ["Protocols", "Circuit switching and packet switching"]
+            },
+            {
+              "title": "Hardware and virtual machines",
+              "children": [
+                "Processors, parallel processing and virtual machines",
+                "Boolean algebra and logic circuits"
+              ]
+            },
+            { "title": "System software", "children": ["Purposes of an operating system", "Translation software"] },
+            { "title": "Security", "children": ["Encryption, protocols and digital certificates"] },
+            { "title": "Artificial intelligence", "children": ["Artificial intelligence"] },
+            { "title": "Computational thinking and problem-solving", "children": ["Algorithms", "Recursion"] },
+            {
+              "title": "Further programming",
+              "children": ["Programming paradigms", "File processing and exception handling"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Economics (9708)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Basic economic ideas and resource allocation",
+              "children": [
+                "Scarcity, choice and opportunity cost",
+                "Economic methodology",
+                "Factors of production",
+                "Economic systems",
+                "Production possibility curves",
+                "Classification of goods and services"
+              ]
+            },
+            {
+              "title": "The price system and the microeconomy",
+              "children": [
+                "Demand and supply curves",
+                "Price, income and cross elasticity of demand",
+                "Price elasticity of supply",
+                "Interaction of demand and supply",
+                "Consumer and producer surplus"
+              ]
+            },
+            {
+              "title": "Government microeconomic intervention",
+              "children": [
+                "Reasons for intervention",
+                "Methods and effects of intervention",
+                "Income and wealth inequality"
+              ]
+            },
+            {
+              "title": "The macroeconomy",
+              "children": [
+                "National income statistics",
+                "Circular flow of income",
+                "Aggregate demand and supply",
+                "Economic growth",
+                "Unemployment",
+                "Price stability"
+              ]
+            },
+            {
+              "title": "Government macroeconomic intervention",
+              "children": ["Policy objectives", "Fiscal policy", "Monetary policy", "Supply-side policy"]
+            },
+            {
+              "title": "International economic issues",
+              "children": [
+                "Reasons for international trade",
+                "Protectionism",
+                "Current account of the balance of payments",
+                "Exchange rates",
+                "Correcting current account imbalances"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            {
+              "title": "The price system and the microeconomy",
+              "children": [
+                "Utility",
+                "Indifference curves and budget lines",
+                "Efficiency and market failure",
+                "Externalities, social costs and benefits",
+                "Costs, revenue, profit and production",
+                "Market structures",
+                "Growth and survival of firms",
+                "Objectives and policies of firms"
+              ]
+            },
+            {
+              "title": "Government microeconomic intervention",
+              "children": [
+                "Policies to correct market failure",
+                "Equity and redistribution",
+                "Labour market and government intervention"
+              ]
+            },
+            {
+              "title": "The macroeconomy",
+              "children": [
+                "Circular flow of income",
+                "Economic growth and sustainability",
+                "Employment and unemployment",
+                "Money and banking"
+              ]
+            },
+            {
+              "title": "Government macroeconomic intervention",
+              "children": ["Policy objectives", "Links between macroeconomic problems", "Effectiveness of policies"]
+            },
+            {
+              "title": "International economic issues",
+              "children": [
+                "Correcting the balance of payments",
+                "Exchange rates",
+                "Economic development",
+                "Countries at different levels of development",
+                "Relations between countries",
+                "Globalisation"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business (9609)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Business and its environment",
+              "children": [
+                "Enterprise",
+                "Business structure",
+                "Size of business",
+                "Business objectives",
+                "Stakeholders in a business"
+              ]
+            },
+            {
+              "title": "Human resource management",
+              "children": ["Human resource management", "Motivation", "Management"]
+            },
+            { "title": "Marketing", "children": ["The nature of marketing", "Market research", "The marketing mix"] },
+            {
+              "title": "Operations management",
+              "children": ["The nature of operations", "Inventory management", "Capacity utilisation and outsourcing"]
+            },
+            {
+              "title": "Finance and accounting",
+              "children": ["Business finance", "Sources of finance", "Cash flow forecasts", "Costs", "Budgets"]
+            }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            {
+              "title": "Business and its environment",
+              "children": ["External influences on business", "Business strategy"]
+            },
+            {
+              "title": "Human resource management",
+              "children": [
+                "Organisational structure",
+                "Business communication",
+                "Leadership",
+                "Human resource strategy"
+              ]
+            },
+            { "title": "Marketing", "children": ["Marketing analysis", "Marketing strategy"] },
+            {
+              "title": "Operations management",
+              "children": ["Location and scale", "Quality management", "Operations strategy"]
+            },
+            {
+              "title": "Finance and accounting",
+              "children": [
+                "Financial statements",
+                "Analysis of published accounts",
+                "Investment appraisal",
+                "Finance and accounting strategy"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Accounting (9706)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Financial accounting",
+              "children": [
+                "Types of business entity",
+                "The accounting system",
+                "Capital and revenue income and spending",
+                "Changing asset values",
+                "Trial balance",
+                "Bank reconciliation statements",
+                "Control accounts",
+                "Adjustments to draft statements",
+                "Sole traders",
+                "Partnerships",
+                "Limited companies",
+                "Users of accounting information",
+                "Ratios"
+              ]
+            },
+            {
+              "title": "Cost and management accounting",
+              "children": [
+                "Materials and labour",
+                "Costing applications",
+                "Absorption costing",
+                "Marginal costing",
+                "Cost-volume-profit analysis"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            {
+              "title": "Financial accounting",
+              "children": [
+                "Financial statements",
+                "Partnerships",
+                "Clubs and societies",
+                "Manufacturing businesses",
+                "Limited companies",
+                "International Accounting Standards",
+                "Ethical considerations",
+                "Auditing and stewardship",
+                "Business acquisition and merger",
+                "Computerised accounting systems",
+                "Analysis and communication of accounting information"
+              ]
+            },
+            {
+              "title": "Cost and management accounting",
+              "children": [
+                "Activity based costing",
+                "Standard costing",
+                "Budgeting and budgetary control",
+                "Investment appraisal"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Psychology (9990)",
+      "children": [
+        {
+          "title": "AS Level approaches and core studies",
+          "children": [
+            {
+              "title": "Biological approach",
+              "children": [
+                "Dement and Kleitman (sleep and dreams)",
+                "Hassett et al. (monkey toy preferences)",
+                "Hölzel et al. (mindfulness)"
+              ]
+            },
+            {
+              "title": "Cognitive approach",
+              "children": ["Andrade (doodling)", "Baron-Cohen et al. (eyes test)", "Pozzulo et al. (line-ups)"]
+            },
+            {
+              "title": "Learning approach",
+              "children": [
+                "Bandura et al. (aggression)",
+                "Fagen et al. (elephant learning)",
+                "Saavedra and Silverman (button phobia)"
+              ]
+            },
+            {
+              "title": "Social approach",
+              "children": [
+                "Milgram (obedience)",
+                "Perry et al. (personal space)",
+                "Piliavin et al. (subway Samaritans)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Research methods",
+          "children": [
+            "Experiments",
+            "Self-reports",
+            "Case studies",
+            "Observations",
+            "Correlations",
+            "Longitudinal studies",
+            "Aims, hypotheses and variables",
+            "Sampling",
+            "Ethics",
+            "Validity, reliability and replicability",
+            "Data analysis"
+          ]
+        },
+        {
+          "title": "A Level options (choose two)",
+          "children": [
+            {
+              "title": "Clinical psychology",
+              "children": [
+                "Schizophrenia",
+                "Mood disorders",
+                "Impulse control disorders",
+                "Anxiety and fear-related disorders",
+                "Obsessive-compulsive disorder"
+              ]
+            },
+            {
+              "title": "Consumer psychology",
+              "children": [
+                "The physical environment",
+                "The psychological environment",
+                "Consumer decision-making",
+                "The product",
+                "Advertising"
+              ]
+            },
+            {
+              "title": "Health psychology",
+              "children": [
+                "Patient-practitioner relationship",
+                "Following medical advice",
+                "Pain",
+                "Stress",
+                "Health promotion"
+              ]
+            },
+            {
+              "title": "Organisational psychology",
+              "children": [
+                "Motivation to work",
+                "Leadership and management",
+                "Group behaviour in organisations",
+                "Work conditions",
+                "Satisfaction at work"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English Language (9093)",
+      "children": [
+        {
+          "title": "AS Level",
+          "children": [
+            {
+              "title": "Reading",
+              "children": [
+                "Directed response",
+                "Text analysis",
+                "Writing for a purpose and audience",
+                "Comparing two texts"
+              ]
+            },
+            {
+              "title": "Writing",
+              "children": [
+                "Shorter writing",
+                "Reflective commentary",
+                "Extended writing (creative, discursive, review)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Level",
+          "children": [
+            { "title": "Language analysis", "children": ["Language change over time", "Child language acquisition"] },
+            { "title": "Language topics", "children": ["English in the world", "Language and the self"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Literature in English (9695)",
+      "children": [
+        { "title": "AS Level", "children": ["Drama", "Poetry", "Prose", "Unseen passages"] },
+        {
+          "title": "A Level",
+          "children": [
+            "Shakespeare",
+            "Drama after Shakespeare",
+            "Poetry and prose before 1900",
+            "Poetry and prose after 1900"
+          ]
+        },
+        {
+          "title": "Skills",
+          "children": [
+            "Analysing language, form and structure",
+            "Personal response",
+            "Clear essay writing",
+            "Weighing up different opinions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sociology (9699)",
+      "children": [
+        {
+          "title": "AS Level, socialisation, identity and research",
+          "children": [
+            {
+              "title": "Socialisation and social identity",
+              "children": [
+                "Learning and socialisation",
+                "Social control, conformity and resistance",
+                "Social identity and change"
+              ]
+            },
+            {
+              "title": "Methods of research",
+              "children": ["Types of data, methods and design", "Approaches to research", "Research issues"]
+            }
+          ]
+        },
+        {
+          "title": "AS Level, the family",
+          "children": [
+            {
+              "title": "Theories of the family",
+              "children": ["Perspectives on the role of the family", "Diversity and social change"]
+            },
+            {
+              "title": "Family roles and relationships",
+              "children": ["Gender equality and family life", "Age and family life"]
+            }
+          ]
+        },
+        {
+          "title": "A Level, education",
+          "children": [
+            {
+              "title": "Education and society",
+              "children": [
+                "Theories about the role of education",
+                "Education and social mobility",
+                "Influences on the curriculum"
+              ]
+            },
+            {
+              "title": "Education and inequality",
+              "children": [
+                "Intelligence and attainment",
+                "Social class and attainment",
+                "Ethnicity and attainment",
+                "Gender and attainment"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Level, globalisation, media and religion",
+          "children": [
+            {
+              "title": "Globalisation",
+              "children": [
+                "Perspectives on globalisation",
+                "Globalisation and identity",
+                "Globalisation, power and politics",
+                "Poverty and inequalities",
+                "Migration",
+                "Crime"
+              ]
+            },
+            {
+              "title": "Media",
+              "children": [
+                "Traditional and new media",
+                "Theories of the media",
+                "Impact of the new media",
+                "Media representations",
+                "Models of media effects",
+                "Media and behaviour"
+              ]
+            },
+            {
+              "title": "Religion",
+              "children": [
+                "Religion and society",
+                "Religion and social order",
+                "Religion and social change",
+                "The secularisation debate",
+                "Gender, feminism and religion",
+                "Religion and post-modernity"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English General Paper (8021)",
+      "children": [
+        {
+          "title": "Essay (Paper 1)",
+          "children": ["Planning an essay", "Using examples", "Argument and balance", "Clear, formal writing"]
+        },
+        {
+          "title": "Comprehension (Paper 2)",
+          "children": [
+            "Logical reasoning across sources",
+            "Reading graphs and diagrams",
+            "Short answers",
+            "Explaining words and phrases",
+            "Summarising",
+            "Short persuasive writing"
+          ]
+        },
+        {
+          "title": "Society topics",
+          "children": [
+            "History, wars and politics",
+            "Justice and human rights",
+            "Family",
+            "Education",
+            "Work",
+            "Animal welfare"
+          ]
+        },
+        {
+          "title": "Science and environment topics",
+          "children": [
+            "Medicine and medical ethics",
+            "Space",
+            "Artificial intelligence and surveillance",
+            "Environment and sustainability",
+            "Disasters",
+            "Transport",
+            "Maths and economics in life"
+          ]
+        },
+        {
+          "title": "Arts and media topics",
+          "children": [
+            "Literature",
+            "Performing arts",
+            "Visual arts and design",
+            "Social media",
+            "Advertising",
+            "Censorship"
+          ]
+        }
+      ]
+    }
+  ]
+}

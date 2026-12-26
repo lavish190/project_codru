@@ -1,0 +1,134 @@
+{
+  "key": "nmms",
+  "version": 1,
+  "name": "NMMS scholarship (Class 8)",
+  "category": "School entrance",
+  "description": "National scholarship exam for Class 8 students in government and aided schools. Questions come from Class 7 and 8 books.",
+  "order": 236,
+  "subjects": [
+    {
+      "title": "Mental ability test",
+      "children": [
+        {
+          "title": "Reasoning",
+          "children": ["Analogy", "Classification", "Number series", "Pattern perception", "Hidden figures"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": [
+            "Rational numbers",
+            "Squares and square roots",
+            "Cubes and cube roots",
+            "Exponents and powers",
+            "Playing with numbers"
+          ]
+        },
+        {
+          "title": "Algebra and everyday maths",
+          "children": [
+            "Linear equations in one variable",
+            "Algebraic expressions and identities",
+            "Factorisation",
+            "Comparing quantities",
+            "Direct and inverse proportions"
+          ]
+        },
+        {
+          "title": "Geometry and data",
+          "children": [
+            "Understanding quadrilaterals",
+            "Practical geometry",
+            "Solid shapes",
+            "Mensuration",
+            "Data handling",
+            "Introduction to graphs"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Physics",
+          "children": [
+            "Force and pressure",
+            "Friction",
+            "Sound",
+            "Light",
+            "Chemical effects of electric current",
+            "Some natural phenomena",
+            "Stars and the solar system"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Synthetic fibres and plastics",
+            "Metals and non-metals",
+            "Coal and petroleum",
+            "Combustion and flame",
+            "Pollution of air and water"
+          ]
+        },
+        {
+          "title": "Biology",
+          "children": [
+            "Crop production and management",
+            "Micro-organisms",
+            "Conservation of plants and animals",
+            "Cell structure and functions",
+            "Reproduction in animals",
+            "Reaching the age of adolescence"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        {
+          "title": "History",
+          "children": [
+            "Company power",
+            "Ruling the countryside",
+            "Tribal societies",
+            "Revolt of 1857",
+            "Weavers and iron smelters",
+            "Education under British rule",
+            "Women, caste and reform",
+            "Cities under British rule",
+            "National movement 1870s to 1947",
+            "India after independence"
+          ]
+        },
+        {
+          "title": "Geography",
+          "children": [
+            "Resources",
+            "Land, soil, water and wildlife",
+            "Mineral and power resources",
+            "Agriculture",
+            "Industries",
+            "Human resources"
+          ]
+        },
+        {
+          "title": "Civics",
+          "children": [
+            "Constitution and secularism",
+            "Parliament and making laws",
+            "Judiciary",
+            "Social justice and marginalised groups",
+            "Public facilities and the government"
+          ]
+        }
+      ]
+    }
+  ]
+}

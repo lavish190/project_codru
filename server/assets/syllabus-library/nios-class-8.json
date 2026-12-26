@@ -1,0 +1,93 @@
+{
+  "key": "nios-class-8",
+  "version": 1,
+  "name": "NIOS Class 8",
+  "category": "NIOS",
+  "description": "NCERT books: Poorvi, Malhar, Ganita Prakash, Curiosity, Exploring Society",
+  "order": 109,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "The Wit that Won Hearts",
+        "A Concrete Example",
+        "Wisdom Paves the Way",
+        "A Tale of Valour: Major Somnath Sharma and the Battle of Badgam",
+        "Somebody's Mother",
+        "Verghese Kurien: I Too Had A Dream",
+        "The Case of the Fifth Word",
+        "The Magic Brush of Dreams",
+        "Spectacular Wonders",
+        "The Cherry Tree",
+        "Harvest Hymn",
+        "Waiting for the Rain",
+        "Feathered Friend",
+        "Magnifying Glass",
+        "Bibha Chowdhuri: The Beam of Light that Lit the Path for Women in Indian Science"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": ["कहानी, कविता और निबंध को गहराई से पढ़ना", "व्याकरण", "अपनी बात रखना", "निबंध, पत्र तथा रचनात्मक लेखन"]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Part 1",
+          "children": [
+            "A Square and A Cube",
+            "Power Play",
+            "A Story of Numbers",
+            "Quadrilaterals",
+            "Number Play",
+            "We Distribute, Yet Things Multiply",
+            "Proportional Reasoning 1"
+          ]
+        },
+        {
+          "title": "Part 2",
+          "children": [
+            "Fractions in Disguise",
+            "The Baudhayana-Pythagoras Theorem",
+            "Proportional Reasoning 2",
+            "Exploring Some Geometric Themes",
+            "Tales by Dots and Lines",
+            "Algebra Play",
+            "Area"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "Exploring the Investigative World of Science",
+        "The Invisible Living World: Beyond Our Naked Eye",
+        "Health: The Ultimate Treasure",
+        "Electricity: Magnetic and Heating Effects",
+        "Exploring Forces",
+        "Pressure, Winds, Storms, and Cyclones",
+        "Particulate Nature of Matter",
+        "Nature of Matter: Elements, Compounds, and Mixtures",
+        "The Amazing World of Solutes, Solvents, and Solutions",
+        "Light: Mirrors and Lenses",
+        "Keeping Time with the Skies",
+        "How Nature Works in Harmony",
+        "Our Home: Earth, a Unique Life Sustaining Planet"
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        "Natural Resources and Their Use",
+        "Reshaping India's Political Map",
+        "The Rise of the Marathas",
+        "The Colonial Era in India",
+        "Universal Franchise and India's Electoral System",
+        "The Parliamentary System: Legislature and Executive",
+        "Factors of Production"
+      ]
+    }
+  ]
+}

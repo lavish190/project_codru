@@ -1,0 +1,146 @@
+{
+  "key": "comedk",
+  "version": 1,
+  "name": "COMEDK UGET (Karnataka private colleges)",
+  "category": "State entrance tests",
+  "description": "For engineering in private colleges in Karnataka. Based on Class 11 and 12.",
+  "order": 334,
+  "subjects": [
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Mechanics",
+          "children": [
+            "Units, errors and dimensions",
+            "Kinematics",
+            "Laws of motion and friction",
+            "Work, energy and power",
+            "Centre of mass and rotational motion",
+            "Gravitation"
+          ]
+        },
+        {
+          "title": "Matter, heat and waves",
+          "children": [
+            "Elasticity",
+            "Fluids, viscosity and surface tension",
+            "Heat and thermal expansion",
+            "Thermodynamics",
+            "Kinetic theory",
+            "Simple harmonic motion",
+            "Wave motion and Doppler effect"
+          ]
+        },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Electrostatics and capacitors",
+            "Current electricity",
+            "Magnetic effects of current",
+            "Electromagnetic induction",
+            "Alternating currents",
+            "Electromagnetic waves"
+          ]
+        },
+        {
+          "title": "Optics and modern physics",
+          "children": [
+            "Ray optics",
+            "Wave optics",
+            "Dual nature of matter and radiation",
+            "Atoms and nuclei",
+            "Electronic devices",
+            "Communication systems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Physical chemistry",
+          "children": [
+            "Atomic structure",
+            "States of matter",
+            "Thermodynamics",
+            "Chemical and ionic equilibrium",
+            "Solid state",
+            "Solutions",
+            "Redox reactions and electrochemistry",
+            "Chemical kinetics",
+            "Surface chemistry"
+          ]
+        },
+        {
+          "title": "Inorganic chemistry",
+          "children": [
+            "Chemical bonding",
+            "s- and p-block elements",
+            "Metallurgy",
+            "d- and f-block elements",
+            "Coordination compounds",
+            "Environmental chemistry"
+          ]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Hydrocarbons",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Amines and diazonium salts",
+            "Biomolecules",
+            "Polymers",
+            "Chemistry in everyday life"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Sets",
+            "Relations and functions",
+            "Mathematical induction",
+            "Linear and quadratic inequalities",
+            "Permutations and combinations",
+            "Binomial theorem",
+            "Sequences and series",
+            "Matrices",
+            "Determinants"
+          ]
+        },
+        {
+          "title": "Trigonometry and geometry",
+          "children": [
+            "Trigonometric functions",
+            "Inverse trigonometric functions",
+            "Straight lines",
+            "Conic sections",
+            "Three dimensional geometry",
+            "Vectors"
+          ]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Limits",
+            "Continuity and differentiability",
+            "Applications of derivatives",
+            "Indefinite integrals",
+            "Definite integrals",
+            "Applications of integrals",
+            "Differential equations"
+          ]
+        },
+        { "title": "Probability", "children": ["Probability"] }
+      ]
+    }
+  ]
+}

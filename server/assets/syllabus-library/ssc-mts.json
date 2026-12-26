@@ -1,0 +1,90 @@
+{
+  "key": "ssc-mts",
+  "version": 1,
+  "name": "SSC MTS and Havaldar",
+  "category": "Government jobs",
+  "description": "For Class 10 pass. One computer based exam in two sessions, plus physical tests for Havaldar.",
+  "order": 542,
+  "subjects": [
+    {
+      "title": "Numerical and mathematical ability",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Integers and whole numbers",
+            "LCM and HCF",
+            "Decimals and fractions",
+            "Relationship between numbers",
+            "Basic operations and BODMAS",
+            "Percentage",
+            "Ratio and proportion",
+            "Work and time",
+            "Direct and inverse proportion",
+            "Averages",
+            "Simple interest",
+            "Profit and loss",
+            "Discount",
+            "Area and perimeter",
+            "Distance and time",
+            "Lines and angles",
+            "Simple graphs and data",
+            "Squares and square roots"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reasoning and problem solving",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Alpha-numeric series",
+            "Coding and decoding",
+            "Analogy",
+            "Following directions",
+            "Similarities and differences",
+            "Jumbling",
+            "Problem solving and analysis",
+            "Reasoning with diagrams",
+            "Age calculations",
+            "Calendar and clock"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General awareness",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "History",
+            "Geography",
+            "Art and culture",
+            "Civics",
+            "Economics",
+            "General science",
+            "Environmental studies"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English language and comprehension",
+      "children": [
+        {
+          "title": "Topics",
+          "children": ["Vocabulary", "Grammar", "Sentence structure", "Synonyms and antonyms", "Comprehension"]
+        }
+      ]
+    },
+    {
+      "title": "Physical tests (Havaldar)",
+      "children": [
+        { "title": "Practice", "children": ["Walking", "Physical standards"] }
+      ]
+    }
+  ]
+}

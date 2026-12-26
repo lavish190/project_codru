@@ -1,0 +1,122 @@
+{
+  "key": "rrb-group-d",
+  "version": 1,
+  "name": "RRB Group D (railway Level 1 posts)",
+  "category": "Government jobs",
+  "description": "For railway Level 1 posts such as track maintainer and assistant. One computer test, then a physical test.",
+  "order": 552,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": ["Number system", "BODMAS", "Decimals and fractions", "LCM and HCF", "Square root"]
+        },
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Ratio and proportion",
+            "Percentages",
+            "Profit and loss",
+            "Simple and compound interest",
+            "Time and work",
+            "Pipes and cisterns",
+            "Time and distance",
+            "Age problems",
+            "Calendar and clock"
+          ]
+        },
+        { "title": "Algebra and geometry", "children": ["Algebra", "Geometry", "Trigonometry", "Mensuration"] },
+        { "title": "Statistics", "children": ["Elementary statistics"] }
+      ]
+    },
+    {
+      "title": "General Intelligence and Reasoning",
+      "children": [
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Analogies",
+            "Alphabetical and number series",
+            "Coding and decoding",
+            "Mathematical operations",
+            "Relationships",
+            "Syllogism",
+            "Jumbling",
+            "Classification",
+            "Directions",
+            "Similarities and differences"
+          ]
+        },
+        {
+          "title": "Analytical reasoning",
+          "children": [
+            "Venn diagrams",
+            "Data interpretation and sufficiency",
+            "Conclusions and decision making",
+            "Analytical reasoning",
+            "Statement, arguments and assumptions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General Science (Class 10 level)",
+      "children": [
+        {
+          "title": "Physics",
+          "children": [
+            "Motion, force and gravitation",
+            "Work, energy and sound",
+            "Light",
+            "Electricity and magnetism"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Matter and its states",
+            "Atoms and molecules",
+            "Acids, bases and salts",
+            "Metals and non-metals",
+            "Carbon compounds",
+            "Periodic table"
+          ]
+        },
+        {
+          "title": "Life sciences",
+          "children": [
+            "Cells and tissues",
+            "Life processes",
+            "Reproduction and heredity",
+            "Health and disease",
+            "Environment and natural resources"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General Awareness and Current Affairs",
+      "children": [
+        {
+          "title": "Current affairs",
+          "children": [
+            "Science and technology",
+            "Sports",
+            "Culture",
+            "Personalities",
+            "Economics",
+            "Politics and other important subjects"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physical efficiency test",
+      "children": [
+        { "title": "Test", "children": ["Lifting and carrying weight", "Running"] }
+      ]
+    }
+  ]
+}

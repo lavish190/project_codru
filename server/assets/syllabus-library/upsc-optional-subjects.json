@@ -1,0 +1,1058 @@
+{
+  "key": "upsc-optional-subjects",
+  "version": 1,
+  "name": "UPSC Civil Services: optional subjects",
+  "category": "UPSC and state services",
+  "description": "Paper 1 and Paper 2 of the optional subjects for Mains, chapter by chapter. Choose the one you take.",
+  "order": 501,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Agriculture",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Ecology and environment",
+            "Cropping patterns and farming systems",
+            "Forestry and agroforestry",
+            "Weeds and their control",
+            "Soils and soil fertility",
+            "Soil conservation and watershed management",
+            "Water use, irrigation and drainage",
+            "Farm management and economics",
+            "Agricultural finance, marketing and price policy",
+            "Agricultural extension"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Cell structure and genetics",
+            "Plant breeding",
+            "Seed production and technology",
+            "Intellectual property rights and WTO",
+            "Plant physiology",
+            "Horticulture and landscaping",
+            "Plant protection",
+            "Food production, security and nutrition"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Animal Husbandry and Veterinary Science",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Animal nutrition",
+            "Animal physiology",
+            "Animal reproduction",
+            "Livestock production and management",
+            "Genetics and animal breeding",
+            "Extension"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Anatomy, pharmacology and hygiene",
+            "Animal diseases",
+            "Veterinary public health",
+            "Milk and milk products technology",
+            "Meat hygiene and technology"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Anthropology",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Meaning, scope and branches",
+            "Relation with other disciplines",
+            "Human evolution",
+            "Primates",
+            "Fossil evidence of early humans",
+            "Biological basis of life",
+            "Prehistoric archaeology and dating",
+            "Culture and society",
+            "Marriage",
+            "Family",
+            "Kinship",
+            "Economic organisation",
+            "Political organisation and social control",
+            "Religion",
+            "Anthropological theories",
+            "Culture, language and communication",
+            "Research methods",
+            "Human genetics",
+            "Race and racism",
+            "Ecological anthropology",
+            "Epidemiological anthropology",
+            "Human growth and development",
+            "Demography and fertility",
+            "Applications of anthropology"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Evolution of Indian culture and civilisation",
+            "Palaeo-anthropological evidence from India",
+            "Ethno-archaeology in India",
+            "Demographic profile of India",
+            "Traditional Indian social system",
+            "Caste system",
+            "Impact of religions on Indian society",
+            "Growth of anthropology in India",
+            "Indian village",
+            "Linguistic and religious minorities",
+            "Processes of social change",
+            "Tribal situation in India",
+            "Problems of tribal communities",
+            "Development projects and displacement",
+            "Constitutional safeguards",
+            "Tribes and social change",
+            "Ethnicity",
+            "Administration of tribal areas",
+            "Anthropology in tribal and rural development",
+            "Regionalism, communalism and ethnic movements"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Botany",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Microbiology and plant pathology",
+            "Cryptogams",
+            "Gymnosperms",
+            "Angiosperms",
+            "Plant resource development",
+            "Morphogenesis"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Cell biology",
+            "Genetics, molecular biology and evolution",
+            "Plant breeding, biotechnology and biostatistics",
+            "Physiology and biochemistry",
+            "Ecology and plant geography"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Atomic structure",
+            "Chemical bonding",
+            "Solid state",
+            "Gaseous state and transport phenomena",
+            "Liquid state",
+            "Thermodynamics",
+            "Phase equilibria and solutions",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "Photochemistry",
+            "Surface phenomena and catalysis",
+            "Bio-inorganic chemistry",
+            "Coordination compounds",
+            "Main group chemistry",
+            "f-block elements"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Delocalised covalent bonding",
+            "Reaction mechanisms",
+            "Pericyclic reactions",
+            "Polymers",
+            "Synthetic uses of reagents",
+            "Photochemistry",
+            "Spectroscopy"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Civil Engineering",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Engineering mechanics",
+            "Strength of materials",
+            "Structural analysis",
+            "Structural steel design",
+            "Concrete and masonry structures",
+            "Fluid mechanics",
+            "Open channel flow",
+            "Hydraulic machines and hydropower",
+            "Geotechnical engineering"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Construction technology",
+            "Construction equipment",
+            "Construction planning and management",
+            "Surveying",
+            "Railway engineering",
+            "Highway engineering",
+            "Hydrology",
+            "Water resources engineering",
+            "Water supply engineering",
+            "Waste water engineering",
+            "Solid waste management",
+            "Air, noise and thermal pollution"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Commerce and Accountancy",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Financial accounting",
+            "Cost accounting",
+            "Taxation",
+            "Auditing",
+            "Financial management",
+            "Financial markets and institutions"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Organisation theory",
+            "Organisation behaviour",
+            "Human resources management",
+            "Industrial relations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Economics",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Advanced microeconomics",
+            "Advanced macroeconomics",
+            "Money, banking and finance",
+            "International economics",
+            "Growth and development"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Indian economy before Independence",
+            "Indian economy before liberalisation",
+            "Economic reform and agriculture",
+            "Economic reform and industry",
+            "Globalisation and trade",
+            "Exchange rate",
+            "Monetary system",
+            "Planning",
+            "Poverty and employment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Electrical Engineering",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Circuit theory",
+            "Signals and systems",
+            "Electromagnetic theory",
+            "Analog electronics",
+            "Digital electronics",
+            "Energy conversion",
+            "Power electronics and electric drives",
+            "Analog communication"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Control systems",
+            "Microprocessors and microcomputers",
+            "Measurement and instrumentation",
+            "Power systems, analysis and control",
+            "Power system protection",
+            "Digital communication"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Paper 1, physical geography",
+          "children": ["Geomorphology", "Climatology", "Oceanography", "Biogeography", "Environmental geography"]
+        },
+        {
+          "title": "Paper 1, human geography",
+          "children": [
+            "Perspectives in human geography",
+            "Economic geography",
+            "Population and settlement geography",
+            "Regional planning",
+            "Models, theories and laws"
+          ]
+        },
+        {
+          "title": "Paper 2, geography of India",
+          "children": [
+            "Physical setting",
+            "Resources",
+            "Agriculture",
+            "Industry",
+            "Transport, communication and trade",
+            "Cultural setting",
+            "Settlements",
+            "Regional development and planning",
+            "Political aspects",
+            "Contemporary issues",
+            "Map work"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Geology",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "General geology",
+            "Geomorphology and remote sensing",
+            "Structural geology",
+            "Palaeontology",
+            "Indian stratigraphy",
+            "Hydrogeology and engineering geology"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Mineralogy",
+            "Igneous and metamorphic petrology",
+            "Sedimentary petrology",
+            "Economic geology",
+            "Mining geology",
+            "Geochemistry and environmental geology"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "children": [
+        {
+          "title": "Paper 1, ancient India",
+          "children": [
+            "Sources",
+            "Pre-history and proto-history",
+            "Indus Valley Civilisation",
+            "Megalithic cultures",
+            "Aryans and the Vedic period",
+            "Period of the Mahajanapadas",
+            "Mauryan Empire",
+            "Post-Mauryan period",
+            "Early states in Eastern India, Deccan and South India",
+            "Guptas, Vakatakas and Vardhanas",
+            "Regional states in the Gupta era",
+            "Themes in early Indian cultural history"
+          ]
+        },
+        {
+          "title": "Paper 1, medieval India",
+          "children": [
+            "Early medieval India, 750 to 1200",
+            "Cultural traditions, 750 to 1200",
+            "The thirteenth century",
+            "The fourteenth century",
+            "Society, culture and economy in the 13th and 14th centuries",
+            "The 15th and early 16th centuries, politics and economy",
+            "The 15th and early 16th centuries, society and culture",
+            "Akbar",
+            "Mughal Empire in the 17th century",
+            "Economy and society in the 16th and 17th centuries",
+            "Culture in the Mughal Empire",
+            "The 18th century"
+          ]
+        },
+        {
+          "title": "Paper 2, modern India",
+          "children": [
+            "European entry into India",
+            "British expansion",
+            "Early structure of the British Raj",
+            "Economic impact of colonial rule",
+            "Social and cultural developments",
+            "Social and religious reform movements",
+            "Indian response to British rule",
+            "Birth of Indian nationalism",
+            "Rise of Gandhi",
+            "Constitutional developments, 1858 to 1935",
+            "Other strands in the national movement",
+            "Politics of separatism",
+            "Consolidation as a nation",
+            "Caste and ethnicity after 1947",
+            "Economic development and political change"
+          ]
+        },
+        {
+          "title": "Paper 2, world history",
+          "children": [
+            "Enlightenment and modern ideas",
+            "Origins of modern politics",
+            "Industrialisation",
+            "Nation-state system",
+            "Imperialism and colonialism",
+            "Revolution and counter-revolution",
+            "World Wars",
+            "The world after World War 2",
+            "Liberation from colonial rule",
+            "Decolonisation and underdevelopment",
+            "Unification of Europe",
+            "End of the Soviet Union and the unipolar world"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Law",
+      "children": [
+        {
+          "title": "Paper 1, constitutional and administrative law",
+          "children": [
+            "Constitution and constitutionalism",
+            "Fundamental Rights",
+            "Directive Principles and Fundamental Duties",
+            "President, governors and ministers",
+            "Supreme Court and High Courts",
+            "Centre, states and local bodies",
+            "Legislative powers and privileges",
+            "Services",
+            "Emergency provisions",
+            "Amendment of the Constitution",
+            "Natural justice",
+            "Delegated legislation",
+            "Separation of powers",
+            "Judicial review",
+            "Ombudsman"
+          ]
+        },
+        {
+          "title": "Paper 1, international law",
+          "children": [
+            "Nature and definition",
+            "International and municipal law",
+            "State recognition and succession",
+            "Law of the sea",
+            "Individuals, nationality, extradition and asylum",
+            "Human rights",
+            "Treaties",
+            "United Nations",
+            "Peaceful settlement of disputes",
+            "Use of force",
+            "International humanitarian law",
+            "Nuclear weapons",
+            "International terrorism",
+            "New international economic order"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Law of crimes",
+            "Law of torts",
+            "Law of contracts and mercantile law",
+            "Contemporary legal developments"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Management",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Managerial function and process",
+            "Organisational behaviour and design",
+            "Human resource management",
+            "Accounting for managers",
+            "Financial management",
+            "Marketing management"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Quantitative techniques in decision making",
+            "Production and operations management",
+            "Management information system",
+            "Government and business",
+            "Strategic management",
+            "International business"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Linear algebra",
+            "Calculus",
+            "Analytic geometry",
+            "Ordinary differential equations",
+            "Dynamics and statics",
+            "Vector analysis"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Algebra",
+            "Real analysis",
+            "Complex analysis",
+            "Linear programming",
+            "Partial differential equations",
+            "Numerical analysis and computer programming",
+            "Mechanics and fluid dynamics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mechanical Engineering",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Mechanics of rigid bodies",
+            "Mechanics of deformable bodies",
+            "Engineering materials",
+            "Theory of machines",
+            "Manufacturing process",
+            "Manufacturing management"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Thermodynamics, gas dynamics and turbines",
+            "Heat transfer",
+            "I.C. engines",
+            "Steam engineering",
+            "Refrigeration and air conditioning"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Medical Science",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Human anatomy",
+            "Human physiology",
+            "Biochemistry",
+            "Pathology",
+            "Microbiology",
+            "Pharmacology",
+            "Forensic medicine and toxicology"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "General medicine",
+            "Paediatrics",
+            "Dermatology",
+            "General surgery",
+            "Obstetrics and gynaecology",
+            "Community medicine"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Philosophy",
+      "children": [
+        {
+          "title": "Paper 1, Western philosophy",
+          "children": [
+            "Plato and Aristotle",
+            "Rationalism (Descartes, Spinoza, Leibniz)",
+            "Empiricism (Locke, Berkeley, Hume)",
+            "Kant",
+            "Hegel",
+            "Moore, Russell and early Wittgenstein",
+            "Logical positivism",
+            "Later Wittgenstein",
+            "Phenomenology (Husserl)",
+            "Existentialism (Kierkegaard, Sartre, Heidegger)",
+            "Quine and Strawson"
+          ]
+        },
+        {
+          "title": "Paper 1, Indian philosophy",
+          "children": [
+            "Carvaka",
+            "Jainism",
+            "Schools of Buddhism",
+            "Nyaya-Vaisesika",
+            "Samkhya",
+            "Yoga",
+            "Mimamsa",
+            "Schools of Vedanta",
+            "Aurobindo"
+          ]
+        },
+        {
+          "title": "Paper 2, socio-political philosophy",
+          "children": [
+            "Social and political ideals",
+            "Sovereignty",
+            "Individual and state",
+            "Forms of government",
+            "Political ideologies",
+            "Humanism, secularism and multiculturalism",
+            "Crime and punishment",
+            "Development and social progress",
+            "Gender discrimination",
+            "Caste discrimination"
+          ]
+        },
+        {
+          "title": "Paper 2, philosophy of religion",
+          "children": [
+            "Notions of God",
+            "Proofs for the existence of God",
+            "Problem of evil",
+            "Soul, rebirth and liberation",
+            "Reason, revelation and faith",
+            "Religious experience",
+            "Religion without God",
+            "Religion and morality",
+            "Religious pluralism",
+            "Nature of religious language"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Mechanics of particles",
+            "Mechanics of rigid bodies",
+            "Mechanics of continuous media",
+            "Special relativity",
+            "Waves",
+            "Geometrical optics",
+            "Interference",
+            "Diffraction",
+            "Polarisation and modern optics",
+            "Electrostatics and magnetostatics",
+            "Current electricity",
+            "Electromagnetic waves and blackbody radiation",
+            "Thermodynamics",
+            "Statistical physics"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Quantum mechanics",
+            "Atomic and molecular physics",
+            "Nuclear and particle physics",
+            "Solid state physics, devices and electronics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Political Science and International Relations",
+      "children": [
+        {
+          "title": "Paper 1, political theory and thought",
+          "children": [
+            "Political theory and its approaches",
+            "Theories of the state",
+            "Justice",
+            "Equality",
+            "Rights",
+            "Democracy",
+            "Concept of power",
+            "Political ideologies",
+            "Indian political thought",
+            "Western political thought"
+          ]
+        },
+        {
+          "title": "Paper 1, Indian government and politics",
+          "children": [
+            "Indian nationalism",
+            "Making of the Constitution",
+            "Features of the Constitution",
+            "Organs of the Union and state governments",
+            "Grassroots democracy",
+            "Statutory institutions",
+            "Federalism",
+            "Planning and economic development",
+            "Caste, religion and ethnicity",
+            "Party system",
+            "Social movements"
+          ]
+        },
+        {
+          "title": "Paper 2, comparative politics and international relations",
+          "children": [
+            "Comparative politics",
+            "State in comparative perspective",
+            "Representation and participation",
+            "Globalisation",
+            "Approaches to international relations",
+            "Key concepts in international relations",
+            "Changing international political order",
+            "International economic system",
+            "United Nations",
+            "Regionalisation of world politics",
+            "Contemporary global concerns"
+          ]
+        },
+        {
+          "title": "Paper 2, India and the world",
+          "children": [
+            "Indian foreign policy",
+            "India and the Non-Alignment Movement",
+            "India and South Asia",
+            "India and the Global South",
+            "India and the global centres of power",
+            "India and the UN system",
+            "India and the nuclear question",
+            "Recent developments in foreign policy"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Psychology",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Introduction",
+            "Methods of psychology",
+            "Research methods",
+            "Development of human behaviour",
+            "Sensation, attention and perception",
+            "Learning",
+            "Memory",
+            "Thinking and problem solving",
+            "Motivation and emotion",
+            "Intelligence and aptitude",
+            "Personality",
+            "Attitudes, values and interests",
+            "Language and communication",
+            "Issues in modern psychology"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Measuring individual differences",
+            "Well-being and mental disorders",
+            "Therapeutic approaches",
+            "Work and organisational psychology",
+            "Psychology in education",
+            "Community psychology",
+            "Rehabilitation psychology",
+            "Psychology for disadvantaged groups",
+            "Problems of social integration",
+            "Information technology and mass media",
+            "Economic development",
+            "Environmental psychology",
+            "Sports, military and other fields",
+            "Psychology of gender"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Public Administration",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Introduction",
+            "Administrative thought",
+            "Administrative behaviour",
+            "Organisations",
+            "Accountability and control",
+            "Administrative law",
+            "Comparative public administration",
+            "Development dynamics",
+            "Personnel administration",
+            "Public policy",
+            "Techniques of administrative improvement",
+            "Financial administration"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Evolution of Indian administration",
+            "Constitutional framework of government",
+            "Public sector undertakings",
+            "Union government and administration",
+            "Plans and priorities",
+            "State government and administration",
+            "District administration",
+            "Civil services",
+            "Financial management",
+            "Administrative reforms",
+            "Rural development",
+            "Urban local government",
+            "Law and order administration",
+            "Significant issues"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sociology",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Sociology, the discipline",
+            "Sociology as science",
+            "Research methods and analysis",
+            "Sociological thinkers",
+            "Stratification and mobility",
+            "Work and economic life",
+            "Politics and society",
+            "Religion and society",
+            "Systems of kinship",
+            "Social change in modern society"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Perspectives on Indian society",
+            "Impact of colonial rule",
+            "Rural and agrarian structure",
+            "Caste system",
+            "Tribal communities",
+            "Social classes",
+            "Kinship in India",
+            "Religion and society in India",
+            "Visions of social change",
+            "Rural and agrarian transformation",
+            "Industrialisation and urbanisation",
+            "Politics and society in India",
+            "Social movements",
+            "Population dynamics",
+            "Challenges of social transformation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Statistics",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Probability",
+            "Statistical inference",
+            "Linear inference and multivariate analysis",
+            "Sampling theory and design of experiments"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Industrial statistics",
+            "Optimisation techniques",
+            "Quantitative economics and official statistics",
+            "Demography and psychometry"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Zoology",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "Non-chordates",
+            "Chordates",
+            "Ecology",
+            "Ethology",
+            "Economic zoology",
+            "Biostatistics",
+            "Instrumentation methods"
+          ]
+        },
+        {
+          "title": "Paper 2",
+          "children": [
+            "Cell biology",
+            "Genetics",
+            "Evolution",
+            "Systematics",
+            "Biochemistry",
+            "Physiology of mammals",
+            "Developmental biology"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Literature: Hindi",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "हिन्दी भाषा और नागरी लिपि का इतिहास",
+            "हिन्दी साहित्य का इतिहास",
+            "कथा साहित्य",
+            "नाटक और रंगमंच",
+            "आलोचना",
+            "गद्य की अन्य विधाएँ"
+          ]
+        },
+        {
+          "title": "Paper 2, काव्य",
+          "children": [
+            "कबीर",
+            "सूरदास",
+            "तुलसीदास",
+            "जायसी",
+            "बिहारी",
+            "मैथिलीशरण गुप्त",
+            "जयशंकर प्रसाद",
+            "निराला",
+            "दिनकर",
+            "अज्ञेय",
+            "मुक्तिबोध",
+            "नागार्जुन"
+          ]
+        },
+        {
+          "title": "Paper 2, गद्य",
+          "children": [
+            "भारतेन्दु",
+            "मोहन राकेश",
+            "रामचन्द्र शुक्ल",
+            "निबन्ध निलय",
+            "प्रेमचन्द",
+            "प्रसाद का नाटक",
+            "यशपाल",
+            "फणीश्वरनाथ रेणु",
+            "मन्नू भण्डारी",
+            "एक दुनिया समानान्तर"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Literature: English",
+      "children": [
+        {
+          "title": "Paper 1, 1600 to 1900",
+          "children": [
+            "Literary history and background",
+            "Shakespeare",
+            "Donne",
+            "Milton",
+            "Pope",
+            "Wordsworth",
+            "Tennyson",
+            "Ibsen",
+            "Swift",
+            "Jane Austen",
+            "Fielding",
+            "Dickens",
+            "George Eliot",
+            "Hardy",
+            "Mark Twain"
+          ]
+        },
+        {
+          "title": "Paper 2, 1900 to 1990",
+          "children": [
+            "Literary history and background",
+            "Yeats",
+            "T. S. Eliot",
+            "Auden",
+            "Osborne",
+            "Beckett",
+            "Larkin",
+            "A. K. Ramanujan",
+            "Conrad",
+            "Joyce",
+            "D. H. Lawrence",
+            "Forster",
+            "Virginia Woolf",
+            "Raja Rao",
+            "V. S. Naipaul"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Literature: another Indian language",
+      "children": [
+        {
+          "title": "Paper 1",
+          "children": [
+            "History of the language",
+            "History of its literature",
+            "Literary forms, movements and criticism",
+            "Folk literature and culture"
+          ]
+        },
+        { "title": "Paper 2", "children": ["Set texts, poetry", "Set texts, prose and fiction", "Set texts, drama"] }
+      ]
+    }
+  ]
+}

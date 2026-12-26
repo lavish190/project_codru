@@ -1,0 +1,70 @@
+{
+  "key": "jnvst-6",
+  "version": 1,
+  "name": "Navodaya entrance (JNVST) Class 6",
+  "category": "School entrance",
+  "description": "For Class 5 students who want a seat in Class 6 of a Jawahar Navodaya Vidyalaya. Follows the 2027 pattern, which adds environmental studies.",
+  "order": 230,
+  "subjects": [
+    {
+      "title": "Mental ability",
+      "children": [
+        {
+          "title": "Figures and patterns",
+          "children": [
+            "Pattern completion with shapes, letters and numbers",
+            "Figure series",
+            "Completing triangles, squares and circles",
+            "Mirror images",
+            "Water images",
+            "Embedded figures"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Environmental studies",
+      "children": [
+        {
+          "title": "World around us",
+          "children": [
+            "Natural world",
+            "Human body",
+            "Science in daily life",
+            "People and social surroundings",
+            "Answering questions on a passage"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Arithmetic",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": [
+            "Number system",
+            "Four operations",
+            "Factors and multiples",
+            "Fractions",
+            "Simplifying expressions"
+          ]
+        },
+        {
+          "title": "Measuring and geometry",
+          "children": ["Measurement and unit conversion", "Perimeter and area", "Angles and directions"]
+        },
+        { "title": "Data", "children": ["Bar diagrams", "Tables", "Pictographs"] }
+      ]
+    },
+    {
+      "title": "Language",
+      "children": [
+        {
+          "title": "Reading",
+          "children": ["Reading passages with understanding", "Answering questions on a passage"]
+        }
+      ]
+    }
+  ]
+}

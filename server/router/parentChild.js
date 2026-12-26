@@ -8,30 +8,14 @@ const express = require("express");
 const router = express.Router();
 const authenticate = require("../middleware/authenticate");
 const User = require("../models/userSchema");
-const Admission = require("../models/Admission");
 const Event = require("../models/eventSchema");
 const CourseEnrollment = require("../models/courseEnrollmentSchema");
 const ConnectionRequest = require("../models/connectionRequestSchema");
-const { UserNode } = require("../models/syllabusNodeSchema");
-const { summariseSyllabus, SUMMARY_FIELDS } = require("../utils/syllabusSummary");
+const { findLinkedChild } = require("../utils/linkedChild");
+const { treesOf } = require("../utils/syllabusStore");
+const { summariseAll } = require("../utils/syllabusTree");
 
 const firstName = (name, fallback) => String(name || fallback || "").trim().split(/\s+/)[0] || fallback;
-
-// The child linked to this parent's admission, or null
-const findLinkedChild = async (parentId) => {
-  const admission = await Admission.findOne({
-    parent: parentId,
-    "stage5_Confirmation.studentUser": { $ne: null },
-  })
-    .select("stage5_Confirmation.studentUser stage4_ClassesBegin.scheduledClasses admissionStage")
-    .lean();
-  const childId = admission?.stage5_Confirmation?.studentUser;
-  if (!childId) return null;
-  const child = await User.findById(childId)
-    .select("name username photo classSemester schoolCollege assignedTeacher tasks")
-    .lean();
-  return child ? { admission, child } : null;
-};
 
 // Small check for the sidebar: is there a child to show?
 router.get("/api/parent/my-child", authenticate, async (req, res) => {
@@ -56,11 +40,11 @@ router.get("/api/parent/child-progress", authenticate, async (req, res) => {
     const { admission, child } = found;
     const now = new Date();
 
-    const [teacher, nodes, enrollments, upcoming, pastCount] = await Promise.all([
+    const [teacher, syllabuses, enrollments, upcoming, pastCount] = await Promise.all([
       child.assignedTeacher
         ? User.findOne({ username: child.assignedTeacher }).select("name username photo").lean()
         : null,
-      UserNode.find({ username: child.username }).select(SUMMARY_FIELDS).lean(),
+      treesOf([child.username]),
       CourseEnrollment.find({ studentId: child._id }).populate({ path: "teacherId", model: User, select: "name username" }).sort({ updatedAt: -1 }).lean(),
       // Classes are events the child is invited to (the teacher creates them)
       Event.find({ guests: child.username, date: { $gte: new Date(now.getTime() - 2 * 60 * 60 * 1000) } })
@@ -93,7 +77,7 @@ router.get("/api/parent/child-progress", authenticate, async (req, res) => {
         schoolCollege: child.schoolCollege || "",
       },
       teacher: teacher ? { name: teacher.name, username: teacher.username, photo: teacher.photo || "", chatId: chat ? String(chat._id) : null } : null,
-      syllabus: summariseSyllabus(nodes),
+      syllabus: summariseAll(syllabuses),
       courses: enrollments.map((c) => ({
         _id: c._id,
         courseName: c.courseName,

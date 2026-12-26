@@ -1,0 +1,70 @@
+{
+  "key": "cambridge-ukg",
+  "version": 1,
+  "name": "Cambridge UKG",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Early Years 3, ages 5 to 6",
+  "order": 201,
+  "subjects": [
+    {
+      "title": "Communication, language and literacy",
+      "children": [
+        "Retelling stories in their own words",
+        "Speaking in full sentences and asking questions",
+        "Letter sounds and blending them into simple words (phonics)",
+        "Reading their name and a few common words",
+        "Writing letters, their name and labels",
+        "Enjoying picture books on their own"
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Counting objects up to 20",
+        "Reading and writing numbers to 10",
+        "Adding and taking away with objects",
+        "Comparing length, weight and size",
+        "2D and 3D shapes around the home",
+        "Patterns, days of the week and parts of the day"
+      ]
+    },
+    {
+      "title": "Understanding the world",
+      "children": [
+        "Our senses and staying healthy",
+        "Seeds, plants and how they grow",
+        "Animals and where they live",
+        "Materials: what floats, sinks, bends or melts",
+        "Our community, festivals and the wider world",
+        "Using simple technology with an adult"
+      ]
+    },
+    {
+      "title": "Personal, social and emotional development",
+      "children": [
+        "Talking about feelings and what helps",
+        "Playing fair and working with others",
+        "Finishing a small task on their own",
+        "Looking after themselves, others and nature"
+      ]
+    },
+    {
+      "title": "Physical development",
+      "children": [
+        "Fine motor: cutting, colouring, buttoning, pouring",
+        "Gross motor: hopping, skipping, ball games",
+        "Yoga and movement to music",
+        "Healthy habits: brushing, washing hands, eating well, sleep"
+      ]
+    },
+    {
+      "title": "Creative expression",
+      "children": [
+        "Drawing people, places and stories",
+        "Painting, clay and model making",
+        "Songs, rhythm and simple instruments",
+        "Story acting, puppets and pretend play"
+      ]
+    }
+  ]
+}

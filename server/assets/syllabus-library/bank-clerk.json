@@ -1,0 +1,131 @@
+{
+  "key": "bank-clerk",
+  "version": 1,
+  "name": "Bank clerk (IBPS Clerk and SBI Clerk)",
+  "category": "Government jobs",
+  "description": "To start as a banker: customer service associates in public sector banks. Prelims, Mains and a local language test.",
+  "order": 561,
+  "subjects": [
+    {
+      "title": "Reasoning (Prelims and Mains)",
+      "children": [
+        { "title": "Arrangements", "children": ["Seating arrangement", "Puzzles", "Ordering and ranking"] },
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Syllogism",
+            "Inequalities",
+            "Coding-decoding",
+            "Blood relations",
+            "Direction sense",
+            "Alphanumeric series",
+            "Alphabet and word tests",
+            "Analogy and classification"
+          ]
+        },
+        {
+          "title": "Mains level",
+          "children": [
+            "Input-output",
+            "Data sufficiency",
+            "Statements, arguments and assumptions",
+            "Assertion and reason"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Numerical Ability (Prelims) and Quantitative Aptitude (Mains)",
+      "children": [
+        {
+          "title": "Speed maths",
+          "children": ["Simplification and approximation", "Number series", "Quadratic equations"]
+        },
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Percentages",
+            "Ratio and proportion",
+            "Averages",
+            "Partnership",
+            "Mixture and alligation",
+            "Profit, loss and discount",
+            "Simple and compound interest",
+            "Time and work",
+            "Speed, distance and time",
+            "Mensuration"
+          ]
+        },
+        { "title": "Counting and chance", "children": ["Permutation and combination", "Probability"] },
+        {
+          "title": "Data interpretation",
+          "children": ["Tables", "Bar graphs", "Line graphs", "Pie charts", "Data sufficiency"]
+        }
+      ]
+    },
+    {
+      "title": "English (Prelims and Mains)",
+      "children": [
+        {
+          "title": "Reading",
+          "children": ["Reading comprehension", "Cloze test", "Para jumbles", "Passage completion"]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Spotting errors",
+            "Sentence improvement",
+            "Fill in the blanks",
+            "Tenses",
+            "Prepositions",
+            "Active and passive voice"
+          ]
+        },
+        {
+          "title": "Vocabulary",
+          "children": ["Synonyms and antonyms", "Idioms and phrases", "Misspelt words", "Word formation"]
+        }
+      ]
+    },
+    {
+      "title": "General and Financial Awareness (Mains)",
+      "children": [
+        {
+          "title": "Banking",
+          "children": ["Banking terms", "Reserve Bank of India", "Digital banking", "Financial institutions"]
+        },
+        {
+          "title": "Static facts",
+          "children": [
+            "Currencies",
+            "Headquarters",
+            "Books and authors",
+            "Awards",
+            "Important days",
+            "Important places"
+          ]
+        },
+        { "title": "Current affairs", "children": ["National and international news", "Government schemes"] }
+      ]
+    },
+    {
+      "title": "Computer Aptitude (Mains)",
+      "children": [
+        {
+          "title": "Basics",
+          "children": ["History of computers", "Hardware and software", "Windows", "MS Office", "Databases"]
+        },
+        {
+          "title": "Internet and safety",
+          "children": ["Internet terms", "Networking", "Security tools, hacking and viruses"]
+        }
+      ]
+    },
+    {
+      "title": "Local language test",
+      "children": [
+        { "title": "Language of your state", "children": ["Reading", "Writing", "Speaking"] }
+      ]
+    }
+  ]
+}

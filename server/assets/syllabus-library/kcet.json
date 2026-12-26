@@ -1,0 +1,179 @@
+{
+  "key": "kcet",
+  "version": 1,
+  "name": "KCET (Karnataka)",
+  "category": "State entrance tests",
+  "description": "For engineering, agriculture, pharmacy and other courses in Karnataka. Based on the 1st and 2nd PUC syllabus.",
+  "order": 331,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "1st PUC",
+          "children": [
+            "Units and measurements",
+            "Motion in a straight line",
+            "Motion in a plane",
+            "Laws of motion",
+            "Work, energy and power",
+            "Rotational motion",
+            "Gravitation",
+            "Mechanical properties of solids",
+            "Mechanical properties of fluids",
+            "Thermal properties of matter",
+            "Thermodynamics",
+            "Kinetic theory",
+            "Oscillations",
+            "Waves"
+          ]
+        },
+        {
+          "title": "2nd PUC",
+          "children": [
+            "Electric charges and fields",
+            "Electrostatic potential and capacitance",
+            "Current electricity",
+            "Moving charges and magnetism",
+            "Magnetism and matter",
+            "Electromagnetic induction",
+            "Alternating current",
+            "Electromagnetic waves",
+            "Ray optics",
+            "Wave optics",
+            "Dual nature of radiation and matter",
+            "Atoms",
+            "Nuclei",
+            "Semiconductor electronics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "1st PUC",
+          "children": [
+            "Some basic concepts of chemistry",
+            "Structure of atom",
+            "Periodicity in properties",
+            "Chemical bonding and molecular structure",
+            "Thermodynamics",
+            "Equilibrium",
+            "Redox reactions",
+            "Basic principles of organic chemistry",
+            "Hydrocarbons",
+            "Practical chemistry 1"
+          ]
+        },
+        {
+          "title": "2nd PUC",
+          "children": [
+            "Solutions",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "d- and f-block elements",
+            "Coordination compounds",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Amines",
+            "Biomolecules",
+            "Practical chemistry 2"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "1st PUC",
+          "children": [
+            "Sets",
+            "Relations and functions",
+            "Trigonometric functions",
+            "Complex numbers and quadratic equations",
+            "Linear inequalities",
+            "Permutations and combinations",
+            "Binomial theorem",
+            "Sequences and series",
+            "Straight lines",
+            "Conic sections",
+            "Introduction to three dimensional geometry",
+            "Limits and derivatives",
+            "Statistics",
+            "Probability"
+          ]
+        },
+        {
+          "title": "2nd PUC",
+          "children": [
+            "Relations and functions (2nd PUC)",
+            "Inverse trigonometric functions",
+            "Matrices",
+            "Determinants",
+            "Continuity and differentiability",
+            "Applications of derivatives",
+            "Integrals",
+            "Applications of integrals",
+            "Differential equations",
+            "Vector algebra",
+            "Three dimensional geometry",
+            "Linear programming",
+            "Probability (2nd PUC)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "1st PUC",
+          "children": [
+            "The living world",
+            "Biological classification",
+            "Plant kingdom",
+            "Animal kingdom",
+            "Morphology of flowering plants",
+            "Anatomy of flowering plants",
+            "Structural organisation in animals",
+            "Cell, the unit of life",
+            "Biomolecules",
+            "Cell cycle and cell division",
+            "Photosynthesis",
+            "Respiration in plants",
+            "Plant growth and development",
+            "Breathing and exchange of gases",
+            "Body fluids and circulation",
+            "Excretion",
+            "Locomotion and movement",
+            "Neural control",
+            "Chemical coordination"
+          ]
+        },
+        {
+          "title": "2nd PUC",
+          "children": [
+            "Sexual reproduction in flowering plants",
+            "Human reproduction",
+            "Reproductive health",
+            "Principles of inheritance and variation",
+            "Molecular basis of inheritance",
+            "Evolution",
+            "Human health and disease",
+            "Microbes in human welfare",
+            "Biotechnology principles and processes",
+            "Biotechnology and its applications",
+            "Organisms and populations",
+            "Ecosystem",
+            "Biodiversity and conservation"
+          ]
+        }
+      ]
+    }
+  ]
+}

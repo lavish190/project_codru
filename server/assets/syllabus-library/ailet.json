@@ -1,0 +1,61 @@
+{
+  "key": "ailet",
+  "version": 1,
+  "name": "AILET (NLU Delhi)",
+  "category": "College entrance",
+  "description": "To become a lawyer: the five-year law degree at National Law University Delhi.",
+  "order": 361,
+  "subjects": [
+    {
+      "title": "English Language",
+      "children": [
+        { "title": "Reading", "children": ["Comprehension passages", "Drawing inferences"] },
+        {
+          "title": "Vocabulary",
+          "children": ["Synonyms and antonyms", "Idioms and phrases", "Choosing the right word"]
+        },
+        {
+          "title": "Grammar and order",
+          "children": ["Grammar and usage", "Fill in the blanks", "Jumbled words and sentences"]
+        }
+      ]
+    },
+    {
+      "title": "Current Affairs and General Knowledge",
+      "children": [
+        {
+          "title": "General knowledge",
+          "children": ["History", "Geography", "Economics", "General science", "International organisations"]
+        },
+        {
+          "title": "Current affairs",
+          "children": [
+            "National news",
+            "International news",
+            "Government schemes and policies",
+            "Awards and honours",
+            "Sports",
+            "Important appointments",
+            "Books and authors"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Logical Reasoning",
+      "children": [
+        {
+          "title": "Arguments",
+          "children": [
+            "Inferences and conclusions",
+            "Arguments and assumptions",
+            "Cause and effect",
+            "Statements and conclusions",
+            "Statements and arguments"
+          ]
+        },
+        { "title": "Relationships", "children": ["Analogies", "Logical relationships", "Reasoning with legal rules"] }
+      ]
+    }
+  ]
+}

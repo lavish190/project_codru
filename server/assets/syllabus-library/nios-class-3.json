@@ -1,0 +1,63 @@
+{
+  "key": "nios-class-3",
+  "version": 1,
+  "name": "NIOS Class 3",
+  "category": "NIOS",
+  "description": "NCERT books: Santoor, Veena, Maths Mela, Our Wondrous World",
+  "order": 104,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Fun with Friends", "children": ["Colours", "Badal and Moti", "Best Friends"] },
+        { "title": "Toys and Games", "children": ["Out in the Garden", "Talking Toys", "Paper Boats"] },
+        { "title": "Good Food", "children": ["The Big Laddoo", "Thank God", "Madhu's Wish"] },
+        { "title": "The Sky", "children": ["Night", "Chanda Mama Counts the Stars", "Chandrayaan"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": ["पढ़कर समझना", "कहानी और कविता पर बातचीत", "नए शब्द", "व्याकरण", "छोटे अनुच्छेद, पत्र और कहानी लिखना"]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "What's in a Name?",
+        "Toy Joy",
+        "Double Century",
+        "Vacation with My Nani Maa",
+        "Fun with Shapes",
+        "House of Hundreds – I",
+        "Raksha Bandhan",
+        "Fair Share",
+        "House of Hundreds – II",
+        "Fun at Class Party!",
+        "Filling and Lifting",
+        "Give and Take",
+        "Time Goes On",
+        "The Surajkund Fair"
+      ]
+    },
+    {
+      "title": "The World Around Us (EVS)",
+      "children": [
+        {
+          "title": "Our Families and Communities",
+          "children": ["Family and Friends", "Going to the Mela", "Celebrating Festivals"]
+        },
+        {
+          "title": "Life Around Us",
+          "children": ["Getting to Know Plants", "Plants and Animals Live Together", "Living in Harmony"]
+        },
+        {
+          "title": "Gifts of Nature",
+          "children": ["Water – A Precious Gift", "Food We Eat", "Staying Healthy and Happy"]
+        },
+        {
+          "title": "Things Around Us",
+          "children": ["This World of Things", "Making Things", "Taking Charge of Waste"]
+        }
+      ]
+    }
+  ]
+}

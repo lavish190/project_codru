@@ -24,16 +24,17 @@ const WIDGET_CONFIG: any = {
   feed: { roles: ['student', 'user', 'teacher', 'admin', 'parent', 'verified_teacher', 'verified_parent', 'cute_team'], component: PostWidget },
   support_circle: { roles: ['parent', 'verified_parent'], component: SupportCircleWidget },
   courses: { roles: ['student', 'teacher'], component: CourseWidget },
-  syllabus: { roles: ['student', 'teacher'], component: SyllabusWidget },
+  syllabus: { roles: ['user', 'student', 'parent', 'teacher', 'admin', 'cute_team', 'verified_teacher', 'verified_parent'], component: SyllabusWidget },
   audit: { roles: ['admin'], component: AuditWidget },
   users: { roles: ['admin'], component: UsersWidget },
   whatsapp: { roles: ['admin'], component: WhatsAppWidget },
   student_roster: { roles: ['teacher', 'verified_teacher'], component: StudentWidget },
 };
 
+// Next to the sidebar a third of a tablet is too narrow to read, so thirds start at laptop width
 const getWidthClass = (w: number) => {
-    if (w === 1) return 'w-full md:w-[calc(33.333%-1rem)]';
-    if (w === 2) return 'w-full md:w-[calc(66.666%-0.5rem)]';
+    if (w === 1) return 'w-full lg:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]';
+    if (w === 2) return 'w-full xl:w-[calc(66.666%-0.5rem)]';
     return 'w-full';
 };
 
@@ -43,7 +44,18 @@ const getHeightClass = (h: string) => {
     return 'h-[450px]'; 
 };
 
-const Overview = ({ user, data }: { user: any, data?: any }) => {
+// The layout as last changed in this visit, for when the Overview is opened again before the
+// app is loaded again. Not put in the app's user data: changing that draws the whole
+// dashboard again, so the page would jump back to the top.
+let latestLayout: { userId: string; layout: any[] } | null = null;
+
+interface OverviewProps {
+  user: any;
+  data?: any;
+  onOpenSyllabus: (username: string | null) => void;
+}
+
+const Overview = ({ user, data, onOpenSyllabus }: OverviewProps) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [isSavingLayout, setIsSavingLayout] = useState(false);
 
@@ -64,8 +76,9 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
       WIDGET_CONFIG[key].roles.some((r: string) => userRoles.includes(r))
     );
 
-    if (user?.dashboardLayout && user.dashboardLayout.length > 0) {
-      let syncedLayout = user.dashboardLayout.filter((item: any) => allowedKeys.includes(item.id));
+    const savedLayout = latestLayout?.userId === user._id ? latestLayout.layout : user.dashboardLayout;
+    if (savedLayout && savedLayout.length > 0) {
+      let syncedLayout = savedLayout.filter((item: any) => allowedKeys.includes(item.id));
       
       allowedKeys.forEach(key => {
         if (!syncedLayout.find((item: any) => item.id === key)) {
@@ -80,16 +93,16 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
 
   
   // 2. PERSISTENT SAVE
-  const saveLayoutToDB = async (finalLayout: any[]) => {
-    setIsSavingLayout(true);
+  const saveLayoutToDB = async (finalLayout: any[], quiet = false) => {
+    latestLayout = { userId: user?._id, layout: finalLayout };
+    if (!quiet) setIsSavingLayout(true);
     try {
       const token = localStorage.getItem("jwtoken");
-      const res = await fetch(`${API_URL}/user/dashboard-layout`, {
+      await fetch(`${API_URL}/user/dashboard-layout`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ layout: finalLayout })
       });
-      if (res.ok) console.log("✨ Layout saved to cloud");
     } catch (err) {
       console.error("Save failed:", err);
     } finally {
@@ -112,6 +125,13 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
       return item;
     });
     setLayout(newLayout);
+  };
+
+  // How a card draws its numbers (the syllabus as circles or bars), remembered per person
+  const setWidgetView = (id: string, view: string) => {
+    const newLayout = layout.map(item => item.id === id ? { ...item, view } : item);
+    setLayout(newLayout);
+    if (!isEditMode) saveLayoutToDB(newLayout, true);
   };
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
@@ -185,7 +205,10 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
               )}
 
               <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-6 relative">
-                <WidgetComponent data={data[item.id]} rawData={data} user={user} />
+                <WidgetComponent
+                  data={data[item.id]} rawData={data} user={user}
+                  view={item.view} onView={(view: string) => setWidgetView(item.id, view)} onOpenSyllabus={onOpenSyllabus}
+                />
                 {isEditMode && <div className="absolute inset-0 bg-brand-blue/5 pointer-events-none" />}
               </div>
             </div>

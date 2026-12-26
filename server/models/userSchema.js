@@ -68,24 +68,9 @@ const userSchema = new mongoose.Schema({
   schoolCollege: { type: String },
   subjects: [{ type: String }],
   
-  // Student-Specific Task Tracking
-  syllabus: [{
-    itemId: { type: String },
-    subject: String,
-    topicName: String,
-    status: { type: String, default: "not_started" }, // 'not_started', 'completed', 'completed_with_doubt'
-    hasDoubt: { type: Boolean, default: false },
-    isCustom: { type: Boolean, default: false },
-    isHidden: { type: Boolean, default: false },
-    order: { type: Number, default: 0 },
-    lastUpdated: { type: Date, default: Date.now }
-  }],
-  activeSyllabuses: [{ 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: "Syllabus" 
-  }],
   activePlans: [{ type: String }], // Stores planIds like 'doubt-session'
   
+  // Student-Specific Task Tracking
   tasks: [{
     week: String,
     question: String,
@@ -131,7 +116,8 @@ const userSchema = new mongoose.Schema({
     {
       id: { type: String, required: true }, // e.g., 'tasks', 'syllabus'
       w: { type: Number, default: 1 },      // Width: 1 (33%), 2 (66%), or 3 (100%)
-      h: { type: String, default: 'md' }    // Height: 'sm', 'md', or 'lg'
+      h: { type: String, default: 'md' },   // Height: 'sm', 'md', or 'lg'
+      view: { type: String }                // How the card is drawn, e.g. 'circle' or 'bar' for the syllabus
     }
   ]
 

@@ -1,0 +1,243 @@
+{
+  "key": "nda",
+  "version": 1,
+  "name": "NDA and NA (Army, Navy, Air Force)",
+  "category": "Defence",
+  "description": "To become an officer or pilot in the forces, after Class 12. Held twice a year. Based on the official UPSC notice for NDA 1, 2027.",
+  "order": 450,
+  "subjects": [
+    {
+      "title": "Mathematics (Paper 1)",
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Sets, operations and Venn diagrams",
+            "De Morgan laws",
+            "Cartesian product, relations and equivalence relations",
+            "Real numbers on a line",
+            "Complex numbers",
+            "Binary numbers",
+            "Arithmetic, geometric and harmonic progressions",
+            "Quadratic equations",
+            "Linear inequations and graphs",
+            "Permutation and combination",
+            "Binomial theorem",
+            "Logarithms"
+          ]
+        },
+        {
+          "title": "Matrices and determinants",
+          "children": [
+            "Types of matrices",
+            "Operations on matrices",
+            "Determinants and their properties",
+            "Adjoint and inverse",
+            "Cramer's rule and the matrix method"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Angles and their measures",
+            "Trigonometric ratios and identities",
+            "Sum and difference formulae",
+            "Multiple and sub-multiple angles",
+            "Inverse trigonometric functions",
+            "Height and distance",
+            "Properties of triangles"
+          ]
+        },
+        {
+          "title": "Analytical geometry",
+          "children": [
+            "Cartesian coordinates and distance formula",
+            "Equations of a line",
+            "Angle between two lines",
+            "Distance of a point from a line",
+            "Circle",
+            "Parabola, ellipse and hyperbola",
+            "Points in three dimensional space",
+            "Direction cosines and ratios",
+            "Planes and lines in space",
+            "Sphere"
+          ]
+        },
+        {
+          "title": "Differential calculus",
+          "children": [
+            "Functions, domain, range and graph",
+            "Composite, one-one, onto and inverse functions",
+            "Limits",
+            "Continuity",
+            "Derivative and its meaning",
+            "Derivatives of sums, products and quotients",
+            "Derivatives of composite functions",
+            "Second order derivatives",
+            "Increasing and decreasing functions",
+            "Maxima and minima"
+          ]
+        },
+        {
+          "title": "Integral calculus and differential equations",
+          "children": [
+            "Integration by substitution and by parts",
+            "Standard integrals",
+            "Definite integrals",
+            "Area under curves",
+            "Order, degree and forming equations",
+            "General and particular solutions",
+            "First order and first degree equations",
+            "Growth and decay problems"
+          ]
+        },
+        {
+          "title": "Vector algebra",
+          "children": [
+            "Vectors in two and three dimensions",
+            "Unit and null vectors",
+            "Addition and scalar multiplication",
+            "Scalar product",
+            "Vector product",
+            "Work done, moment of a force and geometry problems"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Classification of data and frequency distribution",
+            "Histogram, pie chart and frequency polygon",
+            "Mean, median and mode",
+            "Variance and standard deviation",
+            "Correlation and regression",
+            "Random experiments and events",
+            "Classical and statistical probability",
+            "Conditional probability",
+            "Bayes' theorem",
+            "Random variables",
+            "Binomial distribution"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General Ability: English (Paper 2)",
+      "children": [
+        {
+          "title": "English",
+          "children": ["Grammar and usage", "Vocabulary", "Comprehension", "Cohesion in longer texts"]
+        }
+      ]
+    },
+    {
+      "title": "General Ability: General Knowledge (Paper 2)",
+      "children": [
+        {
+          "title": "Physics",
+          "children": [
+            "Properties and states of matter",
+            "Density, Archimedes' principle and pressure",
+            "Motion and Newton's laws",
+            "Force, momentum, stability and equilibrium",
+            "Gravitation",
+            "Work, power and energy",
+            "Heat and temperature",
+            "Sound",
+            "Light, mirrors, lenses and the human eye",
+            "Magnets",
+            "Static and current electricity",
+            "Effects of current and electrical power",
+            "Cells",
+            "X-rays",
+            "Working of everyday instruments"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Physical and chemical changes",
+            "Elements, mixtures and compounds",
+            "Symbols, formulae and equations",
+            "Laws of chemical combination",
+            "Air and water",
+            "Hydrogen, oxygen, nitrogen and carbon dioxide",
+            "Oxidation and reduction",
+            "Acids, bases and salts",
+            "Carbon and its forms",
+            "Fertilisers",
+            "Soap, glass, ink, paper, cement and paints",
+            "Structure of the atom",
+            "Atomic and molecular weights, valency"
+          ]
+        },
+        {
+          "title": "General science",
+          "children": [
+            "Living and non-living",
+            "Cells, protoplasm and tissues",
+            "Growth and reproduction in plants and animals",
+            "Human body and its organs",
+            "Common epidemics and prevention",
+            "Food and balanced diet",
+            "Solar system, meteors, comets and eclipses",
+            "Eminent scientists"
+          ]
+        },
+        {
+          "title": "History and freedom movement",
+          "children": [
+            "Survey of Indian history, culture and civilisation",
+            "Freedom movement",
+            "Constitution and administration",
+            "Five Year Plans",
+            "Panchayati Raj, co-operatives and community development",
+            "Bhoodan, Sarvodaya and national integration",
+            "Teachings of Mahatma Gandhi",
+            "Renaissance, exploration and discovery",
+            "American, French, Industrial and Russian revolutions",
+            "Impact of science on society",
+            "United Nations and Panchsheel",
+            "Democracy, socialism and communism",
+            "India's role in the world"
+          ]
+        },
+        {
+          "title": "Geography",
+          "children": [
+            "Shape and size of the earth",
+            "Latitudes, longitudes and time",
+            "Movements of the earth",
+            "Rocks, weathering, earthquakes and volcanoes",
+            "Ocean currents and tides",
+            "Atmosphere, pressure and winds",
+            "Cyclones, humidity and precipitation",
+            "Types of climate",
+            "Major natural regions",
+            "Climate and vegetation of India",
+            "Mineral and power resources",
+            "Agriculture and industries",
+            "Ports and trade routes",
+            "Imports and exports"
+          ]
+        },
+        {
+          "title": "Current events",
+          "children": ["Events in India", "World events", "Prominent people", "Culture and sports"]
+        }
+      ]
+    },
+    {
+      "title": "SSB interview",
+      "children": [
+        {
+          "title": "Stage 1",
+          "children": ["Officer intelligence rating tests", "Picture perception and discussion test"]
+        },
+        {
+          "title": "Stage 2",
+          "children": ["Psychology tests", "Group testing officer tasks", "Personal interview", "Conference"]
+        }
+      ]
+    }
+  ]
+}

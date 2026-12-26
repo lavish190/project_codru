@@ -1,0 +1,53 @@
+{
+  "key": "nios-class-4",
+  "version": 1,
+  "name": "NIOS Class 4",
+  "category": "NIOS",
+  "description": "NCERT books: Santoor, Veena, Maths Mela, Our Wondrous World",
+  "order": 105,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "Reading stories, poems and information texts with understanding",
+        "Building vocabulary",
+        "Grammar in context",
+        "Speaking in front of others",
+        "Writing paragraphs, letters and short stories"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": ["पढ़कर समझना", "कहानी और कविता पर बातचीत", "नए शब्द", "व्याकरण", "छोटे अनुच्छेद, पत्र और कहानी लिखना"]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Shapes Around Us",
+        "Hide and Seek",
+        "Pattern Around Us",
+        "Thousands Around Us",
+        "Sharing and Measuring",
+        "Measuring Length",
+        "The Cleanest Village",
+        "Weigh it, Pour it",
+        "Equal Groups",
+        "Elephants, Tigers, and Leopards",
+        "Fun with Symmetry",
+        "Ticking Clocks and Turning Calendar",
+        "The Transport Museum",
+        "Data Handling"
+      ]
+    },
+    {
+      "title": "The World Around Us (EVS)",
+      "children": [
+        { "title": "Our Community", "children": ["Living Together", "Exploring Our Neighbourhood"] },
+        { "title": "Life Around Us", "children": ["Nature Trail", "Growing Up With Nature"] },
+        { "title": "Health and Well-being", "children": ["Food for Health", "Happy and Healthy Living"] },
+        { "title": "Things Around Us", "children": ["How Things Work", "How Things are Made"] },
+        { "title": "Our Environment", "children": ["Different Lands, Different Lives", "Our Sky"] }
+      ]
+    }
+  ]
+}

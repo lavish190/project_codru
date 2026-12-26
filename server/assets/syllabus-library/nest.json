@@ -1,0 +1,179 @@
+{
+  "key": "nest",
+  "version": 1,
+  "name": "NEST (NISER and CEBS)",
+  "category": "Medical and science",
+  "description": "For future scientists: the integrated M.Sc. at NISER Bhubaneswar and UM-DAE CEBS Mumbai. Based on the official NEST 2026 syllabus. The best three of the four subjects count.",
+  "order": 322,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Diversity of life",
+          "children": ["The living world", "Biological classification", "Plant kingdom", "Animal kingdom"]
+        },
+        {
+          "title": "Structure of plants and animals",
+          "children": [
+            "Morphology of flowering plants",
+            "Anatomy of flowering plants",
+            "Structural organisation in animals"
+          ]
+        },
+        { "title": "Cell", "children": ["Cell, the unit of life", "Biomolecules", "Cell cycle and cell division"] },
+        {
+          "title": "Plant physiology",
+          "children": ["Photosynthesis", "Respiration in plants", "Plant growth and development"]
+        },
+        {
+          "title": "Human physiology",
+          "children": [
+            "Breathing and exchange of gases",
+            "Body fluids and circulation",
+            "Digestion and absorption",
+            "Excretory products",
+            "Locomotion and movement",
+            "Neural control and coordination",
+            "Chemical coordination"
+          ]
+        },
+        {
+          "title": "Reproduction",
+          "children": ["Sexual reproduction in flowering plants", "Human reproduction", "Reproductive health"]
+        },
+        {
+          "title": "Genetics and evolution",
+          "children": ["Inheritance and variation", "Molecular basis of inheritance", "Evolution"]
+        },
+        { "title": "Human welfare", "children": ["Human health and disease", "Microbes in human welfare"] },
+        { "title": "Biotechnology", "children": ["Principles and processes", "Applications"] },
+        {
+          "title": "Ecology",
+          "children": ["Organisms and populations", "Ecosystem", "Biodiversity and conservation"]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Some basic concepts of chemistry",
+            "Structure of atom",
+            "Classification of elements and periodicity",
+            "Chemical bonding and molecular structure",
+            "Chemical thermodynamics",
+            "Equilibrium",
+            "Redox reactions",
+            "Organic chemistry, principles and techniques",
+            "Hydrocarbons"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Solutions",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "d- and f-block elements",
+            "Coordination compounds",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Amines",
+            "Biomolecules"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Sets",
+            "Relations and functions",
+            "Trigonometric functions",
+            "Mathematical induction",
+            "Complex numbers and quadratic equations",
+            "Linear inequalities",
+            "Permutations and combinations",
+            "Binomial theorem",
+            "Sequences and series",
+            "Straight lines",
+            "Conic sections",
+            "Introduction to three dimensional geometry",
+            "Limits and derivatives",
+            "Statistics",
+            "Probability"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Types of relations and functions",
+            "Inverse trigonometric functions",
+            "Matrices",
+            "Determinants",
+            "Continuity and differentiability",
+            "Applications of derivatives",
+            "Integrals",
+            "Applications of integrals",
+            "Differential equations",
+            "Vectors",
+            "Three dimensional geometry",
+            "Linear programming",
+            "Conditional probability and Bayes' theorem"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Class 11 chapters",
+          "children": [
+            "Units and measurements",
+            "Motion in a straight line",
+            "Motion in a plane",
+            "Laws of motion",
+            "Work, energy and power",
+            "Rigid body and rotational motion",
+            "Gravitation",
+            "Mechanical properties of solids",
+            "Mechanical properties of fluids",
+            "Thermal properties of matter",
+            "Thermodynamics",
+            "Kinetic theory of gases",
+            "Oscillations",
+            "Waves"
+          ]
+        },
+        {
+          "title": "Class 12 chapters",
+          "children": [
+            "Electric charges and fields",
+            "Electrostatic potential and capacitance",
+            "Current electricity",
+            "Moving charges and magnetism",
+            "Magnetism and matter",
+            "Electromagnetic induction",
+            "Alternating current",
+            "Electromagnetic waves",
+            "Ray optics",
+            "Wave optics",
+            "Dual nature of radiation and matter",
+            "Atoms",
+            "Nuclei",
+            "Semiconductor electronics"
+          ]
+        }
+      ]
+    }
+  ]
+}

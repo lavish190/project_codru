@@ -1,0 +1,112 @@
+{
+  "key": "cambridge-grade-8",
+  "version": 1,
+  "name": "Cambridge Grade 8",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Lower Secondary Stage 8",
+  "order": 209,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Analysing how writers create effects",
+            "Comparing texts",
+            "Reading for argument and bias",
+            "Responding to literature in detail"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Writing with control of tone and style",
+            "Building an argument",
+            "Varied sentence types for effect",
+            "Accurate, ambitious vocabulary",
+            "Redrafting"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": ["Formal speeches", "Group problem-solving", "Responding thoughtfully to different points of view"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": ["Indices and standard form", "Calculations with fractions and decimals", "Percentages, ratio and rates"]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Expanding and factorising",
+            "Solving linear equations and inequalities",
+            "Sequences",
+            "Straight-line graphs"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Circles",
+            "Area and volume",
+            "Angles in polygons",
+            "Constructions and loci",
+            "Transformations",
+            "Bearings and scale drawings"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Statistical investigations",
+            "Frequency tables and diagrams",
+            "Comparing distributions",
+            "Experimental and theoretical probability"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Respiration and the circulatory system",
+            "Diet and digestion",
+            "Photosynthesis",
+            "Ecosystems and human impact"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Atoms, elements and compounds",
+            "The periodic table",
+            "Chemical reactions",
+            "Metals and their reactions",
+            "Rates of reaction"
+          ]
+        },
+        {
+          "title": "Physics",
+          "children": ["Forces and pressure", "Light and reflection", "Magnetism and electromagnets", "Energy and heat transfer"]
+        },
+        {
+          "title": "Earth and space",
+          "children": ["Climate and weather", "The Earth's resources", "The universe beyond the solar system"]
+        },
+        {
+          "title": "Thinking and working scientifically",
+          "children": ["Designing fair tests, judging risks, using graphs to find patterns and evaluating methods"]
+        }
+      ]
+    }
+  ]
+}

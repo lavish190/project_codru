@@ -1,0 +1,180 @@
+{
+  "key": "ssc-chsl",
+  "version": 1,
+  "name": "SSC CHSL",
+  "category": "Government jobs",
+  "description": "For Class 12 pass, for clerk, assistant and data entry posts. Tier 1 and Tier 2 cover the same subjects, so each topic is listed once.",
+  "order": 541,
+  "subjects": [
+    {
+      "title": "Mathematics (Tier 1 and 2)",
+      "children": [
+        {
+          "title": "Number system",
+          "children": ["Whole numbers", "Decimals and fractions", "Relationships between numbers"]
+        },
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Percentages",
+            "Ratio and proportion",
+            "Square roots",
+            "Averages",
+            "Simple and compound interest",
+            "Profit and loss",
+            "Discount",
+            "Partnership",
+            "Mixture and alligation",
+            "Time and distance",
+            "Time and work"
+          ]
+        },
+        { "title": "Algebra", "children": ["Basic identities", "Elementary surds", "Graphs of linear equations"] },
+        {
+          "title": "Geometry",
+          "children": [
+            "Triangles and their centres",
+            "Congruence and similarity",
+            "Circles, chords and tangents",
+            "Common tangents"
+          ]
+        },
+        {
+          "title": "Mensuration",
+          "children": [
+            "Triangles, quadrilaterals and polygons",
+            "Circle",
+            "Right prism",
+            "Cone and cylinder",
+            "Sphere and hemisphere",
+            "Cuboid",
+            "Regular pyramid"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": ["Trigonometric ratios", "Complementary angles", "Heights and distances", "Standard identities"]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Histogram and frequency polygon",
+            "Bar diagram and pie chart",
+            "Mean, median and mode",
+            "Standard deviation",
+            "Simple probability"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reasoning (Tier 1 and 2)",
+      "children": [
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Analogies",
+            "Classification",
+            "Series",
+            "Coding-decoding",
+            "Word building",
+            "Blood relations",
+            "Syllogism",
+            "Statement and conclusion",
+            "Venn diagrams",
+            "Symbolic and numerical operations",
+            "Drawing inferences"
+          ]
+        },
+        {
+          "title": "Non-verbal reasoning",
+          "children": [
+            "Figural analogy and series",
+            "Space orientation and visualisation",
+            "Pattern folding and completion",
+            "Punched holes",
+            "Embedded figures"
+          ]
+        },
+        {
+          "title": "Thinking",
+          "children": ["Problem solving", "Critical thinking", "Decision making", "Emotional and social intelligence"]
+        }
+      ]
+    },
+    {
+      "title": "English (Tier 1 and 2)",
+      "children": [
+        {
+          "title": "Vocabulary",
+          "children": ["Synonyms, antonyms and homonyms", "One word substitution", "Idioms and phrases", "Spelling"]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Spot the error",
+            "Fill in the blanks",
+            "Sentence improvement",
+            "Active and passive voice",
+            "Direct and indirect narration"
+          ]
+        },
+        {
+          "title": "Reading",
+          "children": ["Shuffled sentence parts", "Shuffled sentences", "Cloze passage", "Comprehension passage"]
+        }
+      ]
+    },
+    {
+      "title": "General Awareness (Tier 1 and 2)",
+      "children": [
+        {
+          "title": "India and its neighbours",
+          "children": ["History", "Culture", "Geography", "Economy", "General policy", "Scientific research"]
+        },
+        {
+          "title": "Current affairs",
+          "children": [
+            "Events and people in the news",
+            "Sports",
+            "Books and authors",
+            "Important days",
+            "Government schemes"
+          ]
+        },
+        { "title": "Science", "children": ["Physics", "Chemistry", "Biology", "Environment"] }
+      ]
+    },
+    {
+      "title": "Computer Knowledge (Tier 2)",
+      "children": [
+        {
+          "title": "Computer basics",
+          "children": [
+            "Organisation of a computer",
+            "CPU, input and output devices",
+            "Memory and backup",
+            "Ports",
+            "Windows Explorer",
+            "Keyboard shortcuts"
+          ]
+        },
+        { "title": "Software", "children": ["Windows", "MS Word", "MS Excel", "MS PowerPoint"] },
+        {
+          "title": "Internet and e-mail",
+          "children": ["Browsing and searching", "Downloading and uploading", "Managing e-mail", "E-banking"]
+        },
+        {
+          "title": "Networking and cyber security",
+          "children": ["Devices and protocols", "Threats such as hacking, viruses and worms", "Staying safe"]
+        }
+      ]
+    },
+    {
+      "title": "Skill test or typing test (Tier 2)",
+      "children": [
+        { "title": "Practice", "children": ["Data entry speed", "Typing in English or Hindi"] }
+      ]
+    }
+  ]
+}

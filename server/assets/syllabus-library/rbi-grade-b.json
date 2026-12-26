@@ -1,0 +1,183 @@
+{
+  "key": "rbi-grade-b",
+  "version": 1,
+  "name": "RBI Grade B (general stream)",
+  "category": "Government jobs",
+  "description": "For officers in the Reserve Bank of India. Phase 1, Phase 2 and an interview.",
+  "order": 562,
+  "subjects": [
+    {
+      "title": "Phase 1",
+      "children": [
+        {
+          "title": "General Awareness",
+          "children": [
+            "Current affairs",
+            "Indian banking system",
+            "Indian financial system",
+            "Monetary policy",
+            "National institutions",
+            "Banking terms"
+          ]
+        },
+        {
+          "title": "Reasoning",
+          "children": [
+            "Puzzles",
+            "Seating arrangement",
+            "Syllogism",
+            "Coded inequalities",
+            "Input-output",
+            "Data sufficiency",
+            "Blood relations",
+            "Coding-decoding",
+            "Ranking and direction",
+            "Alphanumeric series",
+            "Logical reasoning"
+          ]
+        },
+        {
+          "title": "Quantitative Aptitude",
+          "children": [
+            "Simplification",
+            "Number systems",
+            "Ratio and proportion",
+            "Percentages",
+            "Profit and loss",
+            "Mixtures and alligation",
+            "Simple and compound interest",
+            "Surds and indices",
+            "Time and work",
+            "Time and distance",
+            "Mensuration",
+            "Sequences and series",
+            "Permutation and combination",
+            "Probability",
+            "Data interpretation"
+          ]
+        },
+        {
+          "title": "English Language",
+          "children": [
+            "Reading comprehension",
+            "Cloze test",
+            "Para jumbles",
+            "Fill in the blanks",
+            "Error spotting",
+            "Paragraph completion"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Economic and Social Issues (Phase 2, Paper 1)",
+      "children": [
+        {
+          "title": "Growth and development",
+          "children": [
+            "Measuring growth",
+            "National income and per capita income",
+            "Poverty alleviation and employment",
+            "Sustainable development and environment"
+          ]
+        },
+        {
+          "title": "Indian economy",
+          "children": [
+            "Economic history of India",
+            "Industrial and labour policy",
+            "Monetary and fiscal policy",
+            "Economic reforms",
+            "Agriculture, industry and services",
+            "Inflation"
+          ]
+        },
+        {
+          "title": "Globalisation",
+          "children": [
+            "Opening up of the Indian economy",
+            "Balance of payments",
+            "Export and import policy",
+            "IMF and World Bank",
+            "WTO",
+            "Regional economic cooperation"
+          ]
+        },
+        {
+          "title": "Social structure in India",
+          "children": [
+            "Population trends",
+            "Urbanisation and migration",
+            "Gender issues",
+            "Social justice",
+            "Education",
+            "Health"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English writing skills (Phase 2, Paper 2)",
+      "children": [
+        { "title": "Writing", "children": ["Essay", "Precis", "Comprehension"] }
+      ]
+    },
+    {
+      "title": "Finance and Management (Phase 2, Paper 3)",
+      "children": [
+        {
+          "title": "Financial system",
+          "children": [
+            "Structure and functions of the financial system",
+            "Functions of the Reserve Bank",
+            "Banking system in India",
+            "Financial institutions such as SIDBI, EXIM Bank and NABARD"
+          ]
+        },
+        {
+          "title": "Financial markets",
+          "children": ["Money market", "Bond market", "Foreign exchange market", "Equity market", "Derivatives"]
+        },
+        {
+          "title": "General finance topics",
+          "children": [
+            "Risk management in banks",
+            "Global financial markets",
+            "Financial inclusion",
+            "Public private partnership",
+            "Corporate governance in banking",
+            "Union Budget",
+            "Inflation",
+            "Fintech and digital finance"
+          ]
+        },
+        {
+          "title": "Management basics",
+          "children": ["Nature and scope of management", "Management processes", "Functions of a manager"]
+        },
+        {
+          "title": "Organisational behaviour",
+          "children": [
+            "Personality",
+            "Perception",
+            "Motivation",
+            "Leadership",
+            "Emotional intelligence",
+            "Conflict",
+            "Organisational change"
+          ]
+        },
+        {
+          "title": "Ethics and communication",
+          "children": ["Ethics at the workplace", "Corporate governance", "Communication process and barriers"]
+        }
+      ]
+    },
+    {
+      "title": "Interview",
+      "children": [
+        { "title": "Personal interview", "children": ["Interview preparation"] }
+      ]
+    }
+  ]
+}

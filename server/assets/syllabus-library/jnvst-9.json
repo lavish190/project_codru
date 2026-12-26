@@ -1,0 +1,116 @@
+{
+  "key": "jnvst-9",
+  "version": 1,
+  "name": "Navodaya entrance (JNVST) Class 9",
+  "category": "School entrance",
+  "description": "For Class 8 students who want to join a Jawahar Navodaya Vidyalaya in Class 9.",
+  "order": 231,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading and spelling",
+          "children": ["Unseen passage", "Word and sentence structure", "Spelling", "Jumbled words"]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Passive voice",
+            "Degrees of comparison",
+            "Modal auxiliaries",
+            "Prepositions",
+            "Tense forms",
+            "Reported speech"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "Words",
+          "children": [
+            "Letters and spelling (Varn vichar, Vartani)",
+            "Types of words (Shabd bhed)",
+            "Synonyms and antonyms (Paryayvachi, Vilom)",
+            "Word usage (Shabd prayog)",
+            "Parts of speech (Pad bhed, Pad parichay)"
+          ]
+        },
+        {
+          "title": "Sentences",
+          "children": [
+            "Correcting sentences (Ashuddh vakya)",
+            "Changing sentences (Vakya roopantaran)",
+            "Idioms (Muhavare)",
+            "Proverbs (Lokoktiyan)",
+            "Unseen passage (Apathit gadyansh)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": [
+            "Rational numbers",
+            "Squares and square roots",
+            "Cubes and cube roots",
+            "Exponents and powers",
+            "Direct and inverse proportions"
+          ]
+        },
+        {
+          "title": "Everyday maths",
+          "children": [
+            "Comparing quantities",
+            "Percentage, profit and loss",
+            "Discount",
+            "Simple and compound interest"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": ["Algebraic expressions and identities", "Factorisation", "Linear equations in one variable"]
+        },
+        {
+          "title": "Geometry and data",
+          "children": [
+            "Understanding quadrilaterals",
+            "Mensuration",
+            "Surface area and volume",
+            "Data handling and graphs",
+            "Probability"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Crop production and management",
+            "Micro-organisms",
+            "Conservation of plants and animals",
+            "Reproduction in animals",
+            "Reaching the age of adolescence"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": ["Coal and petroleum", "Combustion and flame", "Chemical effects of electric current"]
+        },
+        {
+          "title": "Physics",
+          "children": ["Force and pressure", "Friction", "Sound", "Light", "Some natural phenomena"]
+        }
+      ]
+    }
+  ]
+}

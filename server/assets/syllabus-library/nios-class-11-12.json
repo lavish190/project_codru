@@ -1,0 +1,1187 @@
+{
+  "key": "nios-class-11-12",
+  "version": 2,
+  "name": "NIOS Class 11 and 12 (Senior Secondary)",
+  "category": "NIOS",
+  "description": "One NIOS course over two years. Choose at least 5 subjects.",
+  "order": 112,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English (302)",
+      "children": [
+        {
+          "title": "Prose",
+          "children": [
+            "The Crow and the Deer",
+            "Mary Kom's Interview",
+            "An Astrologer's Day",
+            "Bholi",
+            "Ecology and Environment",
+            "After Twenty Years",
+            "The Necklace",
+            "Three Questions",
+            "Of Studies"
+          ]
+        },
+        { "title": "Drama", "children": ["Andha Yug", "Kalidas"] },
+        {
+          "title": "Poetry",
+          "children": [
+            "Night of the Scorpion",
+            "Where the Mind is without Fear",
+            "If",
+            "The Bazaars of Hyderabad",
+            "Kabir and Thirvalluvar"
+          ]
+        },
+        {
+          "title": "Reading with understanding",
+          "children": [
+            "Thimakka and biomedical waste management",
+            "Stress before examination",
+            "Nation builders of India",
+            "Fight against drug abuse and trafficking",
+            "Losar and Bihu"
+          ]
+        },
+        {
+          "title": "Speaking and writing",
+          "children": [
+            "Face-to-face communication",
+            "Writing letters",
+            "Writing emails",
+            "Writing reports",
+            "Writing job applications",
+            "Appearing for an interview"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hindi (301)",
+      "children": [
+        {
+          "title": "कविता का पठन",
+          "children": [
+            "कविता कैसे पढ़ें",
+            "रैदास",
+            "तुलसीदास",
+            "मीराबाई",
+            "रहीम",
+            "बिहारी",
+            "पद्माकर",
+            "सूर्यकांत त्रिपाठी 'निराला'",
+            "महादेवी वर्मा",
+            "रामधारी सिंह 'दिनकर'",
+            "गजानन माधव मुक्तिबोध",
+            "राजेंद्र उपाध्याय",
+            "हिंदी कविता की विकास यात्रा"
+          ]
+        },
+        {
+          "title": "गद्य का पठन",
+          "children": [
+            "गद्य कैसे पढ़ें",
+            "एक था पेड़ और एक था ठूँठ",
+            "दो कलाकार",
+            "अनुराधा",
+            "अनपढ़ बनाए रखने की साजिश",
+            "पीढ़ियाँ और गिट्टियाँ",
+            "कुटज",
+            "क्रोध",
+            "आखिरी चट्टान",
+            "जिजीविषा की विजय",
+            "विराटा की पद्मिनी",
+            "तीन लघुकथाएँ"
+          ]
+        },
+        {
+          "title": "लेखन कौशल",
+          "children": [
+            "अच्छा कैसे लिखें",
+            "सार कैसे करें",
+            "पत्र कैसे लिखें",
+            "भाव पल्लवन कैसे करें",
+            "प्रतिवेदन, टिप्पण और प्रारूपण",
+            "निबंध कैसे लिखें",
+            "तालिका और आरेख निर्माण",
+            "परियोजना लेखन"
+          ]
+        },
+        {
+          "title": "सूचना और संचार माध्यम (विकल्प क)",
+          "children": [
+            "सूचना प्रौद्योगिकी का स्वरूप और महत्त्व",
+            "संचार माध्यम और उनके प्रकार",
+            "संचार की प्रक्रिया",
+            "संचार माध्यम के प्रमुख अवयव",
+            "संचार माध्यम की भाषा"
+          ]
+        },
+        {
+          "title": "विज्ञान की भाषा (विकल्प ख)",
+          "children": [
+            "वैज्ञानिक दृष्टि और वैज्ञानिक विकास",
+            "भारतीय विज्ञान",
+            "जनसंख्या वृद्धि और विज्ञान",
+            "कंप्यूटर और हिंदी",
+            "विज्ञान की भाषा"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sanskrit (309)",
+      "children": [
+        {
+          "title": "पाठ 1 से 13",
+          "children": [
+            "जीवनसंदेशः",
+            "यदि जानासि तद् वद",
+            "आरोग्यं परमं सुखम्",
+            "वाचां मण्डनं सत्यम्",
+            "अतिलोभः न कर्त्तव्यः",
+            "राजते खलु कन्याकुमारी",
+            "एतद् उपास्यम्",
+            "परार्थे आत्मोत्सर्गः",
+            "काले फलति सौभाग्यम्",
+            "पतन्ति परपीडकाः",
+            "अनुच्छेदलेखनम्",
+            "संवादलेखनम्",
+            "वर्षर्तुवर्णनम्"
+          ]
+        },
+        {
+          "title": "पाठ 14 से 25",
+          "children": [
+            "अमृतस्य पन्थाः",
+            "हिमालयो नाम नगाधिराजः",
+            "मानो हि महतां धनम्",
+            "कल्पनाकीर्तिः विजयते",
+            "पर्यावरणस्य संरक्षणम्",
+            "क्रोधोऽनर्थकारकः",
+            "अनन्तः ज्ञानसागरः",
+            "शल्यचिकित्साजनकः सुश्रुतः",
+            "कष्टं न्यासस्य रक्षणम्",
+            "हृदयपरिवर्तनम्",
+            "पत्रं लिखामः",
+            "परियोजनानिर्माणम्"
+          ]
+        },
+        {
+          "title": "संस्कृतसाहित्यम् (विकल्प क)",
+          "children": [
+            "समसामयिकं संस्कृतसाहित्यम्",
+            "भारतीयज्ञानविज्ञानपरम्परा",
+            "संस्कृतम् अन्याः भारतीयाः भाषाः च",
+            "भारतीयसंस्कृतौ संस्काराः"
+          ]
+        },
+        {
+          "title": "संस्कृतपत्रकारिता (विकल्प ख)",
+          "children": [
+            "संस्कृतस्य प्रयोजनमूलकता",
+            "जनसंचारमाध्यमः",
+            "संस्कृतपत्रकारिता",
+            "पत्रिकाप्रारूपम्",
+            "मुद्रणत्रुटिशोधनम्"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics (311)",
+      "children": [
+        {
+          "title": "Sets, relations and functions",
+          "children": [
+            "Sets",
+            "Relations and functions 1",
+            "Trigonometric functions 1",
+            "Trigonometric functions 2",
+            "Sides and angles of a triangle"
+          ]
+        },
+        { "title": "Sequences and series", "children": ["Sequences and series", "Some special sequences"] },
+        {
+          "title": "Algebra 1",
+          "children": [
+            "Complex numbers",
+            "Quadratic equations and linear inequalities",
+            "Mathematical induction",
+            "Permutations and combinations",
+            "Binomial theorem"
+          ]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": ["Cartesian coordinates", "Straight lines", "Circles", "Conic sections"]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": ["Measures of dispersion", "Random experiments and events", "Probability"]
+        },
+        { "title": "Algebra 2", "children": ["Matrices", "Determinants", "Inverse of a matrix and its uses"] },
+        {
+          "title": "Relations and functions",
+          "children": ["Relations and functions 2", "Inverse trigonometric functions"]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Limits and continuity",
+            "Differentiation",
+            "Differentiation of trigonometric functions",
+            "Differentiation of exponential and logarithmic functions",
+            "Uses of derivatives",
+            "Integration",
+            "Definite integrals",
+            "Differential equations"
+          ]
+        },
+        {
+          "title": "Vectors and three dimensional geometry",
+          "children": ["Introduction to 3D geometry", "Vectors", "Plane", "Straight line"]
+        },
+        { "title": "Linear programming and reasoning", "children": ["Linear programming", "Mathematical reasoning"] }
+      ]
+    },
+    {
+      "title": "Physics (312)",
+      "children": [
+        {
+          "title": "Motion, force and energy",
+          "children": [
+            "Units, dimensions and vectors",
+            "Motion in a straight line",
+            "Laws of motion",
+            "Motion in a plane",
+            "Gravitation",
+            "Work, energy and power",
+            "Motion of a rigid body"
+          ]
+        },
+        {
+          "title": "Mechanics of solids and fluids",
+          "children": ["Elastic properties of solids", "Properties of fluids"]
+        },
+        {
+          "title": "Thermal physics",
+          "children": ["Kinetic theory of gases", "Thermodynamics", "Heat transfer and solar energy"]
+        },
+        { "title": "Oscillations and waves", "children": ["Simple harmonic motion", "Wave phenomena"] },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Electric charge and electric field",
+            "Electric potential and capacitors",
+            "Electric current",
+            "Magnetism and magnetic effect of current",
+            "Electromagnetic induction and alternating current"
+          ]
+        },
+        {
+          "title": "Optics",
+          "children": [
+            "Reflection and refraction of light",
+            "Dispersion and scattering of light",
+            "Wave phenomena and light",
+            "Optical instruments"
+          ]
+        },
+        {
+          "title": "Atoms and nuclei",
+          "children": [
+            "Structure of the atom",
+            "Dual nature of radiation and matter",
+            "Nuclei and radioactivity",
+            "Nuclear fission and fusion"
+          ]
+        },
+        {
+          "title": "Semiconductors",
+          "children": [
+            "Semiconductors and semiconducting devices",
+            "Applications of semiconductor devices",
+            "Communication systems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry (313)",
+      "children": [
+        { "title": "Basic concepts", "children": ["Atoms, molecules and chemical arithmetic"] },
+        {
+          "title": "Atomic structure and bonding",
+          "children": ["Atomic structure", "Periodic table and periodic properties", "Chemical bonding"]
+        },
+        { "title": "States of matter", "children": ["Gases and liquids", "The solid state", "Solutions", "Colloids"] },
+        {
+          "title": "Chemical energetics",
+          "children": ["Chemical thermodynamics", "Spontaneity of chemical reactions"]
+        },
+        {
+          "title": "Chemical dynamics",
+          "children": [
+            "Chemical equilibrium",
+            "Ionic equilibrium",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "Adsorption and catalysis"
+          ]
+        },
+        {
+          "title": "Chemistry of elements",
+          "children": [
+            "Occurrence and extraction of metals",
+            "Hydrogen and s-block elements",
+            "General characteristics of p-block elements",
+            "p-block elements and their compounds 1",
+            "p-block elements and their compounds 2",
+            "d-block and f-block elements",
+            "Coordination compounds"
+          ]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Naming and general principles",
+            "Hydrocarbons",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Compounds containing nitrogen",
+            "Biomolecules"
+          ]
+        },
+        {
+          "title": "Chemistry in everyday life",
+          "children": ["Drugs and medicines", "Soaps, detergents and polymers", "Environmental chemistry"]
+        }
+      ]
+    },
+    {
+      "title": "Biology (314)",
+      "children": [
+        {
+          "title": "Diversity and evolution of life",
+          "children": [
+            "Origin and evolution of life",
+            "Monera, Protoctista and Fungi",
+            "Plantae and Animalia",
+            "Cell structure and function",
+            "Tissues and other levels of organisation"
+          ]
+        },
+        {
+          "title": "Plants, form and function",
+          "children": [
+            "Root system",
+            "Shoot system",
+            "Absorption, transport and water loss",
+            "Mineral nutrition",
+            "Nitrogen metabolism",
+            "Photosynthesis",
+            "Respiration in plants"
+          ]
+        },
+        {
+          "title": "Animals, form and function",
+          "children": [
+            "Nutrition and digestion",
+            "Respiration and excretion",
+            "Circulation of body fluids",
+            "Locomotion and movement",
+            "Nervous and endocrine systems",
+            "Homeostasis"
+          ]
+        },
+        {
+          "title": "Reproduction and genetics",
+          "children": [
+            "Reproduction in plants",
+            "Growth and development in plants",
+            "Reproduction and population control",
+            "Principles of genetics",
+            "Molecular inheritance and gene expression",
+            "Genetics and society"
+          ]
+        },
+        {
+          "title": "Environment and health",
+          "children": [
+            "Principles of ecology",
+            "Conservation and use of natural resources",
+            "Pollution",
+            "Nutrition and health",
+            "Common human diseases"
+          ]
+        },
+        { "title": "Emerging areas of biology", "children": ["Biotechnology", "Immunobiology"] }
+      ]
+    },
+    {
+      "title": "History (315)",
+      "children": [
+        {
+          "title": "Ancient India",
+          "children": [
+            "Understanding Indian history",
+            "Geography and prehistoric cultures of India",
+            "The Harappan Civilisation",
+            "The Vedic Age",
+            "From Janapadas to empire",
+            "Developments after the Mauryas",
+            "The Guptas and their successors",
+            "India between 750 and 1200"
+          ]
+        },
+        {
+          "title": "Medieval India",
+          "children": [
+            "Establishment and expansion of the Delhi Sultanate",
+            "Establishment of Mughal rule",
+            "Rise of regional states",
+            "Administrative system and institutions",
+            "Economy of medieval India",
+            "Culture in medieval India",
+            "Understanding eighteenth century India"
+          ]
+        },
+        {
+          "title": "Modern India",
+          "children": [
+            "Establishment of British rule till 1857",
+            "Economic changes",
+            "Social changes",
+            "Popular resistance to Company rule"
+          ]
+        },
+        {
+          "title": "National movement and contemporary India",
+          "children": ["Nationalism", "National movement and Indian democracy"]
+        },
+        {
+          "title": "The world in the 20th century",
+          "children": [
+            "Legacy of the 19th century",
+            "World War 1 and the Russian Revolution",
+            "Between the wars and World War 2",
+            "Cold War and its effects",
+            "National liberation movements",
+            "Social transformation",
+            "Changes in the 20th century"
+          ]
+        },
+        {
+          "title": "Evolution of the state in India (option A)",
+          "children": ["Towards formation of the state", "Early states", "Medieval states", "Colonial state"]
+        },
+        {
+          "title": "Culture in India (option B)",
+          "children": ["Contemporary cultural situation", "Cultural production", "Cultural communication"]
+        }
+      ]
+    },
+    {
+      "title": "Geography (316)",
+      "children": [
+        { "title": "Geography as a discipline", "children": ["Nature of geography"] },
+        {
+          "title": "Changing face of the earth",
+          "children": [
+            "Earth's interior and its material",
+            "Dynamic surface of the earth",
+            "Landforms due to internal forces",
+            "Running water and underground water",
+            "Moving ice, wind and sea waves",
+            "Major landforms and their importance"
+          ]
+        },
+        { "title": "Water on the earth", "children": ["Ocean relief and circulation of ocean water"] },
+        {
+          "title": "Air on the earth",
+          "children": [
+            "Structure of the atmosphere",
+            "Insolation and temperature",
+            "Pressure and winds",
+            "Humidity and precipitation",
+            "Weather and climate"
+          ]
+        },
+        { "title": "Life on the earth", "children": ["Biosphere", "Biomes"] },
+        {
+          "title": "Physical setting of India",
+          "children": ["Physical features", "Climate of India", "Natural disasters"]
+        },
+        {
+          "title": "Natural resources of India",
+          "children": ["Our resources", "Land, soil and vegetation", "Water resources"]
+        },
+        {
+          "title": "Economic activities in India",
+          "children": [
+            "Land use and agriculture",
+            "Mineral and energy resources",
+            "Industrial development",
+            "Transport, communication and trade"
+          ]
+        },
+        {
+          "title": "People of India",
+          "children": [
+            "Population density, distribution and growth",
+            "Population composition",
+            "Human development",
+            "Human settlement"
+          ]
+        },
+        {
+          "title": "Local area planning (option A)",
+          "children": [
+            "Local area planning",
+            "Collecting, processing and analysing data",
+            "Recommendations through case studies"
+          ]
+        },
+        {
+          "title": "Geography of tourism (option B)",
+          "children": [
+            "Concept, resources and development",
+            "Infrastructure and growth of tourism",
+            "Prospects and problems of tourism"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Political Science (317)",
+      "children": [
+        {
+          "title": "Individual and the state",
+          "children": [
+            "Meaning and scope of political science",
+            "Nation and state",
+            "Society, nation, state and government",
+            "Major political theories"
+          ]
+        },
+        {
+          "title": "Constitution of India",
+          "children": [
+            "Preamble and salient features",
+            "Fundamental Rights",
+            "Directive Principles and Fundamental Duties",
+            "Indian federal system",
+            "Emergency provisions"
+          ]
+        },
+        {
+          "title": "Structure of government",
+          "children": [
+            "Union executive",
+            "Parliament of India",
+            "Supreme Court of India",
+            "Executive in the states",
+            "State legislature",
+            "High Courts and subordinate courts",
+            "Urban and rural local government"
+          ]
+        },
+        {
+          "title": "Democracy at work",
+          "children": [
+            "Universal adult franchise and representation",
+            "Electoral system in India",
+            "National political parties",
+            "Regionalism and regional parties",
+            "Public opinion and pressure groups"
+          ]
+        },
+        {
+          "title": "Major contemporary issues",
+          "children": [
+            "Communalism, caste and reservations",
+            "Environmental awareness",
+            "Good governance",
+            "Human rights"
+          ]
+        },
+        {
+          "title": "India and the world",
+          "children": [
+            "India's foreign policy",
+            "Relations with the USA and Russia",
+            "Relations with China, Pakistan and Sri Lanka"
+          ]
+        },
+        {
+          "title": "World order and the United Nations (option 1)",
+          "children": [
+            "Contemporary world order",
+            "The United Nations",
+            "UN peace activities",
+            "UN and economic and social development"
+          ]
+        },
+        {
+          "title": "Administrative system in India (option 2)",
+          "children": [
+            "Public Service Commission",
+            "Administration at the centre, states and districts",
+            "Political executive and bureaucracy",
+            "Public grievances and redressal"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Economics (318)",
+      "children": [
+        {
+          "title": "Indian economic development",
+          "children": [
+            "Overview of the Indian economy",
+            "Economic planning in India",
+            "Economic growth and development",
+            "Unemployment, poverty and inequality"
+          ]
+        },
+        {
+          "title": "Statistical tools",
+          "children": [
+            "Meaning, scope and need of statistics",
+            "Collecting and classifying data",
+            "Presenting data",
+            "Measures of central tendency",
+            "Measures of dispersion",
+            "Correlation analysis",
+            "Index numbers"
+          ]
+        },
+        {
+          "title": "Introduction to economics",
+          "children": ["Introduction to the study of economics", "Central problems of an economy"]
+        },
+        {
+          "title": "Consumer behaviour",
+          "children": ["Consumer's equilibrium", "Demand", "Price elasticity of demand"]
+        },
+        {
+          "title": "Producer behaviour",
+          "children": ["Production function", "Cost of production", "Supply", "Price elasticity of supply"]
+        },
+        {
+          "title": "Market and price",
+          "children": [
+            "Forms of market",
+            "Price under perfect competition",
+            "Revenue and profit of a competitive firm"
+          ]
+        },
+        {
+          "title": "National income",
+          "children": ["National income and related aggregates", "Measuring national income"]
+        },
+        {
+          "title": "Income and employment",
+          "children": ["Consumption, saving and investment", "Theory of income determination"]
+        },
+        {
+          "title": "Money, banking and government budget",
+          "children": ["Money and banking", "Government and the budget"]
+        }
+      ]
+    },
+    {
+      "title": "Business Studies (319)",
+      "children": [
+        {
+          "title": "Introduction to business",
+          "children": [
+            "Nature and scope of business",
+            "Business support services",
+            "Business environment",
+            "Modern modes of business"
+          ]
+        },
+        {
+          "title": "Business organisations",
+          "children": ["Forms of business organisation", "Company form of organisation", "Public sector enterprises"]
+        },
+        { "title": "Preparing for employment", "children": ["Self-employment", "Getting ready for wage employment"] },
+        {
+          "title": "Functions of management",
+          "children": [
+            "Fundamentals of management",
+            "Planning and organising",
+            "Staffing",
+            "Directing",
+            "Coordination and controlling"
+          ]
+        },
+        {
+          "title": "Business finance",
+          "children": [
+            "Financing of business",
+            "Sources of long-term finance",
+            "Financial management",
+            "Indian financial market"
+          ]
+        },
+        {
+          "title": "Marketing",
+          "children": ["Introduction to marketing", "Marketing mix", "Advertising and salesmanship"]
+        },
+        { "title": "Trade and consumers", "children": ["Internal trade", "External trade", "Consumer protection"] }
+      ]
+    },
+    {
+      "title": "Accountancy (320)",
+      "children": [
+        {
+          "title": "Basic accounting",
+          "children": [
+            "Introduction to accounting",
+            "Accounting concepts",
+            "Accounting conventions and standards",
+            "Accounting for business transactions",
+            "Journal",
+            "Ledger",
+            "Cash book",
+            "Special purpose books"
+          ]
+        },
+        {
+          "title": "Trial balance and computers",
+          "children": [
+            "Trial balance",
+            "Bank reconciliation statement",
+            "Bills of exchange",
+            "Errors and their rectification",
+            "Computerised accounting system"
+          ]
+        },
+        {
+          "title": "Financial statements",
+          "children": [
+            "Depreciation",
+            "Provisions and reserves",
+            "Introduction to financial statements",
+            "Financial statements 1",
+            "Financial statements 2",
+            "Introduction to not-for-profit organisations",
+            "Accounts of not-for-profit organisations",
+            "Accounts from incomplete records"
+          ]
+        },
+        {
+          "title": "Partnership accounts",
+          "children": [
+            "Introduction to partnership",
+            "Admission of a partner",
+            "Retirement and death of a partner",
+            "Dissolution of a partnership firm"
+          ]
+        },
+        {
+          "title": "Company accounts",
+          "children": [
+            "Introduction to companies",
+            "Issue of shares",
+            "Forfeiture of shares",
+            "Reissue of forfeited shares",
+            "Issue of debentures"
+          ]
+        },
+        {
+          "title": "Analysis of financial statements (option 1)",
+          "children": [
+            "Introduction to analysis",
+            "Accounting ratios 1",
+            "Accounting ratios 2",
+            "Cash flow statement"
+          ]
+        },
+        {
+          "title": "Computers in accounting (option 2)",
+          "children": [
+            "Electronic spreadsheet",
+            "Spreadsheets in business",
+            "Graphs and charts for business",
+            "Database management system for accounting"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Home Science (321)",
+      "children": [
+        {
+          "title": "Managing a home",
+          "children": ["Home, family and home science", "Ethics in daily life", "Family health and security"]
+        },
+        {
+          "title": "Food and nutrition",
+          "children": [
+            "Food, nutrition and health",
+            "Meal planning",
+            "Nutritional status",
+            "Buying and storing food",
+            "Preparing food",
+            "Food preservation"
+          ]
+        },
+        {
+          "title": "Resource management",
+          "children": [
+            "Managing family resources",
+            "Time and energy management",
+            "Space management",
+            "Income management",
+            "Energy conservation",
+            "Environment management",
+            "Household equipment",
+            "Consumer education"
+          ]
+        },
+        {
+          "title": "Human development",
+          "children": [
+            "Growth and development, 0 to 5 years",
+            "Growth and development, 6 to 11 years",
+            "Adolescence",
+            "Concerns and issues in human development"
+          ]
+        },
+        {
+          "title": "Textiles and clothing",
+          "children": [
+            "Introduction to fabric science",
+            "Yarn and its construction",
+            "Fabric construction",
+            "Textile finishes",
+            "Selecting textiles and clothing",
+            "Care and maintenance"
+          ]
+        },
+        {
+          "title": "Housekeeping (option A)",
+          "children": [
+            "Introduction to housekeeping",
+            "Cleaning and cleaning materials",
+            "Maintaining premises",
+            "Beauty in the home"
+          ]
+        },
+        {
+          "title": "Creative hand embroidery (option B)",
+          "children": ["Creative hand embroidery", "The design", "Colour", "Embroidery stitches"]
+        }
+      ]
+    },
+    {
+      "title": "Psychology (328)",
+      "children": [
+        {
+          "title": "Foundations of psychology",
+          "children": [
+            "Understanding self and others",
+            "How psychologists study",
+            "Biological and cultural shaping of mind",
+            "Becoming aware of the world around us",
+            "Attention and perception"
+          ]
+        },
+        {
+          "title": "Key psychological processes",
+          "children": [
+            "Learning and acquiring skills",
+            "Remembering and forgetting",
+            "Thinking and reasoning",
+            "Motivation",
+            "Emotions"
+          ]
+        },
+        {
+          "title": "Developmental processes",
+          "children": [
+            "Nature of development",
+            "Domains of development",
+            "Adolescence",
+            "Adulthood and ageing",
+            "Individual differences and intelligence"
+          ]
+        },
+        {
+          "title": "Self and personality",
+          "children": [
+            "What is self",
+            "Self and psychological processes",
+            "Personality theories",
+            "Personality assessment",
+            "Psychological disorders"
+          ]
+        },
+        {
+          "title": "Social and applied psychology",
+          "children": [
+            "Group processes",
+            "Person perception and attraction",
+            "People and their environment",
+            "Psychotherapy",
+            "Health psychology"
+          ]
+        },
+        {
+          "title": "World of work (option A)",
+          "children": [
+            "Education and work",
+            "Career development",
+            "Vocational choice and adjustment",
+            "Stress and your health",
+            "Stress management and well-being"
+          ]
+        },
+        {
+          "title": "Early childhood education (option B)",
+          "children": [
+            "Developmental patterns in early childhood",
+            "Objectives of a play centre",
+            "Structure of a play centre",
+            "Planning and conducting programmes",
+            "Involving parents and community"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computer Science (330)",
+      "children": [
+        {
+          "title": "Basic computing",
+          "children": [
+            "Computer fundamentals",
+            "Binary logic",
+            "Computer software",
+            "Operating system",
+            "Data communication and networking",
+            "Communication on the internet",
+            "Emailing"
+          ]
+        },
+        {
+          "title": "Office automation",
+          "children": ["Digital documentation", "Spreadsheets", "Digital presentation", "Open source resources"]
+        },
+        {
+          "title": "Programming in C++",
+          "children": [
+            "Introduction to C++",
+            "Basic concepts of object-oriented programming",
+            "Control statements",
+            "Functions",
+            "Arrays",
+            "Structures, typedef and enumerated types",
+            "Classes, objects, constructors and destructors",
+            "Inheritance",
+            "Pointers",
+            "Files"
+          ]
+        },
+        {
+          "title": "Databases and web design",
+          "children": [
+            "Fundamentals of data structures",
+            "Database management system",
+            "Web design using HTML",
+            "Images and lists in a web page",
+            "New trends in computing"
+          ]
+        },
+        {
+          "title": "Professional skills",
+          "children": ["Project management skills", "Entrepreneurship skills", "Professional communication skills"]
+        }
+      ]
+    },
+    {
+      "title": "Sociology (331)",
+      "children": [
+        {
+          "title": "Basic concepts",
+          "children": [
+            "Introduction to sociology",
+            "How sociology began and grew",
+            "Sociology and other social sciences",
+            "Research methods",
+            "Society, community, association and institution",
+            "Social groups",
+            "Social structure and social system",
+            "Norms and values",
+            "Status and role",
+            "Cooperation, competition and conflict",
+            "Acculturation, assimilation and integration"
+          ]
+        },
+        {
+          "title": "Social institutions and stratification",
+          "children": ["Marriage", "Family", "Kinship", "Economy, polity and religion", "Social stratification"]
+        },
+        {
+          "title": "Social change and control",
+          "children": [
+            "Factors of social change",
+            "Processes of social change",
+            "Socialisation",
+            "Social control",
+            "Social deviance",
+            "Society and our environment"
+          ]
+        },
+        {
+          "title": "Indian society",
+          "children": [
+            "Indian social thinkers",
+            "Unity and diversity",
+            "National integration",
+            "Tribal, rural and urban India",
+            "Caste system in India",
+            "Major religious communities",
+            "Major social problems",
+            "Problems of Scheduled Castes and Scheduled Tribes",
+            "Problems of other deprived sections"
+          ]
+        },
+        {
+          "title": "Status of women (option 1)",
+          "children": [
+            "Historical and cultural perspective",
+            "Gender discrimination",
+            "Problems of women",
+            "Equality and women's empowerment"
+          ]
+        },
+        {
+          "title": "Culture (option 2)",
+          "children": [
+            "Concept and characteristics of culture",
+            "Indian cultural heritage",
+            "Cultural pluralism",
+            "Media and culture"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Painting (332)",
+      "children": [
+        {
+          "title": "Indian painting and sculpture",
+          "children": [
+            "Prehistoric painting",
+            "Painting of the Indus Valley Civilisation",
+            "Ajanta and later painting",
+            "Sculpture of the Indus Valley Civilisation",
+            "Mauryan and later art"
+          ]
+        },
+        {
+          "title": "Miniature and contemporary art",
+          "children": [
+            "Medieval period painting",
+            "Mughal painting",
+            "Pahari painting",
+            "South Indian painting",
+            "Company School of painting",
+            "Contemporary art and artists"
+          ]
+        },
+        {
+          "title": "Methods and materials",
+          "children": ["Fresco and tempera", "Drawing and painting with dry media", "Mural and printing"]
+        },
+        { "title": "Tribal and folk art", "children": ["Folk and tribal art"] },
+        {
+          "title": "Practical",
+          "children": [
+            "Object drawing",
+            "Nature study",
+            "Composition",
+            "Sketching from life and memory",
+            "Folk art as a motif"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mass Communication (335)",
+      "children": [
+        {
+          "title": "Introduction to mass communication",
+          "children": [
+            "Introduction to communication",
+            "Mass communication",
+            "Role and impact of mass media",
+            "Development communication"
+          ]
+        },
+        {
+          "title": "Print media",
+          "children": [
+            "Introduction to print media",
+            "What is news",
+            "Reporting and editing",
+            "Language press in India"
+          ]
+        },
+        {
+          "title": "Radio",
+          "children": [
+            "Characteristics of radio",
+            "The radio station",
+            "Formats of radio programmes",
+            "Radio programme production"
+          ]
+        },
+        {
+          "title": "Television",
+          "children": [
+            "Television in India",
+            "Role of television",
+            "Television channels",
+            "Television programme production"
+          ]
+        },
+        {
+          "title": "Advertising and public relations",
+          "children": [
+            "Introduction to advertising",
+            "Advertising industry",
+            "Public relations",
+            "Tools of public relations"
+          ]
+        },
+        {
+          "title": "New media",
+          "children": ["Characteristics of new media", "The industry", "Target audience", "Jobs in new media"]
+        },
+        {
+          "title": "Traditional media (option A)",
+          "children": [
+            "Introduction to traditional media",
+            "Types of traditional media",
+            "Traditional and electronic media compared",
+            "Communicating through traditional media"
+          ]
+        },
+        {
+          "title": "Photojournalism (option B)",
+          "children": ["Introduction to photography", "The camera", "Photojournalism", "Role of a photojournalist"]
+        }
+      ]
+    }
+  ]
+}

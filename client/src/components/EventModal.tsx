@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Video, FileText, ExternalLink, Clock, PlayCircle, Edit2, Trash2, Copy, Check } from 'lucide-react'; 
+import DOMPurify from 'dompurify';
 import { CalendarEvent } from './Calendar';
 
 interface EventModalProps {
@@ -134,8 +135,8 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
             <div>
               <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Description</h4>
               <div 
-                className="text-sm text-gray-600 leading-relaxed bg-gray-50 p-4 rounded-xl border border-gray-100 prose prose-sm max-w-none prose-a:text-brand-blue"
-                dangerouslySetInnerHTML={{ __html: event.description }} 
+                className="text-sm text-gray-600 leading-relaxed bg-gray-50 p-4 rounded-xl border border-gray-100 prose prose-sm max-w-none prose-a:text-brand-blue whitespace-pre-line"
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(event.description) }} 
               />
             </div>
           )}
