@@ -8,6 +8,7 @@ import SignInAnim from "./SignInAnim";
 import Muialert from "./Muialert";
 import GoogleIcon from "../assets/google.svg?url";
 import { UserData } from "../App";
+import { returnPath, takeReturnPath } from "../utils/afterSignIn";
 
 interface SigninProps {
   userData: UserData;
@@ -93,7 +94,7 @@ function Signin({ setUserData }: SigninProps) {
 
       localStorage.setItem("jwtoken", data.token);
       localStorage.setItem("Username", data.username);
-      navigate("/");
+      navigate(takeReturnPath());
     } else {
       setAlertMessage(data.error || "Failed to Sign In");
       setShowAlert(true);
@@ -183,7 +184,7 @@ function Signin({ setUserData }: SigninProps) {
         localStorage.setItem("Username", data.user?.username || "");
         
         setOtpLoginOpen(false);
-        navigate("/");
+        navigate(takeReturnPath());
       } else {
         setAlertMessage(data.error || "Invalid OTP.");
         setShowAlert(true);
@@ -307,7 +308,7 @@ function Signin({ setUserData }: SigninProps) {
 
           <button 
             type="button"
-            onClick={() => window.location.href = `${import.meta.env.VITE_API}auth/google`}
+            onClick={() => window.location.href = `${import.meta.env.VITE_API}auth/google?returnTo=${encodeURIComponent(returnPath())}`}
             className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-200 text-gray-700 py-3.5 rounded-xl font-bold text-lg hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm active:scale-[0.98]"
           >
             <img src={GoogleIcon} alt="Google" className="w-6 h-6" />

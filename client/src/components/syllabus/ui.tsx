@@ -180,7 +180,8 @@ export const Dialog = ({ title, subtitle, icon, onClose, onBack, children, foote
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      before?.focus?.();
+      // Back to where the person was, unless closing opened something to type in
+      if (document.activeElement === document.body) before?.focus?.();
     };
   }, []);
 

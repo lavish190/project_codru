@@ -12,7 +12,7 @@
       "destination": "/api/preview?path=/:path"
     },
     {
-      "source": "/:section(post|profile|plan-details)/:id",
+      "source": "/:section(post|profile|plan-details|syllabus)/:id",
       "has": [
         {
           "type": "header",

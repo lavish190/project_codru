@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { myUsername, syllabusApi, type Syllabus, type SyllabusList, type Topic, type TopicUpdate } from "./api";
+import { myUsername, statusOf, syllabusApi, type Syllabus, type SyllabusList, type Topic, type TopicUpdate } from "./api";
 
 // One person's syllabuses, kept in memory so going back to the tracker shows them at once
 // while the newest version loads. Ticks and doubts show immediately and are saved together a
@@ -17,8 +17,8 @@ interface Waiting { marks: Map<string, Mark>; before: Map<string, Mark> }
 
 export const useSyllabuses = (username: string, onError: (message: string) => void) => {
   const key = keyOf(username);
-  const [state, setState] = useState<{ key: string; data: SyllabusList | null; error: string; loading: boolean }>(
-    { key, data: seen.get(key) || null, error: "", loading: true });
+  const [state, setState] = useState<{ key: string; data: SyllabusList | null; error: string; denied: boolean; loading: boolean }>(
+    { key, data: seen.get(key) || null, error: "", denied: false, loading: true });
   const waiting = useRef(new Map<string, Waiting>());
   const sending = useRef(new Set<string>());
   const timer = useRef(0);
@@ -39,15 +39,15 @@ export const useSyllabuses = (username: string, onError: (message: string) => vo
   }, [change]);
 
   const reload = useCallback(async () => {
-    setState((s) => (s.key === key ? { ...s, loading: true, error: "" } : { key, data: seen.get(key) || null, error: "", loading: true }));
+    setState((s) => (s.key === key ? { ...s, loading: true, error: "", denied: false } : { key, data: seen.get(key) || null, error: "", denied: false, loading: true }));
     saveAll.current();
     await ticksSaved(); // or the list could still miss the last ticks
     try {
       const data = await syllabusApi.list(username);
       seen.set(key, data);
-      setState((s) => (s.key === key ? { key, data, error: "", loading: false } : s));
+      setState((s) => (s.key === key ? { key, data, error: "", denied: false, loading: false } : s));
     } catch (err) {
-      setState((s) => (s.key === key ? { ...s, error: (err as Error).message, loading: false } : s));
+      setState((s) => (s.key === key ? { ...s, error: (err as Error).message, denied: statusOf(err) === 403, loading: false } : s));
     }
   }, [key, username]);
 
@@ -125,7 +125,7 @@ export const useSyllabuses = (username: string, onError: (message: string) => vo
     changeSyllabus(key, id, (s) => ({ ...mark(s, marks), lastActivity: new Date().toISOString() }));
   }, [key, changeSyllabus, saveSoon]);
 
-  const current = state.key === key ? state : { key, data: seen.get(key) || null, error: "", loading: true };
+  const current = state.key === key ? state : { key, data: seen.get(key) || null, error: "", denied: false, loading: true };
   return {
     ...current,
     reload,

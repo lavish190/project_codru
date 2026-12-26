@@ -64,6 +64,9 @@ export interface Insights { students: ClassStudent[]; doubts: ClassDoubt[] }
 
 export interface TopicUpdate { id: string; status?: "completed" | "not_started"; hasDoubt?: boolean }
 
+// 403 = not yours to see, 404 = gone; 0 = no answer from the server
+export const statusOf = (err: unknown) => (err as { status?: number })?.status || 0;
+
 const BASE = `${import.meta.env.VITE_API}dashboard/tracker/`;
 
 const call = async <T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> => {
@@ -80,7 +83,7 @@ const call = async <T>(method: string, path: string, body?: unknown, keepalive =
   const data = await res.json().catch(() => null);
   if (res.ok && data) return data as T;
   // No JSON: the app was updated a few minutes before the server
-  throw new Error(data?.error || "The tracker is being updated. Please try again in a few minutes.");
+  throw Object.assign(new Error(data?.error || "The tracker is being updated. Please try again in a few minutes."), { status: data ? res.status : 0 });
 };
 
 const id = encodeURIComponent;

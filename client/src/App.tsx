@@ -26,6 +26,7 @@ const SinglePost = lazy(() => import("./components/SinglePost"));
 const CommunicationPortal = lazy(() => import("./components/CommunicationPortal"));
 
 const SyllabusExplorer = lazy(() => import("./components/SyllabusExplorer"));
+const SharedSyllabus = lazy(() => import("./components/SharedSyllabus"));
 const TaskForm = lazy(() => import("./components/TaskForm"));
 const PlanViewer = lazy(() => import("./components/PlanViewer"));
 
@@ -683,6 +684,16 @@ function App() {
                 path="/edit-syllabus/:username"
                 element={
                   <SyllabusExplorer
+                    userData={userData}
+                  />
+                }
+              />
+
+              {/* A syllabus opened from its share link */}
+              <Route
+                path="/syllabus/:shareId"
+                element={
+                  <SharedSyllabus
                     userData={userData}
                   />
                 }

@@ -129,6 +129,22 @@ const metaFor = async (path) => {
     }
   }
 
+  const syllabus = path.match(/^\/syllabus\/([^/?#]+)\/?$/i);
+  if (syllabus) {
+    try {
+      const { syllabus: s } = await getJson(`${API}dashboard/tracker/shared/${encodeURIComponent(decodeURIComponent(syllabus[1]))}`);
+      const subjects = s.topics.filter((t) => !t.parentId).map((t) => t.title);
+      const list = subjects.length > 4 ? `${subjects.slice(0, 4).join(", ")} and ${subjects.length - 4} more` : subjects.join(", ");
+      return {
+        ...DEFAULT_META,
+        title: `${plainText(s.name, 90)} syllabus | CuTe Learning`,
+        description: plainText(`Shared by ${s.by}. ${list}. Copy it and tick topics as you learn.`, 200),
+      };
+    } catch {
+      return { ...DEFAULT_META, title: "A syllabus on CuTe Learning" };
+    }
+  }
+
   return DEFAULT_META;
 };
 
