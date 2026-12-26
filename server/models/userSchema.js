@@ -24,6 +24,7 @@ const userSchema = new mongoose.Schema({
   isEmailVerified: { type: Boolean, default: false },
   isAdmin: { type: Boolean, default: false },
   role: { type: String, default: "User" }, 
+  askRole: { type: Boolean, default: false }, // new account that hasn't answered "What is your primary goal?" yet (Skip counts as an answer)
   isBanned: { type: Boolean, default: false },
   // Demo account: hidden from staff screens, search and the feed (utils/testAccounts.js)
   isTestAccount: { type: Boolean, default: false },

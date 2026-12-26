@@ -208,7 +208,7 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
         <button onClick={() => setDeleteModalOpen(true)} className="bg-red-500 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-red-700 transition">Delete Account</button>
       </div>
 
-      <Popup isOpen={isChangingRole} onClose={() => setIsChangingRole(false)} onRoleSelected={(newRole) => { setUserData((prev: any) => ({ ...prev, Role: newRole })); setIsChangingRole(false); setAlertSeverity("success"); setAlertMessage(`Switched to ${newRole}!`); setShowAlert(true); }} />
+      <Popup isOpen={isChangingRole} onClose={() => setIsChangingRole(false)} onRoleSelected={(newRole) => { setUserData((prev: any) => ({ ...prev, Role: newRole, askRole: false })); setIsChangingRole(false); setAlertSeverity("success"); setAlertMessage(`Switched to ${newRole}!`); setShowAlert(true); }} />
       {showAlert && <Muialert message={alertMessage} severity={alertSeverity} onClose={() => setShowAlert(false)} />}
 
       {/* SLEEK DANGER MODAL */}

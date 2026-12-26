@@ -22,7 +22,6 @@ function Signup() {
     phone: "",
     username: "",
     dob: "",
-    role: "Student",
     declaration: false,
     otp: "",
     isEmailVerified: false,
@@ -155,8 +154,8 @@ function Signup() {
         const returnTo = sessionStorage.getItem("redirectPath") || "/";
         sessionStorage.removeItem("redirectPath"); 
 
-        // 3. Navigate with the 'new' flag for the popup
-        navigate(`${returnTo}?new=true`);
+        // 3. App.tsx asks for their role there, once their profile has loaded
+        navigate(returnTo);
       } else {
         // The email check ran out (30 minutes) or was skipped: ask for a new code
         if (data.needsEmailVerification) setValue((prev) => ({ ...prev, otp: "", isEmailVerified: false }));

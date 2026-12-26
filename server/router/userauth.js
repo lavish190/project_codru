@@ -91,6 +91,7 @@ router.post("/register", async (req, res) => {
         phone,
         declaration,
         role: role || "User",
+        askRole: !role, // the booking page already says "Parent"
         isEmailVerified: true,
       });
 

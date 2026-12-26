@@ -728,6 +728,7 @@ app.get("/auth/google/callback", async (req, res) => {
         photo: data.picture,
         isEmailVerified: true,
         role: "User",
+        askRole: true,
         googleId: data.id,           
         authProvider: "google"       
       });
@@ -1408,6 +1409,7 @@ app.put("/update-profile", authenticate, async (req, res) => {
         return res.status(400).json({ error: "Invalid role." });
       }
       user.role = updates.role;
+      user.askRole = false; // answered, also when they skip ("User")
     }
 
     const updatedUser = await user.save();

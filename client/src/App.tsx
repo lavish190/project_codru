@@ -52,6 +52,7 @@ export interface UserData {
   dashboardLayout?: any[];
   isCuTeTeam?: boolean;
   isCounselor?: boolean;
+  askRole?: boolean; // new account that hasn't chosen a role or skipped yet
 }
 
 // Helper for Web Push VAPID keys
@@ -111,9 +112,6 @@ function App() {
 
   const [searchParams, setSearchParams] =
     useSearchParams();
-
-  const [showRolePopup, setShowRolePopup] =
-    useState(false);
 
   const location = useLocation();
   const navigateTo = useNavigate();
@@ -341,6 +339,7 @@ function App() {
           dashboardLayout: data.user.dashboardLayout || [],
           isCuTeTeam: data.user.isCuTeTeam || false,
           isCounselor: data.user.isCounselor || false,
+          askRole: data.user.askRole || false,
         });
 
         loadedTokenRef.current = savedToken;
@@ -382,17 +381,12 @@ function App() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const tokenFromUrl = urlParams.get('token');
-    const isNewUser = urlParams.get('new') === 'true';
 
     if (tokenFromUrl) {
       localStorage.setItem("jwtoken", tokenFromUrl);
     }
 
-    if (isNewUser) {
-      setShowRolePopup(true);
-    }
-
-    if (tokenFromUrl || isNewUser) {
+    if (tokenFromUrl) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
 
@@ -564,15 +558,15 @@ function App() {
       )}
 
       <Popup
-        isOpen={showRolePopup}
+        // Every new user, until they choose a role or skip. An admin or our team may have set one already.
+        isOpen={isAuth && !waitingForProfile && !!userData.askRole && userData.Role === "User"}
         onRoleSelected={(newRole) => {
 
           setUserData(prev => ({
             ...prev,
-            Role: newRole
+            Role: newRole,
+            askRole: false
           }));
-
-          setShowRolePopup(false);
 
         }}
       />
