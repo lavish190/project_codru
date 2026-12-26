@@ -2,6 +2,7 @@
 // Explorer, shared links); the tracker and the builder add their own buttons to TopicRow.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Compass } from "lucide-react";
+import { AppIcon, subjectLook } from "./looks";
 import { filterTree, inside, listed, matcher, pathTo, plural, type TopicNode } from "./tree";
 import { buttonSmall, CheckMark, SearchBox } from "./ui";
 
@@ -175,20 +176,23 @@ export const TopicList = ({ roots, picked, onPick, locked, owned, focus = "", ab
           return (
             <div key={root._id} id={elementId(root._id)} className={`border rounded-2xl bg-white overflow-hidden transition ${focus === root._id ? "border-brand-orange" : on ? "border-brand-blue/50" : "border-gray-200"}`}>
               <div className={on ? "bg-blue-50/50" : "bg-slate-50"}>
-                <div className="flex items-center gap-1 pl-1.5 pr-2 py-1.5">
+                <div className="flex items-center gap-1 pl-1.5 pr-2 py-2.5">
                   {box ? (
                     <button type="button" role="checkbox" aria-checked={on} aria-label={`Choose ${root.title}`} onClick={() => choose(root._id)} className="w-9 h-9 flex items-center justify-center shrink-0"><CheckMark on={on} /></button>
                   ) : mine ? <span className="w-9 h-9 flex items-center justify-center text-green-500 shrink-0"><Check size={18} strokeWidth={3} /></span>
                     : <span className="w-2 shrink-0" />}
-                  <button type="button" onClick={() => (count ? rows.list.toggle(root._id) : box && choose(root._id))} className="flex-1 min-w-0 text-left py-1">
-                    <span className="block text-sm font-bold text-gray-800 leading-snug wrap-break-word">{root.title}</span>
-                    <span className="block text-[11px] text-gray-400 font-medium">{[count > 0 && plural(count, "topic"), mine && "Already added"].filter(Boolean).join(" · ")}</span>
+                  <button type="button" onClick={() => (count ? rows.list.toggle(root._id) : box && choose(root._id))} className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                    <AppIcon look={subjectLook(root.title)} className="w-10 shadow-md!" />
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-bold text-gray-800 leading-snug wrap-break-word">{root.title}</span>
+                      <span className="block text-xs text-gray-400 font-medium">{[count > 0 && plural(count, "topic"), mine && "Already added"].filter(Boolean).join(" · ")}</span>
+                    </span>
                   </button>
                   <AskButton node={root} look={look} />
                   {count > 0 && <Chevron open={open} onClick={() => rows.list.toggle(root._id)} title={root.title} />}
                 </div>
                 {!open && count > 0 && (
-                  <p onClick={() => rows.list.toggle(root._id)} className={`${box || mine ? "pl-11.5" : "pl-4.5"} pr-4 pb-3 -mt-1 text-xs text-gray-500 leading-relaxed cursor-pointer`}>
+                  <p onClick={() => rows.list.toggle(root._id)} className={`${box || mine ? "pl-11.5 sm:pl-24.5" : "pl-4.5 sm:pl-17.5"} pr-4 pb-3.5 -mt-0.5 text-xs text-gray-500 leading-relaxed cursor-pointer`}>
                     <span className="line-clamp-2">{listed(glance(root.children).map((topic) => topic.title))}</span>
                   </p>
                 )}

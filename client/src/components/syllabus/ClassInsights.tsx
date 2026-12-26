@@ -1,12 +1,12 @@
 // What a teacher sees first: each student's progress, and the doubts several students share, so
 // one class can clear them for everybody.
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { CalendarPlus, CheckCircle, GraduationCap, HelpCircle, RefreshCw, Users, Zap } from "lucide-react";
+import { useMatch, useNavigate } from "react-router-dom";
+import { CalendarPlus, CheckCircle, Compass, GraduationCap, HelpCircle, RefreshCw, Users, Zap } from "lucide-react";
 import { planEvent } from "../../utils/plannedEvent";
 import EmptyState from "../EmptyState";
 import Muialert from "../Muialert";
-import PageHeader, { headerButtonSecondary } from "../PageHeader";
+import PageHeader, { headerButtonPrimary, headerButtonSecondary } from "../PageHeader";
 import { myUsername, syllabusApi, type ClassDoubt, type ClassStudent, type Insights } from "./api";
 import { firstName, plural } from "./tree";
 import { Avatar, buttonPrimary, buttonSecondary, CheckMark, Chip, ConfirmDialog, Loading, ProgressBar } from "./ui";
@@ -39,7 +39,9 @@ export const ClassInsights = ({ onOpenStudent }: { onOpenStudent: (username: str
       setError((err as Error).message);
     }
   };
-  useEffect(() => { load(); }, []);
+  // Again when the Explorer over this page closes: something may be added for a student
+  const exploring = Boolean(useMatch("/edit-syllabus/*"));
+  useEffect(() => { if (!exploring) load(); }, [exploring]);
 
   const doubts = data?.doubts || [];
   const subjects = useMemo(() => [...new Set(doubts.map((d) => d.subject || d.title))], [doubts]);
@@ -78,7 +80,10 @@ export const ClassInsights = ({ onOpenStudent }: { onOpenStudent: (username: str
     <div>
       <PageHeader
         icon={<Zap />} title="Class Insights" subtitle="Progress and common doubts"
-        actions={<button type="button" onClick={load} className={headerButtonSecondary}><RefreshCw size={16} /> Refresh</button>}
+        actions={<>
+          <button type="button" onClick={load} className={headerButtonSecondary}><RefreshCw size={16} /> Refresh</button>
+          <button type="button" onClick={() => navigate("/edit-syllabus?explore", { state: { depth: 1 } })} className={headerButtonPrimary}><Compass size={16} /> Explore</button>
+        </>}
       />
       {!data ? (
         error

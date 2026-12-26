@@ -45,8 +45,7 @@ const getHeightClass = (h: string) => {
 };
 
 // The layout as last changed in this visit, for when the Overview is opened again before the
-// app is loaded again. Not put in the app's user data: changing that draws the whole
-// dashboard again, so the page would jump back to the top.
+// app is loaded again.
 let latestLayout: { userId: string; layout: any[] } | null = null;
 
 interface OverviewProps {

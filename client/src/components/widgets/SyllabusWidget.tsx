@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { BookOpen, ChartBar, ChevronRight, CircleGauge, Compass, HelpCircle, Loader2, RefreshCw, User, UserCircle, Zap } from 'lucide-react';
 import { wheelScrollX } from '../../utils/wheelScrollX';
 import { myUsername, type Person } from '../syllabus/api';
+import { useExplorerReady } from '../syllabus/library';
 import { firstName, plural } from '../syllabus/tree';
 import { Avatar, ProgressBar, ProgressRing } from '../syllabus/ui';
 
@@ -58,6 +59,7 @@ const SyllabusWidget = ({ data, view = 'circle', onView, onOpenSyllabus }: Sylla
   const course = courses?.find((c) => c._id === courseId) || courses?.[0];
   const who = firstName(others.find((p) => p.username === active)?.name || active);
   const open = () => onOpenSyllabus(active === INSIGHTS ? null : active);
+  useExplorerReady(active === me && Boolean(courses) && !course);
 
   return (
     <div className="@container flex flex-col h-full">
@@ -102,7 +104,7 @@ const SyllabusWidget = ({ data, view = 'circle', onView, onOpenSyllabus }: Sylla
           icon={<BookOpen size={28} />}
           title={active === me ? 'What do you want to learn?' : 'No syllabus yet'}
           text={active === me ? 'Look through every class and exam, add what you like, and see here how far you are.' : `${who} has nothing in the Syllabus Tracker yet.`}
-          action={active === me && <button type="button" onClick={() => navigate('/edit-syllabus?explore')} className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-blue text-white text-xs font-bold hover:bg-blue-700 transition"><Compass size={14} /> Explore</button>}
+          action={active === me && <button type="button" onClick={() => navigate('/edit-syllabus?explore', { state: { depth: 1 } })} className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-blue text-white text-xs font-bold hover:bg-blue-700 transition"><Compass size={14} /> Explore</button>}
         />
       ) : (
         <>

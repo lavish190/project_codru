@@ -1,19 +1,19 @@
-// What you can do with one syllabus: share, give, download, import, rename, copy, remove.
+// What you can do with one syllabus: share, copy, download, import, rename, remove.
 // The tracker and the builder show the same buttons. What appears depends on whose it is.
 import { useState, type ReactNode } from "react";
 import {
-  CopyPlus, Download, FileSpreadsheet, FileText, Library as LibraryIcon, ListChecks, MoreHorizontal, Pencil, Printer, RotateCcw, Send, Share2, Trash2, Upload,
+  CopyPlus, Download, FileSpreadsheet, FileText, Library as LibraryIcon, ListChecks, MoreHorizontal, Pencil, Printer, RotateCcw, Share2, Trash2, Upload,
 } from "lucide-react";
-import { libraryApi, syllabusApi, syllabusTopics, type Access, type Person, type Syllabus } from "./api";
+import { addedText, addTo, CopyToButton, usePeople, without, type Staff } from "./AddTo";
+import { libraryApi, myUsername, syllabusApi, syllabusTopics, type Access, type Person, type Syllabus } from "./api";
 import { ImportDialog } from "./ImportTopics";
 import { LibraryForm } from "./LibraryForm";
 import { saveCsv, saveExcel, savePdf } from "./saveFiles";
-import { GiveDialog, ShareDialog } from "./Sharing";
+import { ShareDialog } from "./Sharing";
 import { firstName, statsOf, toTree, type TopicNode } from "./tree";
 import { buttonSmall, ConfirmDialog, Menu, NameDialog, type MenuItem } from "./ui";
 
 export type Notify = (message: string, kind?: "success" | "error") => void;
-export interface Staff { teacher: boolean; admin: boolean } // a verified teacher, an admin
 
 /** Excel, CSV and PDF. `progress` adds the PDF with ticks and doubts, `wide` shows the word on phones too. */
 export const DownloadMenu = ({ name, tree, person, progress = false, wide = false, notify }: {
@@ -41,19 +41,21 @@ export const SyllabusActions = ({ syllabus, owner, access, staff, put, patch, dr
   put: (syllabus: Syllabus) => void; patch: (id: string, fields: Partial<Syllabus>) => void; drop: (id: string) => void;
   notify: Notify; onClearTicks?: () => void; children?: ReactNode;
 }) => {
-  const [dialog, setDialog] = useState<"share" | "give" | "import" | "rename" | "remove" | "library" | "clear" | null>(null);
+  const [dialog, setDialog] = useState<"share" | "import" | "rename" | "remove" | "library" | "clear" | null>(null);
   const [copying, setCopying] = useState(false);
+  const everyone = usePeople(staff);
+  const people = everyone && without(everyone, owner.username);
   const close = () => setDialog(null);
   const who = firstName(owner.name);
   const tree = () => toTree(syllabus.topics);
   const empty = !syllabus.topics.length;
   const ticks = statsOf(syllabus.topics).done;
+  const source = { syllabusId: syllabus._id };
 
   const copyToMine = async () => {
     setCopying(true);
     try {
-      const { result, name } = await syllabusApi.add({ syllabusId: syllabus._id });
-      notify(result === "already" ? "You already have this syllabus." : `${name} is now in your own tracker.`);
+      notify(addedText(syllabus.name, await addTo(source, [myUsername()])));
     } catch (err) {
       notify((err as Error).message, "error");
     } finally {
@@ -67,12 +69,9 @@ export const SyllabusActions = ({ syllabus, owner, access, staff, put, patch, dr
       {access.share && !empty && (
         <button type="button" onClick={() => setDialog("share")} className={`${buttonSmall} ${syllabus.shared ? "text-green-600! border-green-200!" : ""}`}><Share2 size={15} />{syllabus.shared ? "Shared" : "Share"}</button>
       )}
-      {(staff.teacher || staff.admin) && !empty && (
-        <button type="button" onClick={() => setDialog("give")} className={buttonSmall}><Send size={15} />{access.self ? "Give" : "Give to others"}</button>
-      )}
-      {!access.self && !empty && (
+      {!empty && (people ? (staff.teacher || people.list.length > 0) && <CopyToButton source={source} syllabus={syllabus.name} people={people} notify={notify} /> : !access.self && (
         <button type="button" onClick={copyToMine} disabled={copying} className={buttonSmall}><CopyPlus size={15} />Copy to mine</button>
-      )}
+      ))}
       {!empty && <DownloadMenu name={syllabus.name} tree={tree} person={owner.name} progress notify={notify} />}
       <Menu
         title="More" icon={<MoreHorizontal size={16} />}
@@ -86,7 +85,6 @@ export const SyllabusActions = ({ syllabus, owner, access, staff, put, patch, dr
       />
 
       {dialog === "share" && <ShareDialog syllabus={syllabus} onChange={(fields) => patch(syllabus._id, fields)} onClose={close} />}
-      {dialog === "give" && <GiveDialog name={syllabus.name} source={{ syllabusId: syllabus._id }} except={owner.username} onDone={notify} onClose={close} />}
       {dialog === "import" && <ImportDialog name={syllabus.name} api={syllabusTopics(syllabus._id)} onDone={(next, message) => { put(next); notify(message); }} onClose={close} />}
       {dialog === "rename" && (
         <NameDialog title="Rename syllabus" label="Name" value={syllabus.name} icon={<Pencil />} onClose={close} onSave={async (name) => put((await syllabusApi.rename(syllabus._id, name)).syllabus)} />
