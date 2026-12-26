@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Loader2, ChevronLeft, ChevronRight, Plus, Video, Calendar as CalendarIcon } from 'lucide-react';
 import EventModal from './EventModal'; 
 import FunDatePicker from "./FunDatePicker"; // Adjust the path if necessary
+import { takePlannedEvent } from "../utils/plannedEvent";
 
 // --- TYPES ---
 export interface CalendarEvent {
@@ -49,8 +50,21 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
     title: "",
     date: new Date(),
     time: "12:00", 
-    reminderMinutes: 15
+    reminderMinutes: 15,
+    notes: null as string | null // the Notes box shows for classes planned on another page (Class Insights)
   });
+
+  // A class planned on another page opens in the form, ready to check and save
+  useEffect(() => {
+    const planned = takePlannedEvent();
+    if (!planned) return;
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    setNewEventDraft({ id: "", title: planned.title, date: tomorrow, time: "17:00", reminderMinutes: 15, notes: planned.description });
+    setSelectedGuests(planned.guests);
+    setAddGoogleMeet(planned.addMeet);
+    setShowAddModal(true);
+  }, []);
 
   // --- GLOBAL SEARCH DEBOUNCE EFFECT ---
   useEffect(() => {
@@ -162,7 +176,8 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
       title: "",
       date: clickedDate,
       time: "12:00", 
-      reminderMinutes: 15
+      reminderMinutes: 15,
+      notes: null
     });
 
     setGuestSearch("");
@@ -186,7 +201,8 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
       color: role?.toLowerCase() === 'student' ? 'bg-pink-500' : 'bg-brand-blue',
       reminderMinutes: newEventDraft.reminderMinutes,
       guests: selectedGuests,
-      addMeet: addGoogleMeet
+      addMeet: addGoogleMeet,
+      ...(newEventDraft.notes?.trim() && { description: newEventDraft.notes.trim() })
     };
 
     const isEditing = newEventDraft.id !== ""; 
@@ -206,6 +222,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
         date: finalEventDate, 
         type: newEventPayload.type as 'class' | 'task', 
         color: newEventPayload.color,
+        description: newEventPayload.description,
         creatorId: currentUserId 
       }]);
     }
@@ -255,7 +272,8 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
       title: eventToEdit.title,
       date: eventToEdit.date,
       time: `${eventToEdit.date.getHours().toString().padStart(2, '0')}:${eventToEdit.date.getMinutes().toString().padStart(2, '0')}`,
-      reminderMinutes: 15 
+      reminderMinutes: 15,
+      notes: null
     });
 
     setSelectedGuests(eventToEdit.guests || []);
@@ -650,7 +668,7 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
       {/* 🚨 ADD EVENT MODAL */}
       {showAddModal && (
         <div className="fixed inset-0 z-[500] flex items-center justify-center bg-slate-900/70 backdrop-blur-md pb-16 md:pb-0 px-4">
-          <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl border border-white/20 transform transition-all animate-in zoom-in-95 duration-200">
+          <div className={`bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl border border-white/20 transform transition-all animate-in zoom-in-95 duration-200 ${newEventDraft.notes !== null ? "max-h-[calc(100%-1.5rem)] overflow-y-auto" : ""}`}>
             <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
               <CalendarIcon className="w-5 h-5 text-brand-orange" />
               {newEventDraft.id ? "Edit Event" : (role?.toLowerCase() === 'student' ? "Add a Task" : "Schedule an Event")}
@@ -754,6 +772,19 @@ const Calendar: React.FC<CalendarProps> = ({ role, selectedStudentUsername, curr
                   </div>
                 )}
               </div>
+
+              {newEventDraft.notes !== null && (
+                <div>
+                  <label htmlFor="event-notes" className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Notes</label>
+                  <textarea
+                    id="event-notes"
+                    value={newEventDraft.notes}
+                    onChange={(e) => setNewEventDraft({ ...newEventDraft, notes: e.target.value })}
+                    rows={4}
+                    className="w-full px-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-orange outline-none resize-none"
+                  />
+                </div>
+              )}
 
               <div className="flex items-center gap-3 pt-2">
                 <input 

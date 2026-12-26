@@ -24,7 +24,7 @@ const WIDGET_CONFIG: any = {
   feed: { roles: ['student', 'user', 'teacher', 'admin', 'parent', 'verified_teacher', 'verified_parent', 'cute_team'], component: PostWidget },
   support_circle: { roles: ['parent', 'verified_parent'], component: SupportCircleWidget },
   courses: { roles: ['student', 'teacher'], component: CourseWidget },
-  syllabus: { roles: ['student', 'teacher'], component: SyllabusWidget },
+  syllabus: { roles: ['user', 'student', 'parent', 'teacher', 'admin', 'cute_team', 'verified_teacher', 'verified_parent'], component: SyllabusWidget },
   audit: { roles: ['admin'], component: AuditWidget },
   users: { roles: ['admin'], component: UsersWidget },
   whatsapp: { roles: ['admin'], component: WhatsAppWidget },
@@ -43,7 +43,14 @@ const getHeightClass = (h: string) => {
     return 'h-[450px]'; 
 };
 
-const Overview = ({ user, data }: { user: any, data?: any }) => {
+interface OverviewProps {
+  user: any;
+  setUserData: React.Dispatch<React.SetStateAction<any>>;
+  data?: any;
+  onOpenSyllabus: (username: string | null) => void;
+}
+
+const Overview = ({ user, setUserData, data, onOpenSyllabus }: OverviewProps) => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [isSavingLayout, setIsSavingLayout] = useState(false);
 
@@ -80,8 +87,8 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
 
   
   // 2. PERSISTENT SAVE
-  const saveLayoutToDB = async (finalLayout: any[]) => {
-    setIsSavingLayout(true);
+  const saveLayoutToDB = async (finalLayout: any[], quiet = false) => {
+    if (!quiet) setIsSavingLayout(true);
     try {
       const token = localStorage.getItem("jwtoken");
       const res = await fetch(`${API_URL}/user/dashboard-layout`, {
@@ -89,7 +96,8 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ layout: finalLayout })
       });
-      if (res.ok) console.log("✨ Layout saved to cloud");
+      // Keep it for the next time the Overview opens, before the app is loaded again
+      if (res.ok) setUserData((now: any) => ({ ...now, dashboardLayout: finalLayout }));
     } catch (err) {
       console.error("Save failed:", err);
     } finally {
@@ -112,6 +120,13 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
       return item;
     });
     setLayout(newLayout);
+  };
+
+  // How a card draws its numbers (the syllabus as circles or bars), remembered per person
+  const setWidgetView = (id: string, view: string) => {
+    const newLayout = layout.map(item => item.id === id ? { ...item, view } : item);
+    setLayout(newLayout);
+    if (!isEditMode) saveLayoutToDB(newLayout, true);
   };
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
@@ -185,7 +200,10 @@ const Overview = ({ user, data }: { user: any, data?: any }) => {
               )}
 
               <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-6 relative">
-                <WidgetComponent data={data[item.id]} rawData={data} user={user} />
+                <WidgetComponent
+                  data={data[item.id]} rawData={data} user={user}
+                  view={item.view} onView={(view: string) => setWidgetView(item.id, view)} onOpenSyllabus={onOpenSyllabus}
+                />
                 {isEditMode && <div className="absolute inset-0 bg-brand-blue/5 pointer-events-none" />}
               </div>
             </div>

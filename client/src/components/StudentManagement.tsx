@@ -15,7 +15,7 @@ import ErrorOutline from '@mui/icons-material/ErrorOutlined';
 import { CircularProgress } from "@mui/material";
 
 // Lucide icons
-import { Search, X, UserPlus, CheckCircle2, Loader2, AlertTriangle, GraduationCap } from 'lucide-react';
+import { Search, X, UserPlus, CheckCircle2, Loader2, AlertTriangle, GraduationCap, ListChecks } from 'lucide-react';
 
 // The sleek Toast Component
 import Muialert from "./Muialert";
@@ -216,12 +216,7 @@ const StudentManagement: React.FC<StudentManagementProps> = ({ userData }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
          
         {students.map((student) => {
-          const activeDoubtCount = Array.isArray(student.syllabus) 
-            ? student.syllabus.filter((t: any) => 
-                (t.hasDoubt || t.status === 'completed_with_doubt') && 
-                t.topicName !== "New Topic"
-              ).length 
-            : 0;
+          const activeDoubtCount = student.openDoubts || 0;
 
           return (
             <div key={student._id} className="bg-white rounded-4xl p-6 shadow-lg border border-gray-50 relative group transition-all hover:shadow-xl hover:-translate-y-1 flex flex-col h-full min-h-75">
@@ -265,13 +260,22 @@ const StudentManagement: React.FC<StudentManagementProps> = ({ userData }) => {
                     </div>
                   </div>
 
-                  <button 
-                    onClick={() => navigate(`/update-report/${student.username}`)}
-                    className={`w-full py-3 mt-auto rounded-2xl font-bold flex items-center justify-center gap-2 transition shadow-md ${activeDoubtCount > 0 ? 'bg-red-600 hover:bg-red-700 shadow-red-100' : 'bg-slate-900 hover:bg-brand-blue shadow-slate-200'} text-white`}
-                  >
-                    <RocketLaunch fontSize="small" /> 
-                    {activeDoubtCount > 0 ? 'Solve Doubts' : 'Update Report'}
-                  </button>
+                  <div className="w-full mt-auto flex rounded-2xl overflow-hidden font-bold text-white bg-slate-900 shadow-md shadow-slate-200">
+                    <button 
+                      onClick={() => navigate(`/update-report/${student.username}`)}
+                      className="flex-1 py-3 flex items-center justify-center gap-2 hover:bg-brand-blue transition"
+                    >
+                      <RocketLaunch fontSize="small" /> Update Report
+                    </button>
+                    <button 
+                      onClick={() => navigate('/dashboard', { state: { targetView: 'syllabus', student: student.username } })}
+                      title={activeDoubtCount > 0 ? "See doubts in the syllabus" : "Open syllabus"}
+                      aria-label={activeDoubtCount > 0 ? "See doubts in the syllabus" : "Open syllabus"}
+                      className={`px-5 border-l border-white/20 flex items-center justify-center transition ${activeDoubtCount > 0 ? 'bg-red-600 hover:bg-red-700' : 'hover:bg-brand-blue'}`}
+                    >
+                      <ListChecks size={20} />
+                    </button>
+                  </div>
                 </div>
               </div>
             );

@@ -42,6 +42,7 @@ import Calendar from "./Calendar";
 import Muialert from "./Muialert";
 import { optimizeImage } from "../utils/image";
 import { ROSTER_CHANGED_EVENT } from "../utils/apiCache";
+import { ticksSaved } from "./syllabus/useSyllabuses";
 import { UserData } from "../App";
 import { AnimatePresence, motion } from "framer-motion";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
@@ -111,7 +112,8 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   const [isTeamMember, setIsTeamMember] = useState(!!userData?.isAdmin);
   // Global State for Teachers to select a student
   const [teacherStudents, setTeacherStudents] = useState<any[]>([]);
-  const [selectedStudentUsername, setSelectedStudentUsername] = useState<string | null>(null);
+  const [selectedStudentUsername, setSelectedStudentUsername] = useState<string | null>(location.state?.student || null);
+  const myUsername = localStorage.getItem("Username") || localStorage.getItem("username");
   const [cachedMyPosts, setCachedMyPosts] = useState<any[] | null>(null);
 
   const [currentView, setCurrentView] = useState(() => {
@@ -134,7 +136,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
   const allowedViewsRef = useRef<string[]>([]);
   const [teamChecked, setTeamChecked] = useState(!!userData?.isAdmin);
   // A parent's child, linked through their admission. No linked child = no child page at all.
-  const [linkedChild, setLinkedChild] = useState<{ firstName: string } | null>(null);
+  const [linkedChild, setLinkedChild] = useState<{ firstName: string; username: string } | null>(null);
   const [childChecked, setChildChecked] = useState(false);
 
   const [overviewStats, setOverviewStats] = useState<any>(null);
@@ -171,7 +173,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
           headers: { Authorization: `Bearer ${localStorage.getItem("jwtoken")}` },
         });
         const data = res.ok ? await res.json() : null;
-        if (!cancelled) setLinkedChild(data?.linked ? { firstName: data.child?.firstName || "Child" } : null);
+        if (!cancelled) setLinkedChild(data?.linked ? { firstName: data.child?.firstName || "Child", username: data.child?.username || "" } : null);
       } catch {
         if (!cancelled) setLinkedChild(null);
       } finally {
@@ -196,26 +198,31 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     syncViewWithStorage();
   }, [location]); 
 
+  // Loaded again each time the Overview opens, so its cards show what was just changed
+  // (e.g. topics ticked in the Syllabus Tracker). The older numbers show meanwhile.
   useEffect(() => {
+      if (currentView !== "Overview") return;
+      let left = false;
       const fetchOverviewData = async () => {
-          setIsOverviewLoading(true);
           try {
+              await ticksSaved();
               const token = localStorage.getItem("jwtoken");
               const res = await fetch(`${import.meta.env.VITE_API}dashboard-overview`, {
                   headers: { "Authorization": `Bearer ${token}` }
               });
               if (res.ok) {
                   const stats = await res.json();
-                  setOverviewStats(stats);
+                  if (!left) setOverviewStats(stats);
               }
           } catch (err) {
               console.error("Overview fetch failed", err);
           } finally {
-              setIsOverviewLoading(false); 
+              if (!left) setIsOverviewLoading(false); 
           }
       };
       fetchOverviewData();
-  }, [userData.Role]);
+      return () => { left = true; };
+  }, [userData.Role, currentView]);
 
   // Open the view a link asks for. The same rules serve the bell, the Settings history
   // and device notifications (utils/notificationLinks.ts): in-app links pass the view in
@@ -231,6 +238,8 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       localStorage.setItem("currentView", target);
       localStorage.setItem("activeTab", tabTitleFor(target));
     }
+    const student = location.state?.student || queryParams.get("student");
+    if (student) setSelectedStudentUsername(student);
     if (portal) {
       openCommunicationPortal(portal === "open" ? null : portal);
     }
@@ -371,6 +380,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
       { text: "Home", icon: <Home size={22} />, path: "/", mobileHidden: true },
       { text: "Overview", icon: <LayoutDashboard size={22} />, view: "Overview" },
       { text: "Schedule", icon: <CalendarClock size={22} />, view: "schedule" },
+      { text: "Syllabus Tracker", icon: <ListChecks size={22} />, view: "syllabus" },
       { text: "Profile", icon: <User size={22} />, view: "profile" },
       { text: "Settings", icon: <Settings size={22} />, view: "settings" },
     ];
@@ -389,7 +399,6 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     const premiumItems = [];
     if (!isParent) {
       if (userData.Role === "Student" || isPremiumTeacher) {
-        premiumItems.push({ text: "Syllabus Tracker", icon: <ListChecks size={22} />, view: "syllabus" });
         premiumItems.push({ text: "My Courses", icon: <Backpack size={22} />, view: "my-courses" });
       }
       if (userData.Role === "Student") premiumItems.push({ text: "Report", icon: <TrendingUp size={22} />, view: "report" });
@@ -662,51 +671,61 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
             </div>
           )}
 
-          {isPremiumTeacher && ["syllabus", "my-courses"].includes(currentView) && (
+          {/* Whose syllabus or courses to show: a teacher's students, or a parent's own and their child's */}
+          {((isPremiumTeacher && ["syllabus", "my-courses"].includes(currentView)) || (linkedChild?.username && currentView === "syllabus")) && (
             <div className="mb-6 mx-4 md:mx-0 bg-white px-6 py-4 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4 overflow-x-auto overscroll-x-contain custom-scrollbar shrink-0">
               <span className="text-sm font-bold text-gray-400 uppercase tracking-wider whitespace-nowrap">Viewing:</span>
               <div className="flex items-center gap-2">
-                {currentView === "syllabus" && (
+                {isPremiumTeacher && currentView === "syllabus" && (
                   <button onClick={() => setSelectedStudentUsername(null)} className={`flex items-center gap-2 px-4 py-2 rounded-full border transition whitespace-nowrap ${selectedStudentUsername === null ? 'border-brand-orange text-brand-orange bg-orange-50 font-bold' : 'border-gray-200 text-gray-500 font-medium hover:border-brand-orange hover:bg-orange-50/50'}`}>
                     <Zap size={16} /> Class Insights
                   </button>
                 )}
                 <button 
-                  onClick={() => setSelectedStudentUsername(localStorage.getItem("Username") || localStorage.getItem("username"))} 
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full border transition whitespace-nowrap ${(selectedStudentUsername === (localStorage.getItem("Username") || localStorage.getItem("username"))) ? 'border-slate-900 text-slate-900 bg-slate-100 font-bold' : 'border-gray-200 text-gray-500 font-medium hover:border-slate-900 hover:bg-slate-50'}`}
+                  onClick={() => setSelectedStudentUsername(myUsername)} 
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full border transition whitespace-nowrap ${(selectedStudentUsername || (isPremiumTeacher ? null : myUsername)) === myUsername ? 'border-slate-900 text-slate-900 bg-slate-100 font-bold' : 'border-gray-200 text-gray-500 font-medium hover:border-slate-900 hover:bg-slate-50'}`}
                 >
                   <UserCircle size={16} /> My {currentView === 'syllabus' ? 'Syllabus' : 'Courses'}
                 </button>
-                <div className="w-px h-6 bg-gray-200 mx-2 shrink-0" />
-                {teacherStudents.length === 0 ? (
-                  <span className="text-sm text-gray-400 italic px-2 whitespace-nowrap">No students in roster</span>
-                ) : (
-                  teacherStudents.map(student => {
-                    const isSelected = selectedStudentUsername === student.username;
-                    return (
-                      <button key={student.username} onClick={() => setSelectedStudentUsername(student.username)} className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition whitespace-nowrap ${isSelected ? 'border-brand-blue bg-blue-50 shadow-sm' : 'border-gray-200 hover:border-brand-blue hover:bg-blue-50/50'}`}>
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden ${isSelected ? 'bg-brand-blue text-white border-2 border-brand-blue' : 'bg-brand-blue/10 text-brand-blue'}`}>
-                          {student.photo || student.Photo ? <img src={optimizeImage(student.photo || student.Photo)} alt={student.name} className="w-full h-full object-cover" /> : (student.name ? student.name.charAt(0).toUpperCase() : 'U')}
-                        </div>
-                        <span className={`text-sm ${isSelected ? 'font-bold text-brand-blue' : 'font-medium text-gray-700'}`}>{student.name ? student.name.split(' ')[0] : student.username}</span>
-                      </button>
-                    );
-                  })
+                {linkedChild?.username && currentView === "syllabus" && (
+                  <button onClick={() => setSelectedStudentUsername(linkedChild.username)} className={`flex items-center gap-2 px-4 py-2 rounded-full border transition whitespace-nowrap ${selectedStudentUsername === linkedChild.username ? 'border-brand-blue text-brand-blue bg-blue-50 font-bold' : 'border-gray-200 text-gray-500 font-medium hover:border-brand-blue hover:bg-blue-50/50'}`}>
+                    <Sprout size={16} /> {linkedChild.firstName}
+                  </button>
                 )}
-                <div className="w-px h-6 bg-gray-200 mx-1 shrink-0" />
-                <button 
-                  onClick={() => {
-                    setCurrentView("management");
-                    setActiveTab("Management");
-                    localStorage.setItem("currentView", "management");
-                    localStorage.setItem("activeTab", "Management");
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:text-brand-blue hover:border-brand-blue hover:bg-blue-50 transition whitespace-nowrap"
-                  title="Manage Students"
-                >
-                  <Plus size={16} />
-                  <span className="text-sm font-bold">Add Student</span>
-                </button>
+                {isPremiumTeacher && (
+                  <>
+                    <div className="w-px h-6 bg-gray-200 mx-2 shrink-0" />
+                    {teacherStudents.length === 0 ? (
+                      <span className="text-sm text-gray-400 italic px-2 whitespace-nowrap">No students in roster</span>
+                    ) : (
+                      teacherStudents.map(student => {
+                        const isSelected = selectedStudentUsername === student.username;
+                        return (
+                          <button key={student.username} onClick={() => setSelectedStudentUsername(student.username)} className={`flex items-center gap-2 px-3 py-1.5 rounded-full border transition whitespace-nowrap ${isSelected ? 'border-brand-blue bg-blue-50 shadow-sm' : 'border-gray-200 hover:border-brand-blue hover:bg-blue-50/50'}`}>
+                            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden ${isSelected ? 'bg-brand-blue text-white border-2 border-brand-blue' : 'bg-brand-blue/10 text-brand-blue'}`}>
+                              {student.photo || student.Photo ? <img src={optimizeImage(student.photo || student.Photo)} alt={student.name} className="w-full h-full object-cover" /> : (student.name ? student.name.charAt(0).toUpperCase() : 'U')}
+                            </div>
+                            <span className={`text-sm ${isSelected ? 'font-bold text-brand-blue' : 'font-medium text-gray-700'}`}>{student.name ? student.name.split(' ')[0] : student.username}</span>
+                          </button>
+                        );
+                      })
+                    )}
+                    <div className="w-px h-6 bg-gray-200 mx-1 shrink-0" />
+                    <button 
+                      onClick={() => {
+                        setCurrentView("management");
+                        setActiveTab("Management");
+                        localStorage.setItem("currentView", "management");
+                        localStorage.setItem("activeTab", "Management");
+                      }}
+                      className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:text-brand-blue hover:border-brand-blue hover:bg-blue-50 transition whitespace-nowrap"
+                      title="Manage Students"
+                    >
+                      <Plus size={16} />
+                      <span className="text-sm font-bold">Add Student</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -734,7 +753,13 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                     <div className="flex justify-center items-center h-64">
                       <Loader2 className="w-10 h-10 animate-spin text-brand-orange" />
                     </div>
-                  ) : <Overview user={userData} data={overviewStats} />
+                  ) : <Overview user={userData} setUserData={setUserData} data={overviewStats} onOpenSyllabus={(student) => {
+                    setSelectedStudentUsername(student);
+                    setCurrentView("syllabus");
+                    setActiveTab(tabTitleFor("syllabus"));
+                    localStorage.setItem("currentView", "syllabus");
+                    localStorage.setItem("activeTab", tabTitleFor("syllabus"));
+                  }} />
                 )}
                 {currentView === "profile" && <Profile />}
                 {currentView === "schedule" && <Calendar role={userData.Role || "student"} currentUserId={userData._id} />}
@@ -749,7 +774,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                 {currentView === "my-posts" && <MyPosts preloadedPosts={cachedMyPosts} onPostsUpdate={setCachedMyPosts} />}
                 {currentView === "counselor-schedule" && isCounselor && <CounselorSchedule />}
                 {currentView === "admissions-desk" && isCounselor && <CounselorAdmissionsDesk userData={userData} />}
-                {currentView === "syllabus" && !isParent && <SyllabusTracker role={userData.Role || "student"} selectedStudentUsername={selectedStudentUsername} />}
+                {currentView === "syllabus" && <SyllabusTracker userData={userData} selectedStudentUsername={selectedStudentUsername} onSelectStudent={setSelectedStudentUsername} />}
                 {currentView === "my-courses" && !isParent && <MyCourses role={userData.Role} selectedStudentUsername={selectedStudentUsername || undefined} />}
                 {currentView === "report" && userData?.Role?.toLowerCase() === "student" && <PlanetryPath />}
                 {currentView === "management" && isPremiumTeacher && <StudentManagement userData={userData} />}
@@ -831,7 +856,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
             <p className="text-sm text-slate-500 mb-6 font-medium">
               {isUnverifiedParent 
                 ? "Protecting our community is our top priority. Request verification to unlock direct messaging with our Verified Educators."
-                : "Are you an official educator at Cute Learning? Request admin approval to access student management and syllabus tools."}
+                : "Are you an official educator at Cute Learning? Request admin approval to manage students, give them syllabuses and see their doubts."}
             </p>
             {(() => {
               const isPending = isUnverifiedParent ? userData.parentVerificationRequested : userData.staffApprovalRequested;
