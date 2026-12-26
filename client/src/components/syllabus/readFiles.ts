@@ -120,7 +120,7 @@ export const readSheetLink = async (link: string) => {
   const oneDrive = /(sharepoint\.com|onedrive\.live\.com|1drv\.ms)/i.test(link);
   if (!google && !published && !oneDrive) throw new Error("Please paste a Google Sheets or OneDrive link.");
   const url = published ? `https://docs.google.com/spreadsheets/d/e/${published[1]}/pub?output=xlsx`
-    : google ? `https://docs.google.com/spreadsheets/d/${google[1]}/export?format=xlsx`
+    : google ? `https://docs.google.com/spreadsheets/export?id=${google[1]}&exportFormat=xlsx`
     : `${link}${link.includes("?") ? "&" : "?"}download=1`;
   let file: Blob;
   try {
