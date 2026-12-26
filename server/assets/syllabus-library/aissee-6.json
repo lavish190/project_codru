@@ -1,0 +1,160 @@
+{
+  "key": "aissee-6",
+  "version": 1,
+  "name": "Sainik School entrance (AISSEE) Class 6",
+  "category": "School entrance",
+  "description": "For Class 5 students who want a seat in Class 6 of a Sainik School. Based on the official AISSEE 2027 bulletin.",
+  "order": 232,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": [
+            "Natural numbers",
+            "Operations on numbers",
+            "Prime and composite numbers",
+            "LCM and HCF",
+            "Fractions",
+            "Arranging fractions",
+            "Decimal numbers",
+            "Roman numerals",
+            "Simplification"
+          ]
+        },
+        {
+          "title": "Everyday maths",
+          "children": [
+            "Unitary method",
+            "Ratio and proportion",
+            "Average",
+            "Percentage",
+            "Profit and loss",
+            "Simple interest",
+            "Speed and time",
+            "Conversion of units",
+            "Temperature"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Lines and angles",
+            "Types of angles",
+            "Complementary and supplementary angles",
+            "Plane figures",
+            "Circle",
+            "Area and perimeter",
+            "Volume of cubes and cuboids"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Intelligence",
+      "children": [
+        {
+          "title": "Reasoning",
+          "children": [
+            "Mathematical and verbal analogies",
+            "Spatial and mathematical patterns",
+            "Classification",
+            "Visual and logical reasoning",
+            "Series and sequences",
+            "Critical thinking and problem solving",
+            "Family relations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Language",
+      "children": [
+        {
+          "title": "Reading and sentences",
+          "children": [
+            "Comprehension passage",
+            "Types of sentences",
+            "Ordering words in a sentence",
+            "Sentence formation",
+            "Question tags"
+          ]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Nouns",
+            "Collective nouns",
+            "Pronouns",
+            "Verbs",
+            "Tenses",
+            "Adjectives",
+            "Adverbs",
+            "Prepositions",
+            "Articles",
+            "Interjections",
+            "Number",
+            "Gender"
+          ]
+        },
+        {
+          "title": "Words",
+          "children": [
+            "Vocabulary",
+            "Spelling",
+            "Confusing words",
+            "Synonyms",
+            "Antonyms",
+            "Rhyming words",
+            "Idioms and phrases"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General Knowledge",
+      "children": [
+        {
+          "title": "India",
+          "children": [
+            "National symbols",
+            "India at a glance",
+            "Art and culture",
+            "Literary and cultural awards",
+            "Defence system",
+            "Tribal communities and forests"
+          ]
+        },
+        {
+          "title": "People and organisations",
+          "children": ["Famous people and their achievements", "Sports", "National and international organisations"]
+        },
+        {
+          "title": "Earth and environment",
+          "children": [
+            "Solar system and the earth",
+            "Mountains and life there",
+            "Water cycle",
+            "Uses of water",
+            "Renewable and non-renewable energy",
+            "Earthquakes, floods and other calamities",
+            "Water pollution and diseases"
+          ]
+        },
+        {
+          "title": "Living world",
+          "children": [
+            "Plants, animals and the human body",
+            "Seeds and germination",
+            "Farmers and farming",
+            "Taste, digestion and food preservation",
+            "Humans and animals",
+            "Animal senses and their young ones"
+          ]
+        },
+        { "title": "Science around us", "children": ["Scientific devices in daily life"] }
+      ]
+    }
+  ]
+}

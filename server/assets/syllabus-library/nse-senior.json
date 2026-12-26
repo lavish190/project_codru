@@ -1,0 +1,150 @@
+{
+  "key": "nse-senior",
+  "version": 1,
+  "name": "Science Olympiads for Class 11 and 12 (NSEP, NSEC, NSEB, NSEA)",
+  "category": "Olympiads",
+  "description": "National exams in physics, chemistry, biology and astronomy, the first step to the international olympiads. Up to Class 12 level.",
+  "order": 252,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Physics (NSEP, INPhO)",
+      "children": [
+        {
+          "title": "Mechanics",
+          "children": [
+            "Units and measurement",
+            "Motion in a line",
+            "Motion in a plane",
+            "Laws of motion",
+            "Work, energy and power",
+            "Rotational motion",
+            "Gravitation"
+          ]
+        },
+        {
+          "title": "Matter and heat",
+          "children": [
+            "Mechanical properties of solids",
+            "Mechanical properties of fluids",
+            "Thermal properties",
+            "Thermodynamics",
+            "Kinetic theory of gases"
+          ]
+        },
+        { "title": "Oscillations and waves", "children": ["Oscillations", "Waves"] },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Electrostatics",
+            "Current electricity",
+            "Magnetism",
+            "Electromagnetic induction",
+            "Alternating current",
+            "Electromagnetic waves"
+          ]
+        },
+        {
+          "title": "Optics and modern physics",
+          "children": [
+            "Ray optics",
+            "Wave optics",
+            "Dual nature of radiation and matter",
+            "Atoms and nuclei",
+            "Electronic devices"
+          ]
+        },
+        { "title": "Laboratory work", "children": ["Experiments and error analysis"] }
+      ]
+    },
+    {
+      "title": "Chemistry (NSEC, INChO)",
+      "children": [
+        {
+          "title": "Physical chemistry",
+          "children": [
+            "Basic concepts",
+            "Atomic structure",
+            "Gases, liquids and solids",
+            "Thermodynamics",
+            "Equilibrium",
+            "Solutions",
+            "Electrochemistry",
+            "Chemical kinetics",
+            "Surface chemistry"
+          ]
+        },
+        {
+          "title": "Inorganic chemistry",
+          "children": [
+            "Periodicity",
+            "Chemical bonding",
+            "s-block elements",
+            "p-block elements",
+            "d- and f-block elements",
+            "Metallurgy",
+            "Coordination compounds"
+          ]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Basic principles",
+            "Hydrocarbons",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Carbonyl compounds and acids",
+            "Nitrogen compounds",
+            "Biomolecules",
+            "Polymers"
+          ]
+        },
+        { "title": "Chemistry around us", "children": ["Environmental chemistry", "Chemistry in everyday life"] }
+      ]
+    },
+    {
+      "title": "Biology (NSEB, INBO)",
+      "children": [
+        {
+          "title": "Diversity and structure",
+          "children": [
+            "Diversity of living organisms",
+            "Structure of plants and animals",
+            "Cell structure and function"
+          ]
+        },
+        { "title": "Physiology", "children": ["Plant physiology", "Human physiology", "Reproduction"] },
+        {
+          "title": "Genetics and ecology",
+          "children": ["Genetics", "Evolution", "Biology and human welfare", "Ecology and environment"]
+        }
+      ]
+    },
+    {
+      "title": "Astronomy (NSEA, INAO)",
+      "children": [
+        { "title": "Physics", "children": ["Same topics as the physics olympiad"] },
+        {
+          "title": "Mathematics",
+          "children": [
+            "Functions and algebra",
+            "Coordinate geometry",
+            "Calculus",
+            "Statistics and probability",
+            "Vectors and three dimensional geometry"
+          ]
+        },
+        {
+          "title": "Elementary astronomy",
+          "children": [
+            "Solar system",
+            "Structure of the universe",
+            "Night sky",
+            "Telescopes",
+            "Landmarks in the history of astronomy"
+          ]
+        }
+      ]
+    }
+  ]
+}

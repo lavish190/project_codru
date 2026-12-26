@@ -1,0 +1,163 @@
+{
+  "key": "nsejs",
+  "version": 1,
+  "name": "Junior Science Olympiad (NSEJS, INJSO)",
+  "category": "Olympiads",
+  "description": "For students up to Class 10. NSEJS comes first, then INJSO. Based on Class 9 and 10 science.",
+  "order": 251,
+  "subjects": [
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Motion and forces",
+          "children": [
+            "Distance, displacement and velocity",
+            "Acceleration",
+            "Motion graphs",
+            "Equations of motion",
+            "Uniform circular motion",
+            "Newton's laws",
+            "Momentum and its conservation"
+          ]
+        },
+        {
+          "title": "Gravitation and fluids",
+          "children": [
+            "Universal law of gravitation",
+            "Free fall",
+            "Mass and weight",
+            "Thrust and pressure",
+            "Archimedes' principle"
+          ]
+        },
+        {
+          "title": "Work, energy and sound",
+          "children": [
+            "Work and power",
+            "Kinetic and potential energy",
+            "Conservation of energy",
+            "Nature and speed of sound",
+            "Echo, ultrasound and SONAR",
+            "Human ear"
+          ]
+        },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Current and potential difference",
+            "Ohm's law",
+            "Resistance and resistivity",
+            "Series and parallel resistors",
+            "Heating effect and power",
+            "Magnetic fields and field lines",
+            "Solenoid",
+            "Electric motor",
+            "Electromagnetic induction and generator",
+            "Domestic circuits"
+          ]
+        },
+        {
+          "title": "Light",
+          "children": [
+            "Reflection and curved mirrors",
+            "Mirror formula and magnification",
+            "Refraction and refractive index",
+            "Lenses, lens formula and power",
+            "Human eye and its defects",
+            "Prism, dispersion and scattering"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Matter",
+          "children": [
+            "States of matter",
+            "Evaporation and change of state",
+            "Elements, compounds and mixtures",
+            "Solutions, colloids and suspensions",
+            "Separating mixtures",
+            "Atoms and molecules",
+            "Mole concept",
+            "Structure of the atom",
+            "Isotopes and isobars"
+          ]
+        },
+        {
+          "title": "Reactions",
+          "children": [
+            "Chemical equations",
+            "Types of reactions",
+            "Oxidation and reduction",
+            "Acids, bases and salts",
+            "pH scale",
+            "Common salts and their uses"
+          ]
+        },
+        {
+          "title": "Metals and non-metals",
+          "children": [
+            "Physical and chemical properties",
+            "Reactivity series",
+            "Ionic compounds",
+            "Extraction of metals",
+            "Corrosion"
+          ]
+        },
+        {
+          "title": "Carbon compounds",
+          "children": [
+            "Covalent bonding",
+            "Homologous series and naming",
+            "Functional groups",
+            "Hydrocarbons",
+            "Ethanol and ethanoic acid",
+            "Soaps and detergents"
+          ]
+        },
+        {
+          "title": "Periodic table",
+          "children": ["Early attempts at classification", "Modern periodic table", "Periodic trends"]
+        }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Cells and diversity",
+          "children": [
+            "Cell structure and organelles",
+            "Plant and animal tissues",
+            "Classification of living organisms",
+            "Major groups of plants",
+            "Major groups of animals"
+          ]
+        },
+        {
+          "title": "Life processes",
+          "children": ["Nutrition", "Respiration", "Transport", "Excretion", "Control and coordination", "Hormones"]
+        },
+        {
+          "title": "Reproduction and heredity",
+          "children": [
+            "Asexual and sexual reproduction",
+            "Reproductive health",
+            "Mendel's laws",
+            "Sex determination",
+            "Evolution"
+          ]
+        },
+        {
+          "title": "Health and disease",
+          "children": ["Causes of disease", "Infectious and other diseases", "Prevention and treatment"]
+        },
+        { "title": "Environment and food", "children": ["Our environment", "Natural resources", "Food production"] }
+      ]
+    }
+  ]
+}

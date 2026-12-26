@@ -1,0 +1,98 @@
+{
+  "key": "clat-ug",
+  "version": 1,
+  "name": "CLAT UG (Law)",
+  "category": "College entrance",
+  "description": "For the five-year law course at national law universities. Based on the official CLAT 2027 syllabus; the parts under reasoning and maths follow what usually comes up.",
+  "order": 360,
+  "subjects": [
+    {
+      "title": "English language",
+      "children": [
+        {
+          "title": "Reading passages",
+          "children": [
+            "Main point of a passage",
+            "Arguments and viewpoints",
+            "Inferences and conclusions",
+            "Summarising a passage",
+            "Comparing arguments",
+            "Meaning of words in context"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Current affairs and general knowledge",
+      "children": [
+        {
+          "title": "Current affairs",
+          "children": ["Events in India", "World events", "International affairs", "Arts and culture"]
+        },
+        { "title": "General knowledge", "children": ["Historical events that still matter"] }
+      ]
+    },
+    {
+      "title": "Legal reasoning",
+      "children": [
+        {
+          "title": "Reading legal passages",
+          "children": [
+            "Finding rules and principles",
+            "Applying rules to facts",
+            "How a change in the rule changes the answer"
+          ]
+        },
+        {
+          "title": "Useful background",
+          "children": [
+            "The Constitution",
+            "Law of contract",
+            "Law of torts",
+            "Criminal law",
+            "Family law",
+            "Recent judgments and new laws"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Logical reasoning",
+      "children": [
+        {
+          "title": "Arguments",
+          "children": [
+            "Premises and conclusions",
+            "Patterns of reasoning",
+            "Inferences and new situations",
+            "Strengthening and weakening an argument",
+            "Assumptions"
+          ]
+        },
+        {
+          "title": "Relationships",
+          "children": ["Analogies", "Contradictions and equivalence", "Series and arrangements"]
+        }
+      ]
+    },
+    {
+      "title": "Quantitative techniques",
+      "children": [
+        {
+          "title": "Skills",
+          "children": [
+            "Facts and figures from passages, graphs and charts",
+            "Ratio and proportion",
+            "Percentages",
+            "Averages",
+            "Profit, loss and interest",
+            "Time, speed and work",
+            "Basic algebra",
+            "Mensuration",
+            "Statistical estimation"
+          ]
+        }
+      ]
+    }
+  ]
+}

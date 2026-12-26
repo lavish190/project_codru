@@ -1,0 +1,116 @@
+{
+  "key": "rrb-ntpc",
+  "version": 1,
+  "name": "RRB NTPC (railway graduate and Class 12 posts)",
+  "category": "Government jobs",
+  "description": "For railway posts such as station master, goods train manager and clerk. Stage 1 and Stage 2 cover the same subjects, so each topic is listed once.",
+  "order": 550,
+  "subjects": [
+    {
+      "title": "Mathematics (Stage 1 and 2)",
+      "children": [
+        { "title": "Numbers", "children": ["Number system", "Decimals", "Fractions", "LCM and HCF"] },
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Ratio and proportion",
+            "Percentages",
+            "Profit and loss",
+            "Simple and compound interest",
+            "Time and work",
+            "Time and distance"
+          ]
+        },
+        {
+          "title": "Algebra and geometry",
+          "children": ["Elementary algebra", "Geometry", "Trigonometry", "Mensuration"]
+        },
+        { "title": "Statistics", "children": ["Elementary statistics"] }
+      ]
+    },
+    {
+      "title": "Reasoning (Stage 1 and 2)",
+      "children": [
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Analogies",
+            "Number and alphabetical series",
+            "Coding and decoding",
+            "Mathematical operations",
+            "Similarities and differences",
+            "Relationships",
+            "Syllogism",
+            "Jumbling"
+          ]
+        },
+        {
+          "title": "Analytical reasoning",
+          "children": [
+            "Analytical reasoning",
+            "Venn diagrams",
+            "Puzzles",
+            "Data sufficiency",
+            "Statement and conclusion",
+            "Statement and courses of action",
+            "Decision making",
+            "Maps",
+            "Interpretation of graphs"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General Awareness (Stage 1 and 2)",
+      "children": [
+        {
+          "title": "Current affairs",
+          "children": [
+            "Events in India and the world",
+            "Games and sports",
+            "Government programmes",
+            "Famous people of India and the world"
+          ]
+        },
+        {
+          "title": "History and culture",
+          "children": [
+            "Indian history and the freedom struggle",
+            "Art and culture",
+            "Indian literature",
+            "Monuments and places of India"
+          ]
+        },
+        {
+          "title": "Geography and environment",
+          "children": [
+            "Physical, social and economic geography of India",
+            "Physical, social and economic geography of the world",
+            "Environmental issues",
+            "Flora and fauna of India"
+          ]
+        },
+        {
+          "title": "Polity and economy",
+          "children": [
+            "Indian constitution and political system",
+            "Indian economy",
+            "Important government and public sector organisations",
+            "Transport systems in India",
+            "United Nations and other world organisations"
+          ]
+        },
+        {
+          "title": "Science and technology",
+          "children": [
+            "General science up to Class 10",
+            "Space and nuclear programmes of India",
+            "General scientific and technological developments",
+            "Basics of computers and their uses",
+            "Common abbreviations"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "key": "ssc-gd",
+  "version": 1,
+  "name": "SSC GD Constable",
+  "category": "Government jobs",
+  "description": "For Class 10 pass, constable posts in the central armed police forces.",
+  "order": 543,
+  "subjects": [
+    {
+      "title": "General intelligence and reasoning",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Analogies",
+            "Similarities and differences",
+            "Spatial visualisation",
+            "Spatial orientation",
+            "Visual memory",
+            "Discrimination and observation",
+            "Relationship concepts",
+            "Arithmetical reasoning",
+            "Figural classification",
+            "Number series",
+            "Non-verbal series",
+            "Coding and decoding"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "General knowledge and awareness",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Current events",
+            "India and its neighbours",
+            "Sports",
+            "History",
+            "Culture",
+            "Geography",
+            "Economy",
+            "Polity and the Constitution",
+            "Scientific research"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Elementary mathematics",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Number system",
+            "Whole numbers",
+            "Decimals and fractions",
+            "Basic operations",
+            "Percentages",
+            "Ratio and proportion",
+            "Averages",
+            "Interest",
+            "Profit and loss",
+            "Discount",
+            "Mensuration",
+            "Time and distance",
+            "Ratio and time",
+            "Time and work"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English or Hindi",
+      "children": [
+        {
+          "title": "Topics",
+          "children": [
+            "Spotting errors",
+            "Fill in the blanks",
+            "Synonyms and antonyms",
+            "Spelling",
+            "Phrases and idioms",
+            "One word substitution",
+            "Phrase replacement",
+            "Cloze test",
+            "Comprehension"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physical and medical tests",
+      "children": [
+        { "title": "Practice", "children": ["Running", "Physical standards", "Medical fitness"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "key": "rrb-alp",
+  "version": 1,
+  "name": "RRB ALP (assistant loco pilot)",
+  "category": "Government jobs",
+  "description": "For railway assistant loco pilots, after ITI, a diploma or an engineering degree. Stage 1, Stage 2 (Part A and B) and an aptitude test.",
+  "order": 551,
+  "subjects": [
+    {
+      "title": "Mathematics (Stage 1 and Stage 2 Part A)",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": ["Number system", "BODMAS", "Decimals and fractions", "LCM and HCF", "Square root"]
+        },
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Ratio and proportion",
+            "Percentages",
+            "Profit and loss",
+            "Simple and compound interest",
+            "Time and work",
+            "Pipes and cisterns",
+            "Time and distance",
+            "Age problems",
+            "Calendar and clock"
+          ]
+        },
+        { "title": "Algebra and geometry", "children": ["Algebra", "Geometry", "Trigonometry", "Mensuration"] },
+        { "title": "Statistics", "children": ["Elementary statistics"] }
+      ]
+    },
+    {
+      "title": "Reasoning (Stage 1 and Stage 2 Part A)",
+      "children": [
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Analogies",
+            "Number and alphabetical series",
+            "Coding and decoding",
+            "Mathematical operations",
+            "Blood relations",
+            "Syllogism",
+            "Classification",
+            "Directions"
+          ]
+        },
+        {
+          "title": "Analytical reasoning",
+          "children": ["Venn diagrams", "Data interpretation", "Decision making", "Statement and assumption"]
+        }
+      ]
+    },
+    {
+      "title": "General Science (Stage 1, Class 10 level)",
+      "children": [
+        { "title": "Physics", "children": ["Motion", "Force", "Work and energy", "Heat", "Light", "Electricity"] },
+        {
+          "title": "Chemistry",
+          "children": ["Matter", "Chemical reactions", "Acids and bases", "Metals and non-metals"]
+        },
+        { "title": "Life sciences", "children": ["Human body", "Nutrition", "Diseases", "Plant biology"] }
+      ]
+    },
+    {
+      "title": "Basic Science and Engineering (Stage 2 Part A)",
+      "children": [
+        {
+          "title": "Engineering drawing",
+          "children": ["Projections and views", "Drawing instruments", "Lines and geometric figures", "Symbols"]
+        },
+        {
+          "title": "Basic science",
+          "children": [
+            "Units and measurements",
+            "Mass, weight and density",
+            "Work, power and energy",
+            "Speed and velocity",
+            "Heat and temperature",
+            "Basic electricity",
+            "Levers and simple machines"
+          ]
+        },
+        {
+          "title": "Workplace basics",
+          "children": ["Occupational safety and health", "Environment education", "IT literacy"]
+        }
+      ]
+    },
+    {
+      "title": "Trade paper (Stage 2 Part B)",
+      "children": [
+        {
+          "title": "Your trade",
+          "children": ["Choose your trade from the notice", "Study the ITI syllabus of that trade"]
+        }
+      ]
+    },
+    {
+      "title": "Computer-based aptitude test",
+      "children": [
+        {
+          "title": "Test batteries",
+          "children": ["Memory", "Following directions", "Depth perception", "Concentration", "Perceptual speed"]
+        }
+      ]
+    }
+  ]
+}

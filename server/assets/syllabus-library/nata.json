@@ -1,0 +1,63 @@
+{
+  "key": "nata",
+  "version": 1,
+  "name": "NATA (Architecture)",
+  "category": "Engineering",
+  "description": "National Aptitude Test in Architecture, for B.Arch. Based on the official 2026 brochure.",
+  "order": 304,
+  "subjects": [
+    {
+      "title": "Part A: Drawing and composition",
+      "children": [
+        {
+          "title": "Composition and colour",
+          "children": ["Compositions for a given situation", "Rearranging shapes", "Colouring"]
+        },
+        {
+          "title": "Sketching in black and white",
+          "children": [
+            "Buildings and surroundings",
+            "People",
+            "Products",
+            "Scale and proportion",
+            "Texture, light and shadow"
+          ]
+        },
+        { "title": "3D composition", "children": ["Building a model with the given kit"] }
+      ]
+    },
+    {
+      "title": "Part B: Aptitude",
+      "children": [
+        {
+          "title": "Visual reasoning",
+          "children": ["2D compositions", "3D compositions", "Composition and technical concepts"]
+        },
+        {
+          "title": "Logical derivation",
+          "children": ["Decoding a situation", "Finding hidden meaning", "Drawing conclusions"]
+        },
+        {
+          "title": "General knowledge, architecture and design",
+          "children": [
+            "Important buildings",
+            "History of architecture",
+            "New materials and construction",
+            "Current issues"
+          ]
+        },
+        { "title": "Language interpretation", "children": ["Meaning of words and sentences", "English grammar"] },
+        {
+          "title": "Design sensitivity and thinking",
+          "children": [
+            "Observing people, space and products",
+            "Critical thinking",
+            "Metaphors and semantics",
+            "Defining a problem"
+          ]
+        },
+        { "title": "Numerical ability", "children": ["Basic mathematics", "Geometry and space"] }
+      ]
+    }
+  ]
+}

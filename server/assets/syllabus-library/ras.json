@@ -1,0 +1,422 @@
+{
+  "key": "ras",
+  "version": 1,
+  "name": "RAS (Rajasthan state services)",
+  "category": "UPSC and state services",
+  "description": "For Rajasthan's administrative and allied services. Mains follows the new scheme with four papers of 200 marks.",
+  "order": 510,
+  "subjects": [
+    {
+      "title": "Prelims: General Knowledge and General Science",
+      "children": [
+        {
+          "title": "History and heritage of Rajasthan",
+          "children": [
+            "Prehistoric sites",
+            "Sources of history",
+            "Important rulers",
+            "Medieval administration and revenue",
+            "Rajasthan in the 18th and 19th centuries",
+            "Peasant and tribal movements",
+            "Praja Mandal movement",
+            "Integration of Rajasthan"
+          ]
+        },
+        {
+          "title": "Art and culture of Rajasthan",
+          "children": [
+            "Architecture and monuments",
+            "Paintings and handicrafts",
+            "Performing arts and music",
+            "Dialects and literature",
+            "Saints and sects",
+            "Folk deities",
+            "Fairs and festivals",
+            "Customs, dress and ornaments",
+            "Leading personalities"
+          ]
+        },
+        {
+          "title": "Ancient and medieval India",
+          "children": [
+            "Indus and Vedic age",
+            "Religious ideas of the 6th century BC",
+            "Mauryas to Cholas",
+            "Ancient art and science",
+            "Indian knowledge and value system",
+            "Delhi Sultanate",
+            "Vijayanagara",
+            "Mughals",
+            "Marathas",
+            "Medieval art and architecture",
+            "Bhakti and Sufi movements"
+          ]
+        },
+        {
+          "title": "Modern India",
+          "children": [
+            "British rule and the revolt of 1857",
+            "Rise of nationalism",
+            "Freedom struggle",
+            "Partition",
+            "Nation building up to 2000"
+          ]
+        },
+        {
+          "title": "Geography of the world and India",
+          "children": [
+            "Major landforms",
+            "Rivers and lakes",
+            "Vegetation",
+            "Agriculture and industrial regions",
+            "Transport",
+            "Environmental issues",
+            "Physical divisions of India",
+            "Climate of India",
+            "Irrigation and crops",
+            "Minerals and industries of India"
+          ]
+        },
+        {
+          "title": "Geography of Rajasthan",
+          "children": [
+            "Location and physical divisions",
+            "Rivers and lakes of Rajasthan",
+            "Climate of Rajasthan",
+            "Natural vegetation",
+            "Biodiversity",
+            "Soils",
+            "Agriculture and livestock",
+            "Irrigation projects",
+            "Population and urbanisation",
+            "Tribes",
+            "Minerals",
+            "Tourism"
+          ]
+        },
+        {
+          "title": "Constitution and governance of India",
+          "children": [
+            "Making of the Constitution",
+            "Preamble",
+            "Citizenship",
+            "Fundamental rights and duties",
+            "Directive principles",
+            "Parliament and the Union executive",
+            "Supreme Court",
+            "Centre and state relations",
+            "Emergency provisions",
+            "Local government",
+            "Constitutional commissions",
+            "NITI Aayog",
+            "Lokpal, CVC and CIC",
+            "Citizen's charter and social audit"
+          ]
+        },
+        {
+          "title": "Politics and administration of Rajasthan",
+          "children": [
+            "Governor and Chief Minister",
+            "Legislative Assembly",
+            "High Court",
+            "Chief Secretary and Secretariat",
+            "District administration",
+            "Rajasthan Public Service Commission",
+            "State commissions",
+            "Lokayukt",
+            "Board of Revenue",
+            "Panchayati Raj"
+          ]
+        },
+        {
+          "title": "Indian economy",
+          "children": [
+            "Basic economic concepts",
+            "Budget and taxation",
+            "Banking and monetary policy",
+            "Agriculture, industry and services",
+            "Poverty and unemployment",
+            "External sector"
+          ]
+        },
+        {
+          "title": "Economy of Rajasthan",
+          "children": [
+            "State budget",
+            "Agriculture",
+            "Industry",
+            "Services",
+            "Infrastructure",
+            "Rural development",
+            "State Finance Commission",
+            "Education and health",
+            "Welfare schemes"
+          ]
+        },
+        {
+          "title": "Science and technology",
+          "children": [
+            "Everyday science",
+            "Computers and communication",
+            "Space and defence",
+            "Biotechnology",
+            "Health and nutrition",
+            "Environment",
+            "Science and technology in Rajasthan"
+          ]
+        },
+        {
+          "title": "Reasoning and mental ability",
+          "children": ["Logical reasoning", "Mental ability", "Basic numeracy", "Data interpretation"]
+        },
+        {
+          "title": "Current affairs",
+          "children": [
+            "Events in Rajasthan",
+            "National and international events",
+            "People, places and institutions in the news",
+            "Sports",
+            "2022 law against unfair means in recruitment exams"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains Paper 1",
+      "children": [
+        {
+          "title": "History of Rajasthan",
+          "children": [
+            "Ancient sites",
+            "Rulers up to the 18th century",
+            "Revenue and administration",
+            "Revolt of 1857",
+            "Peasant and tribal movements",
+            "Art and culture",
+            "Fairs and festivals",
+            "Tribes",
+            "Heritage sites",
+            "Language and literature",
+            "Saints and folk deities"
+          ]
+        },
+        {
+          "title": "History of India",
+          "children": [
+            "Heritage from the Indus age to British times",
+            "Religious movements",
+            "British policies",
+            "Freedom movement",
+            "Social and religious reform",
+            "Integration after independence",
+            "Women's empowerment"
+          ]
+        },
+        {
+          "title": "Modern world up to 1950",
+          "children": [
+            "Renaissance and Reformation",
+            "Major revolutions",
+            "Nazism and Fascism",
+            "World wars and the Cold War"
+          ]
+        },
+        {
+          "title": "Indian economy",
+          "children": [
+            "Growth and development",
+            "Agriculture",
+            "Industry",
+            "Services and infrastructure",
+            "Trade and balance of payments",
+            "Public finance",
+            "Reserve Bank and banking",
+            "Social sector"
+          ]
+        },
+        { "title": "World economy", "children": ["World Bank", "IMF", "WTO"] },
+        {
+          "title": "Economy of Rajasthan",
+          "children": [
+            "Growth indicators",
+            "State budget",
+            "Agriculture and water",
+            "Rural development",
+            "Industry and investment",
+            "Infrastructure",
+            "Human resource development",
+            "Digital governance",
+            "Welfare schemes",
+            "Schemes for weaker groups"
+          ]
+        },
+        {
+          "title": "Sociology",
+          "children": [
+            "Caste and class",
+            "Social change",
+            "Indian social concepts",
+            "Family, marriage and social problems",
+            "Corruption and drug addiction",
+            "Problems of weaker sections"
+          ]
+        },
+        {
+          "title": "Management",
+          "children": [
+            "General management",
+            "Organisational behaviour",
+            "Marketing",
+            "Human resource management",
+            "Strategic management"
+          ]
+        },
+        {
+          "title": "Accounting and auditing",
+          "children": [
+            "Accounting theory",
+            "Accounting standards",
+            "Financial statements",
+            "Computerised accounting",
+            "Basics of GST",
+            "Auditing"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains Paper 2",
+      "children": [
+        {
+          "title": "Administrative ethics",
+          "children": [
+            "Human values",
+            "Ethical concepts",
+            "Ethics in public and private life",
+            "Bhagavad Gita and administration",
+            "Gandhian ethics",
+            "Moral thinkers",
+            "Ethical dilemmas",
+            "Ethical decision making",
+            "Case studies"
+          ]
+        },
+        {
+          "title": "General science and technology",
+          "children": [
+            "Chemistry",
+            "Physics",
+            "Biology and health",
+            "ICT and new technologies",
+            "Indian scientists and institutions",
+            "Science policy",
+            "Space and defence technology"
+          ]
+        },
+        {
+          "title": "Earth science of the world",
+          "children": [
+            "Interior of the earth",
+            "Physical features",
+            "Earthquakes and volcanoes",
+            "Climate",
+            "Environmental issues"
+          ]
+        },
+        {
+          "title": "Earth science of India",
+          "children": ["Physical divisions", "Rivers", "Climate", "Natural resources", "Population"]
+        },
+        {
+          "title": "Earth science of Rajasthan",
+          "children": [
+            "Physical divisions",
+            "Rivers and lakes",
+            "Climate",
+            "Vegetation and wildlife",
+            "Soils",
+            "Agriculture",
+            "Minerals",
+            "Population",
+            "Tribes",
+            "Geo-heritage",
+            "Tourism"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains Paper 3",
+      "children": [
+        {
+          "title": "Polity, governance and current affairs",
+          "children": [
+            "Origin and principles of the Constitution",
+            "Institutions of government",
+            "Working of Indian politics",
+            "Politics and governance of Rajasthan",
+            "India and the world",
+            "Current affairs"
+          ]
+        },
+        {
+          "title": "Public administration",
+          "children": [
+            "Theories and principles",
+            "Union government and institutions",
+            "State and district administration",
+            "Comparative administration"
+          ]
+        },
+        {
+          "title": "Behaviour",
+          "children": [
+            "Types of intelligence",
+            "Leadership",
+            "Communication at work",
+            "Flourishing at work",
+            "Burnout and stress"
+          ]
+        },
+        {
+          "title": "Law",
+          "children": [
+            "Right to Information Act",
+            "IT Act",
+            "Intellectual property",
+            "Laws on women and children",
+            "Senior citizens' welfare law",
+            "Land laws of Rajasthan",
+            "Bharatiya Nyaya Sanhita",
+            "Bharatiya Nagarik Suraksha Sanhita"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains Paper 4",
+      "children": [
+        {
+          "title": "General Hindi",
+          "children": [
+            "Grammar and vocabulary",
+            "Comprehension and precis",
+            "Letters and official writing",
+            "Expansion of ideas"
+          ]
+        },
+        {
+          "title": "General English",
+          "children": ["Grammar and usage", "Comprehension, translation and precis", "Letters and reports"]
+        },
+        { "title": "Essay", "children": ["One essay of about 600 words"] }
+      ]
+    },
+    {
+      "title": "Interview",
+      "children": [
+        { "title": "Personality test", "children": ["Interview preparation"] }
+      ]
+    }
+  ]
+}

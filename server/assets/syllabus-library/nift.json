@@ -1,0 +1,64 @@
+{
+  "key": "nift",
+  "version": 1,
+  "name": "NIFT entrance (Fashion)",
+  "category": "College entrance",
+  "description": "For B.Des and B.F.Tech. Based on the official NIFTEE 2027 bulletin.",
+  "order": 366,
+  "subjects": [
+    {
+      "title": "General Ability Test (GAT)",
+      "children": [
+        {
+          "title": "English",
+          "children": [
+            "Synonyms and antonyms",
+            "One word substitutes",
+            "Idioms and phrases",
+            "Spelling",
+            "Singular and plural",
+            "Reading comprehension"
+          ]
+        },
+        {
+          "title": "Quantitative ability",
+          "children": [
+            "Basic operations and fractions",
+            "Percentages",
+            "Rate of interest",
+            "Work and time",
+            "Ratio and proportion",
+            "Distance"
+          ]
+        },
+        {
+          "title": "Analytical and logical ability",
+          "children": ["Inference", "Logical reasoning", "Finding the problem", "Lateral thinking"]
+        },
+        { "title": "General knowledge and current affairs", "children": ["General knowledge", "Current affairs"] },
+        {
+          "title": "Section B, for B.F.Tech only",
+          "children": ["Quantitative ability", "Analytical and logical ability", "Case study"]
+        }
+      ]
+    },
+    {
+      "title": "Creative Ability Test (CAT)",
+      "children": [
+        {
+          "title": "Design",
+          "children": ["Observation", "Developing a concept", "Design ability", "Use of colour", "Illustration"]
+        }
+      ]
+    },
+    {
+      "title": "Situation Test (B.Des)",
+      "children": [
+        {
+          "title": "Model making",
+          "children": ["Working with the given materials", "3D model", "Writing about your concept", "Presentation"]
+        }
+      ]
+    }
+  ]
+}

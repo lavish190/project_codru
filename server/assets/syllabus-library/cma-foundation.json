@@ -1,0 +1,181 @@
+{
+  "key": "cma-foundation",
+  "version": 1,
+  "name": "CMA Foundation",
+  "category": "Commerce",
+  "description": "First level of Cost and Management Accountancy, after Class 12. Based on the official ICMAI Syllabus 2022.",
+  "order": 382,
+  "subjects": [
+    {
+      "title": "Paper 1: Business Laws and Communication",
+      "children": [
+        {
+          "title": "Introduction to law",
+          "children": [
+            "Sources of law",
+            "Legislative process",
+            "Legal methods and court system",
+            "Primary and subordinate legislation"
+          ]
+        },
+        {
+          "title": "The Indian Contract Act, 1872",
+          "children": [
+            "Essential elements and types",
+            "Offer, acceptance and consideration",
+            "Void and voidable agreements",
+            "Capacity and free consent",
+            "Quasi and contingent contracts",
+            "Performance",
+            "Indemnity, guarantee and pledge",
+            "Agency",
+            "E-contracts",
+            "Discharge, breach and remedies"
+          ]
+        },
+        {
+          "title": "The Sale of Goods Act, 1930",
+          "children": [
+            "Definition and transfer of ownership",
+            "Conditions and warranties",
+            "Performance of the contract",
+            "Rights of an unpaid seller"
+          ]
+        },
+        {
+          "title": "The Negotiable Instruments Act, 1881",
+          "children": ["Promissory note, bill of exchange and cheque", "Crossing of cheques", "Dishonour of cheques"]
+        },
+        {
+          "title": "Business communication",
+          "children": [
+            "Features and process",
+            "Verbal, non-verbal and written",
+            "Directions of communication",
+            "Internet and social media",
+            "Letters, memos, reports and proposals",
+            "Intercultural communication",
+            "Barriers",
+            "Legal aspects"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 2: Financial and Cost Accounting",
+      "children": [
+        {
+          "title": "Accounting fundamentals",
+          "children": [
+            "Principles, concepts and conventions",
+            "Capital and revenue transactions",
+            "Accounting cycle and equation",
+            "Double entry and books of entry",
+            "Journal and ledger",
+            "Cash book and bank book",
+            "Bank reconciliation",
+            "Trial balance",
+            "Rectification of errors",
+            "Depreciation",
+            "Bad debts and provisions"
+          ]
+        },
+        { "title": "Special transactions", "children": ["Consignment", "Joint venture", "Bills of exchange"] },
+        { "title": "Final accounts", "children": ["Sole proprietorship", "Not-for-profit organisations"] },
+        {
+          "title": "Cost accounting",
+          "children": [
+            "Meaning and scope",
+            "Relationship with financial accounting",
+            "Cost centres, units and drivers",
+            "Classification of cost",
+            "Cost sheet"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 3: Business Mathematics and Statistics",
+      "children": [
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Ratios, variations and proportions",
+            "Time value of money and annuity",
+            "Simple and compound interest",
+            "Arithmetic and geometric progression",
+            "Time and distance"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": ["Set theory", "Indices and logarithms", "Permutations and combinations", "Quadratic equations"]
+        },
+        { "title": "Calculus", "children": ["Concepts", "Revenue and cost functions", "Basic optimisation"] },
+        {
+          "title": "Business statistics",
+          "children": [
+            "Representation of data",
+            "Measures of central tendency",
+            "Dispersion and skewness",
+            "Correlation and regression",
+            "Probability",
+            "Index numbers",
+            "Time series"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 4: Business Economics and Management",
+      "children": [
+        {
+          "title": "Business economics",
+          "children": [
+            "Fundamentals of economics",
+            "Demand",
+            "Supply and equilibrium",
+            "Theory of production",
+            "Cost of production"
+          ]
+        },
+        {
+          "title": "Forms of market",
+          "children": [
+            "Perfect competition",
+            "Monopoly and price discrimination",
+            "Monopolistic competition",
+            "Duopoly and oligopoly"
+          ]
+        },
+        {
+          "title": "Money and banking",
+          "children": [
+            "Money and its functions",
+            "Commercial banks",
+            "Central bank and credit control",
+            "Money market"
+          ]
+        },
+        {
+          "title": "Economic and business environment",
+          "children": ["PESTEL analysis", "Changing business environment"]
+        },
+        {
+          "title": "Fundamentals of management",
+          "children": [
+            "Planning",
+            "Organising",
+            "Staffing",
+            "Leading",
+            "Communication and coordination",
+            "Control",
+            "Organisation structure and delegation",
+            "Leadership and motivation theories",
+            "Decision making"
+          ]
+        }
+      ]
+    }
+  ]
+}

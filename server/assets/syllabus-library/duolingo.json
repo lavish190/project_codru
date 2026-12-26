@@ -1,0 +1,57 @@
+{
+  "key": "duolingo",
+  "version": 1,
+  "name": "Duolingo English Test",
+  "category": "Study abroad",
+  "description": "Online English test taken at home, accepted by many universities abroad.",
+  "order": 405,
+  "subjects": [
+    {
+      "title": "Reading",
+      "children": [
+        {
+          "title": "Task types",
+          "children": [
+            "Read and select",
+            "Fill in the blanks",
+            "Read and complete",
+            "Interactive reading, complete the sentences",
+            "Interactive reading, complete the passage",
+            "Interactive reading, highlight the answer",
+            "Interactive reading, identify the idea",
+            "Interactive reading, title the passage"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Listening",
+      "children": [
+        {
+          "title": "Task types",
+          "children": [
+            "Listen and type",
+            "Interactive listening, listen and complete",
+            "Interactive listening, listen and respond",
+            "Interactive listening, summarise the conversation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Writing",
+      "children": [
+        { "title": "Task types", "children": ["Write about the photo", "Interactive writing", "Writing sample"] }
+      ]
+    },
+    {
+      "title": "Speaking",
+      "children": [
+        {
+          "title": "Task types",
+          "children": ["Speak about the photo", "Read, then speak", "Interactive speaking", "Speaking sample"]
+        }
+      ]
+    }
+  ]
+}

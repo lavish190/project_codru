@@ -1,0 +1,76 @@
+{
+  "key": "sat",
+  "version": 1,
+  "name": "SAT",
+  "category": "Study abroad",
+  "description": "For college admission in the US and many other countries. A two-part digital test.",
+  "order": 400,
+  "subjects": [
+    {
+      "title": "Reading and Writing",
+      "children": [
+        {
+          "title": "Information and Ideas",
+          "children": [
+            "Central ideas and details",
+            "Command of evidence in texts",
+            "Command of evidence in charts and tables",
+            "Inferences"
+          ]
+        },
+        {
+          "title": "Craft and Structure",
+          "children": ["Words in context", "Text structure and purpose", "Connecting two texts"]
+        },
+        { "title": "Expression of Ideas", "children": ["Rhetorical synthesis", "Transitions"] },
+        { "title": "Standard English Conventions", "children": ["Sentence boundaries", "Form, structure and sense"] }
+      ]
+    },
+    {
+      "title": "Math",
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Linear equations in one variable",
+            "Linear equations in two variables",
+            "Linear functions",
+            "Systems of two linear equations",
+            "Linear inequalities"
+          ]
+        },
+        {
+          "title": "Advanced Math",
+          "children": ["Equivalent expressions", "Nonlinear equations and systems", "Nonlinear functions"]
+        },
+        {
+          "title": "Problem-Solving and Data Analysis",
+          "children": [
+            "Ratios, rates, proportions and units",
+            "Percentages",
+            "One-variable data, centre and spread",
+            "Two-variable data and scatterplots",
+            "Probability and conditional probability",
+            "Inference from samples and margin of error",
+            "Evaluating studies and experiments"
+          ]
+        },
+        {
+          "title": "Geometry and Trigonometry",
+          "children": [
+            "Area and volume",
+            "Lines, angles and triangles",
+            "Right triangles and trigonometry",
+            "Circles"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Practice",
+      "children": [
+        { "title": "Exam practice", "children": ["Full practice tests", "On-screen graphing calculator"] }
+      ]
+    }
+  ]
+}

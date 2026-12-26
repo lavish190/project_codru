@@ -1,0 +1,156 @@
+{
+  "key": "wbjee",
+  "version": 1,
+  "name": "WBJEE (West Bengal)",
+  "category": "State entrance tests",
+  "description": "For engineering, pharmacy and architecture in West Bengal.",
+  "order": 333,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Arithmetic, geometric and harmonic progressions",
+            "Sets, relations and mappings",
+            "Logarithms",
+            "Complex numbers",
+            "Polynomial and quadratic equations",
+            "Permutation and combination",
+            "Mathematical induction",
+            "Binomial theorem",
+            "Matrices",
+            "Statistics and probability"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Trigonometric functions and formulae",
+            "General solutions",
+            "Properties of triangles",
+            "Inverse trigonometric functions"
+          ]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": ["Straight lines", "Circle", "Conics", "Three dimensional geometry"]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Limits and continuity",
+            "Differentiation",
+            "Rolle's and mean value theorems",
+            "Integral calculus",
+            "Applications of calculus",
+            "Differential equations",
+            "Vectors"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Mechanics",
+          "children": [
+            "Units and dimensions",
+            "Motion in one and two dimensions",
+            "Laws of motion",
+            "Work, power and energy",
+            "Rigid body motion",
+            "Gravitation"
+          ]
+        },
+        {
+          "title": "Matter, heat and waves",
+          "children": [
+            "Bulk properties of matter",
+            "Viscosity",
+            "Heat and thermal physics",
+            "Thermodynamics",
+            "Kinetic theory of gases",
+            "Oscillations and waves"
+          ]
+        },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Electrostatics",
+            "Current electricity",
+            "Magnetic effect of current",
+            "Electromagnetic induction",
+            "Alternating current",
+            "Electromagnetic waves"
+          ]
+        },
+        {
+          "title": "Optics and modern physics",
+          "children": [
+            "Ray optics",
+            "Wave optics",
+            "Particle nature of light",
+            "Atomic physics",
+            "Nuclear physics",
+            "Solid state electronics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Physical chemistry",
+          "children": [
+            "Basic concepts",
+            "Atomic structure",
+            "States of matter",
+            "Chemical thermodynamics",
+            "Equilibrium",
+            "Solutions",
+            "Chemical kinetics",
+            "Redox reactions",
+            "Electrochemistry"
+          ]
+        },
+        {
+          "title": "Inorganic chemistry",
+          "children": [
+            "Classification of elements and periodicity",
+            "Chemical bonding",
+            "Hydrogen",
+            "s-block elements",
+            "p-block elements",
+            "d- and f-block elements",
+            "Coordination compounds"
+          ]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Basic principles",
+            "Hydrocarbons",
+            "Haloalkanes and haloarenes",
+            "Alcohols, phenols and ethers",
+            "Aldehydes, ketones and carboxylic acids",
+            "Compounds with nitrogen",
+            "Biomolecules",
+            "Polymers"
+          ]
+        },
+        {
+          "title": "Applied chemistry",
+          "children": [
+            "Environmental chemistry",
+            "Chemistry in everyday life",
+            "Qualitative and quantitative analysis"
+          ]
+        }
+      ]
+    }
+  ]
+}

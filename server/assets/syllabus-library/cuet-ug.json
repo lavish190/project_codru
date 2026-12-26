@@ -1,0 +1,1111 @@
+{
+  "key": "cuet-ug",
+  "version": 1,
+  "name": "CUET UG",
+  "category": "College entrance",
+  "description": "For bachelor's degrees at central and many other universities. Choose the General Test, languages and subjects you take. Based on the official NTA syllabus.",
+  "order": 340,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "General Aptitude Test (501)",
+      "children": [
+        {
+          "title": "General knowledge",
+          "children": ["General knowledge", "Current affairs", "General science and environment"]
+        },
+        {
+          "title": "Numerical ability",
+          "children": ["Arithmetic", "Algebra", "Geometry", "Mensuration", "Statistics"]
+        },
+        { "title": "Reasoning", "children": ["General mental ability", "Logical reasoning", "Analytical reasoning"] }
+      ]
+    },
+    {
+      "title": "English (101)",
+      "children": [
+        {
+          "title": "Reading comprehension",
+          "children": ["Factual passages", "Narrative passages", "Literary passages"]
+        },
+        {
+          "title": "Verbal ability",
+          "children": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and antonyms"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Indian language (102 to 113)",
+      "children": [
+        {
+          "title": "Reading comprehension",
+          "children": ["Factual passages", "Narrative passages", "Literary passages"]
+        },
+        {
+          "title": "Verbal ability",
+          "children": [
+            "Rearranging the parts",
+            "Match the following",
+            "Choosing the correct word",
+            "Synonyms and antonyms"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics (319)",
+      "children": [
+        {
+          "title": "Section A, for everyone",
+          "children": [
+            "Matrices and their types",
+            "Determinants and inverse of a matrix",
+            "Solving equations with matrices",
+            "Higher order derivatives",
+            "Increasing and decreasing functions",
+            "Maxima and minima",
+            "Indefinite and definite integrals",
+            "Area under simple curves",
+            "Order and degree of differential equations",
+            "Variable separable method",
+            "Random variables and probability distributions",
+            "Linear programming by graphs"
+          ]
+        },
+        {
+          "title": "Relations and functions",
+          "children": ["Types of relations", "One-one and onto functions", "Inverse trigonometric functions"]
+        },
+        {
+          "title": "Algebra",
+          "children": ["Matrices", "Determinants", "Adjoint and inverse", "Consistency of linear equations"]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Continuity and differentiability",
+            "Chain rule",
+            "Implicit, logarithmic and parametric derivatives",
+            "Second order derivatives",
+            "Applications of derivatives",
+            "Integration by substitution, partial fractions and parts",
+            "Definite integrals",
+            "Areas by integration",
+            "Differential equations"
+          ]
+        },
+        {
+          "title": "Vectors and three dimensional geometry",
+          "children": [
+            "Vectors, direction cosines and ratios",
+            "Scalar and vector products",
+            "Lines in space",
+            "Skew lines and shortest distance",
+            "Angle between lines"
+          ]
+        },
+        {
+          "title": "Linear programming",
+          "children": ["Terms", "Graphical method", "Feasible region and optimal solution"]
+        },
+        {
+          "title": "Probability",
+          "children": [
+            "Conditional probability",
+            "Multiplication theorem and independent events",
+            "Total probability and Bayes' theorem",
+            "Random variables"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Applied Mathematics (319)",
+      "children": [
+        {
+          "title": "Section A, for everyone",
+          "children": [
+            "Matrices and their types",
+            "Determinants and inverse of a matrix",
+            "Solving equations with matrices",
+            "Higher order derivatives",
+            "Increasing and decreasing functions",
+            "Maxima and minima",
+            "Indefinite and definite integrals",
+            "Area under simple curves",
+            "Order and degree of differential equations",
+            "Variable separable method",
+            "Random variables and probability distributions",
+            "Linear programming by graphs"
+          ]
+        },
+        {
+          "title": "Numbers and numerical applications",
+          "children": [
+            "Modulo arithmetic and congruence",
+            "Allegation and mixture",
+            "Boats and streams",
+            "Pipes and cisterns",
+            "Races and games",
+            "Numerical inequalities"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Matrices",
+            "Determinants",
+            "Inverse of a matrix",
+            "Simultaneous equations up to three variables"
+          ]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Higher order derivatives",
+            "Rate of change, tangents and normals",
+            "Marginal cost and marginal revenue",
+            "Maxima and minima",
+            "Integration and area under a curve",
+            "Consumer and producer surplus",
+            "Differential equations, growth and decay"
+          ]
+        },
+        {
+          "title": "Probability distributions",
+          "children": [
+            "Random variables, expectation and variance",
+            "Binomial distribution",
+            "Poisson distribution",
+            "Normal distribution"
+          ]
+        },
+        {
+          "title": "Time based data",
+          "children": ["Time series and its parts", "Secular trend", "Measuring the trend"]
+        },
+        {
+          "title": "Inferential statistics",
+          "children": [
+            "Population and sample",
+            "Parameters and statistics",
+            "Central limit theorem",
+            "Hypothesis testing and the t-test"
+          ]
+        },
+        {
+          "title": "Financial mathematics",
+          "children": [
+            "Perpetuity and sinking funds",
+            "EMI",
+            "Rate of return",
+            "Compound annual growth rate",
+            "Linear depreciation"
+          ]
+        },
+        {
+          "title": "Linear programming",
+          "children": [
+            "Forming a problem",
+            "Types of problems",
+            "Graphical method",
+            "Feasible region and optimal solution"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics (322)",
+      "children": [
+        {
+          "title": "Electrostatics",
+          "children": [
+            "Charges and Coulomb's law",
+            "Electric field and dipole",
+            "Electric flux and Gauss's theorem",
+            "Electric potential and potential energy",
+            "Conductors, insulators and dielectrics",
+            "Capacitors and energy stored"
+          ]
+        },
+        {
+          "title": "Current electricity",
+          "children": [
+            "Drift velocity and Ohm's law",
+            "V-I characteristics",
+            "Electrical energy and power",
+            "Resistivity and temperature",
+            "Internal resistance and cells",
+            "Kirchhoff's laws",
+            "Wheatstone bridge"
+          ]
+        },
+        {
+          "title": "Magnetic effects of current and magnetism",
+          "children": [
+            "Oersted's experiment and Biot-Savart law",
+            "Ampere's law",
+            "Force on a moving charge",
+            "Force on current-carrying conductors",
+            "Torque on a current loop",
+            "Moving coil galvanometer",
+            "Bar magnet and magnetic dipole",
+            "Para-, dia- and ferromagnetic substances"
+          ]
+        },
+        {
+          "title": "Electromagnetic induction and alternating currents",
+          "children": [
+            "Faraday's and Lenz's laws",
+            "Eddy currents",
+            "Self and mutual inductance",
+            "Peak and rms values",
+            "Reactance and impedance",
+            "LC oscillations",
+            "LCR circuit and resonance",
+            "Power and wattless current",
+            "AC generator and transformer"
+          ]
+        },
+        {
+          "title": "Electromagnetic waves",
+          "children": ["Displacement current", "Nature of electromagnetic waves", "Electromagnetic spectrum"]
+        },
+        {
+          "title": "Optics",
+          "children": [
+            "Spherical mirrors",
+            "Refraction and total internal reflection",
+            "Optical fibres",
+            "Lenses and power of a lens",
+            "Prism, dispersion and scattering",
+            "Microscopes and telescopes",
+            "Huygens' principle",
+            "Young's double slit experiment",
+            "Single slit diffraction",
+            "Polarisation"
+          ]
+        },
+        {
+          "title": "Dual nature of matter and radiation",
+          "children": ["Photoelectric effect", "Einstein's equation", "Matter waves and de Broglie relation"]
+        },
+        {
+          "title": "Atoms and nuclei",
+          "children": [
+            "Rutherford and Bohr models",
+            "Hydrogen spectrum",
+            "Composition and size of the nucleus",
+            "Radioactivity",
+            "Mass defect and binding energy",
+            "Fission and fusion"
+          ]
+        },
+        {
+          "title": "Electronic devices",
+          "children": [
+            "Energy bands in solids",
+            "Conductors, insulators and semiconductors",
+            "Semiconductor diode",
+            "Diode as a rectifier"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry (306)",
+      "children": [
+        {
+          "title": "Solutions",
+          "children": [
+            "Types and concentration of solutions",
+            "Solubility of gases",
+            "Raoult's law",
+            "Colligative properties",
+            "Abnormal molecular mass and van't Hoff factor"
+          ]
+        },
+        {
+          "title": "Electrochemistry",
+          "children": [
+            "Redox reactions and EMF of a cell",
+            "Standard electrode potential",
+            "Nernst equation",
+            "Gibbs energy and EMF",
+            "Conductivity and Kohlrausch's law",
+            "Electrolysis",
+            "Cells, batteries and fuel cells",
+            "Corrosion"
+          ]
+        },
+        {
+          "title": "Chemical kinetics",
+          "children": [
+            "Rate of a reaction",
+            "Order and molecularity",
+            "Rate law and rate constant",
+            "Integrated rate equations and half-life",
+            "Collision theory",
+            "Activation energy and Arrhenius equation"
+          ]
+        },
+        {
+          "title": "d- and f-block elements",
+          "children": [
+            "Transition metals and their trends",
+            "Interstitial compounds and alloys",
+            "Potassium dichromate and permanganate",
+            "Lanthanoids",
+            "Actinoids"
+          ]
+        },
+        {
+          "title": "Coordination compounds",
+          "children": [
+            "Ligands and coordination number",
+            "IUPAC names",
+            "Werner's theory, VBT and CFT",
+            "Structure and stereoisomerism",
+            "Colour, magnetism and shape",
+            "Importance in analysis, metals and biology"
+          ]
+        },
+        {
+          "title": "Haloalkanes and haloarenes",
+          "children": [
+            "Naming and the C-X bond",
+            "Physical and chemical properties",
+            "Substitution mechanisms",
+            "Haloarenes",
+            "Uses and effects on the environment"
+          ]
+        },
+        { "title": "Alcohols, phenols and ethers", "children": ["Alcohols", "Phenols", "Ethers"] },
+        {
+          "title": "Aldehydes, ketones and carboxylic acids",
+          "children": [
+            "Aldehydes and ketones",
+            "Nucleophilic addition",
+            "Reactivity of alpha hydrogen",
+            "Carboxylic acids"
+          ]
+        },
+        {
+          "title": "Amines",
+          "children": [
+            "Naming, structure and preparation",
+            "Properties and uses",
+            "Identifying primary, secondary and tertiary amines",
+            "Diazonium salts"
+          ]
+        },
+        {
+          "title": "Biomolecules",
+          "children": ["Carbohydrates", "Proteins", "Enzymes and hormones", "Vitamins", "Nucleic acids"]
+        }
+      ]
+    },
+    {
+      "title": "Biology (304)",
+      "children": [
+        {
+          "title": "Reproduction",
+          "children": ["Sexual reproduction in flowering plants", "Human reproduction", "Reproductive health"]
+        },
+        {
+          "title": "Genetics and evolution",
+          "children": ["Principles of inheritance and variation", "Molecular basis of inheritance", "Evolution"]
+        },
+        {
+          "title": "Biology and human welfare",
+          "children": ["Human health and disease", "Microbes in human welfare"]
+        },
+        { "title": "Biotechnology", "children": ["Principles and processes", "Applications of biotechnology"] },
+        {
+          "title": "Ecology and environment",
+          "children": ["Organisms and populations", "Ecosystem", "Biodiversity and conservation"]
+        }
+      ]
+    },
+    {
+      "title": "Accountancy (301)",
+      "children": [
+        {
+          "title": "Accounting for partnership",
+          "children": ["Nature of a partnership firm", "Final accounts of partnership", "Division of profit"]
+        },
+        {
+          "title": "Reconstitution of partnership",
+          "children": [
+            "Change in profit sharing ratio",
+            "Revaluation of assets and liabilities",
+            "Goodwill",
+            "Admission of a partner",
+            "Retirement or death of a partner"
+          ]
+        },
+        { "title": "Dissolution of a partnership firm", "children": ["Meaning", "Settlement of accounts"] },
+        {
+          "title": "Company accounts",
+          "children": ["Share capital", "Accounting for share capital", "Forfeiture of shares", "Issue of debentures"]
+        },
+        {
+          "title": "Analysis of financial statements",
+          "children": [
+            "Financial statements of a company",
+            "Tools for financial analysis",
+            "Accounting ratios",
+            "Cash flow statement"
+          ]
+        },
+        {
+          "title": "Computerised accounting (optional)",
+          "children": [
+            "Concept and types",
+            "Features and limits",
+            "Structure",
+            "Using spreadsheets",
+            "Graphs and charts"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Business Studies (305)",
+      "children": [
+        {
+          "title": "Nature and significance of management",
+          "children": [
+            "Concept, objectives and importance",
+            "Science, art or profession",
+            "Levels and functions",
+            "Coordination"
+          ]
+        },
+        {
+          "title": "Principles of management",
+          "children": ["Nature and significance", "Fayol's principles", "Taylor's scientific management"]
+        },
+        {
+          "title": "Business environment",
+          "children": ["Meaning and importance", "Economic, social, technological, political and legal dimensions"]
+        },
+        {
+          "title": "Planning",
+          "children": ["Features, importance and limitations", "Planning process", "Types of plans"]
+        },
+        {
+          "title": "Organising",
+          "children": [
+            "Steps in organising",
+            "Functional and divisional structure",
+            "Formal and informal organisation",
+            "Delegation and decentralisation"
+          ]
+        },
+        {
+          "title": "Staffing",
+          "children": ["Need and importance", "Recruitment", "Selection", "Training and development"]
+        },
+        {
+          "title": "Directing",
+          "children": [
+            "Supervision",
+            "Motivation and Maslow's hierarchy",
+            "Leadership",
+            "Communication and its barriers"
+          ]
+        },
+        { "title": "Controlling", "children": ["Importance and link with planning", "Steps in controlling"] },
+        {
+          "title": "Business finance",
+          "children": ["Financial management", "Financial planning", "Capital structure", "Fixed and working capital"]
+        },
+        { "title": "Marketing", "children": ["Functions and role", "Marketing and selling", "Marketing mix"] },
+        {
+          "title": "Consumer protection",
+          "children": ["Rights and responsibilities", "Ways of protection", "Consumer organisations and NGOs"]
+        },
+        {
+          "title": "Entrepreneurship development",
+          "children": [
+            "Concept, functions and need",
+            "Characteristics and competencies",
+            "Development process",
+            "Values, attitudes and motivation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Economics (309)",
+      "children": [
+        {
+          "title": "Microeconomics",
+          "children": [
+            {
+              "title": "Introduction",
+              "children": ["Central problems of an economy", "Production possibility curve", "Opportunity cost"]
+            },
+            {
+              "title": "Consumer behaviour and demand",
+              "children": [
+                "Consumer's equilibrium",
+                "Demand and its determinants",
+                "Movement along and shifts of the curve",
+                "Price elasticity of demand"
+              ]
+            },
+            {
+              "title": "Producer behaviour and supply",
+              "children": [
+                "Production function and returns",
+                "Supply and its determinants",
+                "Price elasticity of supply",
+                "Costs",
+                "Revenue",
+                "Producer's equilibrium"
+              ]
+            },
+            {
+              "title": "Forms of market and price determination",
+              "children": ["Perfect competition", "Equilibrium price", "Shifts in demand and supply"]
+            },
+            {
+              "title": "Applications of demand and supply",
+              "children": ["Rationing", "Price floors and ceilings", "Food availability decline"]
+            }
+          ]
+        },
+        {
+          "title": "Macroeconomics",
+          "children": [
+            {
+              "title": "National income",
+              "children": [
+                "Circular flow",
+                "GDP, GNP, NDP and NNP",
+                "Personal and disposable income",
+                "Ways to measure national income"
+              ]
+            },
+            {
+              "title": "Income and employment",
+              "children": [
+                "Aggregate demand and supply",
+                "Propensity to consume and save",
+                "Unemployment and full employment",
+                "Investment multiplier",
+                "Excess and deficient demand"
+              ]
+            },
+            {
+              "title": "Money and banking",
+              "children": ["Money and its functions", "Central bank", "Commercial banks", "Banking reforms"]
+            },
+            {
+              "title": "Government budget",
+              "children": ["Objectives and parts", "Receipts and expenditure", "Kinds of deficit"]
+            },
+            {
+              "title": "Balance of payments",
+              "children": [
+                "Fixed and flexible exchange rates",
+                "Balance of payments accounts",
+                "Recent exchange rate issues"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Geography (313)",
+      "children": [
+        {
+          "title": "Fundamentals of human geography",
+          "children": [
+            "Nature and scope",
+            "World population, density and growth",
+            "Human development",
+            "Primary activities",
+            "Secondary activities",
+            "Tertiary and quaternary activities",
+            "Transport and communication",
+            "International trade"
+          ]
+        },
+        {
+          "title": "India, people and economy",
+          "children": [
+            "Population of India",
+            "Migration and occupation",
+            "Rural and urban settlements",
+            "Land resources and agriculture",
+            "Water resources",
+            "Mineral and energy resources",
+            "Planning and sustainable development",
+            "Transport and communication",
+            "International trade",
+            "Pollution, urban waste, slums and land degradation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "History (314)",
+      "children": [
+        {
+          "title": "Themes in Indian history, part 1",
+          "children": [
+            "Harappan archaeology and the first cities",
+            "Inscriptions, politics and economy",
+            "Social history and the Mahabharata",
+            "Buddhism and Sanchi"
+          ]
+        },
+        {
+          "title": "Themes in Indian history, part 2",
+          "children": [
+            "Agrarian relations and the Ain-i-Akbari",
+            "Architecture of Hampi",
+            "Bhakti-Sufi traditions",
+            "Medieval society through travellers' accounts"
+          ]
+        },
+        {
+          "title": "Themes in Indian history, part 3",
+          "children": [
+            "Colonialism and rural society",
+            "Representations of 1857",
+            "Mahatma Gandhi and the national movement",
+            "Making of the Constitution"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Political Science (323)",
+      "children": [
+        {
+          "title": "Politics in India since Independence",
+          "children": [
+            "One-party dominance",
+            "Nation-building and its problems",
+            "Politics of planned development",
+            "India's external relations",
+            "Congress system and its restoration",
+            "Crisis of the constitutional order",
+            "Regional aspirations and conflicts",
+            "Democratic upsurge and coalition politics",
+            "Recent issues and challenges"
+          ]
+        },
+        {
+          "title": "Contemporary world politics",
+          "children": [
+            "End of bipolarity",
+            "New centres of power",
+            "South Asia after the Cold War",
+            "International organisations",
+            "Security in the contemporary world",
+            "Environment and natural resources",
+            "Globalisation and its critics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sociology (326)",
+      "children": [
+        {
+          "title": "Indian society",
+          "children": [
+            "Demographic structure",
+            "Family and kinship",
+            "Caste system",
+            "Tribal society",
+            "Market as a social institution",
+            "Inequality and exclusion",
+            "Women's equality",
+            "Religious minorities",
+            "Care of the differently abled",
+            "Challenges of cultural diversity"
+          ]
+        },
+        {
+          "title": "Change and development in India",
+          "children": [
+            "Structural change",
+            "Cultural change",
+            "Social reform movements and laws",
+            "Constitution and social change",
+            "Panchayati Raj",
+            "Rural society and land reforms",
+            "Industrial society",
+            "Media and globalisation",
+            "Social movements"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Psychology (324)",
+      "children": [
+        {
+          "title": "Variations in psychological attributes",
+          "children": [
+            "Individual differences",
+            "Assessment",
+            "Theories of intelligence",
+            "Culture and intelligence",
+            "Emotional intelligence",
+            "Aptitude",
+            "Creativity"
+          ]
+        },
+        {
+          "title": "Self and personality",
+          "children": [
+            "Concept of self",
+            "Self-esteem, self-efficacy and self-regulation",
+            "Approaches to personality",
+            "Assessment of personality"
+          ]
+        },
+        {
+          "title": "Meeting life challenges",
+          "children": [
+            "Nature, types and sources of stress",
+            "Stress and health",
+            "Coping with stress",
+            "Life skills and well-being"
+          ]
+        },
+        {
+          "title": "Psychological disorders",
+          "children": [
+            "Abnormality and classification",
+            "Factors behind abnormal behaviour",
+            "Major psychological disorders"
+          ]
+        },
+        {
+          "title": "Therapeutic approaches",
+          "children": [
+            "Psychotherapy",
+            "Behaviour therapy",
+            "Cognitive therapy",
+            "Humanistic-existential therapy",
+            "Alternative therapies",
+            "Rehabilitation"
+          ]
+        },
+        {
+          "title": "Attitude and social cognition",
+          "children": [
+            "Nature and parts of attitudes",
+            "Attitude formation and change",
+            "Prejudice and discrimination"
+          ]
+        },
+        {
+          "title": "Social influence and group processes",
+          "children": [
+            "Formation and types of groups",
+            "Influence of groups on behaviour",
+            "Social loafing and group polarisation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physical Education (321)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Health, nutrition and national programmes",
+            "Psychology and sociology in sports",
+            "Rules, skills and safety in games",
+            "Yoga, asanas, kriya and pranayama",
+            "Diet, injuries, obesity and doping",
+            "Sports policies, awards and careers",
+            "Power, speed, agility and balance",
+            "Fitness tests"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computer Science (308)",
+      "children": [
+        {
+          "title": "Section A, for everyone",
+          "children": [
+            "Database concepts and keys",
+            "Relational algebra",
+            "SQL tables and queries",
+            "SQL functions",
+            "Group by, having and order by",
+            "Joins",
+            "Computer networks and topologies"
+          ]
+        },
+        {
+          "title": "Computer Science",
+          "children": [
+            "Exception handling in Python",
+            "File handling in Python",
+            "Stack",
+            "Queue and deque",
+            "Searching",
+            "Sorting and hashing",
+            "Understanding data",
+            "Data communication",
+            "Security aspects"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Informatics Practices (308)",
+      "children": [
+        {
+          "title": "Section A, for everyone",
+          "children": [
+            "Database concepts and keys",
+            "Relational algebra",
+            "SQL tables and queries",
+            "SQL functions",
+            "Group by, having and order by",
+            "Joins",
+            "Computer networks and topologies"
+          ]
+        },
+        {
+          "title": "Informatics Practices",
+          "children": [
+            "Querying with SQL",
+            "Pandas series and data frames",
+            "Pandas statistics, grouping and missing values",
+            "Plotting with Matplotlib",
+            "Networks, internet and web",
+            "Societal impacts, privacy and cyber laws"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Environmental Science (307)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Human beings and nature",
+            "Population and conservation ecology",
+            "Monitoring pollution",
+            "Third world development",
+            "Sustainable agriculture",
+            "Environmental and resource economics",
+            "International relations and the environment"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Agriculture (302)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Agrometeorology",
+            "Genetics and plant breeding",
+            "Biochemistry and microbiology",
+            "Seed science",
+            "Livestock care and management",
+            "Livestock products and fisheries",
+            "Crop production and soil",
+            "Fertilisers and manures",
+            "Irrigation, drainage and weed control",
+            "Crops and modern agriculture",
+            "Horticulture",
+            "Fruit and vegetable preservation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Home Science (315)",
+      "children": [
+        {
+          "title": "Work and career",
+          "children": [
+            "Work, livelihood and career",
+            "Entrepreneurship and self-employment",
+            "Life skills for career building"
+          ]
+        },
+        {
+          "title": "Career opportunities",
+          "children": [
+            "Nutrition, food science and technology",
+            "Human development and family studies",
+            "Fabric and apparel",
+            "Resource management",
+            "Communication and extension"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Anthropology (303)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Human evolution and variation",
+            "Human genetics",
+            "Stone Age and Metal Age cultures",
+            "Dating and archaeological sites",
+            "Family, marriage and kinship",
+            "Religion, economy and political systems",
+            "Language and culture",
+            "Indian tribes and PVTGs",
+            "Caste, stratification and social change",
+            "Applied anthropology"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mass Media (318)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Communication and culture",
+            "History of newspapers, radio and television",
+            "Journalism",
+            "Advertising",
+            "Television production",
+            "Radio",
+            "Cinema",
+            "Social media",
+            "New media"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fine Arts (312)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Rajasthani school of miniature painting",
+            "Pahari school of miniature painting",
+            "Mughal school",
+            "Deccani school",
+            "Bengal school and cultural nationalism",
+            "Modern trends in Indian art, paintings",
+            "Modern trends in Indian art, sculptures"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Performing Arts (320)",
+      "children": [
+        {
+          "title": "Music, melodic",
+          "children": [
+            "Definitions and terms",
+            "Raga and its parts",
+            "Laya and tala",
+            "Musical forms",
+            "Great contributors",
+            "Instruments",
+            "Ragas"
+          ]
+        },
+        {
+          "title": "Music, percussion",
+          "children": [
+            "Structure of tabla, pakhawaj and mridangam",
+            "Varnas and terms",
+            "Notation systems",
+            "Gharanas",
+            "Talas",
+            "Biographies"
+          ]
+        },
+        {
+          "title": "Dance",
+          "children": [
+            "Classical dances",
+            "Exponents",
+            "Terms",
+            "Texts and folk dances",
+            "Abhinaya and rasa",
+            "Gharanas, institutions and festivals"
+          ]
+        },
+        {
+          "title": "Drama",
+          "children": [
+            "Indian classical and traditional theatre",
+            "Modern Indian theatre",
+            "Western classical and medieval drama",
+            "Modern Western theatre",
+            "Theatre production",
+            "Theatre organisations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Knowledge Tradition and Practices in India (316)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Agriculture",
+            "Architecture",
+            "Dance",
+            "Education systems and practices",
+            "Ethics, individual and social",
+            "Martial arts traditions",
+            "Language and grammar",
+            "Other technologies"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sanskrit (325)",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "शब्दरूपाणि",
+            "धातुरूपाणि",
+            "सन्धिः",
+            "समासः",
+            "प्रत्ययाः",
+            "उपपदविभक्तिप्रयोगः",
+            "भाषिककार्यम्",
+            "छन्दांसि",
+            "अलङ्काराः",
+            "संस्कृतसाहित्यस्य सामान्यपरिचयः"
+          ]
+        }
+      ]
+    }
+  ]
+}

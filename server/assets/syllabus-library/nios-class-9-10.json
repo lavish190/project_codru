@@ -1,6 +1,6 @@
 {
   "key": "nios-class-9-10",
-  "version": 1,
+  "version": 2,
   "name": "NIOS Class 9 and 10 (Secondary)",
   "category": "NIOS",
   "description": "One NIOS course over two years. Choose at least 5 subjects.",
@@ -9,60 +9,579 @@
   "subjects": [
     {
       "title": "English (202)",
-      "children": ["Prose", "Poetry", "Grammar", "Letters, reports and essays", "Spoken English"]
+      "children": [
+        {
+          "title": "Prose and poetry",
+          "children": [
+            "Snake Bite",
+            "How the Squirrel Got His Stripes",
+            "Kondiba, a Hero",
+            "Tall Trees",
+            "A Tiger Comes to Town (1)",
+            "A Tiger Comes to Town (2)",
+            "The Shoeshine",
+            "A Birthday Letter",
+            "Nine Gold Medals",
+            "Noise, How It Affects Our Life",
+            "My Elder Brother",
+            "Indian Weavers",
+            "The Last Stone Mason",
+            "Stealing and Atonement",
+            "My Vision for India",
+            "My Only Cry",
+            "Caring for Others",
+            "The Little Girl",
+            "A Prayer for Healing",
+            "New Good Things from Rubbish",
+            "The Village Pharmacy",
+            "The Truth",
+            "The Return of the Lion",
+            "Co-operate and Prosper",
+            "Once upon a Time",
+            "Ustad Bismillah Khan",
+            "The Parrot Who Wouldn't Talk"
+          ]
+        },
+        {
+          "title": "Language skills",
+          "children": [
+            "Grammar and vocabulary",
+            "Reading comprehension",
+            "Letters, reports and essays",
+            "Speaking and listening"
+          ]
+        }
+      ]
     },
-    { "title": "Hindi (201)", "children": ["गद्य पाठ", "पद्य पाठ", "व्याकरण", "पत्र लेखन", "निबंध लेखन"] },
+    {
+      "title": "Hindi (201)",
+      "children": [
+        {
+          "title": "पाठ",
+          "children": [
+            "बहादुर (कहानी)",
+            "दोहे (कविता)",
+            "गिल्लू (रेखाचित्र)",
+            "आह्वान (कविता)",
+            "रॉबर्ट नर्सिंग होम में (रिपोर्ताज)",
+            "भारत की ये बहादुर बेटियाँ (फ़ीचर)",
+            "आज़ादी (कविता)",
+            "चंद्रगहना से लौटती बेर (कविता)",
+            "अख़बार की दुनिया",
+            "पढ़ें कैसे",
+            "सार कैसे लिखें",
+            "इसे जगाओ (कविता)",
+            "सुखी राजकुमार (कहानी)",
+            "बूढ़ी पृथ्वी का दुख (कविता)",
+            "अंधेर नगरी (नाटक)",
+            "अपना-पराया",
+            "बीती विभावरी जाग री (कविता)",
+            "नाखून क्यों बढ़ते हैं (निबंध)",
+            "शतरंज के खिलाड़ी (कहानी)",
+            "उनको प्रणाम (कविता)",
+            "पत्र कैसे लिखें",
+            "निबंध कैसे लिखें"
+          ]
+        },
+        { "title": "व्याकरण", "children": ["शब्द और वाक्य", "संधि और समास", "मुहावरे", "विराम चिह्न"] }
+      ]
+    },
     {
       "title": "Mathematics (211)",
-      "children": ["Number systems", "Algebra", "Commercial maths", "Geometry", "Mensuration", "Trigonometry", "Statistics"]
+      "children": [
+        {
+          "title": "Algebra",
+          "children": [
+            "Number systems",
+            "Exponents and radicals",
+            "Algebraic expressions and polynomials",
+            "Special products and factorisation",
+            "Linear equations",
+            "Quadratic equations",
+            "Arithmetic progressions"
+          ]
+        },
+        { "title": "Commercial mathematics", "children": ["Percentage and its applications", "Instalment buying"] },
+        {
+          "title": "Geometry",
+          "children": [
+            "Lines and angles",
+            "Congruence of triangles",
+            "Concurrent lines",
+            "Quadrilaterals",
+            "Similarity of triangles",
+            "Circles",
+            "Angles in a circle and cyclic quadrilaterals",
+            "Secants and tangents",
+            "Constructions",
+            "Coordinate geometry"
+          ]
+        },
+        {
+          "title": "Mensuration",
+          "children": ["Perimeters and areas of plane figures", "Surface areas and volumes of solid figures"]
+        },
+        {
+          "title": "Trigonometry",
+          "children": ["Introduction to trigonometry", "Trigonometric ratios of some special angles"]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Data and their representations",
+            "Measures of central tendency",
+            "Introduction to probability"
+          ]
+        }
+      ]
     },
     {
       "title": "Science and Technology (212)",
       "children": [
-        "Matter",
-        "Motion and forces",
-        "Energy",
-        "The living world",
-        "Health",
-        "Natural resources",
-        "The environment"
+        { "title": "Measurement in science", "children": ["Measurement in science and technology"] },
+        {
+          "title": "Matter in our surroundings",
+          "children": [
+            "Matter in our surroundings",
+            "Atoms and molecules",
+            "Chemical reactions and equations",
+            "Atomic structure",
+            "Periodic classification of elements",
+            "Chemical bonding",
+            "Acids, bases and salts"
+          ]
+        },
+        { "title": "Moving things", "children": ["Motion and its description", "Force and motion", "Gravitation"] },
+        {
+          "title": "Energy",
+          "children": [
+            "Sources of energy",
+            "Work and energy",
+            "Thermal energy",
+            "Light energy",
+            "Electrical energy",
+            "Magnetic effect of electric current",
+            "Sound and communication"
+          ]
+        },
+        {
+          "title": "The living world",
+          "children": [
+            "Classification of living organisms",
+            "History of life on earth",
+            "Cell and tissues",
+            "Life processes 1, nutrition, transport, respiration and excretion",
+            "Life processes 2, control and coordination",
+            "Life processes 3, reproduction",
+            "Heredity"
+          ]
+        },
+        {
+          "title": "Natural resources",
+          "children": ["Air and water", "Metals and non-metals", "Carbon and its compounds"]
+        },
+        {
+          "title": "Humans and environment",
+          "children": ["Natural environment", "Human impact on environment", "Food production", "Health and hygiene"]
+        },
+        { "title": "Practical work", "children": ["Laboratory work"] }
       ]
     },
     {
       "title": "Social Science (213)",
       "children": [
-        "History of India and the world",
-        "India's natural environment and resources",
-        "Democracy at work",
-        "Today's issues"
+        {
+          "title": "India and the world through the ages",
+          "children": [
+            "Introduction to social science",
+            "Ancient world",
+            "Medieval world",
+            "Modern world 1",
+            "Modern world 2",
+            "Impact of British rule on India 1757 to 1857",
+            "Religious and social awakening in colonial India",
+            "Popular resistance to British rule",
+            "Indian national movement"
+          ]
+        },
+        {
+          "title": "Natural environment and resources of India",
+          "children": [
+            "Physiography of India",
+            "Climate",
+            "Biodiversity",
+            "Agriculture in India",
+            "Transport and communication",
+            "Population, our greatest resource"
+          ]
+        },
+        {
+          "title": "Democracy at work",
+          "children": [
+            "Constitutional values and political system in India",
+            "Fundamental rights and duties",
+            "India, a welfare state",
+            "Local governments and field administration",
+            "Governance at the state level",
+            "Governance at the Union level",
+            "Political parties and pressure groups",
+            "People's participation in the democratic process"
+          ]
+        },
+        {
+          "title": "Issues and goals of contemporary India",
+          "children": [
+            "Challenges to Indian democracy",
+            "National integration and secularism",
+            "Socio-economic development and disadvantaged groups",
+            "Environmental degradation and disaster management",
+            "Peace and security"
+          ]
+        }
       ]
     },
     {
       "title": "Economics (214)",
-      "children": ["How the economy works", "Production", "Money", "Markets", "Government and development"]
+      "children": [
+        { "title": "Understanding economics", "children": ["What is economics", "Human wants", "Goods and services"] },
+        {
+          "title": "About the economy",
+          "children": [
+            "Economy, its meaning and types",
+            "Central problems of an economy",
+            "Basic economic activities"
+          ]
+        },
+        { "title": "Producing goods and services", "children": ["Production", "Cost and revenue"] },
+        {
+          "title": "Distribution of goods and services",
+          "children": [
+            "Demand",
+            "Supply",
+            "Finding price and quantity",
+            "Market",
+            "Role of government in price and quantity"
+          ]
+        },
+        {
+          "title": "Money, banking and insurance",
+          "children": ["Money and its roles", "Banking and credit", "Savings and insurance"]
+        },
+        { "title": "Data in economics", "children": ["Collecting and presenting data", "Analysing data"] },
+        {
+          "title": "Indian economy",
+          "children": [
+            "Overview of the Indian economy",
+            "Sectors of the Indian economy",
+            "Challenges before the Indian economy",
+            "Indian economy in the world"
+          ]
+        },
+        {
+          "title": "Contemporary economic issues",
+          "children": ["Environment and sustainable development", "Consumer awareness"]
+        }
+      ]
     },
     {
       "title": "Business Studies (215)",
-      "children": ["How businesses start and run", "Trade", "Banking", "Insurance", "Consumer rights"]
+      "children": [
+        { "title": "Introduction to business", "children": ["Nature and scope of business", "Industry and commerce"] },
+        {
+          "title": "Forms of business",
+          "children": [
+            "Sole proprietorship, partnership and Hindu undivided family",
+            "Cooperative societies and joint stock companies"
+          ]
+        },
+        {
+          "title": "Service sector",
+          "children": [
+            "Transport services",
+            "Warehousing",
+            "Communication services",
+            "Postal and courier services",
+            "Banking services",
+            "Insurance services",
+            "Outsourcing"
+          ]
+        },
+        {
+          "title": "Buying, selling and distribution",
+          "children": [
+            "Purchase and sale",
+            "Channels of distribution",
+            "Retail trade",
+            "Advertising",
+            "Sales promotion and personal selling"
+          ]
+        },
+        {
+          "title": "Consumer awareness",
+          "children": ["Rights and responsibilities of consumers", "Consumer protection"]
+        },
+        { "title": "Self-employment in business", "children": ["Choosing a career", "Entrepreneurship"] },
+        "Project work"
+      ]
     },
     {
       "title": "Home Science (216)",
-      "children": ["Food and nutrition", "Health", "Home management", "Textiles", "Child development"]
+      "children": [
+        {
+          "title": "Food and nutrition",
+          "children": [
+            "What is home science",
+            "Food and its nutrients",
+            "Food groups",
+            "Methods of cooking food",
+            "Preserving food"
+          ]
+        },
+        {
+          "title": "Health and environment",
+          "children": ["Environment", "Health", "Communicable and lifestyle diseases"]
+        },
+        {
+          "title": "Fabric and clothing",
+          "children": ["Care and maintenance of fabric", "Fibre to fabric", "Fabric finishes"]
+        },
+        {
+          "title": "Home and resources",
+          "children": [
+            "Housing",
+            "Safety in the home",
+            "Introduction to resources",
+            "Managing time and energy",
+            "Managing income"
+          ]
+        },
+        {
+          "title": "Human development and values",
+          "children": [
+            "Life begins",
+            "Concept of development",
+            "My family and I",
+            "Adolescence, charms and challenges",
+            "Ethics in daily life",
+            "Consumer awareness"
+          ]
+        }
+      ]
     },
     {
       "title": "Psychology (222)",
-      "children": ["How we think and feel", "How we learn and grow", "Caring for our wellbeing"]
+      "children": [
+        {
+          "title": "Foundations of psychology",
+          "children": ["Introduction to psychology", "Methods of psychology", "Individual differences"]
+        },
+        {
+          "title": "Basic psychological processes",
+          "children": [
+            "Learning",
+            "Attention and perception",
+            "Memory",
+            "Thinking and problem solving",
+            "Motivation and emotion"
+          ]
+        },
+        {
+          "title": "Human development",
+          "children": [
+            "Nature and causes of development",
+            "Childhood",
+            "Adolescence and its challenges",
+            "Adulthood and ageing"
+          ]
+        },
+        {
+          "title": "Social psychological processes",
+          "children": [
+            "Groups and leadership",
+            "Communication",
+            "Attitudes, beliefs and social cognition",
+            "Social and educational problems"
+          ]
+        },
+        {
+          "title": "Health and well-being",
+          "children": [
+            "Happiness and well-being",
+            "Mental disorders and their treatment",
+            "Mental health and hygiene"
+          ]
+        },
+        {
+          "title": "Work life and environment",
+          "children": [
+            "Aptitude, interest and job requirements",
+            "Preparing for a vocation",
+            "The world of organisations",
+            "Environmental stress"
+          ]
+        },
+        {
+          "title": "Yoga, a way of life",
+          "children": [
+            "Healthy mind in a healthy body",
+            "Self-development and yoga",
+            "Nurturing the whole being, an Indian view",
+            "Controlling and disciplining the mind"
+          ]
+        }
+      ]
     },
     {
       "title": "Indian Culture and Heritage (223)",
-      "children": ["India's languages", "Religions", "Arts", "Science", "Traditions through history"]
+      "children": [
+        { "title": "Culture", "children": ["Culture, an introduction", "Indian culture"] },
+        {
+          "title": "History and culture through the ages",
+          "children": ["Ancient India", "Medieval India", "Modern India"]
+        },
+        {
+          "title": "Languages and literature",
+          "children": ["Indian languages and literature 1", "Indian languages and literature 2"]
+        },
+        {
+          "title": "Religion and philosophy",
+          "children": ["Ancient India", "Medieval India", "Religious reform movements in modern India"]
+        },
+        {
+          "title": "Painting, performing arts and architecture",
+          "children": ["Indian painting", "Music, dance and drama", "Indian architecture"]
+        },
+        {
+          "title": "Science and technology",
+          "children": [
+            "Science and technology in India",
+            "Scientists of ancient India",
+            "Science and scientists of medieval India",
+            "Scientists of modern India"
+          ]
+        },
+        "Education in India",
+        {
+          "title": "Social structure",
+          "children": [
+            "Indian social structure",
+            "Social and cultural issues today",
+            "Spread of Indian culture abroad"
+          ]
+        }
+      ]
     },
-    { "title": "Accountancy (224)", "children": ["Basic bookkeeping", "Journals", "Ledgers", "Simple accounts"] },
-    { "title": "Painting (225)", "children": ["Drawing skills", "Painting skills", "Practical work"] },
+    {
+      "title": "Accountancy (224)",
+      "children": [
+        {
+          "title": "Basics of accounting",
+          "children": [
+            "Introduction to accounting",
+            "Accounting concepts and conventions",
+            "Accounting terms",
+            "Accounting equations",
+            "Double entry system"
+          ]
+        },
+        {
+          "title": "Recording transactions",
+          "children": [
+            "Journal",
+            "Cash book",
+            "Bank reconciliation statement",
+            "Purchases and sales books",
+            "Ledger",
+            "Trial balance and accounting errors"
+          ]
+        },
+        { "title": "Depreciation and provisions", "children": ["Depreciation", "Provisions and reserves"] },
+        {
+          "title": "Financial statements",
+          "children": ["Financial statements without adjustments", "Financial statements with adjustments"]
+        },
+        { "title": "Computers in accounting", "children": ["Computers in accounting", "Introduction to Tally"] }
+      ]
+    },
+    {
+      "title": "Painting (225)",
+      "children": [
+        {
+          "title": "History and appreciation of Indian art",
+          "children": ["3000 BC to 600 AD", "7th to 12th century", "13th to 18th century", "Indian folk art"]
+        },
+        {
+          "title": "Western art",
+          "children": ["Renaissance", "Impressionism and Post-Impressionism", "Cubism, Surrealism and abstract art"]
+        },
+        {
+          "title": "Contemporary Indian art",
+          "children": ["Pioneers of contemporary Indian art", "Contemporary Indian art"]
+        },
+        {
+          "title": "Practical",
+          "children": [
+            "Tools and materials",
+            "Object study",
+            "Nature study",
+            "Human figure",
+            "Animals and birds",
+            "Composition"
+          ]
+        }
+      ]
+    },
     {
       "title": "Data Entry Operations (229)",
-      "children": ["Computer basics", "Typing", "Word processing and spreadsheets", "Practical work"]
+      "children": [
+        { "title": "Computer basics", "children": ["Basics of computers", "Operating system"] },
+        {
+          "title": "Word processing",
+          "children": ["Basics of word processing", "Formatting documents", "Mail merge"]
+        },
+        {
+          "title": "Spreadsheets",
+          "children": ["Basics of spreadsheets", "Formatting worksheets", "Formulas, functions and charts"]
+        },
+        { "title": "Presentations", "children": ["Creating presentations"] }
+      ]
     },
-    { "title": "Sanskrit (209)", "children": ["Reading Sanskrit texts", "Grammar", "Translation"] }
+    {
+      "title": "Sanskrit (209)",
+      "children": [
+        {
+          "title": "पुस्तक 1",
+          "children": [
+            "सुभाषितानि",
+            "प्रेरणा",
+            "त्याज्यं न धैर्यम्",
+            "कस्मात् किं शिक्षेत?",
+            "प्राणस्य श्रेष्ठत्वम्",
+            "यद्भविष्यो विनश्यति",
+            "अयोध्यां प्रत्यागमनम्",
+            "विरहकातरं तपोवनम्",
+            "भारतीयविज्ञानम्",
+            "प्रहेलिका",
+            "रचनाकौशलम्"
+          ]
+        },
+        {
+          "title": "पुस्तक 2",
+          "children": [
+            "यक्ष-युधिष्ठिर संवाद",
+            "करुणापरा हि साधवः",
+            "शरीरमाध्यं खलु धर्मसाधनम्",
+            "ईशः क्व अस्ति",
+            "गीतामृतम्",
+            "स्वस्तिपन्थामनुचरेम",
+            "कर्तव्यनिष्ठा",
+            "पुत्रोऽहं पृथिव्याः",
+            "सत्याग्रहाश्रमः",
+            "तेजसां हि न वयः समीक्ष्यते",
+            "पत्रलेखनम्"
+          ]
+        }
+      ]
+    }
   ]
 }

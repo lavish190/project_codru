@@ -1,0 +1,224 @@
+{
+  "key": "reet",
+  "version": 1,
+  "name": "REET (Rajasthan teachers)",
+  "category": "Teaching",
+  "description": "Rajasthan's teacher eligibility exam. Level 1 is for Classes 1 to 5, Level 2 is for Classes 6 to 8.",
+  "order": 601,
+  "subjects": [
+    {
+      "title": "Child Development and Pedagogy (Level 1 and 2)",
+      "children": [
+        {
+          "title": "Child development",
+          "children": [
+            "Growth and development",
+            "Heredity and environment",
+            "Individual differences",
+            "Personality",
+            "Intelligence",
+            "Diverse learners",
+            "Learning difficulties",
+            "Adjustment"
+          ]
+        },
+        {
+          "title": "Learning and teaching",
+          "children": [
+            "Theories of learning",
+            "How children learn",
+            "Motivation",
+            "Teaching and learning processes",
+            "Assessment and evaluation",
+            "Action research",
+            "Right to Education Act 2009"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Languages 1 and 2 (Level 1 and 2)",
+      "children": [
+        {
+          "title": "Language skills",
+          "children": [
+            "Unseen prose passage",
+            "Unseen poem",
+            "Grammar",
+            "Sounds",
+            "Idioms and proverbs",
+            "Literary terms"
+          ]
+        },
+        {
+          "title": "Teaching a language",
+          "children": ["Teaching methods", "Teaching materials", "Evaluation", "Remedial teaching"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics (Level 1)",
+      "children": [
+        {
+          "title": "Numbers and arithmetic",
+          "children": [
+            "Whole numbers and operations",
+            "Indian currency",
+            "Fractions",
+            "Prime and composite numbers",
+            "LCM and HCF",
+            "Unitary method",
+            "Averages",
+            "Profit and loss",
+            "Percentages and simple interest"
+          ]
+        },
+        {
+          "title": "Geometry, measurement and data",
+          "children": [
+            "Plane and solid figures",
+            "Lines and angles",
+            "Length, weight, capacity and time",
+            "Area and perimeter",
+            "Handling data"
+          ]
+        },
+        {
+          "title": "Teaching mathematics",
+          "children": [
+            "Nature of mathematics and logical thinking",
+            "Place in the curriculum",
+            "Language of mathematics",
+            "Community mathematics",
+            "Evaluation",
+            "Problems of teaching",
+            "Error analysis",
+            "Remedial teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Environmental Studies (Level 1)",
+      "children": [
+        {
+          "title": "Our life",
+          "children": [
+            "Family",
+            "Clothes and homes",
+            "Professions",
+            "Culture",
+            "Transport and communication",
+            "Personal hygiene"
+          ]
+        },
+        { "title": "Nature", "children": ["Living beings", "Water", "Our earth and space", "Mountaineering"] },
+        {
+          "title": "Teaching environmental studies",
+          "children": ["Concept and scope", "Learning principles", "Methods and activities", "Evaluation"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics and Science (Level 2)",
+      "children": [
+        {
+          "title": "Algebra and arithmetic",
+          "children": [
+            "Indices",
+            "Algebraic expressions",
+            "Factors",
+            "Equations",
+            "Squares and square roots",
+            "Cubes and cube roots",
+            "Percentages",
+            "Interest",
+            "Ratio and proportion"
+          ]
+        },
+        {
+          "title": "Geometry, area and data",
+          "children": [
+            "Lines and angles",
+            "Plane figures",
+            "Area and perimeter of plane figures",
+            "Surface area and volume",
+            "Statistics",
+            "Graphs",
+            "Probability"
+          ]
+        },
+        {
+          "title": "Living world",
+          "children": [
+            "Living and non-living",
+            "Micro-organisms",
+            "Living beings",
+            "Human body and health",
+            "Animal reproduction and adolescence",
+            "Agriculture management"
+          ]
+        },
+        {
+          "title": "Physical world",
+          "children": [
+            "Force and motion",
+            "Heat and temperature",
+            "Light and sound",
+            "Electricity and magnetism",
+            "Solar system",
+            "Structure of matter",
+            "Chemical substances",
+            "Science and technology"
+          ]
+        },
+        {
+          "title": "Teaching mathematics and science",
+          "children": [
+            "Nature of the subjects",
+            "Place in the curriculum",
+            "Teaching methods",
+            "Evaluation",
+            "Problems of teaching",
+            "Remedial teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Social Studies (Level 2)",
+      "children": [
+        {
+          "title": "History",
+          "children": [
+            "Indian civilisation, culture and society",
+            "Maurya and Gupta empires",
+            "Period after the Guptas",
+            "Medieval and modern India",
+            "History of Rajasthan",
+            "Art and culture of Rajasthan"
+          ]
+        },
+        { "title": "Civics", "children": ["Indian Constitution and democracy", "Government and its working"] },
+        {
+          "title": "Geography",
+          "children": [
+            "The earth and our environment",
+            "Resources and development",
+            "Geography and resources of India",
+            "Geography and resources of Rajasthan"
+          ]
+        },
+        {
+          "title": "Teaching social studies",
+          "children": [
+            "Nature and scope of social studies",
+            "Classroom activities and discussion",
+            "Source materials and projects",
+            "Evaluation"
+          ]
+        }
+      ]
+    }
+  ]
+}

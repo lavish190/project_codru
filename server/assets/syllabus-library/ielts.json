@@ -1,0 +1,97 @@
+{
+  "key": "ielts",
+  "version": 1,
+  "name": "IELTS Academic",
+  "category": "Study abroad",
+  "description": "English test for study in the UK, Australia, Canada and other countries.",
+  "order": 402,
+  "subjects": [
+    {
+      "title": "Listening",
+      "children": [
+        {
+          "title": "The four parts",
+          "children": [
+            "Part 1, everyday conversation",
+            "Part 2, everyday talk by one speaker",
+            "Part 3, discussion about study",
+            "Part 4, academic lecture"
+          ]
+        },
+        {
+          "title": "Question types",
+          "children": [
+            "Multiple choice",
+            "Matching",
+            "Labelling a plan, map or diagram",
+            "Completing forms, notes, tables and flow charts",
+            "Sentence completion",
+            "Short answers"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading",
+      "children": [
+        {
+          "title": "Question types",
+          "children": [
+            "Multiple choice",
+            "True, false or not given",
+            "Yes, no or not given",
+            "Matching information",
+            "Matching headings",
+            "Matching features",
+            "Matching sentence endings",
+            "Sentence completion",
+            "Completing summaries, notes and tables",
+            "Labelling a diagram",
+            "Short answers"
+          ]
+        },
+        {
+          "title": "Skills",
+          "children": ["Skimming for the main idea", "Scanning for details", "Understanding the writer's view"]
+        }
+      ]
+    },
+    {
+      "title": "Writing",
+      "children": [
+        {
+          "title": "Task 1",
+          "children": [
+            "Describing graphs and charts",
+            "Describing tables",
+            "Describing diagrams and processes",
+            "Describing maps"
+          ]
+        },
+        {
+          "title": "Task 2",
+          "children": [
+            "Opinion essays",
+            "Discussion essays",
+            "Problem and solution essays",
+            "Planning and paragraphing"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Speaking",
+      "children": [
+        {
+          "title": "The three parts",
+          "children": [
+            "Part 1, questions about yourself",
+            "Part 2, two-minute talk from a cue card",
+            "Part 3, longer discussion"
+          ]
+        },
+        { "title": "What is marked", "children": ["Fluency and coherence", "Vocabulary", "Grammar", "Pronunciation"] }
+      ]
+    }
+  ]
+}

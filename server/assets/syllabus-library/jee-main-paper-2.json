@@ -1,0 +1,271 @@
+{
+  "key": "jee-main-paper-2",
+  "version": 1,
+  "name": "JEE Main Paper 2 (B.Arch and B.Planning)",
+  "category": "Engineering",
+  "description": "Paper 2A for architecture and 2B for planning. Based on the official NTA syllabus for 2027. Choose the parts you need.",
+  "order": 302,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Sets, relations and functions",
+          "children": [
+            "Sets and their representation",
+            "Union, intersection and complement",
+            "Algebraic properties of sets",
+            "Power set",
+            "Relations and their types",
+            "Equivalence relations",
+            "Functions",
+            "One-one, into and onto functions",
+            "Composition of functions"
+          ]
+        },
+        {
+          "title": "Complex numbers and quadratic equations",
+          "children": [
+            "Complex numbers as ordered pairs",
+            "a + ib form and the Argand plane",
+            "Algebra of complex numbers",
+            "Modulus and argument",
+            "Quadratic equations in real and complex numbers",
+            "Relation between roots and coefficients",
+            "Nature of roots",
+            "Forming an equation from its roots"
+          ]
+        },
+        {
+          "title": "Matrices and determinants",
+          "children": [
+            "Matrices and their types",
+            "Algebra of matrices",
+            "Determinants of order two and three",
+            "Area of a triangle using determinants",
+            "Adjoint and inverse",
+            "Test of consistency",
+            "Solving linear equations using matrices"
+          ]
+        },
+        {
+          "title": "Permutations and combinations",
+          "children": [
+            "Fundamental principle of counting",
+            "Permutations, P(n, r)",
+            "Combinations, C(n, r)",
+            "Simple applications"
+          ]
+        },
+        {
+          "title": "Binomial theorem",
+          "children": ["Theorem for a positive integral index", "General term", "Middle term", "Simple applications"]
+        },
+        {
+          "title": "Sequence and series",
+          "children": [
+            "Arithmetic progressions",
+            "Geometric progressions",
+            "Inserting arithmetic and geometric means",
+            "Relation between A.M. and G.M."
+          ]
+        },
+        {
+          "title": "Limits, continuity and differentiability",
+          "children": [
+            "Real valued functions and their algebra",
+            "Polynomial, rational, trigonometric, logarithmic and exponential functions",
+            "Inverse functions",
+            "Graphs of simple functions",
+            "Limits",
+            "Continuity",
+            "Differentiability",
+            "Derivatives of sums, products and quotients",
+            "Derivatives of trigonometric and inverse trigonometric functions",
+            "Derivatives of logarithmic and exponential functions",
+            "Derivatives of composite and implicit functions",
+            "Second order derivatives",
+            "Rate of change",
+            "Increasing and decreasing functions",
+            "Maxima and minima"
+          ]
+        },
+        {
+          "title": "Integral calculus",
+          "children": [
+            "Integral as an anti-derivative",
+            "Standard integrals",
+            "Integration by substitution",
+            "Integration by parts",
+            "Integration by partial fractions",
+            "Integration using trigonometric identities",
+            "Integrals with quadratic expressions",
+            "Fundamental theorem of calculus",
+            "Properties of definite integrals",
+            "Evaluating definite integrals",
+            "Areas bounded by simple curves"
+          ]
+        },
+        {
+          "title": "Differential equations",
+          "children": ["Order and degree", "Separation of variables", "Homogeneous equations", "Linear equations"]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": [
+            "Distance and section formulae",
+            "Locus and its equation",
+            "Slope, parallel and perpendicular lines",
+            "Intercepts of a line",
+            "Forms of the equation of a line",
+            "Angle between two lines",
+            "Concurrence of three lines",
+            "Distance of a point from a line",
+            "Centroid, orthocentre and circumcentre",
+            "Equation of a circle",
+            "Line and circle",
+            "Parabola",
+            "Ellipse",
+            "Hyperbola"
+          ]
+        },
+        {
+          "title": "Three dimensional geometry",
+          "children": [
+            "Coordinates of a point in space",
+            "Distance between two points",
+            "Section formula",
+            "Direction ratios and direction cosines",
+            "Angle between two lines",
+            "Equation of a line",
+            "Skew lines and shortest distance"
+          ]
+        },
+        {
+          "title": "Vector algebra",
+          "children": [
+            "Vectors and scalars",
+            "Addition of vectors",
+            "Components in two and three dimensions",
+            "Scalar product",
+            "Vector product"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Mean, median and mode",
+            "Mean deviation",
+            "Variance and standard deviation",
+            "Probability of an event",
+            "Addition and multiplication theorems",
+            "Bayes' theorem",
+            "Probability distribution of a random variable"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Trigonometric functions",
+            "Trigonometric identities",
+            "Inverse trigonometric functions and their properties"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Aptitude Test",
+      "children": [
+        {
+          "title": "Awareness and visualising",
+          "children": [
+            "Buildings, materials, objects and textures",
+            "Seeing 3D objects from 2D drawings",
+            "Seeing different sides of an object",
+            "Analytical reasoning",
+            "Visual, numerical and verbal ability"
+          ]
+        },
+        {
+          "title": "Three dimensional perception",
+          "children": [
+            "Scale and proportion of objects and buildings",
+            "Colour, texture, harmony and contrast",
+            "Designing shapes and patterns in pencil",
+            "Transforming 2D and 3D forms",
+            "Developing surfaces and volumes",
+            "Plans, elevations and 3D views",
+            "Compositions with given shapes"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Drawing Test (B.Arch)",
+      "children": [
+        {
+          "title": "Sketching from memory",
+          "children": [
+            "Urban scenes, markets and street scenes",
+            "Festivals and public spaces",
+            "Monuments and recreational spaces",
+            "Landscapes, riverfronts and gardens",
+            "Trees and plants",
+            "Rural life"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Planning (B.Planning)",
+      "children": [
+        {
+          "title": "General awareness",
+          "children": [
+            "General knowledge",
+            "Prominent cities",
+            "Development issues",
+            "Government programmes and schemes"
+          ]
+        },
+        {
+          "title": "Social sciences",
+          "children": [
+            "Nationalism",
+            "Global trade before modern times",
+            "Global economy in the 19th century",
+            "Colonialism and colonial cities",
+            "Industrialisation",
+            "Resources and development",
+            "Agriculture",
+            "Water resources",
+            "Minerals and energy",
+            "Industries and the national economy",
+            "Human settlements",
+            "Power sharing and federalism",
+            "Political parties and democracy",
+            "The Constitution of India",
+            "Economic development and sectors",
+            "Globalisation",
+            "Poverty",
+            "Population structure",
+            "Social exclusion and inequality",
+            "Urbanisation",
+            "Rural development"
+          ]
+        },
+        {
+          "title": "Thinking skills",
+          "children": [
+            "Comprehension",
+            "Map reading (scale, distance, direction, area)",
+            "Critical reasoning",
+            "Reading charts, graphs and tables",
+            "Basic statistics and quantitative reasoning"
+          ]
+        }
+      ]
+    }
+  ]
+}

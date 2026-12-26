@@ -1,0 +1,54 @@
+{
+  "key": "uceed",
+  "version": 1,
+  "name": "UCEED (Design at IITs)",
+  "category": "College entrance",
+  "description": "For B.Des at the IITs and other institutes. Based on the official UCEED 2027 syllabus.",
+  "order": 364,
+  "subjects": [
+    {
+      "title": "Part A",
+      "children": [
+        {
+          "title": "Visualisation and spatial reasoning",
+          "children": ["2D shapes", "3D objects", "Turning and transforming objects"]
+        },
+        { "title": "Practical and scientific knowledge", "children": ["Scientific principles", "Everyday objects"] },
+        {
+          "title": "Observation and design sensitivity",
+          "children": [
+            "Noticing hidden properties",
+            "Details and classification",
+            "Analysis, inference and prediction"
+          ]
+        },
+        {
+          "title": "Environment and society",
+          "children": ["Environment and design", "Society and culture in design"]
+        },
+        {
+          "title": "Analytical and logical reasoning",
+          "children": ["Qualitative information", "Quantitative information"]
+        },
+        { "title": "Language", "children": ["Reading and understanding English"] },
+        { "title": "Creativity", "children": ["Analogies and metaphors", "Signs and symbols"] }
+      ]
+    },
+    {
+      "title": "Part B",
+      "children": [
+        {
+          "title": "Drawing",
+          "children": [
+            "Products",
+            "People",
+            "Scenes",
+            "Proportion and line quality",
+            "Composition, perspective and shading"
+          ]
+        },
+        { "title": "Design aptitude", "children": ["Solving design problems", "Empathy and ingenuity"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "key": "maths-olympiad",
+  "version": 1,
+  "name": "Maths Olympiad (IOQM, RMO, INMO)",
+  "category": "Olympiads",
+  "description": "For Class 8 to 12 students. IOQM comes first, then RMO and INMO, which lead to the international olympiad. No calculus.",
+  "order": 250,
+  "subjects": [
+    {
+      "title": "Number theory",
+      "children": [
+        {
+          "title": "Divisibility",
+          "children": [
+            "Division algorithm",
+            "Greatest common divisor",
+            "Euclidean algorithm",
+            "Primes and unique factorisation"
+          ]
+        },
+        {
+          "title": "Congruences",
+          "children": [
+            "Properties of congruence",
+            "Linear congruences",
+            "Chinese remainder theorem",
+            "Fermat's little theorem",
+            "Wilson's theorem",
+            "Euler's phi function and Euler's theorem"
+          ]
+        },
+        {
+          "title": "Equations in integers",
+          "children": ["Linear equations ax + by = c", "Pythagorean triples", "Other equations in integers"]
+        }
+      ]
+    },
+    {
+      "title": "Algebra",
+      "children": [
+        {
+          "title": "Polynomials",
+          "children": ["Polynomials in one and two variables", "Theory of equations", "Systems of linear equations"]
+        },
+        {
+          "title": "Sequences and inequalities",
+          "children": [
+            "Arithmetic, geometric and harmonic progressions",
+            "Sequences and recursion",
+            "Inequalities",
+            "Indices"
+          ]
+        },
+        {
+          "title": "More algebra",
+          "children": ["Complex numbers", "Functional equations", "Binomial theorem and binomial coefficients"]
+        }
+      ]
+    },
+    {
+      "title": "Combinatorics",
+      "children": [
+        {
+          "title": "Counting",
+          "children": [
+            "Basic counting",
+            "Permutations and combinations",
+            "Inclusion and exclusion",
+            "Pigeonhole principle",
+            "Recursion"
+          ]
+        },
+        { "title": "Graph theory", "children": ["Elementary graph theory"] }
+      ]
+    },
+    {
+      "title": "Geometry",
+      "children": [
+        {
+          "title": "Plane geometry",
+          "children": [
+            "Triangles and their properties",
+            "Quadrilaterals and polygons",
+            "Circles",
+            "Euclidean constructions",
+            "Concurrency and collinearity",
+            "Ceva and Menelaus theorems"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": ["Identities", "Multiple and compound angles", "Sine rule and cosine rule"]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": ["Straight line", "Circle", "Conic sections", "Vectors and three dimensional geometry"]
+        }
+      ]
+    },
+    {
+      "title": "Practice",
+      "children": [
+        { "title": "Exam practice", "children": ["IOQM past papers", "RMO past papers", "INMO past papers"] }
+      ]
+    }
+  ]
+}

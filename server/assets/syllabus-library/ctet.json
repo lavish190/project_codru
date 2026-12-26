@@ -1,0 +1,317 @@
+{
+  "key": "ctet",
+  "version": 1,
+  "name": "CTET (Teacher Eligibility)",
+  "category": "Teaching",
+  "description": "Paper 1 for Classes 1 to 5, Paper 2 for Classes 6 to 8. Based on the official CBSE bulletin of 2026. Choose the parts you need.",
+  "order": 600,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Child Development and Pedagogy (both papers)",
+      "children": [
+        {
+          "title": "Child development",
+          "children": [
+            "Development and its link with learning",
+            "Principles of development",
+            "Heredity and environment",
+            "Socialisation",
+            "Piaget, Kohlberg and Vygotsky",
+            "Child-centred and progressive education",
+            "Intelligence and multi-dimensional intelligence",
+            "Language and thought",
+            "Gender as a social construct",
+            "Individual differences",
+            "Assessment for learning and of learning",
+            "Framing questions"
+          ]
+        },
+        {
+          "title": "Inclusive education",
+          "children": [
+            "Learners from different backgrounds",
+            "Learning difficulties and impairments",
+            "Talented, creative and specially abled learners"
+          ]
+        },
+        {
+          "title": "Learning and pedagogy",
+          "children": [
+            "How children think and learn",
+            "Teaching and learning processes",
+            "Child as a problem solver",
+            "Children's errors and other ideas",
+            "Cognition and emotions",
+            "Motivation and learning",
+            "Personal and environmental factors"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Language 1 (both papers)",
+      "children": [
+        { "title": "Comprehension", "children": ["Prose or drama passages", "Poem", "Grammar and verbal ability"] },
+        {
+          "title": "Pedagogy of language",
+          "children": [
+            "Learning and acquisition",
+            "Principles of language teaching",
+            "Listening and speaking",
+            "Role of grammar",
+            "Teaching in a diverse classroom",
+            "Language difficulties and errors",
+            "Language skills",
+            "Evaluation",
+            "Teaching-learning materials",
+            "Remedial teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Language 2 (both papers)",
+      "children": [
+        { "title": "Comprehension", "children": ["Unseen prose passages", "Grammar and verbal ability"] },
+        {
+          "title": "Pedagogy of language",
+          "children": [
+            "Learning and acquisition",
+            "Principles of language teaching",
+            "Listening and speaking",
+            "Role of grammar",
+            "Teaching in a diverse classroom",
+            "Language difficulties and errors",
+            "Language skills",
+            "Evaluation",
+            "Teaching-learning materials",
+            "Remedial teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics (Paper 1)",
+      "children": [
+        {
+          "title": "Content",
+          "children": [
+            "Geometry",
+            "Shapes and space",
+            "Solids around us",
+            "Numbers",
+            "Addition and subtraction",
+            "Multiplication",
+            "Division",
+            "Measurement",
+            "Weight",
+            "Time",
+            "Volume",
+            "Data handling",
+            "Patterns",
+            "Money"
+          ]
+        },
+        {
+          "title": "Teaching mathematics",
+          "children": [
+            "Nature of mathematics and logical thinking",
+            "Place in the curriculum",
+            "Language of mathematics",
+            "Community mathematics",
+            "Evaluation",
+            "Problems of teaching",
+            "Error analysis",
+            "Diagnostic and remedial teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Environmental Studies (Paper 1)",
+      "children": [
+        {
+          "title": "Content",
+          "children": [
+            "Family and friends",
+            "Work and play",
+            "Animals",
+            "Plants",
+            "Food",
+            "Shelter",
+            "Water",
+            "Travel",
+            "Things we make and do"
+          ]
+        },
+        {
+          "title": "Teaching EVS",
+          "children": [
+            "Concept and scope",
+            "Integrated EVS",
+            "Environmental education",
+            "Learning principles",
+            "Relation to science and social science",
+            "Presenting concepts",
+            "Activities",
+            "Practical work",
+            "Discussion",
+            "Continuous evaluation",
+            "Teaching materials",
+            "Problems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics (Paper 2)",
+      "children": [
+        {
+          "title": "Number system",
+          "children": [
+            "Knowing our numbers",
+            "Playing with numbers",
+            "Whole numbers",
+            "Negative numbers and integers",
+            "Fractions"
+          ]
+        },
+        { "title": "Algebra", "children": ["Introduction to algebra", "Ratio and proportion"] },
+        {
+          "title": "Geometry",
+          "children": [
+            "Basic geometrical ideas",
+            "Elementary shapes",
+            "Symmetry",
+            "Construction",
+            "Mensuration",
+            "Data handling"
+          ]
+        },
+        {
+          "title": "Teaching mathematics",
+          "children": [
+            "Nature of mathematics",
+            "Place in the curriculum",
+            "Language of mathematics",
+            "Community mathematics",
+            "Evaluation",
+            "Remedial teaching",
+            "Problems of teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science (Paper 2)",
+      "children": [
+        {
+          "title": "Content",
+          "children": [
+            "Food",
+            "Materials",
+            "The world of the living",
+            "Moving things, people and ideas",
+            "Electric current and magnets",
+            "Natural phenomena",
+            "Natural resources"
+          ]
+        },
+        {
+          "title": "Teaching science",
+          "children": [
+            "Nature and structure of science",
+            "Aims and objectives",
+            "Understanding and appreciating science",
+            "Integrated approach",
+            "Observation, experiment and discovery",
+            "Innovation",
+            "Teaching aids",
+            "Evaluation",
+            "Problems",
+            "Remedial teaching"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Social Studies (Paper 2)",
+      "children": [
+        {
+          "title": "History",
+          "children": [
+            "When, where and how",
+            "The earliest societies",
+            "First farmers and herders",
+            "First cities",
+            "Early states",
+            "New ideas",
+            "The first empire",
+            "Contacts with distant lands",
+            "Political developments",
+            "Culture and science",
+            "New kings and kingdoms",
+            "Sultans of Delhi",
+            "Architecture",
+            "Creation of an empire",
+            "Social change",
+            "Regional cultures",
+            "Company power",
+            "Rural life and society",
+            "Colonialism and tribal societies",
+            "The Revolt of 1857",
+            "Women and reform",
+            "Challenging the caste system",
+            "The nationalist movement",
+            "India after Independence"
+          ]
+        },
+        {
+          "title": "Geography",
+          "children": [
+            "Geography as a social study and a science",
+            "Planet Earth",
+            "Globe",
+            "Environment",
+            "Air",
+            "Water",
+            "Human settlement, transport and communication",
+            "Resources",
+            "Agriculture"
+          ]
+        },
+        {
+          "title": "Social and political life",
+          "children": [
+            "Diversity",
+            "Government",
+            "Local government",
+            "Making a living",
+            "Democracy",
+            "State government",
+            "Media",
+            "Gender",
+            "The Constitution",
+            "Parliament",
+            "The judiciary",
+            "Social justice"
+          ]
+        },
+        {
+          "title": "Teaching social studies",
+          "children": [
+            "Nature of social science",
+            "Classroom processes",
+            "Critical thinking",
+            "Enquiry and evidence",
+            "Problems of teaching",
+            "Sources",
+            "Project work",
+            "Evaluation"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "key": "aissee-9",
+  "version": 1,
+  "name": "Sainik School entrance (AISSEE) Class 9",
+  "category": "School entrance",
+  "description": "For Class 8 students who want a seat in Class 9 of a Sainik School. Based on the official AISSEE 2027 bulletin.",
+  "order": 233,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": [
+            "Rational numbers",
+            "Squares and square roots",
+            "Cubes and cube roots",
+            "Exponents and powers",
+            "Divisibility tests",
+            "Playing with numbers",
+            "Direct and inverse proportion"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": ["Algebraic expressions", "Factorisation", "Linear equations in one variable"]
+        },
+        {
+          "title": "Everyday maths",
+          "children": [
+            "Comparing quantities",
+            "Percentage",
+            "Profit and loss",
+            "Discount",
+            "Simple interest",
+            "Compound interest",
+            "Time and work"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Parallel lines",
+            "Triangles and their properties",
+            "Angle sum property",
+            "Pythagoras theorem",
+            "Quadrilaterals",
+            "Solid shapes and their views",
+            "Euler's formula"
+          ]
+        },
+        { "title": "Mensuration", "children": ["Area and perimeter", "Surface area and volume"] },
+        { "title": "Data", "children": ["Bar graphs and line graphs", "Mean, median and mode", "Probability"] }
+      ]
+    },
+    {
+      "title": "Intelligence",
+      "children": [
+        {
+          "title": "Reasoning",
+          "children": [
+            "Mathematical and verbal analogies",
+            "Spatial and mathematical patterns",
+            "Classification",
+            "Visual and logical reasoning",
+            "Series and sequences",
+            "Critical thinking and problem solving",
+            "Family relations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading and sentences",
+          "children": [
+            "Comprehension passage",
+            "Types of sentences",
+            "Order of words",
+            "Sentence formation",
+            "Sentence improvement",
+            "Changing sentences as directed",
+            "Spotting errors"
+          ]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Nouns",
+            "Pronouns",
+            "Adjectives and their comparison",
+            "Verbs",
+            "Tenses",
+            "Modals",
+            "Subject and verb agreement",
+            "Adverbs",
+            "Prepositions",
+            "Articles",
+            "Conjunctions",
+            "Interjections",
+            "Conditionals",
+            "Active and passive voice",
+            "Narration",
+            "Question tags",
+            "Phrases and clauses",
+            "Gender and number"
+          ]
+        },
+        {
+          "title": "Words",
+          "children": ["Synonyms", "Antonyms", "Spelling", "Confusing words", "Idioms and phrases"]
+        }
+      ]
+    },
+    {
+      "title": "General Science",
+      "children": [
+        {
+          "title": "Physics",
+          "children": [
+            "Force, friction and pressure",
+            "Types of friction",
+            "Sound",
+            "Reflection and dispersion of light",
+            "Chemical effects of electric current",
+            "Some natural phenomena",
+            "Stars and the solar system"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Coal and petroleum",
+            "Combustion and flame",
+            "Calorific value of fuels",
+            "Metals and non-metals",
+            "Synthetic fibres and plastics",
+            "Electroplating",
+            "Air and water pollution",
+            "Global warming"
+          ]
+        },
+        {
+          "title": "Biology",
+          "children": [
+            "Cell structure and function",
+            "Micro-organisms",
+            "Reproduction in plants and animals",
+            "Adolescence and puberty",
+            "Endocrine glands and hormones",
+            "Crops and farming",
+            "Conservation of plants and animals",
+            "National parks, sanctuaries and biosphere reserves"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        {
+          "title": "Geography",
+          "children": [
+            "Geographical diversity of India",
+            "Resources and their conservation",
+            "Weather and climate",
+            "Landforms and life",
+            "Locating places on the earth",
+            "Oceans and continents"
+          ]
+        },
+        {
+          "title": "Civics and economics",
+          "children": [
+            "Types of government",
+            "Constitution of India",
+            "Voting and India's electoral system",
+            "Parliament and the executive",
+            "Local self-government",
+            "From barter to money",
+            "Understanding markets",
+            "Economic activities around us"
+          ]
+        },
+        {
+          "title": "History",
+          "children": [
+            "Beginnings of Indian civilisation",
+            "India's cultural roots",
+            "New cities and states",
+            "Rise of empires",
+            "Age of reorganisation",
+            "Gupta era",
+            "Reshaping of India's political map",
+            "Rise of the Marathas",
+            "Colonial era in India"
+          ]
+        }
+      ]
+    }
+  ]
+}

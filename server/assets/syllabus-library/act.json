@@ -1,0 +1,78 @@
+{
+  "key": "act",
+  "version": 1,
+  "name": "ACT",
+  "category": "Study abroad",
+  "description": "For college admission in the US. Science and Writing are optional in the current version.",
+  "order": 401,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Production of Writing", "children": ["Topic development", "Organisation, unity and flow"] },
+        { "title": "Knowledge of Language", "children": ["Word choice", "Style and tone"] },
+        { "title": "Conventions of Standard English", "children": ["Sentence structure", "Punctuation", "Usage"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Higher math",
+          "children": ["Number and quantity", "Algebra", "Functions", "Geometry", "Statistics and probability"]
+        },
+        {
+          "title": "Essential skills",
+          "children": [
+            "Rates and percentages",
+            "Proportions",
+            "Area and volume",
+            "Averages",
+            "Modelling real problems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading",
+      "children": [
+        {
+          "title": "Key Ideas and Details",
+          "children": ["Central ideas", "Details and sequences", "Cause and effect", "Inferences"]
+        },
+        {
+          "title": "Craft and Structure",
+          "children": ["Word meaning", "Text structure", "Author's purpose and point of view"]
+        },
+        {
+          "title": "Integration of Knowledge and Ideas",
+          "children": ["Claims and evidence", "Facts and opinions", "Comparing texts"]
+        }
+      ]
+    },
+    {
+      "title": "Science (optional)",
+      "children": [
+        {
+          "title": "Skills",
+          "children": [
+            "Reading tables and graphs",
+            "Finding trends",
+            "Design of experiments",
+            "Controls and variables",
+            "Judging models and conclusions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Writing (optional)",
+      "children": [
+        {
+          "title": "Essay",
+          "children": ["Ideas and analysis", "Development and support", "Organisation", "Language use"]
+        }
+      ]
+    }
+  ]
+}

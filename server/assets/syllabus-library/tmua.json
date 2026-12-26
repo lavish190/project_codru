@@ -1,0 +1,192 @@
+{
+  "key": "tmua",
+  "version": 1,
+  "name": "TMUA (maths and computing)",
+  "category": "Study abroad",
+  "description": "For maths, computer science and economics at several UK universities. Paper 1 tests maths, Paper 2 adds logic and proof.",
+  "order": 409,
+  "subjects": [
+    {
+      "title": "Mathematics from school (Paper 1 and 2)",
+      "children": [
+        { "title": "Units", "children": ["Standard and compound units", "Converting units"] },
+        {
+          "title": "Number",
+          "children": [
+            "Ordering numbers",
+            "Four operations",
+            "Primes, factors and multiples",
+            "Order of operations",
+            "Counting methods",
+            "Powers and roots",
+            "Index laws",
+            "Standard form",
+            "Fractions, decimals and percentages",
+            "Surds and multiples of pi",
+            "Upper and lower bounds",
+            "Rounding and estimation"
+          ]
+        },
+        {
+          "title": "Ratio and proportion",
+          "children": [
+            "Scale diagrams and maps",
+            "Ratios",
+            "Proportion",
+            "Percentage change",
+            "Direct and inverse proportion",
+            "Similar lengths, areas and volumes",
+            "Growth, decay and compound interest"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Notation and index laws",
+            "Expanding and factorising",
+            "Rearranging formulae",
+            "Straight line graphs",
+            "Quadratic graphs and roots",
+            "Other graphs",
+            "Linear and quadratic equations",
+            "Simultaneous equations",
+            "Inequalities",
+            "Sequences and nth terms"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Angles and polygons",
+            "Congruent and similar triangles",
+            "Transformations",
+            "Pythagoras' theorem",
+            "Circle theorems",
+            "Plans and elevations",
+            "Perimeter and area",
+            "Surface area and volume",
+            "Arcs and sectors",
+            "Trigonometric ratios",
+            "Vectors"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Tables, charts and diagrams",
+            "Histograms",
+            "Cumulative frequency",
+            "Averages and range",
+            "Scatter graphs"
+          ]
+        },
+        {
+          "title": "Probability",
+          "children": [
+            "Relative frequency",
+            "Theoretical probability",
+            "Venn diagrams",
+            "Tree diagrams",
+            "Independent and dependent events"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pure mathematics (Paper 1 and 2)",
+      "children": [
+        {
+          "title": "Algebra and functions",
+          "children": [
+            "Laws of indices",
+            "Surds",
+            "Quadratics",
+            "Simultaneous equations",
+            "Linear and quadratic inequalities",
+            "Polynomials, factor and remainder theorems",
+            "Functions"
+          ]
+        },
+        {
+          "title": "Sequences and series",
+          "children": [
+            "Sequences and recurrence relations",
+            "Arithmetic series",
+            "Geometric series",
+            "Binomial expansion"
+          ]
+        },
+        { "title": "Coordinate geometry", "children": ["Straight lines", "Circles", "Tangents and chords"] },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Sine and cosine rules",
+            "Radian measure, arcs and sectors",
+            "Exact values",
+            "Graphs of sine, cosine and tangent",
+            "Trigonometric identities",
+            "Solving equations"
+          ]
+        },
+        {
+          "title": "Exponentials and logarithms",
+          "children": ["Graphs of exponential functions", "Laws of logarithms", "Solving equations with powers"]
+        },
+        {
+          "title": "Differentiation",
+          "children": [
+            "Derivative as a gradient",
+            "Differentiating powers",
+            "Tangents and normals",
+            "Stationary points",
+            "Increasing and decreasing functions"
+          ]
+        },
+        {
+          "title": "Integration",
+          "children": [
+            "Integrating powers",
+            "Definite integrals and area",
+            "Fundamental theorem of calculus",
+            "Trapezium rule",
+            "Simple differential equations"
+          ]
+        },
+        {
+          "title": "Graphs of functions",
+          "children": ["Sketching graphs", "Transformations of graphs", "Using graphs to solve equations"]
+        }
+      ]
+    },
+    {
+      "title": "Logic and proof (Paper 2)",
+      "children": [
+        {
+          "title": "Logic of arguments",
+          "children": [
+            "True and false, and, or, not",
+            "If and only if",
+            "Converse and contrapositive",
+            "Necessary and sufficient conditions",
+            "For all, for some, there exists",
+            "Negating statements"
+          ]
+        },
+        {
+          "title": "Proof",
+          "children": [
+            "Direct proof",
+            "Proof by cases",
+            "Proof by contradiction",
+            "Disproof by counterexample",
+            "Deducing implications",
+            "Conjectures from small cases",
+            "Putting steps in order",
+            "Longer chains of reasoning"
+          ]
+        },
+        { "title": "Errors in proofs", "children": ["Finding errors in a proof", "Common mistakes"] }
+      ]
+    }
+  ]
+}

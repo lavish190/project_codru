@@ -1,0 +1,402 @@
+{
+  "key": "upsc-civil-services",
+  "version": 1,
+  "name": "UPSC Civil Services (IAS, IPS, IFS)",
+  "category": "UPSC and state services",
+  "description": "Prelims and Mains, from the official 2026 notice. The official Prelims list is very short, so we added the chapters most people study. Optional subjects are a separate syllabus.",
+  "order": 500,
+  "subjects": [
+    {
+      "title": "Prelims: General Studies (Paper 1)",
+      "children": [
+        {
+          "title": "History of India and the national movement",
+          "children": [
+            "Prehistoric and Harappan cultures",
+            "Vedic period",
+            "Buddhism, Jainism and the Mahajanapadas",
+            "Mauryas and later kingdoms",
+            "Guptas and after",
+            "Early medieval India and South India",
+            "Delhi Sultanate",
+            "Vijayanagara and Bahmani",
+            "Mughals and Marathas",
+            "Art and culture",
+            "British expansion",
+            "Revolt of 1857",
+            "Social and religious reform",
+            "Moderates and extremists",
+            "Gandhian movements",
+            "Towards Independence and Partition"
+          ]
+        },
+        {
+          "title": "Indian and world geography",
+          "children": [
+            "Earth and its movements",
+            "Landforms",
+            "Climate and weather",
+            "Oceans",
+            "Soils and vegetation",
+            "Physical features of India",
+            "Rivers of India",
+            "Monsoon and climate of India",
+            "Agriculture",
+            "Minerals and energy",
+            "Industries and transport",
+            "Population and settlements",
+            "World regions and places in the news"
+          ]
+        },
+        {
+          "title": "Indian polity and governance",
+          "children": [
+            "Making of the Constitution",
+            "Preamble and features",
+            "Union, states and citizenship",
+            "Fundamental Rights",
+            "Directive Principles and Fundamental Duties",
+            "Parliament",
+            "President, Prime Minister and Council of Ministers",
+            "State governments",
+            "Supreme Court and High Courts",
+            "Centre-state relations",
+            "Emergency provisions",
+            "Panchayats and municipalities",
+            "Constitutional and other bodies",
+            "Elections",
+            "Rights issues and public policy"
+          ]
+        },
+        {
+          "title": "Economic and social development",
+          "children": [
+            "National income",
+            "Growth, development and sustainable development",
+            "Poverty and inclusion",
+            "Demographics",
+            "Budget and taxes",
+            "Money, banking and inflation",
+            "Financial markets",
+            "External sector and trade",
+            "Agriculture, industry and services",
+            "Social sector schemes"
+          ]
+        },
+        {
+          "title": "Environment, biodiversity and climate change",
+          "children": [
+            "Ecology and ecosystems",
+            "Biodiversity",
+            "Protected areas and species",
+            "Pollution",
+            "Climate change",
+            "Environmental laws and conventions"
+          ]
+        },
+        {
+          "title": "General science",
+          "children": [
+            "Physics in daily life",
+            "Chemistry in daily life",
+            "Biology and health",
+            "Space, defence and new technology"
+          ]
+        },
+        {
+          "title": "Current events",
+          "children": ["National events", "International events", "Reports, awards and places in the news"]
+        }
+      ]
+    },
+    {
+      "title": "Prelims: CSAT (Paper 2)",
+      "children": [
+        { "title": "Comprehension", "children": ["Reading passages"] },
+        { "title": "Reasoning", "children": ["Logical reasoning", "Analytical ability", "General mental ability"] },
+        {
+          "title": "Decisions and people",
+          "children": ["Interpersonal and communication skills", "Decision making and problem solving"]
+        },
+        {
+          "title": "Basic numeracy (Class 10 level)",
+          "children": [
+            "Numbers and their relations",
+            "Percentages, ratio and averages",
+            "Time, speed, distance and work",
+            "Orders of magnitude"
+          ]
+        },
+        {
+          "title": "Data interpretation (Class 10 level)",
+          "children": ["Charts and graphs", "Tables", "Data sufficiency"]
+        }
+      ]
+    },
+    {
+      "title": "Mains: Essay",
+      "children": [
+        {
+          "title": "Essay writing",
+          "children": [
+            "Choosing a topic",
+            "Building an outline",
+            "Arguments and examples",
+            "Introduction and conclusion",
+            "Practice essays"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains: General Studies 1",
+      "children": [
+        { "title": "Indian heritage and culture", "children": ["Art forms", "Literature", "Architecture"] },
+        {
+          "title": "Modern Indian history",
+          "children": [
+            "Important events, people and issues since the 18th century",
+            "The freedom struggle and its stages",
+            "Contributors from different parts of the country",
+            "Consolidation and reorganisation after Independence"
+          ]
+        },
+        {
+          "title": "World history",
+          "children": [
+            "Industrial revolution",
+            "World wars",
+            "Redrawing of national boundaries",
+            "Colonisation and decolonisation",
+            "Communism, capitalism and socialism"
+          ]
+        },
+        {
+          "title": "Indian society",
+          "children": [
+            "Features and diversity of Indian society",
+            "Role of women and women's organisations",
+            "Population and related issues",
+            "Poverty and development",
+            "Urbanisation",
+            "Effects of globalisation",
+            "Social empowerment",
+            "Communalism, regionalism and secularism"
+          ]
+        },
+        {
+          "title": "Geography",
+          "children": [
+            "World's physical geography",
+            "Distribution of natural resources",
+            "Location of industries",
+            "Earthquakes, tsunamis, volcanoes and cyclones",
+            "Changes in geographical features, water bodies and ice caps",
+            "Changes in flora and fauna"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains: General Studies 2",
+      "children": [
+        {
+          "title": "Constitution and polity",
+          "children": [
+            "Evolution, features, amendments and basic structure",
+            "Functions of the Union and the states",
+            "Federal structure and local finances",
+            "Separation of powers and dispute redressal",
+            "Comparison with other countries' constitutions",
+            "Parliament and state legislatures",
+            "Executive and judiciary",
+            "Ministries and departments",
+            "Pressure groups",
+            "Representation of People's Act",
+            "Constitutional posts and bodies",
+            "Statutory, regulatory and quasi-judicial bodies"
+          ]
+        },
+        {
+          "title": "Governance",
+          "children": [
+            "Government policies and interventions",
+            "Development processes, NGOs and self-help groups",
+            "Transparency and accountability",
+            "E-governance",
+            "Citizens' charters",
+            "Role of civil services in a democracy"
+          ]
+        },
+        {
+          "title": "Social justice",
+          "children": [
+            "Welfare schemes for vulnerable sections",
+            "Laws and institutions that protect them",
+            "Health",
+            "Education",
+            "Human resources",
+            "Poverty and hunger"
+          ]
+        },
+        {
+          "title": "International relations",
+          "children": [
+            "India and its neighbourhood",
+            "Bilateral, regional and global groupings",
+            "Effect of other countries' policies on India",
+            "Indian diaspora",
+            "International institutions"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains: General Studies 3",
+      "children": [
+        {
+          "title": "Indian economy",
+          "children": [
+            "Planning, growth and employment",
+            "Mobilisation of resources",
+            "Inclusive growth",
+            "Government budgeting",
+            "Liberalisation and industrial policy",
+            "Infrastructure (energy, ports, roads, airports, railways)",
+            "Investment models"
+          ]
+        },
+        {
+          "title": "Agriculture",
+          "children": [
+            "Cropping patterns",
+            "Irrigation",
+            "Storage, transport and marketing",
+            "E-technology for farmers",
+            "Farm subsidies and minimum support prices",
+            "Public distribution system and food security",
+            "Technology missions",
+            "Animal rearing",
+            "Food processing",
+            "Land reforms"
+          ]
+        },
+        {
+          "title": "Science and technology",
+          "children": [
+            "Developments in everyday life",
+            "Achievements of Indians",
+            "Indigenous technology",
+            "IT, space and computers",
+            "Robotics and nanotechnology",
+            "Biotechnology",
+            "Intellectual property rights"
+          ]
+        },
+        {
+          "title": "Environment and disasters",
+          "children": [
+            "Conservation",
+            "Pollution and degradation",
+            "Environmental impact assessment",
+            "Disaster management"
+          ]
+        },
+        {
+          "title": "Internal security",
+          "children": [
+            "Development and the spread of extremism",
+            "Role of external state and non-state actors",
+            "Communication networks, media and social networking",
+            "Cyber security",
+            "Money laundering",
+            "Border security",
+            "Organised crime and terrorism",
+            "Security forces and their mandate"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mains: General Studies 4 (Ethics)",
+      "children": [
+        {
+          "title": "Ethics and human interface",
+          "children": [
+            "Essence and consequences of ethics",
+            "Dimensions of ethics",
+            "Private and public relationships",
+            "Human values and lessons from great leaders",
+            "Role of family, society and schools"
+          ]
+        },
+        {
+          "title": "Attitude",
+          "children": [
+            "Content, structure and function",
+            "Influence on thought and behaviour",
+            "Moral and political attitudes",
+            "Social influence and persuasion"
+          ]
+        },
+        {
+          "title": "Aptitude and values for civil service",
+          "children": [
+            "Integrity",
+            "Impartiality and non-partisanship",
+            "Objectivity",
+            "Dedication to public service",
+            "Empathy, tolerance and compassion"
+          ]
+        },
+        { "title": "Emotional intelligence", "children": ["Concepts", "Use in administration and governance"] },
+        { "title": "Moral thinkers and philosophers", "children": ["Thinkers from India", "Thinkers from the world"] },
+        {
+          "title": "Public service values",
+          "children": [
+            "Status and problems",
+            "Ethical concerns and dilemmas",
+            "Laws, rules and conscience",
+            "Accountability and ethical governance",
+            "Ethics in international relations and funding",
+            "Corporate governance"
+          ]
+        },
+        {
+          "title": "Probity in governance",
+          "children": [
+            "Concept of public service",
+            "Information sharing and transparency",
+            "Right to Information",
+            "Codes of ethics and conduct",
+            "Citizens' charters",
+            "Work culture",
+            "Quality of service delivery",
+            "Use of public funds",
+            "Challenges of corruption"
+          ]
+        },
+        { "title": "Case studies", "children": ["Practice case studies"] }
+      ]
+    },
+    {
+      "title": "Mains: Qualifying languages",
+      "children": [
+        {
+          "title": "English",
+          "children": ["Comprehension", "Precis writing", "Usage and vocabulary", "Short essays"]
+        },
+        {
+          "title": "Indian language",
+          "children": [
+            "Comprehension",
+            "Precis writing",
+            "Usage and vocabulary",
+            "Short essays",
+            "Translation both ways"
+          ]
+        }
+      ]
+    }
+  ]
+}

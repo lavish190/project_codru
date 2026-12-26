@@ -1,0 +1,75 @@
+{
+  "key": "ucat",
+  "version": 1,
+  "name": "UCAT (medicine and dentistry)",
+  "category": "Study abroad",
+  "description": "For medical and dental schools in the UK, Australia and New Zealand. There is no abstract reasoning section any more.",
+  "order": 406,
+  "subjects": [
+    {
+      "title": "Verbal Reasoning",
+      "children": [
+        {
+          "title": "Question types",
+          "children": ["True, false or can't tell", "Critical reasoning on a passage", "Reading quickly for facts"]
+        }
+      ]
+    },
+    {
+      "title": "Decision Making",
+      "children": [
+        {
+          "title": "Question types",
+          "children": [
+            "Syllogisms",
+            "Logical puzzles",
+            "Recognising assumptions",
+            "Interpreting information",
+            "Venn diagrams",
+            "Probability and statistics"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quantitative Reasoning",
+      "children": [
+        {
+          "title": "Number skills",
+          "children": [
+            "Percentages",
+            "Ratios and rates",
+            "Averages",
+            "Speed, distance and time",
+            "Area and volume",
+            "Unit conversion"
+          ]
+        },
+        {
+          "title": "Data skills",
+          "children": ["Reading tables", "Reading charts and graphs", "Mental maths and the on-screen calculator"]
+        }
+      ]
+    },
+    {
+      "title": "Situational Judgement",
+      "children": [
+        {
+          "title": "Question types",
+          "children": [
+            "How appropriate is an action",
+            "How important is a point",
+            "Most and least appropriate action"
+          ]
+        },
+        { "title": "Themes", "children": ["Honesty and integrity", "Confidentiality", "Teamwork", "Patient safety"] }
+      ]
+    },
+    {
+      "title": "Practice",
+      "children": [
+        { "title": "Exam practice", "children": ["Timed section practice", "Full practice tests"] }
+      ]
+    }
+  ]
+}

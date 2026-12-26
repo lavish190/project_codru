@@ -1,0 +1,763 @@
+{
+  "key": "jee-main",
+  "version": 1,
+  "name": "JEE Main",
+  "category": "Engineering",
+  "description": "Paper 1, for B.E. and B.Tech. Based on the official NTA syllabus for 2027.",
+  "order": 300,
+  "subjects": [
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Sets, relations and functions",
+          "children": [
+            "Sets and their representation",
+            "Union, intersection and complement",
+            "Algebraic properties of sets",
+            "Power set",
+            "Relations and their types",
+            "Equivalence relations",
+            "Functions",
+            "One-one, into and onto functions",
+            "Composition of functions"
+          ]
+        },
+        {
+          "title": "Complex numbers and quadratic equations",
+          "children": [
+            "Complex numbers as ordered pairs",
+            "a + ib form and the Argand plane",
+            "Algebra of complex numbers",
+            "Modulus and argument",
+            "Quadratic equations in real and complex numbers",
+            "Relation between roots and coefficients",
+            "Nature of roots",
+            "Forming an equation from its roots"
+          ]
+        },
+        {
+          "title": "Matrices and determinants",
+          "children": [
+            "Matrices and their types",
+            "Algebra of matrices",
+            "Determinants of order two and three",
+            "Area of a triangle using determinants",
+            "Adjoint and inverse",
+            "Test of consistency",
+            "Solving linear equations using matrices"
+          ]
+        },
+        {
+          "title": "Permutations and combinations",
+          "children": [
+            "Fundamental principle of counting",
+            "Permutations, P(n, r)",
+            "Combinations, C(n, r)",
+            "Simple applications"
+          ]
+        },
+        {
+          "title": "Binomial theorem",
+          "children": ["Theorem for a positive integral index", "General term", "Middle term", "Simple applications"]
+        },
+        {
+          "title": "Sequence and series",
+          "children": [
+            "Arithmetic progressions",
+            "Geometric progressions",
+            "Inserting arithmetic and geometric means",
+            "Relation between A.M. and G.M."
+          ]
+        },
+        {
+          "title": "Limits, continuity and differentiability",
+          "children": [
+            "Real valued functions and their algebra",
+            "Polynomial, rational, trigonometric, logarithmic and exponential functions",
+            "Inverse functions",
+            "Graphs of simple functions",
+            "Limits",
+            "Continuity",
+            "Differentiability",
+            "Derivatives of sums, products and quotients",
+            "Derivatives of trigonometric and inverse trigonometric functions",
+            "Derivatives of logarithmic and exponential functions",
+            "Derivatives of composite and implicit functions",
+            "Second order derivatives",
+            "Rate of change",
+            "Increasing and decreasing functions",
+            "Maxima and minima"
+          ]
+        },
+        {
+          "title": "Integral calculus",
+          "children": [
+            "Integral as an anti-derivative",
+            "Standard integrals",
+            "Integration by substitution",
+            "Integration by parts",
+            "Integration by partial fractions",
+            "Integration using trigonometric identities",
+            "Integrals with quadratic expressions",
+            "Fundamental theorem of calculus",
+            "Properties of definite integrals",
+            "Evaluating definite integrals",
+            "Areas bounded by simple curves"
+          ]
+        },
+        {
+          "title": "Differential equations",
+          "children": ["Order and degree", "Separation of variables", "Homogeneous equations", "Linear equations"]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": [
+            "Distance and section formulae",
+            "Locus and its equation",
+            "Slope, parallel and perpendicular lines",
+            "Intercepts of a line",
+            "Forms of the equation of a line",
+            "Angle between two lines",
+            "Concurrence of three lines",
+            "Distance of a point from a line",
+            "Centroid, orthocentre and circumcentre",
+            "Equation of a circle",
+            "Line and circle",
+            "Parabola",
+            "Ellipse",
+            "Hyperbola"
+          ]
+        },
+        {
+          "title": "Three dimensional geometry",
+          "children": [
+            "Coordinates of a point in space",
+            "Distance between two points",
+            "Section formula",
+            "Direction ratios and direction cosines",
+            "Angle between two lines",
+            "Equation of a line",
+            "Skew lines and shortest distance"
+          ]
+        },
+        {
+          "title": "Vector algebra",
+          "children": [
+            "Vectors and scalars",
+            "Addition of vectors",
+            "Components in two and three dimensions",
+            "Scalar product",
+            "Vector product"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Mean, median and mode",
+            "Mean deviation",
+            "Variance and standard deviation",
+            "Probability of an event",
+            "Addition and multiplication theorems",
+            "Bayes' theorem",
+            "Probability distribution of a random variable"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Trigonometric functions",
+            "Trigonometric identities",
+            "Inverse trigonometric functions and their properties"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Units and measurements",
+          "children": [
+            "SI units",
+            "Fundamental and derived units",
+            "Least count",
+            "Significant figures",
+            "Errors in measurement",
+            "Dimensions of physical quantities",
+            "Dimensional analysis"
+          ]
+        },
+        {
+          "title": "Kinematics",
+          "children": [
+            "Frame of reference",
+            "Motion in a straight line",
+            "Speed and velocity",
+            "Uniform and non-uniform motion",
+            "Average speed and instantaneous velocity",
+            "Uniformly accelerated motion",
+            "Position-time and velocity-time graphs",
+            "Relative velocity",
+            "Motion in a plane",
+            "Projectile motion",
+            "Uniform circular motion"
+          ]
+        },
+        {
+          "title": "Laws of motion",
+          "children": [
+            "Force and inertia",
+            "Newton's first law",
+            "Momentum and Newton's second law",
+            "Impulse",
+            "Newton's third law",
+            "Conservation of linear momentum",
+            "Equilibrium of concurrent forces",
+            "Static and kinetic friction",
+            "Rolling friction",
+            "Centripetal force",
+            "Vehicles on level and banked roads"
+          ]
+        },
+        {
+          "title": "Work, energy and power",
+          "children": [
+            "Work by constant and variable forces",
+            "Kinetic and potential energy",
+            "Work-energy theorem",
+            "Power",
+            "Potential energy of a spring",
+            "Conservation of mechanical energy",
+            "Conservative and non-conservative forces",
+            "Motion in a vertical circle",
+            "Elastic and inelastic collisions"
+          ]
+        },
+        {
+          "title": "Rotational motion",
+          "children": [
+            "Centre of mass",
+            "Basics of rotational motion",
+            "Torque",
+            "Angular momentum and its conservation",
+            "Moment of inertia",
+            "Radius of gyration",
+            "Parallel and perpendicular axes theorems",
+            "Equilibrium of rigid bodies",
+            "Equations of rotational motion",
+            "Linear and rotational motion compared"
+          ]
+        },
+        {
+          "title": "Gravitation",
+          "children": [
+            "Universal law of gravitation",
+            "Acceleration due to gravity",
+            "Change of g with altitude and depth",
+            "Kepler's laws",
+            "Gravitational potential energy",
+            "Gravitational potential",
+            "Escape velocity",
+            "Satellites, orbital velocity, time period and energy"
+          ]
+        },
+        {
+          "title": "Properties of solids and liquids",
+          "children": [
+            "Elastic behaviour, stress and strain",
+            "Hooke's law",
+            "Young's, bulk and rigidity modulus",
+            "Pressure in a fluid",
+            "Pascal's law",
+            "Viscosity",
+            "Stokes' law and terminal velocity",
+            "Streamline and turbulent flow",
+            "Bernoulli's principle",
+            "Surface energy and surface tension",
+            "Angle of contact and excess pressure",
+            "Drops, bubbles and capillary rise",
+            "Heat, temperature and thermal expansion",
+            "Specific heat and calorimetry",
+            "Change of state and latent heat",
+            "Conduction, convection and radiation"
+          ]
+        },
+        {
+          "title": "Thermodynamics",
+          "children": [
+            "Thermal equilibrium and the zeroth law",
+            "Heat, work and internal energy",
+            "First law of thermodynamics",
+            "Isothermal and adiabatic processes",
+            "Second law of thermodynamics",
+            "Reversible and irreversible processes"
+          ]
+        },
+        {
+          "title": "Kinetic theory of gases",
+          "children": [
+            "Equation of state of a perfect gas",
+            "Work done on compressing a gas",
+            "Assumptions and pressure of a gas",
+            "Kinetic interpretation of temperature",
+            "RMS speed",
+            "Degrees of freedom",
+            "Equipartition of energy",
+            "Specific heat capacities of gases",
+            "Mean free path",
+            "Avogadro's number"
+          ]
+        },
+        {
+          "title": "Oscillations and waves",
+          "children": [
+            "Periodic motion",
+            "Simple harmonic motion and its equation",
+            "Phase",
+            "Oscillations of a spring",
+            "Energy in SHM",
+            "Simple pendulum",
+            "Longitudinal and transverse waves",
+            "Speed of a travelling wave",
+            "Progressive waves",
+            "Superposition and reflection of waves",
+            "Standing waves in strings and organ pipes",
+            "Beats"
+          ]
+        },
+        {
+          "title": "Electrostatics",
+          "children": [
+            "Conservation of charge",
+            "Coulomb's law",
+            "Superposition and continuous charge distribution",
+            "Electric field and field lines",
+            "Electric dipole",
+            "Electric flux and Gauss's law",
+            "Electric potential",
+            "Equipotential surfaces",
+            "Potential energy of charges",
+            "Conductors and insulators",
+            "Dielectrics and polarisation",
+            "Capacitors and their combinations",
+            "Parallel plate capacitor",
+            "Energy stored in a capacitor"
+          ]
+        },
+        {
+          "title": "Current electricity",
+          "children": [
+            "Drift velocity and mobility",
+            "Ohm's law and resistance",
+            "Ohmic and non-ohmic conductors",
+            "Electrical energy and power",
+            "Resistivity and conductivity",
+            "Resistors in series and parallel",
+            "Resistance and temperature",
+            "Internal resistance, emf and potential difference",
+            "Cells in series and parallel",
+            "Kirchhoff's laws",
+            "Wheatstone bridge and metre bridge"
+          ]
+        },
+        {
+          "title": "Magnetic effects of current and magnetism",
+          "children": [
+            "Biot-Savart law",
+            "Ampere's law",
+            "Force on a moving charge",
+            "Force on a current-carrying conductor",
+            "Force between two parallel currents",
+            "Torque on a current loop",
+            "Moving coil galvanometer",
+            "Conversion to ammeter and voltmeter",
+            "Current loop as a magnetic dipole",
+            "Bar magnet and field lines",
+            "Torque on a magnetic dipole",
+            "Para-, dia- and ferromagnetic substances",
+            "Effect of temperature on magnetism"
+          ]
+        },
+        {
+          "title": "Electromagnetic induction and alternating currents",
+          "children": [
+            "Faraday's law",
+            "Lenz's law",
+            "Eddy currents",
+            "Self and mutual inductance",
+            "Peak and RMS values",
+            "Reactance and impedance",
+            "LCR series circuit and resonance",
+            "Power in AC circuits and wattless current",
+            "AC generator",
+            "Transformer"
+          ]
+        },
+        {
+          "title": "Electromagnetic waves",
+          "children": [
+            "Displacement current",
+            "Nature of electromagnetic waves",
+            "Electromagnetic spectrum",
+            "Uses of electromagnetic waves"
+          ]
+        },
+        {
+          "title": "Optics",
+          "children": [
+            "Reflection and spherical mirrors",
+            "Mirror formula",
+            "Refraction at plane and spherical surfaces",
+            "Thin lens and lens maker's formulae",
+            "Total internal reflection",
+            "Magnification and power of a lens",
+            "Lenses in contact",
+            "Refraction through a prism",
+            "Microscope and telescope",
+            "Wavefront and Huygens' principle",
+            "Interference and Young's double-slit experiment",
+            "Single-slit diffraction",
+            "Polarisation and Brewster's law"
+          ]
+        },
+        {
+          "title": "Dual nature of matter and radiation",
+          "children": [
+            "Dual nature of radiation",
+            "Photoelectric effect",
+            "Einstein's photoelectric equation",
+            "Particle nature of light",
+            "Matter waves and the de Broglie relation"
+          ]
+        },
+        {
+          "title": "Atoms and nuclei",
+          "children": [
+            "Alpha-particle scattering and Rutherford's model",
+            "Bohr model and energy levels",
+            "Hydrogen spectrum",
+            "Composition and size of the nucleus",
+            "Atomic masses",
+            "Mass-energy relation and mass defect",
+            "Binding energy per nucleon",
+            "Nuclear fission and fusion"
+          ]
+        },
+        {
+          "title": "Electronic devices",
+          "children": [
+            "Semiconductors",
+            "Diode in forward and reverse bias",
+            "Diode as a rectifier",
+            "LED, photodiode and solar cell",
+            "Zener diode as a voltage regulator",
+            "Logic gates (OR, AND, NOT, NAND, NOR)"
+          ]
+        },
+        {
+          "title": "Experimental skills",
+          "children": [
+            "Vernier calipers",
+            "Screw gauge",
+            "Simple pendulum and loss of energy",
+            "Metre scale and the principle of moments",
+            "Young's modulus of a wire",
+            "Surface tension by capillary rise",
+            "Viscosity by terminal velocity",
+            "Speed of sound with a resonance tube",
+            "Specific heat by the method of mixtures",
+            "Resistivity with a metre bridge",
+            "Resistance with Ohm's law",
+            "Galvanometer by the half-deflection method",
+            "Focal length by the parallax method",
+            "Angle of deviation of a prism",
+            "Refractive index with a travelling microscope",
+            "Curves of a p-n junction diode",
+            "Curves of a Zener diode",
+            "Telling a diode, LED, resistor and capacitor apart"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Some basic concepts in chemistry",
+          "children": [
+            "Matter and its nature",
+            "Dalton's atomic theory",
+            "Atom, molecule, element and compound",
+            "Laws of chemical combination",
+            "Atomic and molecular masses",
+            "Mole concept and molar mass",
+            "Percentage composition",
+            "Empirical and molecular formulae",
+            "Chemical equations and stoichiometry"
+          ]
+        },
+        {
+          "title": "Atomic structure",
+          "children": [
+            "Electromagnetic radiation and the photoelectric effect",
+            "Hydrogen spectrum",
+            "Bohr model and its limits",
+            "Dual nature of matter",
+            "Heisenberg uncertainty principle",
+            "Quantum mechanical model",
+            "Orbitals and wave functions",
+            "Quantum numbers",
+            "Shapes of s, p and d orbitals",
+            "Aufbau, Pauli and Hund's rules",
+            "Electronic configuration",
+            "Stability of half-filled and full orbitals"
+          ]
+        },
+        {
+          "title": "Chemical bonding and molecular structure",
+          "children": [
+            "Kossel-Lewis approach",
+            "Ionic bonding and lattice enthalpy",
+            "Electronegativity and Fajans' rule",
+            "Dipole moment",
+            "VSEPR theory",
+            "Valence bond theory",
+            "Hybridisation",
+            "Resonance",
+            "Molecular orbital theory",
+            "Bond order, length and energy",
+            "Metallic bonding",
+            "Hydrogen bonding"
+          ]
+        },
+        {
+          "title": "Chemical thermodynamics",
+          "children": [
+            "Systems and state functions",
+            "First law of thermodynamics",
+            "Work, heat and internal energy",
+            "Enthalpy and heat capacity",
+            "Hess's law",
+            "Enthalpies of reaction, formation and combustion",
+            "Second law and spontaneity",
+            "Entropy",
+            "Gibbs energy and the equilibrium constant"
+          ]
+        },
+        {
+          "title": "Solutions",
+          "children": [
+            "Concentration of a solution",
+            "Vapour pressure and Raoult's law",
+            "Ideal and non-ideal solutions",
+            "Colligative properties",
+            "Molar mass from colligative properties",
+            "Abnormal molar mass and the van't Hoff factor"
+          ]
+        },
+        {
+          "title": "Equilibrium",
+          "children": [
+            "Dynamic equilibrium",
+            "Physical equilibria and Henry's law",
+            "Law of chemical equilibrium",
+            "Kp and Kc",
+            "Gibbs energy and equilibrium",
+            "Le Chatelier's principle",
+            "Weak and strong electrolytes",
+            "Acids and bases",
+            "Ionisation constants",
+            "Ionisation of water and pH",
+            "Common ion effect",
+            "Hydrolysis of salts",
+            "Solubility product",
+            "Buffer solutions"
+          ]
+        },
+        {
+          "title": "Redox reactions and electrochemistry",
+          "children": [
+            "Oxidation and reduction",
+            "Oxidation number",
+            "Balancing redox reactions",
+            "Electrolytic and metallic conduction",
+            "Molar conductivity",
+            "Kohlrausch's law",
+            "Electrolytic and galvanic cells",
+            "Electrode potential",
+            "EMF of a cell",
+            "Nernst equation",
+            "Cell potential and Gibbs energy",
+            "Dry cell and lead accumulator",
+            "Fuel cells"
+          ]
+        },
+        {
+          "title": "Chemical kinetics",
+          "children": [
+            "Rate of a reaction",
+            "Factors that affect the rate",
+            "Elementary and complex reactions",
+            "Order and molecularity",
+            "Rate law and rate constant",
+            "Zero and first order reactions",
+            "Half-life",
+            "Arrhenius theory and activation energy",
+            "Collision theory"
+          ]
+        },
+        {
+          "title": "Classification of elements and periodicity",
+          "children": [
+            "Modern periodic law and the periodic table",
+            "s, p, d and f block elements",
+            "Atomic and ionic radii",
+            "Ionisation enthalpy",
+            "Electron gain enthalpy",
+            "Valence and oxidation states",
+            "Chemical reactivity"
+          ]
+        },
+        {
+          "title": "p-block elements",
+          "children": [
+            "Electronic configuration of groups 13 to 18",
+            "Trends in physical properties",
+            "Trends in chemical properties",
+            "Unique behaviour of the first element"
+          ]
+        },
+        {
+          "title": "d- and f-block elements",
+          "children": [
+            "Transition elements",
+            "Trends in the first row",
+            "Oxidation states and colour",
+            "Catalytic and magnetic behaviour",
+            "Complexes, interstitial compounds and alloys",
+            "Potassium dichromate and permanganate",
+            "Lanthanoids and lanthanoid contraction",
+            "Actinoids"
+          ]
+        },
+        {
+          "title": "Coordination compounds",
+          "children": [
+            "Werner's theory",
+            "Ligands, coordination number and denticity",
+            "Chelation",
+            "IUPAC names",
+            "Isomerism",
+            "Valence bond approach",
+            "Crystal field theory",
+            "Colour and magnetic properties",
+            "Uses of coordination compounds"
+          ]
+        },
+        {
+          "title": "Purification of organic compounds",
+          "children": [
+            "Crystallisation, sublimation and distillation",
+            "Differential extraction and chromatography",
+            "Detecting nitrogen, sulphur, phosphorus and halogens",
+            "Quantitative analysis",
+            "Empirical and molecular formulae"
+          ]
+        },
+        {
+          "title": "Basic principles of organic chemistry",
+          "children": [
+            "Tetravalency of carbon and hybridisation",
+            "Functional groups",
+            "Homologous series",
+            "Structural and stereoisomerism",
+            "Naming organic compounds",
+            "Bond fission and free radicals",
+            "Carbocations and carbanions",
+            "Electrophiles and nucleophiles",
+            "Inductive and electromeric effects",
+            "Resonance and hyperconjugation",
+            "Types of organic reactions"
+          ]
+        },
+        {
+          "title": "Hydrocarbons",
+          "children": [
+            "Classification, isomerism and names",
+            "Alkanes",
+            "Conformations of ethane",
+            "Alkenes and geometrical isomerism",
+            "Electrophilic addition",
+            "Ozonolysis and polymerisation",
+            "Alkynes",
+            "Benzene and aromaticity",
+            "Electrophilic substitution",
+            "Directive influence of groups"
+          ]
+        },
+        {
+          "title": "Organic compounds containing halogens",
+          "children": [
+            "Preparation",
+            "Properties and reactions",
+            "Nature of the C-X bond",
+            "Substitution mechanisms",
+            "Uses and effects of chloroform, iodoform, freons and DDT"
+          ]
+        },
+        {
+          "title": "Organic compounds containing oxygen",
+          "children": [
+            "Primary, secondary and tertiary alcohols",
+            "Dehydration of alcohols",
+            "Phenols",
+            "Reimer-Tiemann reaction",
+            "Ethers",
+            "Aldehydes and ketones",
+            "Nucleophilic addition",
+            "Oxidation and reduction of carbonyl compounds",
+            "Aldol, Cannizzaro and haloform reactions",
+            "Carboxylic acids"
+          ]
+        },
+        {
+          "title": "Organic compounds containing nitrogen",
+          "children": [
+            "Amines and their names",
+            "Basic character of amines",
+            "Telling primary, secondary and tertiary amines apart",
+            "Diazonium salts"
+          ]
+        },
+        {
+          "title": "Biomolecules",
+          "children": [
+            "Carbohydrates",
+            "Amino acids and proteins",
+            "Structure and denaturation of proteins",
+            "Enzymes",
+            "Vitamins",
+            "DNA and RNA",
+            "Hormones"
+          ]
+        },
+        {
+          "title": "Practical chemistry",
+          "children": [
+            "Detecting extra elements",
+            "Detecting functional groups",
+            "Preparing inorganic compounds",
+            "Preparing organic compounds",
+            "Titrations",
+            "Salt analysis, cations",
+            "Salt analysis, anions",
+            "Enthalpy experiments",
+            "Lyophilic and lyophobic sols",
+            "Kinetics of iodide and hydrogen peroxide"
+          ]
+        }
+      ]
+    }
+  ]
+}

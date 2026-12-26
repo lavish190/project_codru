@@ -1,0 +1,94 @@
+{
+  "key": "cseet",
+  "version": 1,
+  "name": "CSEET (Company Secretary)",
+  "category": "Commerce",
+  "description": "Entrance test for the Company Secretary course. Based on the restructured ICSI syllabus.",
+  "order": 384,
+  "subjects": [
+    {
+      "title": "Paper 1: Business Communication",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Essentials of good English",
+            "Communication",
+            "Business correspondence",
+            "Common business terms"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 2: Fundamentals of Accounting",
+      "children": [
+        {
+          "title": "Units",
+          "children": [
+            "Basic concepts and principles",
+            "Accounting process",
+            "Bank reconciliation statement",
+            "Depreciation and amortisation",
+            "Final accounts of a sole proprietor",
+            "Partnership and LLP accounts",
+            "Introduction to company accounts",
+            "Accounting for non-profit organisations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 3: Economic and Business Environment",
+      "children": [
+        {
+          "title": "Economics",
+          "children": [
+            "Demand, supply and forms of market",
+            "National income accounting",
+            "Indian Union Budget",
+            "Indian financial markets",
+            "Indian economy"
+          ]
+        },
+        {
+          "title": "Business environment",
+          "children": [
+            "Entrepreneurship scenario",
+            "Business environment",
+            "Key government institutions",
+            "Global environment",
+            "Environmental governance",
+            "AI and the business environment",
+            "Elements of corporate governance"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Paper 4: Business Laws and Management",
+      "children": [
+        {
+          "title": "Business laws",
+          "children": [
+            "Introduction to law",
+            "Company law",
+            "Law of contracts",
+            "Partnership and LLP",
+            "Sale of goods",
+            "Negotiable instruments"
+          ]
+        },
+        {
+          "title": "Business management",
+          "children": [
+            "Introduction to management",
+            "Functions of management",
+            "Principles and modern approaches",
+            "Management knowledge for company secretaries"
+          ]
+        }
+      ]
+    }
+  ]
+}

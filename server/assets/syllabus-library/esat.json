@@ -1,0 +1,297 @@
+{
+  "key": "esat",
+  "version": 1,
+  "name": "ESAT (engineering and science)",
+  "category": "Study abroad",
+  "description": "For engineering and science at Cambridge, Imperial, Oxford and other UK universities. Everyone takes Mathematics 1 plus the modules their course asks for.",
+  "order": 408,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "Mathematics 1",
+      "children": [
+        { "title": "Units", "children": ["Standard and compound units", "Converting units"] },
+        {
+          "title": "Number",
+          "children": [
+            "Ordering numbers",
+            "Four operations",
+            "Primes, factors and multiples",
+            "Order of operations",
+            "Counting methods",
+            "Powers and roots",
+            "Index laws",
+            "Standard form",
+            "Fractions, decimals and percentages",
+            "Surds and multiples of pi",
+            "Upper and lower bounds",
+            "Rounding and estimation"
+          ]
+        },
+        {
+          "title": "Ratio and proportion",
+          "children": [
+            "Scale diagrams and maps",
+            "Ratios",
+            "Proportion",
+            "Percentage change",
+            "Direct and inverse proportion",
+            "Similar lengths, areas and volumes",
+            "Growth, decay and compound interest"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Notation and index laws",
+            "Expanding and factorising",
+            "Rearranging formulae",
+            "Straight line graphs",
+            "Quadratic graphs and roots",
+            "Other graphs",
+            "Linear and quadratic equations",
+            "Simultaneous equations",
+            "Inequalities",
+            "Sequences and nth terms"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Angles and polygons",
+            "Congruent and similar triangles",
+            "Transformations",
+            "Pythagoras' theorem",
+            "Circle theorems",
+            "Plans and elevations",
+            "Perimeter and area",
+            "Surface area and volume",
+            "Arcs and sectors",
+            "Trigonometric ratios",
+            "Vectors"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Tables, charts and diagrams",
+            "Histograms",
+            "Cumulative frequency",
+            "Averages and range",
+            "Scatter graphs"
+          ]
+        },
+        {
+          "title": "Probability",
+          "children": [
+            "Relative frequency",
+            "Theoretical probability",
+            "Venn diagrams",
+            "Tree diagrams",
+            "Independent and dependent events"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics 2",
+      "children": [
+        {
+          "title": "Algebra and functions",
+          "children": [
+            "Laws of indices",
+            "Surds",
+            "Quadratics",
+            "Simultaneous equations",
+            "Linear and quadratic inequalities",
+            "Polynomials, factor and remainder theorems",
+            "Functions"
+          ]
+        },
+        {
+          "title": "Sequences and series",
+          "children": [
+            "Sequences and recurrence relations",
+            "Arithmetic series",
+            "Geometric series",
+            "Binomial expansion"
+          ]
+        },
+        { "title": "Coordinate geometry", "children": ["Straight lines", "Circles", "Tangents and chords"] },
+        {
+          "title": "Trigonometry",
+          "children": [
+            "Sine and cosine rules",
+            "Radian measure, arcs and sectors",
+            "Exact values",
+            "Graphs of sine, cosine and tangent",
+            "Trigonometric identities",
+            "Solving equations"
+          ]
+        },
+        {
+          "title": "Exponentials and logarithms",
+          "children": ["Graphs of exponential functions", "Laws of logarithms", "Solving equations with powers"]
+        },
+        {
+          "title": "Differentiation",
+          "children": [
+            "Derivative as a gradient",
+            "Differentiating powers",
+            "Tangents and normals",
+            "Stationary points",
+            "Increasing and decreasing functions"
+          ]
+        },
+        {
+          "title": "Integration",
+          "children": [
+            "Integrating powers",
+            "Definite integrals and area",
+            "Fundamental theorem of calculus",
+            "Trapezium rule",
+            "Simple differential equations"
+          ]
+        },
+        {
+          "title": "Graphs of functions",
+          "children": ["Sketching graphs", "Transformations of graphs", "Using graphs to solve equations"]
+        }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        { "title": "Electricity", "children": ["Electrostatics", "Electric circuits"] },
+        {
+          "title": "Magnetism",
+          "children": [
+            "Properties of magnets",
+            "Magnetic field due to a current",
+            "Motor effect",
+            "Electromagnetic induction",
+            "Transformers"
+          ]
+        },
+        {
+          "title": "Mechanics",
+          "children": [
+            "Kinematics",
+            "Forces",
+            "Force and extension",
+            "Newton's laws",
+            "Mass and weight",
+            "Momentum",
+            "Energy"
+          ]
+        },
+        { "title": "Thermal physics", "children": ["Conduction", "Convection", "Thermal radiation", "Heat capacity"] },
+        { "title": "Matter", "children": ["States of matter", "Ideal gases", "State changes", "Density", "Pressure"] },
+        {
+          "title": "Waves",
+          "children": ["Wave properties", "Wave behaviour", "Optics", "Sound waves", "Electromagnetic spectrum"]
+        },
+        {
+          "title": "Radioactivity",
+          "children": ["Atomic structure", "Radioactive decay", "Ionising radiation", "Half-life"]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Atoms and reactions",
+          "children": [
+            "Atomic structure",
+            "Periodic Table",
+            "Formulae and equations",
+            "Quantitative chemistry",
+            "Oxidation, reduction and redox"
+          ]
+        },
+        {
+          "title": "Bonding and groups",
+          "children": ["Ionic bonding", "Covalent bonding", "Metallic bonding", "Alkali metals", "Halogens"]
+        },
+        {
+          "title": "Processes",
+          "children": [
+            "Separation techniques",
+            "Acids",
+            "Bases and salts",
+            "Rates of reaction",
+            "Energetics",
+            "Electrolysis"
+          ]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": ["General concepts", "Alkanes", "Alkenes", "Polymers", "Alcohols", "Carboxylic acids"]
+        },
+        {
+          "title": "Metals, particles and tests",
+          "children": [
+            "Metals",
+            "Particle theory",
+            "Tests for gases",
+            "Tests for ions",
+            "Flame tests",
+            "Air and water"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Cells",
+          "children": [
+            "Cell structure",
+            "Diffusion, osmosis and active transport",
+            "Mitosis and the cell cycle",
+            "Meiosis",
+            "Sexual and asexual reproduction",
+            "Sex determination"
+          ]
+        },
+        {
+          "title": "Genetics",
+          "children": [
+            "Genetic terms",
+            "Monohybrid crosses",
+            "DNA structure",
+            "Protein synthesis",
+            "Gene mutations",
+            "Genetic engineering",
+            "Stem cells",
+            "Selective breeding"
+          ]
+        },
+        { "title": "Variation", "children": ["Natural selection and evolution", "Sources of variation"] },
+        {
+          "title": "Animals",
+          "children": [
+            "Enzymes",
+            "Respiration",
+            "Organ systems",
+            "Homeostasis",
+            "Hormones",
+            "Disease and body defence"
+          ]
+        },
+        {
+          "title": "Plants and ecosystems",
+          "children": [
+            "Photosynthesis",
+            "Transport in plants",
+            "Levels of organisation",
+            "Material cycling",
+            "Biodiversity"
+          ]
+        }
+      ]
+    }
+  ]
+}

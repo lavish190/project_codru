@@ -1,0 +1,97 @@
+{
+  "key": "afcat",
+  "version": 1,
+  "name": "AFCAT (Air Force)",
+  "category": "Defence",
+  "description": "For flying and ground duty branches of the Indian Air Force, for graduates. One online test, then AFSB.",
+  "order": 452,
+  "subjects": [
+    {
+      "title": "General Awareness",
+      "children": [
+        {
+          "title": "India and the world",
+          "children": ["History", "Geography", "Polity", "Economy", "Art and culture", "Environment"]
+        },
+        {
+          "title": "Current affairs",
+          "children": ["Events in the news", "Sports", "Personalities", "Organisations", "Defence"]
+        },
+        { "title": "Science", "children": ["Basic science", "Science and technology"] }
+      ]
+    },
+    {
+      "title": "Verbal Ability in English",
+      "children": [
+        { "title": "Reading", "children": ["Comprehension", "Cloze test", "Rearranging sentences"] },
+        { "title": "Grammar", "children": ["Error detection", "Sentence completion"] },
+        {
+          "title": "Vocabulary",
+          "children": ["Synonyms and antonyms", "Idioms and phrases", "Analogy", "One word substitution"]
+        }
+      ]
+    },
+    {
+      "title": "Numerical Ability",
+      "children": [
+        {
+          "title": "Arithmetic",
+          "children": [
+            "Decimal fractions",
+            "Time and work",
+            "Averages and percentages",
+            "Profit and loss",
+            "Ratio and proportion",
+            "Simple and compound interest",
+            "Time and distance",
+            "Trains and boats",
+            "Mixture and alligation",
+            "Clocks"
+          ]
+        },
+        { "title": "Measurement and chance", "children": ["Area and perimeter", "Probability", "Number series"] }
+      ]
+    },
+    {
+      "title": "Reasoning and Military Aptitude",
+      "children": [
+        {
+          "title": "Verbal reasoning",
+          "children": [
+            "Series",
+            "Syllogism",
+            "Venn diagrams",
+            "Blood relations",
+            "Sitting arrangements",
+            "Analogy",
+            "Order and ranking",
+            "Data sufficiency"
+          ]
+        },
+        {
+          "title": "Spatial ability",
+          "children": ["Embedded and hidden figures", "Missing characters", "Rotated blocks", "Figure completion"]
+        }
+      ]
+    },
+    {
+      "title": "AFSB interview",
+      "children": [
+        {
+          "title": "Stage 1",
+          "children": ["Officer intelligence rating tests", "Picture perception and discussion test"]
+        },
+        {
+          "title": "Stage 2",
+          "children": [
+            "Psychology tests",
+            "Group tests",
+            "Personal interview",
+            "Conference",
+            "Pilot selection test (flying branch)"
+          ]
+        }
+      ]
+    }
+  ]
+}
