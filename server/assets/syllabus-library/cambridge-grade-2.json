@@ -1,0 +1,120 @@
+{
+  "key": "cambridge-grade-2",
+  "version": 1,
+  "name": "Cambridge Grade 2",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Primary Stage 2",
+  "order": 203,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Blending and reading longer words with phonics",
+            "Reading simple stories and information texts aloud with growing fluency",
+            "Talking about characters, events and favourite parts",
+            "Finding information in a short text"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Writing sentences with capital letters and full stops, then question and exclamation marks",
+            "Joining ideas with \"and\", \"but\" and \"because\"",
+            "Spelling common words",
+            "Writing a short story, a list, a note or simple instructions",
+            "Neat letter formation"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": [
+            "Retelling a story in order",
+            "Asking and answering questions",
+            "Following instructions with more than one step",
+            "Taking turns in conversation",
+            "Reciting poems and rhymes"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Counting, reading and writing numbers to 100 and beyond",
+            "Place value in tens and ones",
+            "Counting in 2s, 5s and 10s",
+            "Adding and subtracting within 100",
+            "Multiplication as equal groups and repeated addition",
+            "Sharing and grouping",
+            "Halves and quarters",
+            "Odd and even numbers"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Naming and sorting 2D and 3D shapes",
+            "Spotting symmetry",
+            "Position, direction and turns",
+            "Measuring length, mass and capacity in standard units",
+            "Telling the time",
+            "Using money"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Sorting with Venn and Carroll diagrams",
+            "Reading and making tally charts, pictograms and block graphs",
+            "Using words like \"likely\" and \"unlikely\""
+          ]
+        },
+        {
+          "title": "Thinking and working mathematically",
+          "children": [
+            "Explaining how they got an answer, spotting patterns, testing ideas and trying more than one way to solve a problem"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Living and non-living things",
+            "Plants and animals in their habitats",
+            "What living things need",
+            "The human body, senses and staying healthy"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Everyday materials and their properties",
+            "How materials change shape when squashed, bent, twisted or stretched",
+            "Choosing the right material for a job"
+          ]
+        },
+        {
+          "title": "Physics",
+          "children": ["Pushes and pulls", "Light and dark", "Sound", "Staying safe around electricity"]
+        },
+        { "title": "Earth and space", "children": ["Rocks, soil and weather", "The Sun and day and night"] },
+        {
+          "title": "Thinking and working scientifically",
+          "children": [
+            "Asking questions, predicting, observing, measuring, recording results in a table or picture, and saying what they found"
+          ]
+        }
+      ]
+    }
+  ]
+}

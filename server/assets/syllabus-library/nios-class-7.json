@@ -1,0 +1,116 @@
+{
+  "key": "nios-class-7",
+  "version": 1,
+  "name": "NIOS Class 7",
+  "category": "NIOS",
+  "description": "NCERT books: Poorvi, Malhar, Ganita Prakash, Curiosity, Exploring Society",
+  "order": 108,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "The Day the River Spoke",
+        "Try Again",
+        "Three Days to See",
+        "Animals, Birds, and Dr. Dolittle",
+        "A Funny Man",
+        "Say the Right Thing",
+        "My Brother's Great Invention",
+        "Paper Boats",
+        "North, South, East, West",
+        "The Tunnel",
+        "Travel",
+        "Conquering the Summit",
+        "A Homage to Our Brave Soldiers",
+        "My Dear Soldiers",
+        "Rani Abbakka"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": ["कहानी, कविता और निबंध को गहराई से पढ़ना", "व्याकरण", "अपनी बात रखना", "निबंध, पत्र तथा रचनात्मक लेखन"]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Part 1",
+          "children": [
+            "Large Numbers Around Us",
+            "Arithmetic Expressions",
+            "A Peek Beyond the Point",
+            "Expressions using Letter-Numbers",
+            "Parallel and Intersecting Lines",
+            "Number Play",
+            "A Tale of Three Intersecting Lines",
+            "Working with Fractions"
+          ]
+        },
+        {
+          "title": "Part 2",
+          "children": [
+            "Geometric Twins",
+            "Operations with Integers",
+            "Finding Common Ground",
+            "Another Peek Beyond the Point",
+            "Connecting the Dots",
+            "Constructions and Tilings",
+            "Finding the Unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "The Ever-Evolving World of Science",
+        "Exploring Substances: Acidic, Basic, and Neutral",
+        "Electricity: Circuits and their Components",
+        "The World of Metals and Non-metals",
+        "Changes Around Us: Physical and Chemical",
+        "Adolescence: A Stage of Growth and Change",
+        "Heat Transfer in Nature",
+        "Measurement of Time and Motion",
+        "Life Processes in Animals",
+        "Life Processes in Plants",
+        "Light: Shadows and Reflections",
+        "Earth, Moon, and the Sun"
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        {
+          "title": "Part 1",
+          "children": [
+            "Geographical Diversity of India",
+            "Understanding the Weather",
+            "Climates of India",
+            "New Beginnings: Cities and States",
+            "The Rise of Empires",
+            "The Age of Reorganisation",
+            "The Gupta Era: An Age of Tireless Creativity",
+            "How the Land Becomes Sacred",
+            "From the Rulers to the Ruled: Types of Governments",
+            "The Constitution of India: An Introduction",
+            "From Barter to Money",
+            "Understanding Markets"
+          ]
+        },
+        {
+          "title": "Part 2",
+          "children": [
+            "The Story of Indian Farming",
+            "India and Her Neighbours",
+            "Empires and Kingdoms: 6th to 10th Centuries",
+            "Turning Tides: 11th and 12th Centuries",
+            "India, a Home to Many",
+            "The State, the Government, and You",
+            "Infrastructure: Engine of India's Development",
+            "Banks and the Magic of Finance"
+          ]
+        }
+      ]
+    }
+  ]
+}

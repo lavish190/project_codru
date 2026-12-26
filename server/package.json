@@ -10,7 +10,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
     "@huggingface/transformers": "~4.3.2",
     "@react-oauth/google": "^0.13.5",
     "axios": "~1.22.0",

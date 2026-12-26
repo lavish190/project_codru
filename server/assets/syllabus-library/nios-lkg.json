@@ -1,0 +1,75 @@
+{
+  "key": "nios-lkg",
+  "version": 1,
+  "name": "NIOS LKG",
+  "category": "NIOS",
+  "description": "Play-based learning for ages 4 to 5 (Balvatika 2)",
+  "order": 100,
+  "subjects": [
+    {
+      "title": "Language and early literacy",
+      "children": [
+        "Listening to stories, rhymes and songs every day",
+        "Talking about pictures, their family and their day",
+        "Hearing the sounds at the start of words",
+        "Recognising some letters and their sounds",
+        "Holding crayons, drawing lines, circles and patterns",
+        "Finding their own name in print",
+        "A second language (often Hindi) through songs and talk"
+      ]
+    },
+    {
+      "title": "Early maths",
+      "children": [
+        "Sorting and matching by colour, shape and size",
+        "Counting objects up to 10",
+        "Big and small, more and less, long and short",
+        "Circles, squares and triangles around the home",
+        "Simple patterns with beads, blocks and claps",
+        "Position words: in, on, under, above, below",
+        "Before and after in a daily routine"
+      ]
+    },
+    {
+      "title": "The world around me",
+      "children": [
+        "My body and keeping clean",
+        "My family and my home",
+        "Plants and animals near us",
+        "Food we eat and where it comes from",
+        "Weather, day and night",
+        "Water, air and caring for nature",
+        "Festivals and people who help us"
+      ]
+    },
+    {
+      "title": "Physical development",
+      "children": [
+        "Fine motor: clay, tearing paper, threading beads, using safe scissors",
+        "Gross motor: running, jumping, balancing, throwing and catching",
+        "Dance and movement to music",
+        "Healthy habits: washing hands, eating well, resting"
+      ]
+    },
+    {
+      "title": "Feelings, friends and good habits",
+      "children": [
+        "Naming feelings and calming down",
+        "Taking turns and sharing",
+        "Saying please, thank you and sorry",
+        "Small jobs at home: tidying toys, watering plants",
+        "Caring for animals and nature"
+      ]
+    },
+    {
+      "title": "Art, music and play",
+      "children": [
+        "Drawing, colouring and painting",
+        "Clay and paper craft",
+        "Songs, rhymes and simple instruments",
+        "Pretend play, puppets and story acting",
+        "Local stories and festivals"
+      ]
+    }
+  ]
+}

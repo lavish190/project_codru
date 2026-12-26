@@ -1,0 +1,133 @@
+{
+  "key": "cambridge-grade-9-10",
+  "version": 1,
+  "name": "Cambridge Grade 9 and 10 (IGCSE)",
+  "category": "Cambridge (IGCSE)",
+  "description": "Two years to the IGCSE exams. Most students take 5 to 8 subjects.",
+  "order": 210,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English as a First Language (0500)",
+      "children": ["Reading and analysing texts", "Directed writing", "Descriptive composition", "Narrative composition"]
+    },
+    {
+      "title": "English as a Second Language (0510)",
+      "children": ["Reading", "Writing", "Listening", "Speaking"]
+    },
+    {
+      "title": "Literature in English (0475)",
+      "children": ["Poetry", "Prose", "Drama", "How writers create meaning"]
+    },
+    {
+      "title": "Mathematics (0580)",
+      "children": [
+        "Number",
+        "Algebra and graphs",
+        "Coordinate geometry",
+        "Geometry",
+        "Mensuration",
+        "Trigonometry",
+        "Transformations and vectors",
+        "Probability",
+        "Statistics"
+      ]
+    },
+    {
+      "title": "Additional Mathematics (0606)",
+      "children": ["Functions", "Quadratics", "Logarithms", "Calculus"]
+    },
+    {
+      "title": "Physics (0625)",
+      "children": [
+        "Motion, forces and energy",
+        "Thermal physics",
+        "Waves",
+        "Electricity and magnetism",
+        "Nuclear physics",
+        "Space physics"
+      ]
+    },
+    {
+      "title": "Chemistry (0620)",
+      "children": [
+        "States of matter",
+        "Atoms and bonding",
+        "Stoichiometry",
+        "Electrochemistry",
+        "Energetics",
+        "Reactions",
+        "Acids and salts",
+        "The periodic table",
+        "Metals",
+        "The environment",
+        "Organic chemistry"
+      ]
+    },
+    {
+      "title": "Biology (0610)",
+      "children": [
+        "Cells",
+        "Nutrition",
+        "Transport",
+        "Respiration",
+        "Coordination",
+        "Reproduction",
+        "Inheritance",
+        "Ecosystems",
+        "Biotechnology"
+      ]
+    },
+    { "title": "Combined Science (0653)", "children": ["Biology", "Chemistry", "Physics"] },
+    {
+      "title": "Computer Science (0478)",
+      "children": [
+        "Data representation",
+        "Hardware and software",
+        "The internet",
+        "Algorithms",
+        "Programming",
+        "Databases",
+        "Logic"
+      ]
+    },
+    {
+      "title": "Information and Communication Technology (0417)",
+      "children": ["Documents", "Spreadsheets", "Databases", "Presentations", "Websites"]
+    },
+    {
+      "title": "Economics (0455)",
+      "children": ["How markets work", "Governments and the economy", "The global economy"]
+    },
+    {
+      "title": "Business Studies (0450)",
+      "children": ["Setting up a business", "Running a business", "Marketing", "Finance"]
+    },
+    {
+      "title": "Accounting (0452)",
+      "children": ["Recording transactions", "Financial statements", "Analysing accounts"]
+    },
+    {
+      "title": "Geography (0460)",
+      "children": [
+        "Population",
+        "Settlement",
+        "Natural hazards",
+        "Rivers",
+        "Coasts",
+        "Weather",
+        "Development",
+        "Fieldwork skills"
+      ]
+    },
+    { "title": "History (0470)", "children": ["Twentieth-century international history", "Depth study"] },
+    {
+      "title": "Hindi as a Second Language (0549)",
+      "children": ["Reading Hindi for real purposes", "Writing Hindi for real purposes"]
+    },
+    {
+      "title": "Global Perspectives (0457)",
+      "children": ["Research", "Analysis", "Team project", "Reflection on global issues"]
+    }
+  ]
+}

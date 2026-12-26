@@ -1,0 +1,112 @@
+{
+  "key": "cambridge-grade-4",
+  "version": 1,
+  "name": "Cambridge Grade 4",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Primary Stage 4",
+  "order": 205,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Reading a wide range of fiction, poetry and non-fiction",
+            "Working out meaning from context",
+            "Comparing characters and settings",
+            "Spotting how writers use words for effect"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Organising writing in clear paragraphs",
+            "Consistent tenses",
+            "Commas, apostrophes and speech punctuation",
+            "Varied sentence openings",
+            "Writing stories, letters, reports and explanations"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": [
+            "Giving reasons for opinions",
+            "Group discussion",
+            "Performing poems and short plays",
+            "Asking questions to find out more"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Numbers to 10,000 and beyond",
+            "Negative numbers in context",
+            "Times tables to 10 × 10",
+            "Multiplying and dividing 2- and 3-digit numbers",
+            "Equivalent fractions",
+            "Tenths and hundredths as decimals"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Classifying shapes",
+            "Angles",
+            "Reflection and symmetry",
+            "Perimeter and area of rectangles",
+            "Reading scales",
+            "12- and 24-hour time",
+            "Timetables"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Frequency tables, bar charts and line graphs",
+            "Interpreting data to answer questions",
+            "Likely and unlikely outcomes"
+          ]
+        },
+        {
+          "title": "Thinking and working mathematically",
+          "children": ["Choosing a method, explaining why it works, and generalising from examples"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Habitats and food chains",
+            "Using keys to classify living things",
+            "The human skeleton, muscles and organs",
+            "Keeping healthy"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": ["Solids, liquids and gases", "Melting, freezing, evaporating and condensing", "The water cycle"]
+        },
+        {
+          "title": "Physics",
+          "children": ["Electricity and simple circuits", "Conductors and insulators", "Sound, vibration, pitch and loudness"]
+        },
+        { "title": "Earth and space", "children": ["The structure of the Earth", "Volcanoes and earthquakes"] },
+        {
+          "title": "Thinking and working scientifically",
+          "children": [
+            "Planning fair tests, choosing equipment, measuring accurately, drawing simple graphs and explaining results"
+          ]
+        }
+      ]
+    }
+  ]
+}

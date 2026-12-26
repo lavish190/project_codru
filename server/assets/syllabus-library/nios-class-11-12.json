@@ -1,0 +1,105 @@
+{
+  "key": "nios-class-11-12",
+  "version": 1,
+  "name": "NIOS Class 11 and 12 (Senior Secondary)",
+  "category": "NIOS",
+  "description": "One NIOS course over two years. Choose at least 5 subjects.",
+  "order": 112,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English (302)",
+      "children": ["Reading prose, poetry and plays", "Grammar", "Writing for real purposes"]
+    },
+    { "title": "Hindi (301)", "children": ["गद्य", "पद्य", "व्याकरण", "लेखन"] },
+    { "title": "Sanskrit (309)", "children": ["Sanskrit literature", "Grammar", "Translation"] },
+    {
+      "title": "Mathematics (311)",
+      "children": [
+        "Sets and functions",
+        "Algebra",
+        "Sequences",
+        "Coordinate geometry",
+        "Calculus",
+        "Vectors and 3D geometry",
+        "Statistics",
+        "Probability"
+      ]
+    },
+    {
+      "title": "Physics (312)",
+      "children": [
+        "Motion and forces",
+        "Mechanics of solids and fluids",
+        "Heat",
+        "Waves",
+        "Electricity and magnetism",
+        "Optics",
+        "Atoms and nuclei",
+        "Electronics"
+      ]
+    },
+    {
+      "title": "Chemistry (313)",
+      "children": [
+        "Atoms and molecules",
+        "Bonding",
+        "States of matter",
+        "Energetics",
+        "Chemical change",
+        "The elements",
+        "Organic chemistry"
+      ]
+    },
+    {
+      "title": "Biology (314)",
+      "children": [
+        "Diversity of life",
+        "Plant and animal structure and function",
+        "Physiology",
+        "Reproduction and genetics",
+        "Ecology",
+        "Health"
+      ]
+    },
+    {
+      "title": "History (315)",
+      "children": ["Ancient India", "Medieval India", "Modern India", "The modern world"]
+    },
+    {
+      "title": "Geography (316)",
+      "children": ["Physical geography", "India's resources and people", "Maps", "Practical work"]
+    },
+    {
+      "title": "Political Science (317)",
+      "children": ["The Indian Constitution", "Democracy", "Government", "World politics"]
+    },
+    {
+      "title": "Economics (318)",
+      "children": ["Microeconomics", "Macroeconomics", "Statistics for economics", "The Indian economy"]
+    },
+    { "title": "Commerce (319)", "children": ["Business organisation", "Trade", "Marketing", "Finance"] },
+    {
+      "title": "Accountancy (320)",
+      "children": ["Financial accounting", "Partnership accounts", "Company accounts"]
+    },
+    {
+      "title": "Home Science (321)",
+      "children": ["Nutrition", "Human development", "Resource management and textiles", "Practical work"]
+    },
+    {
+      "title": "Psychology (328)",
+      "children": ["Human behaviour", "Learning", "Personality", "Wellbeing", "Social psychology"]
+    },
+    {
+      "title": "Computer Science (330)",
+      "children": ["Computer systems", "Programming", "Data and networks", "Practical work"]
+    },
+    { "title": "Sociology (331)", "children": ["Society", "Culture", "Social change", "Indian society"] },
+    { "title": "Painting (332)", "children": ["Art history", "Studio practice"] },
+    {
+      "title": "Mass Communication (335)",
+      "children": ["Media", "Journalism", "Advertising and new media", "Practical work"]
+    }
+  ]
+}

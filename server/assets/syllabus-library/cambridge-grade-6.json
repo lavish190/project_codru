@@ -1,0 +1,119 @@
+{
+  "key": "cambridge-grade-6",
+  "version": 1,
+  "name": "Cambridge Grade 6",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Primary Stage 6",
+  "order": 207,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Reading challenging fiction, poetry and non-fiction",
+            "Inference and deduction",
+            "Summarising",
+            "Comparing how two texts treat the same theme",
+            "Figurative language"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Writing for a clear purpose and reader",
+            "Persuasive and balanced arguments",
+            "Varied sentence structures",
+            "Precise vocabulary",
+            "Full punctuation including semicolons and colons",
+            "Planning, drafting and editing"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": [
+            "Formal presentations",
+            "Structured debate",
+            "Building on others' ideas in discussion",
+            "Evaluating what they hear"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Positive and negative integers",
+            "Order of operations",
+            "Multiplying and dividing decimals",
+            "Fractions, decimals, percentages and ratio",
+            "Square and cube numbers",
+            "Simple algebra with letters for numbers"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Angles in triangles and on a straight line",
+            "Properties of circles",
+            "Coordinates in all four quadrants",
+            "Rotation, reflection and translation",
+            "Area of triangles",
+            "Volume and capacity"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Mean, median, mode and range",
+            "Pie charts and line graphs",
+            "Comparing data sets",
+            "Describing and comparing probabilities"
+          ]
+        },
+        {
+          "title": "Thinking and working mathematically",
+          "children": ["Solving multi-step problems, proving or disproving statements, and choosing the most efficient method"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Body systems: digestion, circulation and breathing",
+            "Microorganisms and disease",
+            "Food webs and how humans affect the environment"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Reversible and irreversible changes",
+            "Mixtures and solutions",
+            "Separating substances",
+            "Properties of materials"
+          ]
+        },
+        {
+          "title": "Physics",
+          "children": ["Electrical circuits and their symbols", "Forces and motion", "Energy transfers"]
+        },
+        {
+          "title": "Earth and space",
+          "children": ["The solar system", "Rocks, fossils and how the Earth's surface changes"]
+        },
+        {
+          "title": "Thinking and working scientifically",
+          "children": ["Planning investigations, controlling variables, analysing patterns and evaluating how reliable results are"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "key": "cambridge-lkg",
+  "version": 1,
+  "name": "Cambridge LKG",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Early Years 2, ages 4 to 5",
+  "order": 200,
+  "subjects": [
+    {
+      "title": "Communication, language and literacy",
+      "children": [
+        "Listening to stories, rhymes and songs",
+        "Talking about pictures, feelings and their day",
+        "Hearing the first sound in words",
+        "Recognising some letters and their sounds",
+        "Making marks, drawing lines and patterns",
+        "Finding their own name in print"
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Counting objects up to 10",
+        "Sorting and matching by colour, shape and size",
+        "Comparing: bigger, smaller, more, fewer",
+        "Shapes around the home",
+        "Making and copying simple patterns",
+        "Position words: in, on, under, next to"
+      ]
+    },
+    {
+      "title": "Understanding the world",
+      "children": [
+        "My body, my family and my home",
+        "Plants and animals near us",
+        "Weather and the seasons",
+        "Simple experiments with water, sand and ice",
+        "People who help us and festivals",
+        "Using simple technology with an adult"
+      ]
+    },
+    {
+      "title": "Personal, social and emotional development",
+      "children": [
+        "Naming feelings and calming down",
+        "Taking turns and sharing",
+        "Trying new things and asking for help",
+        "Looking after their things and small jobs at home"
+      ]
+    },
+    {
+      "title": "Physical development",
+      "children": [
+        "Fine motor: clay, threading, crayons, safe scissors",
+        "Gross motor: running, jumping, balancing, catching",
+        "Movement and dance",
+        "Healthy habits: washing hands, eating well, resting"
+      ]
+    },
+    {
+      "title": "Creative expression",
+      "children": [
+        "Drawing, painting and collage",
+        "Songs, rhymes and simple instruments",
+        "Pretend play and story acting",
+        "Building and making with recycled things"
+      ]
+    }
+  ]
+}

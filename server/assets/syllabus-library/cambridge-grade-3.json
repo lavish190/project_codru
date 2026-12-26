@@ -1,0 +1,112 @@
+{
+  "key": "cambridge-grade-3",
+  "version": 1,
+  "name": "Cambridge Grade 3",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Primary Stage 3",
+  "order": 204,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Reading longer stories, poems and information texts on their own",
+            "Finding the main idea",
+            "Using clues to work out what a character feels",
+            "Using contents pages and glossaries"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Planning and writing in paragraphs",
+            "Using speech marks, commas in lists and apostrophes",
+            "Joining ideas with words like \"when\", \"if\" and \"so\"",
+            "Writing stories, recounts, instructions and simple reports"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": [
+            "Explaining ideas clearly",
+            "Listening and responding to others",
+            "Reading aloud with expression",
+            "Short presentations and role play"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Numbers to 1,000",
+            "Place value in hundreds, tens and ones",
+            "Rounding to the nearest 10 and 100",
+            "Adding and subtracting 3-digit numbers",
+            "Times tables",
+            "Multiplying and dividing, with remainders",
+            "Simple fractions and fractions of amounts"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Properties of 2D and 3D shapes",
+            "Right angles",
+            "Lines of symmetry",
+            "Compass directions",
+            "Length, mass and capacity in standard units",
+            "Time to five minutes",
+            "Money"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Tally charts, pictograms and bar charts",
+            "Venn and Carroll diagrams",
+            "Asking a question and collecting data to answer it",
+            "Describing chance"
+          ]
+        },
+        {
+          "title": "Thinking and working mathematically",
+          "children": ["Explaining methods, checking answers, finding patterns and making simple predictions"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "How plants grow and what they need",
+            "Roots, stems, leaves and flowers",
+            "Animals and their needs",
+            "Skeletons and muscles",
+            "Healthy food and exercise"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": ["Properties of materials and why they are chosen", "Natural and made materials"]
+        },
+        {
+          "title": "Physics",
+          "children": ["Forces and how they change motion", "Magnets and magnetic materials", "Light, shadows and light sources"]
+        },
+        { "title": "Earth and space", "children": ["Rocks and soils", "How the Earth, Sun and Moon move"] },
+        {
+          "title": "Thinking and working scientifically",
+          "children": ["Fair tests, measuring with simple equipment, recording in tables and saying what results show"]
+        }
+      ]
+    }
+  ]
+}

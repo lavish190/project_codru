@@ -1,0 +1,112 @@
+{
+  "key": "cambridge-grade-5",
+  "version": 1,
+  "name": "Cambridge Grade 5",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Primary Stage 5",
+  "order": 206,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Reading longer and more varied texts",
+            "Finding evidence for ideas",
+            "Understanding fact and opinion",
+            "How writers build mood, character and argument"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Complex sentences",
+            "Paragraphs that link",
+            "Formal and informal styles",
+            "Writing narratives, persuasive pieces, biographies and reports",
+            "Editing their own work"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": [
+            "Presentations to an audience",
+            "Debating a point of view",
+            "Listening for key information",
+            "Adapting how they speak for different situations"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Numbers to a million",
+            "Decimals to two places",
+            "Fractions, decimals and percentages",
+            "Multiples, factors and primes",
+            "Multiplying and dividing larger numbers",
+            "Mental strategies"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Measuring and drawing angles",
+            "Properties of triangles and quadrilaterals",
+            "Coordinates",
+            "Translation and reflection",
+            "Area and perimeter of rectangles and compound shapes",
+            "Time intervals"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Collecting and presenting data in tables, bar charts and line graphs",
+            "Mode and median",
+            "The probability scale from impossible to certain"
+          ]
+        },
+        {
+          "title": "Thinking and working mathematically",
+          "children": ["Making conjectures, testing them with examples and explaining reasoning clearly"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Life cycles of flowering plants",
+            "Pollination, seeds and seed dispersal",
+            "The heart, blood and lungs",
+            "How exercise affects the body"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": ["Dissolving and solutions", "Separating mixtures", "Evaporation and condensation", "Reversible changes"]
+        },
+        {
+          "title": "Physics",
+          "children": ["Light: reflection, shadows and how we see", "Forces: gravity, mass and weight, air and water resistance"]
+        },
+        {
+          "title": "Earth and space",
+          "children": ["The Sun, Earth and Moon", "Day and night", "Seasons", "The planets"]
+        },
+        {
+          "title": "Thinking and working scientifically",
+          "children": ["Choosing what to change and measure, repeating readings, line graphs and drawing conclusions"]
+        }
+      ]
+    }
+  ]
+}

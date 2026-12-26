@@ -1,483 +1,441 @@
+// ==========================================
+// SYLLABUS TRACKER
+// /syllabuses  one person's syllabuses (their own, or a student's for the teacher)
+// /library     syllabuses everyone can add; only admins change it
+// /add, /give  take a copy for yourself, or give one to your students
+// /shared      a syllabus opened from its link
+// /insights    a teacher's students and the doubts they share
+// Who may do what: middleware/syllabusAccess.js. How it is stored: models/syllabusNodeSchema.js.
+// ==========================================
 const express = require("express");
-const router = express.Router();
 const mongoose = require("mongoose");
-const authenticate = require("../middleware/authenticate"); // Adjust path as needed
-const { MasterNode, UserNode } = require("../models/syllabusNodeSchema"); // Adjust path as needed
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const authenticate = require("../middleware/authenticate");
+const optionalAuth = require("../middleware/optionalAuth");
+const syllabusAccess = require("../middleware/syllabusAccess");
+const { requireAdmin, isVerifiedTeacher, canManageStudent } = require("../middleware/requireRole");
+const User = require("../models/userSchema");
+const { LibrarySyllabus, MasterNode, UserSyllabus } = require("../models/syllabusNodeSchema");
+const store = require("../utils/syllabusStore");
+const { SyllabusError, idOf, buildTree, summarise, readOutline, toOutline, planImport } = require("../utils/syllabusTree");
+const { classInsights } = require("../utils/syllabusInsights");
+const { readPhotos } = require("../utils/syllabusScan");
+const sendAutoNotification = require("../utils/notify");
 
-// ==========================================
-// 1. GET USER COURSES (Top Level Tabs)
-// ==========================================
-router.get("/dashboard/tracker/courses", authenticate, async (req, res) => {
+const router = express.Router();
+const BASE = "/dashboard/tracker";
+const PERSON_FIELDS = "name username photo role assignedTeacher isBanned";
+
+const handle = (fn) => async (req, res) => {
   try {
-    // 🚨 FIX: Check if a specific student's username was requested in the query.
-    // If not, fall back to the logged-in user.
-    const targetUsername = req.query.username || req.user.username;
-
-    // Use the targetUsername to find distinct courses
-    const courses = await UserNode.distinct("course", { username: targetUsername });
-    
-    res.status(200).json(courses);
+    await fn(req, res);
   } catch (err) {
-    console.error("Error fetching courses:", err);
-    res.status(500).json({ error: "Server Error" });
+    if (err instanceof SyllabusError) return res.status(err.status).json({ error: err.message });
+    console.error(`[Syllabus] ${req.method} ${req.path} failed:`, err);
+    res.status(500).json({ error: "Something went wrong. Please try again." });
   }
+};
+
+const isStudent = (user) => String(user?.role || "").toLowerCase() === "student";
+const fullName = (user) => user.name || user.username;
+// Only a student's first name is ever shown to people outside
+const publicName = (user) => (isStudent(user) ? fullName(user).trim().split(/\s+/)[0] : fullName(user));
+
+// ==========================================
+// WHAT THE APP GETS
+// ==========================================
+const topicsOf = (tree) => tree.nodes.map((n) => ({
+  _id: n._id,
+  title: n.title,
+  parentId: n.parentId,
+  ...(n.status === "completed" && { done: true }),
+  ...(n.hasDoubt && { doubt: true }),
+  ...(n.isCustom && { custom: true }),
+  ...(n.library && { library: true }),
+  ...(n.libraryTitle && { libraryTitle: n.libraryTitle }),
+}));
+
+// The same topics without anything personal
+const structureOf = (tree) => tree.nodes.map(({ _id, title, parentId }) => ({ _id, title, parentId }));
+
+const countsOf = (tree) => {
+  const { total, completed, percent, openDoubts, lastActivity, subjects } = summarise(tree);
+  return { total, completed, percent, openDoubts, lastActivity, subjects: subjects.length };
+};
+
+const describe = async (trees) => {
+  const headers = trees.map((t) => t.header);
+  const [libraries, people] = await Promise.all([
+    LibrarySyllabus.find({ _id: { $in: headers.map((h) => h.library).filter(Boolean) } }).select("name category snapshotOf").lean(),
+    User.find({ username: { $in: headers.flatMap((h) => [h.givenBy, h.copiedFrom?.username]).filter(Boolean) } }).select("name username role").lean(),
+  ]);
+  const libraryOf = new Map(libraries.map((l) => [idOf(l._id), l]));
+  const personOf = new Map(people.map((p) => [p.username, publicName(p)]));
+  return trees.map((tree) => {
+    const h = tree.header;
+    const library = libraryOf.get(idOf(h.library));
+    return {
+      _id: h._id,
+      name: h.name,
+      // The library syllabus it follows. A copy of someone's hand-made syllabus has none.
+      library: library && !library.snapshotOf ? { _id: library._id, name: library.name, category: library.category } : null,
+      shared: Boolean(h.shared),
+      shareId: h.shared ? h.shareId : null,
+      givenBy: personOf.get(h.givenBy) || "",
+      copiedFrom: h.copiedFrom?.username !== h.givenBy ? personOf.get(h.copiedFrom?.username) || "" : "",
+      createdAt: h.createdAt,
+      updatedAt: h.updatedAt,
+      ...countsOf(tree),
+      topics: topicsOf(tree),
+      removed: tree.removed,
+    };
+  });
+};
+
+const describeLibrary = (tree) => {
+  const { _id, name, category, description, pickSubjects } = tree.header;
+  return { _id, name, category, description, pickSubjects, topics: structureOf(tree), removed: tree.removed };
+};
+
+// ==========================================
+// OPENING A SYLLABUS
+// ==========================================
+const DENIED = {
+  view: "You can only open your own syllabus and your students'.",
+  edit: "Only the student and their teacher can change this syllabus.",
+  tick: "Only the student can tick their own topics.",
+  solve: "Only the student and their teacher can clear a doubt.",
+  share: "Only the owner can share this syllabus.",
+};
+
+const accessFor = async (req, username, need) => {
+  const wanted = String(username || req.user.username);
+  const owner = wanted === req.user.username ? req.user : await User.findOne({ username: wanted }).select(PERSON_FIELDS).lean();
+  if (!owner) throw new SyllabusError("We couldn't find this person.", 404);
+  const access = await syllabusAccess(req.user, owner);
+  if (!access[need]) throw new SyllabusError(DENIED[need], 403);
+  return { owner, access };
+};
+
+const openHeader = async (id) => {
+  const header = mongoose.isValidObjectId(id) ? await UserSyllabus.findById(id).lean() : null;
+  if (!header) throw new SyllabusError("This syllabus no longer exists.", 404);
+  return header;
+};
+
+const openSyllabus = async (req, need) => {
+  const header = await openHeader(req.params.id);
+  return { header, ...(await accessFor(req, header.username, need)) };
+};
+
+const openLibrary = async (id) => {
+  const library = mongoose.isValidObjectId(id) ? await LibrarySyllabus.findOne({ _id: id, listed: true }).lean() : null;
+  if (!library) throw new SyllabusError("This syllabus is no longer in the library.", 404);
+  return library;
+};
+
+const openShared = async (shareId) => {
+  const header = await UserSyllabus.findOne({ shareId: String(shareId), shared: true }).lean();
+  const owner = header && await User.findOne({ username: header.username }).select(PERSON_FIELDS).lean();
+  if (!owner || owner.isBanned) throw new SyllabusError("This syllabus is not shared any more.", 404);
+  return { header, owner };
+};
+
+// ==========================================
+// MY SYLLABUSES
+// ==========================================
+router.get(`${BASE}/syllabuses`, authenticate, handle(async (req, res) => {
+  const { owner, access } = await accessFor(req, req.query.username, "view");
+  res.json({
+    owner: { username: owner.username, name: fullName(owner), photo: owner.photo || "" },
+    access,
+    syllabuses: await describe(await store.treesOf([owner.username])),
+  });
+}));
+
+const reply = async (res, header, extra = {}) => {
+  const [syllabus] = await describe([await store.loadTree(await openHeader(header._id))]);
+  res.json({ ...extra, syllabus });
+};
+
+router.post(`${BASE}/syllabuses`, authenticate, handle(async (req, res) => {
+  const { owner } = await accessFor(req, req.body.username, "edit");
+  const header = await store.createSyllabus(owner.username, req.body.name, readOutline(req.body.topics).outline);
+  await reply(res.status(201), header);
+}));
+
+router.put(`${BASE}/syllabuses/:id`, authenticate, handle(async (req, res) => {
+  const { header } = await openSyllabus(req, "edit");
+  await store.renameSyllabus(header, req.body.name);
+  await reply(res, header);
+}));
+
+router.delete(`${BASE}/syllabuses/:id`, authenticate, handle(async (req, res) => {
+  const { header } = await openSyllabus(req, "edit");
+  await store.deleteSyllabus(header);
+  res.json({ deleted: true });
+}));
+
+router.put(`${BASE}/syllabuses/:id/sharing`, authenticate, handle(async (req, res) => {
+  const { header } = await openSyllabus(req, "share");
+  const shared = Boolean(req.body.shared);
+  const shareId = await store.setSharing(header, shared);
+  res.json({ shared, shareId: shared ? shareId : null });
+}));
+
+// "Physics: Projectile motion" (or just the subject when the doubt is on the subject itself)
+const topicPath = (tree, node) => {
+  let top = node;
+  while (top.parentId) top = tree.byId.get(idOf(top.parentId));
+  return top === node ? node.title : `${top.title}: ${node.title}`;
+};
+
+router.put(`${BASE}/syllabuses/:id/progress`, authenticate, handle(async (req, res) => {
+  const updates = Array.isArray(req.body.updates) ? req.body.updates : [];
+  const ticking = updates.some((u) => u?.status !== undefined || u?.hasDoubt);
+  const { header, access } = await openSyllabus(req, ticking ? "tick" : "solve");
+  const tree = await store.loadTree(header);
+  const { saved, raised } = await store.saveProgress(tree, updates);
+  res.json({ saved });
+
+  if (access.self && raised.length && req.user.assignedTeacher) {
+    const teacher = await User.findOne({ username: req.user.assignedTeacher }).select("_id").lean();
+    const what = raised.length === 1 ? `a doubt in ${topicPath(tree, raised[0])}` : `${raised.length} doubts in ${header.name}`;
+    if (teacher) sendAutoNotification(req.app, teacher._id, `🙋 ${fullName(req.user)} raised ${what}.`, "syllabus", req.user.username);
+  }
+}));
+
+// ==========================================
+// CHANGING TOPICS (the same for a person's syllabus and for the library)
+// ==========================================
+const topicRoutes = (path, guards, open) => {
+  const edit = (change) => handle(async (req, res) => {
+    const { tree, send } = await open(req);
+    const extra = await change(tree, req);
+    if (extra?.preview) return res.json(extra);
+    await send(res, extra);
+  });
+
+  // topics: ["Motion", { title: "Forces", children: ["Friction"] }]
+  router.post(`${path}/topics`, guards, edit(async (tree, req) => {
+    const { outline, count } = readOutline(req.body.topics);
+    if (!count) throw new SyllabusError("Please type a name.");
+    return { counts: await store.addTopics(tree, req.body.parentId, outline) };
+  }));
+  router.put(`${path}/topics/:topicId`, guards, edit((tree, req) => store.renameTopic(tree, req.params.topicId, req.body.title)));
+  router.delete(`${path}/topics/:topicId`, guards, edit((tree, req) => store.removeTopic(tree, req.params.topicId)));
+  router.put(`${path}/order`, guards, edit((tree, req) => store.reorderTopics(tree, req.body.parentId, req.body.ids)));
+  router.post(`${path}/restore`, guards, edit(async (tree, req) => ({ restored: await store.restoreTopics(tree, req.body.ids) })));
+
+  // mode "add" keeps everything; "match" makes the syllabus exactly like the file
+  router.post(`${path}/import`, guards, edit(async (tree, req) => {
+    const { outline, count } = readOutline(req.body.topics);
+    if (!count) throw new SyllabusError("We couldn't find any topics to import.");
+    const { plan, counts } = planImport(tree, outline, { mode: req.body.mode === "match" ? "match" : "add" });
+    if (req.body.preview) return { preview: true, counts };
+    await store.applyPlan(tree, plan);
+    return { counts };
+  }));
+};
+
+topicRoutes(`${BASE}/syllabuses/:id`, [authenticate], async (req) => {
+  const { header } = await openSyllabus(req, "edit");
+  return { tree: await store.loadTree(header), send: (res, extra) => reply(res, header, extra) };
+});
+
+topicRoutes(`${BASE}/library/:id`, [authenticate, requireAdmin], async (req) => {
+  const library = await openLibrary(req.params.id);
+  return {
+    tree: await store.loadLibraryTree(library),
+    send: async (res, extra) => res.json({ ...extra, syllabus: describeLibrary(await store.loadLibraryTree(library)) }),
+  };
 });
 
 // ==========================================
-// 2. GET USER SYLLABUS TREE 
+// THE LIBRARY
 // ==========================================
-router.get("/dashboard/tracker/nodes", authenticate, async (req, res) => {
-  try {
-    const { course, username: queryUsername } = req.query;
-    
-    // Build a dynamic query
-    const targetUsername = queryUsername || req.user.username;
-    const query = { username: targetUsername };
-    
-    // 🚨 FIX: Only filter by course if it was explicitly requested!
-    if (course) {
-      query.course = course;
-    }
+router.get(`${BASE}/library`, authenticate, handle(async (req, res) => {
+  const [libraries, sizes, mine] = await Promise.all([
+    LibrarySyllabus.find({ listed: true }).sort({ order: 1, name: 1 }).lean(),
+    MasterNode.aggregate([
+      { $match: { archived: { $ne: true } } },
+      { $group: { _id: "$syllabus", topics: { $sum: 1 }, subjects: { $sum: { $cond: [{ $eq: ["$level", 1] }, 1, 0] } } } },
+    ]),
+    UserSyllabus.find({ username: req.user.username, library: { $ne: null } }).select("library").lean(),
+  ]);
+  const sizeOf = new Map(sizes.map((s) => [idOf(s._id), s]));
+  const mineOf = new Map(mine.map((h) => [idOf(h.library), h._id]));
+  res.json({
+    syllabuses: libraries.map((l) => ({
+      _id: l._id, name: l.name, category: l.category, description: l.description, pickSubjects: l.pickSubjects,
+      subjects: sizeOf.get(idOf(l._id))?.subjects || 0,
+      topics: sizeOf.get(idOf(l._id))?.topics || 0,
+      mine: mineOf.get(idOf(l._id)) || null,
+    })),
+  });
+}));
 
-    const nodes = await UserNode.find(query).sort({ level: 1, order: 1 });
-    res.status(200).json(nodes);
-  } catch (err) {
-    res.status(500).json({ error: "Server Error" });
+router.get(`${BASE}/library/:id`, authenticate, handle(async (req, res) => {
+  const library = await openLibrary(req.params.id);
+  const mine = await UserSyllabus.findOne({ username: req.user.username, library: library._id }).select("_id").lean();
+  res.json({ syllabus: describeLibrary(await store.loadLibraryTree(library)), mine: mine?._id || null });
+}));
+
+const libraryFields = (body) => {
+  const fields = {};
+  if (body.name !== undefined) fields.name = store.cleanName(body.name);
+  if (body.category !== undefined) fields.category = String(body.category).trim().slice(0, 60) || "Other";
+  if (body.description !== undefined) fields.description = String(body.description).trim().slice(0, 300);
+  if (body.pickSubjects !== undefined) fields.pickSubjects = Boolean(body.pickSubjects);
+  return fields;
+};
+const nameTaken = (err, name) => (store.isDuplicate(err) ? new SyllabusError(`The library already has "${name}".`, 409) : err);
+
+// From typed or imported topics, or from one of the admin's own syllabuses (syllabusId)
+router.post(`${BASE}/library`, authenticate, requireAdmin, handle(async (req, res) => {
+  let { outline } = readOutline(req.body.topics);
+  const fields = libraryFields({ ...req.body, name: req.body.name ?? "" });
+  if (req.body.syllabusId) {
+    const header = await openHeader(req.body.syllabusId);
+    await accessFor(req, header.username, "view");
+    outline = toOutline(await store.loadTree(header));
   }
-});
-
-// ==========================================
-// 3. UPDATE PROGRESS (Independent Nodes)
-// ==========================================
-// Updates completion or doubt status on ANY node (Parent or Child!)
-router.put("/dashboard/tracker/progress", authenticate, async (req, res) => {
+  let library;
   try {
-    const { nodeId, status, hasDoubt } = req.body;
-
-    const targetUsername = req.body.username || req.query.username || req.user.username;
-    
-    const node = await UserNode.findOne({ _id: nodeId, username: targetUsername });
-    if (!node) return res.status(404).json({ error: "Node not found" });
-
-    if (status !== undefined) node.status = status;
-    if (hasDoubt !== undefined) node.hasDoubt = hasDoubt;
-
-    await node.save();
-    res.status(200).json({ message: "Progress updated", node });
+    library = (await LibrarySyllabus.create({ ...fields, editedAt: new Date() })).toObject();
   } catch (err) {
-    res.status(500).json({ error: "Server Error" });
+    throw nameTaken(err, fields.name);
   }
-});
+  const empty = buildTree(library, [], [], true);
+  await store.applyPlan(empty, planImport(empty, outline).plan);
+  res.status(201).json({ syllabus: describeLibrary(await store.loadLibraryTree(library)) });
+}));
 
-// ==========================================
-// 4. SUBSCRIBE TO COURSE (The Cloning Magic)
-// ==========================================
-router.post("/dashboard/tracker/subscribe", authenticate, async (req, res) => {
+router.put(`${BASE}/library/:id`, authenticate, requireAdmin, handle(async (req, res) => {
+  const { _id } = await openLibrary(req.params.id);
+  const fields = libraryFields(req.body);
   try {
-    const { courseName } = req.body;
-    // Define the target clearly
-    const targetUsername = req.body.username || req.query.username || req.user.username;
+    await LibrarySyllabus.updateOne({ _id }, { $set: { ...fields, editedAt: new Date() } });
+  } catch (err) {
+    throw nameTaken(err, fields.name);
+  }
+  if (fields.name) await MasterNode.updateMany({ syllabus: _id }, { $set: { course: fields.name } });
+  res.json({ syllabus: describeLibrary(await store.loadLibraryTree(await openLibrary(_id))) });
+}));
 
-    // 1. Check if user already subscribed to prevent duplicates (🚨 Fixed variable here)
-    const existing = await UserNode.findOne({ username: targetUsername, course: courseName });
-    if (existing) return res.status(400).json({ error: "Already subscribed to this course." });
+// People who already track it keep it
+router.delete(`${BASE}/library/:id`, authenticate, requireAdmin, handle(async (req, res) => {
+  const { _id } = await openLibrary(req.params.id);
+  await LibrarySyllabus.updateOne({ _id }, { $set: { listed: false, editedAt: new Date() } });
+  res.json({ deleted: true });
+}));
 
-    // 2. Fetch Master Blueprint
-    const masterNodes = await MasterNode.find({ course: courseName });
-    if (masterNodes.length === 0) return res.status(404).json({ error: "Course not found in master database." });
+// ==========================================
+// ADD, COPY, GIVE
+// ==========================================
+// { libraryId } from the library, { shareId } from a link, { syllabusId } your own or your student's
+const openSource = async (req) => {
+  const { libraryId, shareId, syllabusId } = req.body;
+  if (libraryId) return store.loadLibraryTree(await openLibrary(libraryId));
+  if (shareId) return store.loadTree((await openShared(shareId)).header);
+  const header = await openHeader(syllabusId);
+  await accessFor(req, header.username, "view");
+  return store.loadTree(header);
+};
 
-    // 3. Prepare the ID Mapping dictionary
-    const idMap = new Map(); 
-    const userNodesData = masterNodes.map(mn => {
-      const newId = new mongoose.Types.ObjectId();
-      idMap.set(mn._id.toString(), newId);
-      
-      return {
-        _id: newId,
-        username: targetUsername, // 🚨 Fixed variable here
-        course: mn.course,
-        title: mn.title,
-        order: mn.order,
-        level: mn.level,
-        isCustom: false,
-        status: 'not_started',
-        hasDoubt: false,
-        _originalParentId: mn.parentId ? mn.parentId.toString() : null
-      };
+router.post(`${BASE}/add`, authenticate, handle(async (req, res) => {
+  const source = await openSource(req);
+  if (source.header.username === req.user.username) throw new SyllabusError("This syllabus is already yours.");
+  const { result, syllabus, added } = await store.copySyllabus(source, req.user.username, { keepSubjects: req.body.subjects });
+  res.status(result === "added" ? 201 : 200).json({ result, added, syllabusId: syllabus._id, name: syllabus.name });
+}));
+
+router.post(`${BASE}/give`, authenticate, handle(async (req, res) => {
+  const usernames = [...new Set((Array.isArray(req.body.students) ? req.body.students : []).map(String))];
+  if (!usernames.length) throw new SyllabusError("Please choose at least one student.");
+  const students = await User.find({ username: { $in: usernames } }).select(PERSON_FIELDS).lean();
+  if (students.length !== usernames.length || students.some((s) => !canManageStudent(req.user, s))) {
+    throw new SyllabusError("You can only give a syllabus to your own students.", 403);
+  }
+  const source = await openSource(req);
+
+  const results = [];
+  for (const student of students) {
+    if (student.username === source.header.username) continue;
+    const { result, syllabus, added } = await store.copySyllabus(source, student.username, {
+      keepSubjects: req.body.subjects, givenBy: req.user.username,
     });
-
-    // 4. Second Pass: Connect the new children to the new parents
-    userNodesData.forEach(un => {
-      if (un._originalParentId && idMap.has(un._originalParentId)) {
-        un.parentId = idMap.get(un._originalParentId);
-      } else {
-        un.parentId = null;
-      }
-      delete un._originalParentId;
-    });
-
-    // 5. Bulk Insert
-    await UserNode.insertMany(userNodesData);
-    res.status(201).json({ message: `Successfully subscribed to ${courseName}` });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Server Error" });
+    results.push({ username: student.username, name: fullName(student), result, added, syllabusId: syllabus._id });
+    if (result === "already") continue;
+    const message = result === "added"
+      ? `📚 ${fullName(req.user)} gave you a syllabus: ${syllabus.name}.`
+      : `📚 ${fullName(req.user)} added ${added} new ${added === 1 ? "topic" : "topics"} to your syllabus: ${syllabus.name}.`;
+    sendAutoNotification(req.app, student._id, message, "syllabus", req.user.username);
   }
-});
+  res.json({ results });
+}));
 
 // ==========================================
-// 5. GET AVAILABLE CATALOG COURSES
+// SHARED BY LINK (no sign-in needed to look)
 // ==========================================
-router.get("/dashboard/tracker/available-courses", authenticate, async (req, res) => {
-  try {
-    // Looks through all Master nodes and grabs the unique 'course' names
-    const courses = await MasterNode.distinct("course");
-    res.status(200).json(courses);
-  } catch (err) {
-    console.error("Error fetching available courses:", err);
-    res.status(500).json({ error: "Server Error" });
+router.get(`${BASE}/shared/:shareId`, optionalAuth, handle(async (req, res) => {
+  const { header, owner } = await openShared(req.params.shareId);
+  const tree = await store.loadTree(header);
+  res.json({
+    syllabus: { name: header.name, by: publicName(owner), updatedAt: header.updatedAt, topics: structureOf(tree) },
+    mine: req.user?.username === header.username,
+  });
+}));
+
+// Links made before Dec 2026 point to a person instead of one syllabus
+router.get(`${BASE}/shared-by/:username`, optionalAuth, handle(async (req, res) => {
+  const owner = await User.findOne({ username: String(req.params.username) }).select(PERSON_FIELDS).lean();
+  if (!owner || owner.isBanned) throw new SyllabusError("We couldn't find this person.", 404);
+  const headers = await UserSyllabus.find({ username: owner.username, shared: true }).sort({ createdAt: 1 }).lean();
+  const trees = await store.loadTrees(headers);
+  res.json({
+    by: publicName(owner),
+    syllabuses: trees.map((t) => ({ shareId: t.header.shareId, name: t.header.name, subjects: countsOf(t).subjects, topics: t.nodes.length })),
+  });
+}));
+
+// ==========================================
+// CLASS INSIGHTS (teachers)
+// ==========================================
+router.get(`${BASE}/insights`, authenticate, handle(async (req, res) => {
+  if (!req.user.isAdmin && !isVerifiedTeacher(req.user)) return res.json({ students: [], doubts: [] });
+  res.json(await classInsights(req.user.username));
+}));
+
+// The teacher has explained these. marks: [{ syllabusId, topicId }]
+router.post(`${BASE}/insights/solve`, authenticate, handle(async (req, res) => {
+  const bySyllabus = new Map();
+  (Array.isArray(req.body.marks) ? req.body.marks : []).forEach(({ syllabusId, topicId } = {}) => {
+    const key = String(syllabusId);
+    bySyllabus.set(key, [...(bySyllabus.get(key) || []), { id: topicId, hasDoubt: false }]);
+  });
+  const solved = new Map(); // username -> { owner, topics }
+  for (const [id, updates] of bySyllabus) {
+    const header = await openHeader(id);
+    const { owner, access } = await accessFor(req, header.username, "solve");
+    const tree = await store.loadTree(header);
+    const { cleared } = await store.saveProgress(tree, updates);
+    if (access.self || !cleared.length) continue;
+    if (!solved.has(owner.username)) solved.set(owner.username, { owner, topics: new Set() });
+    cleared.forEach((n) => solved.get(owner.username).topics.add(topicPath(tree, n)));
   }
-});
+  res.json({ solved: true });
+
+  solved.forEach(({ owner, topics }) => {
+    const what = topics.size === 1 ? `your doubt in ${[...topics][0]}` : `${topics.size} of your doubts`;
+    sendAutoNotification(req.app, owner._id, `✅ ${fullName(req.user)} marked ${what} as solved.`, "syllabus", req.user.username);
+  });
+}));
 
 // ==========================================
-// CREATE NEW NODE (Subject, Chapter, or Topic)
+// PHOTO OF A CONTENTS PAGE -> TOPICS
 // ==========================================
-router.post("/dashboard/tracker/nodes", authenticate, async (req, res) => {
-  try {
-    const { title, parentId, course, username } = req.body;
-    
-    // 🚨 1. Determine exactly whose syllabus we are editing
-    const targetUsername = username || req.user.username;
-
-    if (!title || !course) {
-      return res.status(400).json({ error: "Title and Course are required" });
-    }
-
-    // 🚨 2. Calculate the depth (level) dynamically
-    let level = 1; // Default to 1 (Root Subject)
-    if (parentId) {
-      const parentNode = await UserNode.findById(parentId);
-      if (!parentNode) {
-        return res.status(404).json({ error: "Parent node not found" });
-      }
-      level = parentNode.level + 1; // Make it a child of the parent
-    }
-
-    // 🚨 3. Calculate the order (put it at the bottom of its siblings)
-    const siblingCount = await UserNode.countDocuments({ 
-      username: targetUsername, 
-      course: course, 
-      parentId: parentId || null 
-    });
-
-    // 4. Create and Save the Node
-    const newNode = new UserNode({
-      username: targetUsername,
-      title: title.trim(),
-      course: course.trim(),
-      parentId: parentId || null,
-      level: level,
-      order: siblingCount, // It goes to the end of the list
-      isCustom: true,
-      status: 'not_started',
-      hasDoubt: false
-    });
-
-    await newNode.save();
-    
-    res.status(201).json(newNode);
-  } catch (err) {
-    console.error("Error creating new syllabus node:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-// ==========================================
-// DELETE NODE (And all its sub-topics)
-// ==========================================
-router.delete("/dashboard/tracker/nodes/:id", authenticate, async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    // 1. Identify exactly whose syllabus we are editing (Teacher editing student vs self)
-    const targetUsername = req.query.username || req.user.username;
-
-    // 2. Verify the target node exists
-    const nodeToDelete = await UserNode.findOne({ _id: id, username: targetUsername });
-    if (!nodeToDelete) {
-      return res.status(404).json({ error: "Node not found" });
-    }
-
-    // 🚨 3. The Magic: Gather ALL descendant IDs (Children, Grandchildren, etc.)
-    let idsToDelete = [id]; // Start with the node we clicked
-    let currentLevelIds = [id]; // Array to track the current depth we are searching
-
-    // Keep digging deeper until we find no more children
-    while (currentLevelIds.length > 0) {
-      // Find any nodes whose parentId is in our current level
-      const children = await UserNode.find({ parentId: { $in: currentLevelIds } }, '_id');
-      const childIds = children.map(child => child._id.toString());
-      
-      if (childIds.length > 0) {
-        idsToDelete.push(...childIds); // Add them to our master kill list
-        currentLevelIds = childIds;    // Set them as the new parents to search under
-      } else {
-        currentLevelIds = []; // No more children found, stop the loop
-      }
-    }
-
-    // 4. Delete the node and EVERY descendant in one clean sweep
-    await UserNode.deleteMany({ _id: { $in: idsToDelete }, username: targetUsername });
-
-    res.status(200).json({ 
-      message: "Deleted successfully", 
-      nodesRemoved: idsToDelete.length 
-    });
-
-  } catch (err) {
-    console.error("Error deleting node:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-// ==========================================
-// 8. REORDER NODES (Swapping Order Numbers)
-// ==========================================
-router.put("/dashboard/tracker/reorder", authenticate, async (req, res) => {
-  try {
-    const { updates } = req.body; 
-    // 🚨 FIX: Dynamically identify the user
-    const targetUsername = req.body.username || req.user.username;
-
-    const updatePromises = updates.map(update => {
-      return UserNode.updateOne(
-        { _id: update.id, username: targetUsername }, // 🚨 Updated query
-        { $set: { order: update.order } }
-      );
-    });
-
-    await Promise.all(updatePromises);
-    res.status(200).json({ message: "Reordered successfully" });
-  } catch (err) {
-    console.error("Error reordering:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-// ==========================================
-// 9. PREVIEW MASTER BLUEPRINT
-// ==========================================
-// Fetches the global course structure so users can browse before subscribing
-router.get("/dashboard/tracker/blueprint", authenticate, async (req, res) => {
-  try {
-    const { course } = req.query;
-    if (!course) return res.status(400).json({ error: "Course name required" });
-
-    // Fetch directly from the Master collection, sorted mathematically
-    const blueprintNodes = await MasterNode.find({ course }).sort({ level: 1, order: 1 });
-    
-    res.status(200).json(blueprintNodes);
-  } catch (err) {
-    console.error("Error fetching blueprint:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-// ==========================================
-// 10. RENAME / EDIT CUSTOM NODE
-// ==========================================
-router.put("/dashboard/tracker/nodes/:id", authenticate, async (req, res) => {
-  try {
-    const { title } = req.body;
-    const targetId = req.params.id;
-    // 🚨 FIX: Dynamically identify the user
-    const targetUsername = req.body.username || req.user.username;
-
-    if (!title || !title.trim()) {
-      return res.status(400).json({ error: "Title cannot be empty" });
-    }
-
-    const node = await UserNode.findOne({ _id: targetId, username: targetUsername }); // 🚨 Updated query
-    if (!node) return res.status(404).json({ error: "Node not found" });
-
-    node.title = title.trim();
-    await node.save();
-
-    res.status(200).json({ message: "Node renamed successfully", node });
-  } catch (err) {
-    console.error("Error renaming node:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-// ==========================================
-// 11. UNSUBSCRIBE FROM COURSE
-// ==========================================
-router.delete("/dashboard/tracker/courses/:courseName", authenticate, async (req, res) => {
-  try {
-    const courseName = req.params.courseName;
-    // 🚨 FIX: Accept query param from frontend (since it's a DELETE request)
-    const targetUsername = req.query.username || req.user.username;
-
-    const result = await UserNode.deleteMany({ username: targetUsername, course: courseName });
-
-    if (result.deletedCount === 0) {
-      return res.status(404).json({ error: "Course not found in tracker" });
-    }
-
-    res.status(200).json({ message: `Successfully unsubscribed from ${courseName}. Removed ${result.deletedCount} items.` });
-  } catch (err) {
-    console.error("Error dropping course:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-router.post("/dashboard/tracker/nodes/master", authenticate, async (req, res) => {
-    try {
-        if (!req.user.isAdmin) return res.status(403).json({ error: "Unauthorized" });
-        // Same logic as POST /nodes, but use the MasterNode model
-        const newNode = new MasterNode({ ...req.body }); 
-        await newNode.save();
-        res.status(201).json(newNode);
-    } catch (err) { res.status(500).send("Error"); }
-});
-
-// ==========================================
-// 12. CLONE CUSTOM PATH (Community Sharing & Bulk Teacher Push)
-// ==========================================
-router.post("/dashboard/tracker/clone-path", authenticate, async (req, res) => {
-  try {
-    // 🚨 Now expects targetUsernames (Array) instead of targetUsername (String)
-    const { sourceUsername, targetUsernames, courseName } = req.body;
-    
-    // Backwards compatibility just in case
-    const targets = targetUsernames || (req.body.targetUsername ? [req.body.targetUsername] : []);
-    if (targets.length === 0) return res.status(400).json({error: "No target users provided."});
-
-    let query = { username: sourceUsername };
-    if (courseName && courseName !== 'ALL') {
-      query.course = courseName;
-    }
-
-    const sourceNodes = await UserNode.find(query);
-    if (sourceNodes.length === 0) {
-      return res.status(404).json({ error: "No syllabus data found to copy." });
-    }
-
-    let allClonedNodes = [];
-
-    // 🚨 THE MAGIC: Loop through every selected student and duplicate the tree
-    for (const targetUser of targets) {
-      const idMap = new Map();
-      const userClones = sourceNodes.map(sn => {
-        const newId = new mongoose.Types.ObjectId();
-        idMap.set(sn._id.toString(), newId);
-        
-        return {
-          _id: newId,
-          username: targetUser, // Assigning to THIS specific student in the loop
-          course: sn.course,
-          title: sn.title,
-          order: sn.order,
-          level: sn.level,
-          isCustom: sn.isCustom,
-          status: 'not_started',
-          hasDoubt: false,
-          _originalParentId: sn.parentId ? sn.parentId.toString() : null
-        };
-      });
-
-      // Connect children to new parents
-      userClones.forEach(cn => {
-        if (cn._originalParentId && idMap.has(cn._originalParentId)) {
-          cn.parentId = idMap.get(cn._originalParentId);
-        } else {
-          cn.parentId = null;
-        }
-        delete cn._originalParentId;
-      });
-
-      allClonedNodes = allClonedNodes.concat(userClones);
-    }
-
-    // Bulk Insert EVERYTHING at once for maximum speed
-    await UserNode.insertMany(allClonedNodes);
-    res.status(201).json({ message: `Successfully copied to ${targets.length} users!` });
-
-  } catch (err) {
-    console.error("Cloning Error:", err);
-    res.status(500).json({ error: "Server Error" });
-  }
-});
-
-router.post('/api/extract-syllabus', async (req, res) => {
-    try {
-        const { images } = req.body; // Expecting an array of { mimeType, data }
-
-        if (!images || images.length === 0) {
-            return res.status(400).json({ error: "No images provided" });
-        }
-
-        // 1. Format the images exactly how Gemini likes them
-        const imageParts = images.map(img => ({
-            inlineData: {
-                data: img.data,
-                mimeType: img.mimeType
-            }
-        }));
-
-        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-        const prompt = `
-            You are an expert educational data extractor. 
-            I have provided images of a textbook's Table of Contents / Index.
-            
-            Extract the syllabus hierarchy from these images and output it STRICTLY as a JSON array matching this exact format:
-            [
-              {
-                "subjectName": "Detected Subject Name (e.g., Mathematics)",
-                "tree": [
-                  {
-                    "title": "Chapter 1 Name",
-                    "children": [
-                      {
-                        "title": "Topic 1.1 Name",
-                        "children": [
-                           { "title": "Sub-Topic 1.1.1 Name", "children": [] }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-
-            Rules:
-            1. Ignore page numbers, author names, or publisher info.
-            2. Keep the numbering in the title (e.g., "3.1 Introduction").
-            3. Do NOT wrap the response in markdown blocks like \`\`\`json. Return ONLY the raw JSON array.
-            4. If multiple subjects are detected, create a separate object for each in the array.
-        `;
-
-        // 2. Call Gemini
-        const result = await model.generateContent([prompt, ...imageParts]);
-        const responseText = result.response.text();
-        
-        // 3. Clean the response
-        let cleanJson = responseText.trim();
-        if (cleanJson.startsWith("```json")) {
-            cleanJson = cleanJson.replace(/```json/g, "").replace(/```/g, "").trim();
-        }
-
-        const parsedData = JSON.parse(cleanJson);
-        res.status(200).json(parsedData);
-
-    } catch (error) {
-        console.error("Gemini Extraction Error:", error);
-        res.status(500).json({ error: "Failed to process images" });
-    }
-});
+router.post(`${BASE}/scan`, authenticate, handle(async (req, res) => {
+  res.json({ topics: await readPhotos(req.user._id, req.body.files) });
+}));
 
 module.exports = router;

@@ -1,0 +1,49 @@
+{
+  "key": "cambridge-grade-11-12",
+  "version": 1,
+  "name": "Cambridge Grade 11 and 12 (AS and A Level)",
+  "category": "Cambridge (IGCSE)",
+  "description": "AS Level in the first year, A Level in the second. Most students take 3 or 4 subjects.",
+  "order": 212,
+  "pickSubjects": true,
+  "subjects": [
+    { "title": "Mathematics (9709)", "children": ["Pure mathematics", "Mechanics", "Probability and statistics"] },
+    {
+      "title": "Further Mathematics (9231)",
+      "children": ["Advanced pure maths", "Further mechanics", "Further statistics"]
+    },
+    {
+      "title": "Physics (9702)",
+      "children": ["Mechanics", "Waves", "Electricity", "Fields", "Thermal physics", "Quantum physics", "Practical skills"]
+    },
+    {
+      "title": "Chemistry (9701)",
+      "children": ["Physical chemistry", "Inorganic chemistry", "Organic chemistry", "Practical skills"]
+    },
+    {
+      "title": "Biology (9700)",
+      "children": ["Cells", "Biological molecules", "Physiology", "Genetics", "Ecology", "Practical skills"]
+    },
+    {
+      "title": "Computer Science (9618)",
+      "children": ["Computational thinking", "Programming", "Data structures", "Computer systems"]
+    },
+    { "title": "Economics (9708)", "children": ["Microeconomics", "Macroeconomics", "The global economy"] },
+    {
+      "title": "Business (9609)",
+      "children": ["Business strategy", "People", "Marketing", "Operations", "Finance"]
+    },
+    {
+      "title": "Accounting (9706)",
+      "children": ["Financial accounting", "Cost accounting", "Analysing accounts"]
+    },
+    { "title": "Psychology (9990)", "children": ["Research methods", "Core studies in human behaviour"] },
+    { "title": "English Language (9093)", "children": ["Analysing texts", "Writing for different purposes"] },
+    { "title": "Literature in English (9695)", "children": ["Poetry", "Prose", "Drama"] },
+    {
+      "title": "Sociology (9699)",
+      "children": ["Society", "Socialisation", "Family", "Education", "Research methods"]
+    },
+    { "title": "English General Paper (8021)", "children": ["Essays on current issues", "Comprehension"] }
+  ]
+}

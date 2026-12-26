@@ -1,0 +1,116 @@
+{
+  "key": "cambridge-grade-1",
+  "version": 1,
+  "name": "Cambridge Grade 1",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Primary Stage 1",
+  "order": 202,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Learning letter sounds with phonics",
+            "Blending sounds to read simple words",
+            "Reading common words by sight",
+            "Reading short picture books aloud",
+            "Talking about what happens in a story and what they liked"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Holding a pencil well and forming letters correctly",
+            "Writing their name",
+            "Spelling simple words by their sounds",
+            "Writing a short sentence with a capital letter and a full stop",
+            "Labelling pictures and making simple lists"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": [
+            "Listening to stories and rhymes",
+            "Answering simple questions",
+            "Following one- and two-step instructions",
+            "Talking about themselves, their family and their day",
+            "Joining in with songs and poems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Counting objects reliably",
+            "Reading and writing numbers to 20, then counting on towards 100",
+            "One more and one less",
+            "Adding and subtracting within 20 with objects and number lines",
+            "Doubles",
+            "Sharing into equal groups",
+            "Finding half of a shape or a small group"
+          ]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Naming and sorting common 2D and 3D shapes",
+            "Using words for position such as above, below, next to",
+            "Comparing length, mass and capacity (longer, heavier, holds more)",
+            "Days of the week and times of the day",
+            "Telling the time to the hour",
+            "Recognising coins and notes"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            "Sorting objects into groups and saying why",
+            "Making simple pictograms and block graphs",
+            "Answering questions about them",
+            "Talking about whether things might happen"
+          ]
+        },
+        {
+          "title": "Thinking and working mathematically",
+          "children": ["Talking about how they solved a problem, spotting simple patterns and checking an answer with objects"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": [
+            "Living and non-living things",
+            "Parts of a plant and what plants need",
+            "Animals around us",
+            "Parts of the human body and the five senses"
+          ]
+        },
+        {
+          "title": "Chemistry",
+          "children": [
+            "Naming everyday materials such as wood, plastic, metal, glass and paper",
+            "Sorting them by how they look and feel (hard, soft, rough, smooth, shiny)"
+          ]
+        },
+        {
+          "title": "Physics",
+          "children": ["Pushes and pulls that make things move, stop or change shape", "Sounds around us and how we hear them"]
+        },
+        { "title": "Earth and space", "children": ["Land, water and sky", "The Sun, day and night"] },
+        {
+          "title": "Thinking and working scientifically",
+          "children": ["Asking simple questions, looking closely, sorting, comparing, and saying what they noticed"]
+        }
+      ]
+    }
+  ]
+}

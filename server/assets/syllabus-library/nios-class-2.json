@@ -1,0 +1,55 @@
+{
+  "key": "nios-class-2",
+  "version": 1,
+  "name": "NIOS Class 2",
+  "category": "NIOS",
+  "description": "NCERT books: Mridang, Sarangi, Joyful Mathematics",
+  "order": 103,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Fun with Friends", "children": ["My Bicycle", "Picture Reading"] },
+        { "title": "Welcome to My World", "children": ["It Is Fun", "Seeing without Seeing"] },
+        { "title": "Going Places", "children": ["Come Back Soon", "Between Home and School", "This is My Town"] },
+        { "title": "Life Around Us", "children": ["A Show of Clouds", "My Name", "The Crow", "The Smart Monkey"] },
+        { "title": "Harmony", "children": ["Little Drops of Water", "We Are All Indians"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "परिवार",
+          "children": ["नीम की दादी", "घर", "माला की चाँदी की पायल", "माँ", "थाथू और मैं", "चींटा", "टिल्लू जी"]
+        },
+        {
+          "title": "रंग ही रंग",
+          "children": ["तीन दोस्त", "दुनिया रंग-बिरंगी", "कौन", "बैंगनी जोजो", "तोसिया का सपना"]
+        },
+        { "title": "हरी-भरी धरती", "children": ["तालाब", "बीज", "किसान", "मूली", "बरसात और मेंढक"] },
+        { "title": "मित्रता", "children": ["शेर और चूहे की दोस्ती", "आउट", "छुप-छुपाई", "हाथी साइकिल चला रहा था"] },
+        {
+          "title": "आकाश",
+          "children": ["चार दिशाएँ", "चंदा मामा", "गिरे ताल में चंदा मामा", "सबसे बड़ा छाता", "बादल"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "A Day at the Beach",
+        "Shapes Around Us",
+        "Fun with Numbers",
+        "Shadow Story",
+        "Playing with Lines",
+        "Decoration for Festival",
+        "Rani's Gift",
+        "Grouping and Sharing",
+        "Which Season is it?",
+        "Fun at the Fair",
+        "Data Handling"
+      ]
+    }
+  ]
+}

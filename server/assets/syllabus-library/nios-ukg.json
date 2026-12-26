@@ -1,0 +1,75 @@
+{
+  "key": "nios-ukg",
+  "version": 1,
+  "name": "NIOS UKG",
+  "category": "NIOS",
+  "description": "Play-based learning for ages 5 to 6 (Balvatika 3)",
+  "order": 101,
+  "subjects": [
+    {
+      "title": "Language and early literacy",
+      "children": [
+        "Retelling a story in their own words",
+        "Speaking in full sentences about their day",
+        "Letter sounds and blending them into simple words",
+        "Reading their name and a few common words",
+        "Writing letters and their name",
+        "Rhymes, songs and stories in a second language (often Hindi)",
+        "Looking at picture books on their own"
+      ]
+    },
+    {
+      "title": "Early maths",
+      "children": [
+        "Counting objects up to 20",
+        "Reading and writing numbers to 10",
+        "More, fewer and the same",
+        "Putting together and taking away with objects",
+        "Shapes and simple patterns",
+        "Measuring with hands, steps and string",
+        "Days of the week and parts of the day"
+      ]
+    },
+    {
+      "title": "The world around me",
+      "children": [
+        "My body, senses and staying healthy",
+        "Family, neighbours and our community",
+        "Plants: seeds, leaves and how they grow",
+        "Animals and where they live",
+        "Seasons, weather and the sky",
+        "Water, air and saving them",
+        "Festivals, food and people who help us"
+      ]
+    },
+    {
+      "title": "Physical development",
+      "children": [
+        "Fine motor: cutting, colouring inside lines, buttoning, pouring",
+        "Gross motor: hopping, skipping, balancing, ball games",
+        "Yoga and movement to music",
+        "Healthy habits: brushing, washing hands, eating well, sleep"
+      ]
+    },
+    {
+      "title": "Feelings, friends and good habits",
+      "children": [
+        "Talking about feelings and what helps",
+        "Playing fair, waiting and sharing",
+        "Helping at home and finishing a small task",
+        "Saying sorry and making up",
+        "Caring for plants, animals and things they use"
+      ]
+    },
+    {
+      "title": "Art, music and play",
+      "children": [
+        "Drawing people, homes and stories",
+        "Painting, clay and paper craft",
+        "Songs, rhymes and rhythm with instruments",
+        "Story acting, puppets and pretend play",
+        "Local art and festival crafts"
+      ]
+    }
+  ]
+}

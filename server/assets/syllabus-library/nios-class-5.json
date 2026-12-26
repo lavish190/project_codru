@@ -1,0 +1,64 @@
+{
+  "key": "nios-class-5",
+  "version": 1,
+  "name": "NIOS Class 5",
+  "category": "NIOS",
+  "description": "NCERT books: Santoor, Veena, Maths Mela, Our Wondrous World",
+  "order": 106,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "Papa's Spectacles",
+        "Gone with the Scooter",
+        "The Rainbow",
+        "The Wise Parrot",
+        "The Frog",
+        "What a Tank!",
+        "Gilli Danda",
+        "The Decision of the Panchayat",
+        "Vocation",
+        "Glass Bangles"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": ["पढ़कर समझना", "कहानी और कविता पर बातचीत", "नए शब्द", "व्याकरण", "छोटे अनुच्छेद, पत्र और कहानी लिखना"]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "We the Travellers – I",
+        "Fractions",
+        "Angles as Turns",
+        "We the Travellers – II",
+        "Far and Near",
+        "The Dairy Farm",
+        "Shapes and Patterns",
+        "Weight and Capacity",
+        "Coconut Farm",
+        "Symmetrical Designs",
+        "Grandmother's Quilt",
+        "Racing Seconds",
+        "Animal Jumps",
+        "Maps and Locations",
+        "Data Through Pictures"
+      ]
+    },
+    {
+      "title": "The World Around Us (EVS)",
+      "children": [
+        "Water – The Essence of Life",
+        "Journey of a River",
+        "The Mystery of Food",
+        "Our School – A Happy Place",
+        "Our Vibrant Country",
+        "Some Unique Places",
+        "Energy – How Things Work",
+        "Clothes – How Things Are Made",
+        "Rhythms of Nature",
+        "Earth – Our Shared Home"
+      ]
+    }
+  ]
+}

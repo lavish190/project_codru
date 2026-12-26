@@ -1,0 +1,90 @@
+{
+  "key": "cambridge-grade-7",
+  "version": 1,
+  "name": "Cambridge Grade 7",
+  "category": "Cambridge (IGCSE)",
+  "description": "Cambridge Lower Secondary Stage 7",
+  "order": 208,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Reading",
+          "children": [
+            "Reading fiction, non-fiction and poetry from different times and cultures",
+            "Explaining how writers use structure and language",
+            "Finding and using evidence"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Writing for different audiences and purposes",
+            "Organising ideas into well-linked paragraphs",
+            "Accurate grammar, spelling and punctuation",
+            "Narrative, descriptive, persuasive and informative writing"
+          ]
+        },
+        {
+          "title": "Speaking and listening",
+          "children": ["Presenting ideas with confidence", "Taking part in discussion and debate", "Listening critically"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number",
+          "children": [
+            "Integers, powers and roots",
+            "Place value and rounding",
+            "Fractions, decimals and percentages",
+            "Ratio and proportion"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": ["Expressions, formulae and equations", "Sequences and functions", "Graphs of simple functions"]
+        },
+        {
+          "title": "Geometry and measure",
+          "children": [
+            "Angles and constructions",
+            "Properties of shapes",
+            "Area and perimeter",
+            "3D shapes",
+            "Transformations and coordinates"
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": ["Planning data collection", "Tables, charts and graphs", "Averages and range", "Probability of outcomes"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        {
+          "title": "Biology",
+          "children": ["Cells and organisms", "Organ systems", "Ecosystems and food webs", "Variation and classification"]
+        },
+        {
+          "title": "Chemistry",
+          "children": ["The particle model", "States of matter", "Pure substances and mixtures", "Solutions", "Acids and alkalis"]
+        },
+        { "title": "Physics", "children": ["Forces and motion", "Energy", "Electricity", "Sound"] },
+        {
+          "title": "Earth and space",
+          "children": ["Rocks and the rock cycle", "The Earth's structure", "The solar system"]
+        },
+        {
+          "title": "Thinking and working scientifically",
+          "children": ["Planning investigations, collecting and presenting data, and evaluating evidence"]
+        }
+      ]
+    }
+  ]
+}

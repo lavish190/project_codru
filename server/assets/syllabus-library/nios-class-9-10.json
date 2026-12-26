@@ -1,0 +1,68 @@
+{
+  "key": "nios-class-9-10",
+  "version": 1,
+  "name": "NIOS Class 9 and 10 (Secondary)",
+  "category": "NIOS",
+  "description": "One NIOS course over two years. Choose at least 5 subjects.",
+  "order": 110,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English (202)",
+      "children": ["Prose", "Poetry", "Grammar", "Letters, reports and essays", "Spoken English"]
+    },
+    { "title": "Hindi (201)", "children": ["गद्य पाठ", "पद्य पाठ", "व्याकरण", "पत्र लेखन", "निबंध लेखन"] },
+    {
+      "title": "Mathematics (211)",
+      "children": ["Number systems", "Algebra", "Commercial maths", "Geometry", "Mensuration", "Trigonometry", "Statistics"]
+    },
+    {
+      "title": "Science and Technology (212)",
+      "children": [
+        "Matter",
+        "Motion and forces",
+        "Energy",
+        "The living world",
+        "Health",
+        "Natural resources",
+        "The environment"
+      ]
+    },
+    {
+      "title": "Social Science (213)",
+      "children": [
+        "History of India and the world",
+        "India's natural environment and resources",
+        "Democracy at work",
+        "Today's issues"
+      ]
+    },
+    {
+      "title": "Economics (214)",
+      "children": ["How the economy works", "Production", "Money", "Markets", "Government and development"]
+    },
+    {
+      "title": "Business Studies (215)",
+      "children": ["How businesses start and run", "Trade", "Banking", "Insurance", "Consumer rights"]
+    },
+    {
+      "title": "Home Science (216)",
+      "children": ["Food and nutrition", "Health", "Home management", "Textiles", "Child development"]
+    },
+    {
+      "title": "Psychology (222)",
+      "children": ["How we think and feel", "How we learn and grow", "Caring for our wellbeing"]
+    },
+    {
+      "title": "Indian Culture and Heritage (223)",
+      "children": ["India's languages", "Religions", "Arts", "Science", "Traditions through history"]
+    },
+    { "title": "Accountancy (224)", "children": ["Basic bookkeeping", "Journals", "Ledgers", "Simple accounts"] },
+    { "title": "Painting (225)", "children": ["Drawing skills", "Painting skills", "Practical work"] },
+    {
+      "title": "Data Entry Operations (229)",
+      "children": ["Computer basics", "Typing", "Word processing and spreadsheets", "Practical work"]
+    },
+    { "title": "Sanskrit (209)", "children": ["Reading Sanskrit texts", "Grammar", "Translation"] }
+  ]
+}
