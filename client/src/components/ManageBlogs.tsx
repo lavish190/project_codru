@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Edit, Trash2, Loader2, FileText, Calendar, Clock, CheckCircle2 } from "lucide-react";
+import { Edit, Trash2, Loader2, FileText, Calendar, Clock, CheckCircle2, ExternalLink } from "lucide-react";
 import Muialert from "./Muialert";
 import CreateBlog from "./CreateBlog";
 import { UserData } from "../App";
@@ -12,6 +12,10 @@ interface ManageBlogsProps {
 }
 
 type FilterType = "all" | "published" | "scheduled";
+
+// Public page of a blog. Scheduled blogs have no page on the website yet.
+const getBlogUrl = (blog: any) =>
+  blog.slug && blog.status !== "scheduled" ? `https://curiousteamlearning.com/blog/${blog.slug}` : null;
 
 const ManageBlogs = ({ userData }: ManageBlogsProps) => {
   const [blogs, setBlogs] = useState<any[]>([]);
@@ -167,6 +171,9 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
                       </td>
                       <td className="p-4 pr-6">
                         <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                          {getBlogUrl(blog) && (
+                            <a href={getBlogUrl(blog)!} target="_blank" rel="noopener noreferrer" className="p-2 text-gray-600 bg-white border border-gray-200 hover:border-gray-400 hover:bg-gray-50 rounded-xl shadow-sm transition-all" title="Visit blog" aria-label="Visit blog (opens in a new tab)"><ExternalLink size={16}/></a>
+                          )}
                           <button onClick={() => setEditingBlog(blog)} className="p-2 text-brand-blue bg-white border border-gray-200 hover:border-brand-blue hover:bg-blue-50 rounded-xl shadow-sm transition-all" title="Edit"><Edit size={16}/></button>
                           <button onClick={() => handleDelete(blog._id, blog.title)} className="p-2 text-red-500 bg-white border border-gray-200 hover:border-red-500 hover:bg-red-50 rounded-xl shadow-sm transition-all" title="Delete"><Trash2 size={16}/></button>
                         </div>
@@ -214,6 +221,11 @@ const ManageBlogs = ({ userData }: ManageBlogsProps) => {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                      {getBlogUrl(blog) && (
+                        <a href={getBlogUrl(blog)!} target="_blank" rel="noopener noreferrer" title="Visit blog" aria-label="Visit blog (opens in a new tab)" className="h-9 w-9 flex items-center justify-center text-gray-600 bg-gray-100 rounded-xl active:scale-95 transition-transform">
+                          <ExternalLink size={16}/>
+                        </a>
+                      )}
                       <button onClick={() => setEditingBlog(blog)} className="h-9 px-3 flex items-center justify-center text-brand-blue bg-blue-50 rounded-xl font-bold text-xs active:scale-95 transition-transform">
                         <Edit size={14} className="mr-1.5"/> Edit
                       </button>
