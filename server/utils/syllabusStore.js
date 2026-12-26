@@ -5,6 +5,7 @@
 // ==========================================
 const crypto = require("crypto");
 const { LibrarySyllabus, MasterNode, UserSyllabus, UserNode } = require("../models/syllabusNodeSchema");
+const { withKeyLock } = require("./keyLock");
 const {
   LIMITS, TOO_MANY, SyllabusError, idOf, newId, cleanTitle, buildTree, toOutline, planImport,
 } = require("./syllabusTree");
@@ -222,6 +223,9 @@ const cleanName = (value) => {
   return name;
 };
 
+// One new syllabus at a time per person, so two quick taps never add the same one twice
+const oneAtATime = (username, fn) => withKeyLock(`syllabus:${username}`, fn);
+
 const newHeader = async (username, wanted, fields) => {
   const taken = await UserSyllabus.find({ username }).select("name").lean();
   if (taken.length >= LIMITS.syllabuses) throw new SyllabusError(`You can keep up to ${LIMITS.syllabuses} syllabuses.`);
@@ -237,13 +241,13 @@ const newHeader = async (username, wanted, fields) => {
   }
 };
 
-const createSyllabus = async (username, wanted, outline = []) => {
+const createSyllabus = (username, wanted, outline = []) => oneAtATime(username, async () => {
   const name = cleanName(wanted);
   if (await UserSyllabus.exists({ username, name })) throw new SyllabusError(`There is already a syllabus called "${name}".`, 409);
   const header = await newHeader(username, name, {});
   await applyPlan(buildTree(header), planImport(buildTree(header), outline).plan);
   return header;
-};
+});
 
 const renameSyllabus = async (header, value) => {
   const name = cleanName(value);
@@ -332,7 +336,7 @@ const rowsForCopy = (source, keep, idFor) => {
  * Someone who already has it keeps their copy and only gets what it is missing.
  *   keepSubjects: ids of the subjects to take (all when empty)
  */
-const copySyllabus = async (source, username, { keepSubjects, givenBy = "" } = {}) => {
+const copySyllabus = (source, username, { keepSubjects, givenBy = "" } = {}) => oneAtATime(username, async () => {
   const keep = keepSubjects?.length ? new Set(keepSubjects.map(String)) : null;
   const outline = toOutline(source, keep);
   if (!outline.length) throw new SyllabusError(source.nodes.length ? "Please choose at least one subject." : "This syllabus is still empty.");
@@ -358,7 +362,7 @@ const copySyllabus = async (source, username, { keepSubjects, givenBy = "" } = {
     .map((r) => ({ ...r, username, course: header.name, syllabus: header._id }));
   if (rows.length) await UserNode.insertMany(rows);
   return { result: "added", syllabus: header, added: 0 };
-};
+});
 
 module.exports = {
   isDuplicate, headersOf, loadTrees, loadTree, treesOf, loadLibraryTree,
