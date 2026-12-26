@@ -7,8 +7,8 @@ import {
 } from "lucide-react";
 import EmptyState from "../EmptyState";
 import type { FoundIn, LibraryItem, Syllabus } from "./api";
-import { byCategory, searchLibrary, sizeText, useTopicSearch } from "./library";
-import { plural, statsOf, subjectsOf } from "./tree";
+import { byCategory, sizeText, useTopicSearch } from "./library";
+import { listed, plural, statsOf, subjectsOf } from "./tree";
 import { buttonPrimary, buttonSmall, Chip, Loading, SearchBox, Spinner } from "./ui";
 
 const SUBJECTS = [
@@ -16,7 +16,9 @@ const SUBJECTS = [
   { name: "Computers", icon: Laptop }, { name: "English", icon: BookOpenText }, { name: "Hindi", icon: Languages }, { name: "History", icon: Hourglass },
   { name: "Geography", icon: Mountain }, { name: "Economics", icon: TrendingUp }, { name: "Accounts", icon: ReceiptIndianRupee }, { name: "Psychology", icon: Brain },
 ];
-const IDEAS = ["Photosynthesis", "Trigonometry", "World War 2", "Constitution", "Climate change", "Probability"];
+const IDEAS = ["Photosynthesis", "Solar system", "Trigonometry", "World War 2", "Constitution", "Money"];
+// Found through the descriptions in the library ("To become a doctor or dentist: ...")
+const JOBS = ["Doctor", "Engineer", "Scientist", "Pilot", "Lawyer", "Teacher", "IAS officer", "Army officer", "Police officer", "Architect", "Designer", "Banker", "Chartered accountant", "Chef"];
 const GROUP_ICONS: Record<string, typeof Globe> = {
   "NIOS": School, "Cambridge (IGCSE)": Globe, "School entrance": DoorOpen, "Olympiads": Trophy, "Engineering": Cog, "Medical and science": Stethoscope,
   "State entrance tests": MapPinned, "College entrance": GraduationCap, "Commerce": Calculator, "Study abroad": Plane, "Defence": Shield,
@@ -119,6 +121,13 @@ const Home = ({ items, who, have, mine, onFind, onGroup, onOpen, onOpenMine }: P
         </div>
       </section>
 
+      <section className="mt-8">
+        <Title>By dream job</Title>
+        <div className="flex sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible overscroll-x-contain scrollbar-hide -mx-4 px-4 pb-1 sm:mx-0 sm:px-0">
+          {JOBS.map((job) => <Chip key={job} active={false} onClick={() => onFind(job)}>{job}</Chip>)}
+        </div>
+      </section>
+
       {mine.length > 0 && (
         <section className="mt-8">
           <Title>From my own syllabuses</Title>
@@ -144,6 +153,12 @@ const shortName = (item: LibraryItem) => {
   return /^(LKG|UKG|Class|Grade)\b/.test(rest) ? rest : item.name;
 };
 
+const NameChip = ({ item, name, have, onOpen }: { item: LibraryItem; name: string; have: Set<string>; onOpen: (libraryId: string) => void }) => (
+  <button type="button" onClick={() => onOpen(item._id)} title={item.name} className="inline-flex items-center gap-1 max-w-full px-2.5 py-1.5 rounded-full bg-slate-50 border border-gray-100 text-xs font-bold text-gray-600 hover:border-brand-blue hover:text-brand-blue transition">
+    {have.has(item._id) && <Check size={12} strokeWidth={4} className="text-green-500 shrink-0" />}<span className="truncate">{name}</span>
+  </button>
+);
+
 const GroupTile = ({ name, items, tint, have, onGroup, onOpen }: {
   name: string; items: LibraryItem[]; tint: string; have: Set<string>; onGroup: (name: string) => void; onOpen: (libraryId: string) => void;
 }) => {
@@ -162,11 +177,7 @@ const GroupTile = ({ name, items, tint, have, onGroup, onOpen }: {
         <ArrowRight size={17} className="text-gray-300 group-hover:text-brand-blue shrink-0 transition" />
       </button>
       <div className="flex flex-wrap gap-1.5 mt-3.5">
-        {shown.map((item) => (
-          <button key={item._id} type="button" onClick={() => onOpen(item._id)} title={item.name} className="inline-flex items-center gap-1 max-w-full px-2.5 py-1.5 rounded-full bg-slate-50 border border-gray-100 text-xs font-bold text-gray-600 hover:border-brand-blue hover:text-brand-blue transition">
-            {have.has(item._id) && <Check size={12} strokeWidth={4} className="text-green-500 shrink-0" />}<span className="truncate">{shortName(item)}</span>
-          </button>
-        ))}
+        {shown.map((item) => <NameChip key={item._id} item={item} name={shortName(item)} have={have} onOpen={onOpen} />)}
         {shown.length < items.length && <button type="button" onClick={() => onGroup(name)} className="px-2 py-1.5 text-xs font-bold text-brand-blue hover:underline">+{items.length - shown.length} more</button>}
       </div>
     </div>
@@ -184,7 +195,7 @@ const Card = ({ name, text, contents, size, added = false, onClick }: { name: st
         : <ChevronRight size={17} className="text-gray-300 mt-0.5 shrink-0" />}
     </span>
     {text && <span className="text-xs text-gray-500 leading-relaxed mt-1">{text}</span>}
-    {contents.length > 0 && <span className="text-xs font-medium text-gray-700 leading-relaxed mt-2 line-clamp-2">{contents.join(" · ")}</span>}
+    {contents.length > 0 && <span className="text-xs font-medium text-gray-700 leading-relaxed mt-2 line-clamp-2">{listed(contents)}</span>}
     <span className="text-[11px] font-bold text-gray-400 mt-auto pt-2.5">{size}</span>
   </button>
 );
@@ -222,8 +233,8 @@ const Results = ({ words, items, have, onOpen }: PageProps & { words: string }) 
   const [allNames, setAllNames] = useState(false);
   useEffect(() => { setCategory(""); setAllNames(false); }, [words]);
 
-  const named = useMemo(() => searchLibrary(items, words), [items, words]);
-  const found = data?.results || [];
+  const named = useMemo(() => items.filter((item) => data?.named.includes(item._id)), [items, data]);
+  const found = useMemo(() => data?.results || [], [data]);
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
     found.forEach((r) => counts.set(r.category, (counts.get(r.category) || 0) + 1));
@@ -231,17 +242,21 @@ const Results = ({ words, items, have, onOpen }: PageProps & { words: string }) 
   }, [found]);
   const shown = category ? found.filter((r) => r.category === category) : found;
 
+  if (!data && !error) return <Loading />;
+  const first = allNames ? named : named.slice(0, NAMES_SHOWN);
   return (
     <div className={`transition-opacity ${busy && data ? "opacity-50" : ""}`}>
       {named.length > 0 && (
         <section className="mt-2 mb-8">
           <Title>Classes and exams</Title>
-          <div className={grid}>{(allNames ? named : named.slice(0, NAMES_SHOWN)).map((item) => <LibraryCard key={item._id} item={item} have={have} onOpen={onOpen} />)}</div>
+          {/* Someone who looks for a topic wants to see the topics first */}
+          {data?.exact ? <div className="flex flex-wrap gap-1.5">{first.map((item) => <NameChip key={item._id} item={item} name={item.name} have={have} onOpen={onOpen} />)}</div>
+            : <div className={grid}>{first.map((item) => <LibraryCard key={item._id} item={item} have={have} onOpen={onOpen} />)}</div>}
           {!allNames && named.length > NAMES_SHOWN && <button type="button" onClick={() => setAllNames(true)} className={`${buttonSmall} mt-3`}>Show all {named.length}</button>}
         </section>
       )}
 
-      {!data ? (error ? <p className="text-sm text-gray-500 text-center py-12">{error}</p> : <Loading />) : found.length > 0 ? (
+      {!data ? <p className="text-sm text-gray-500 text-center py-12">{error}</p> : found.length > 0 ? (
         <section className="mt-2">
           <Title>{data.share < 1 ? "Closest topics" : `Taught in ${syllabuses(found.length)}`}</Title>
           {categories.length > 1 && (
@@ -280,9 +295,10 @@ const FoundCard = ({ found, added, onOpen }: { found: FoundIn; added: boolean; o
         <button key={topic._id} type="button" onClick={() => onOpen(found._id, topic._id)} className="group w-full flex items-center gap-2 px-4 py-2.5 border-t border-gray-100 text-left hover:bg-blue-50/50 transition">
           <span className="flex-1 min-w-0">
             <span className="block text-sm font-bold text-gray-700 leading-snug group-hover:text-brand-blue transition wrap-break-word">{topic.title}</span>
-            <span className="block text-xs text-gray-500 mt-0.5 wrap-break-word">
+            <span className="block text-xs text-gray-400 mt-0.5 wrap-break-word">
               {[topic.path.length ? topic.path.join(" › ") : "Whole subject", topic.inside > 0 && plural(topic.inside, "topic")].filter(Boolean).join(" · ")}
             </span>
+            {topic.contents.length > 0 && <span className="text-xs text-gray-600 leading-relaxed mt-1 line-clamp-2">{listed(topic.contents)}</span>}
           </span>
           <ChevronRight size={15} className="text-gray-300 shrink-0" />
         </button>

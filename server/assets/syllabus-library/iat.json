@@ -3,7 +3,7 @@
   "version": 1,
   "name": "IISER Aptitude Test (IAT)",
   "category": "Medical and science",
-  "description": "For the BS-MS and BS degrees at the IISERs. The test covers the NCERT chapters of Classes 11 and 12.",
+  "description": "For future scientists: the BS-MS and BS degrees at the IISERs. The test covers the NCERT chapters of Classes 11 and 12.",
   "order": 321,
   "subjects": [
     {

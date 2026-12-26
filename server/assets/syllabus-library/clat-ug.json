@@ -3,7 +3,7 @@
   "version": 1,
   "name": "CLAT UG (Law)",
   "category": "College entrance",
-  "description": "For the five-year law course at national law universities. Based on the official CLAT 2027 syllabus; the parts under reasoning and maths follow what usually comes up.",
+  "description": "To become a lawyer: the five-year law course at national law universities. Based on the official CLAT 2027 syllabus; the parts under reasoning and maths follow what usually comes up.",
   "order": 360,
   "subjects": [
     {

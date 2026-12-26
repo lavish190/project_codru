@@ -8,6 +8,8 @@ export interface TopicNode extends Topic { level: number; children: TopicNode[] 
 export const percentOf = (done: number, total: number) => (total ? Math.round((done / total) * 100) : 0);
 export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
+// Names have commas in them; the dot stays at the end of a line
+export const listed = (names: string[]) => names.join("\u00a0· ");
 
 // The server sends parents before their children
 export const toTree = (topics: Topic[]): TopicNode[] => {

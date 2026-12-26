@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { memo, useMemo, useRef, useState, type RefObject } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   BookOpen, CheckCircle, ChevronsDownUp, ChevronsUpDown, Circle, Clock, Compass, HelpCircle, ListChecks, PenLine, Plus, RefreshCw,
@@ -69,7 +69,7 @@ const Tracker = ({ username, staff }: { username: string; staff: Staff }) => {
         icon={<ListChecks />}
         title={self ? "Syllabus Tracker" : who ? `${who}'s syllabus` : "Syllabus"}
         subtitle={self ? "Learning never stops" : data?.access.solve ? `Only ${who} can tick topics` : "Progress and doubts"}
-        actions={data?.access.edit && (
+        actions={active && data!.access.edit && (
           <button type="button" onClick={explore} className={headerButtonPrimary}>{self ? <><Compass size={16} /> Explore</> : <><Plus size={16} /> Give a syllabus</>}</button>
         )}
       />

@@ -3,7 +3,7 @@
   "version": 1,
   "name": "CSEET (Company Secretary)",
   "category": "Commerce",
-  "description": "Entrance test for the Company Secretary course. Based on the restructured ICSI syllabus.",
+  "description": "The first step to become a company secretary. Based on the restructured ICSI syllabus.",
   "order": 384,
   "subjects": [
     {

@@ -3,7 +3,7 @@
   "version": 1,
   "name": "CA Foundation",
   "category": "Commerce",
-  "description": "First level of Chartered Accountancy, after Class 12. Based on the ICAI new scheme.",
+  "description": "The first step to become a chartered accountant, after Class 12. Based on the ICAI new scheme.",
   "order": 380,
   "subjects": [
     {

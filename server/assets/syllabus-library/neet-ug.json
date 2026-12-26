@@ -3,7 +3,7 @@
   "version": 1,
   "name": "NEET UG",
   "category": "Medical and science",
-  "description": "For MBBS, BDS, AYUSH and other medical courses. Based on the official NMC syllabus for 2026, the latest one out.",
+  "description": "To become a doctor or dentist: MBBS, BDS, AYUSH and other medical courses. Based on the official NMC syllabus for 2026, the latest one out.",
   "order": 320,
   "subjects": [
     {

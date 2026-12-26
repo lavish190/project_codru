@@ -3,7 +3,7 @@
   "version": 1,
   "name": "UPSC Civil Services (IAS, IPS, IFS)",
   "category": "UPSC and state services",
-  "description": "Prelims and Mains, from the official 2026 notice. The official Prelims list is very short, so we added the chapters most people study. Optional subjects are a separate syllabus.",
+  "description": "To become an IAS officer, a police officer (IPS) or a diplomat (IFS). Prelims and Mains, from the official 2026 notice. The official Prelims list is very short, so we added the chapters most people study. Optional subjects are a separate syllabus.",
   "order": 500,
   "subjects": [
     {

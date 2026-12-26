@@ -3,7 +3,7 @@
   "version": 1,
   "name": "CDS (Army, Navy, Air Force and OTA)",
   "category": "Defence",
-  "description": "For graduates, twice a year. Based on the official UPSC notice for CDS 1, 2027. OTA candidates skip Mathematics.",
+  "description": "To become an officer or pilot in the forces, after a degree. Held twice a year. Based on the official UPSC notice for CDS 1, 2027. OTA candidates skip Mathematics.",
   "order": 451,
   "subjects": [
     {

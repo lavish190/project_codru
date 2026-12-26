@@ -3,7 +3,7 @@
   "version": 1,
   "name": "UCEED (Design at IITs)",
   "category": "College entrance",
-  "description": "For B.Des at the IITs and other institutes. Based on the official UCEED 2027 syllabus.",
+  "description": "For future designers: B.Des at the IITs and other institutes. Based on the official UCEED 2027 syllabus.",
   "order": 364,
   "subjects": [
     {

@@ -3,7 +3,7 @@
   "version": 1,
   "name": "AFCAT (Air Force)",
   "category": "Defence",
-  "description": "For flying and ground duty branches of the Indian Air Force, for graduates. One online test, then AFSB.",
+  "description": "To become a pilot or a ground duty officer in the Indian Air Force, after a degree. One online test, then AFSB.",
   "order": 452,
   "subjects": [
     {

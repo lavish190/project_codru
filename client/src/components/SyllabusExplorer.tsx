@@ -42,13 +42,20 @@ const SyllabusExplorer = ({ userData }: { userData: UserData }) => {
 
 export default SyllabusExplorer;
 
+const WANTED = "explorerWanted"; // what the link was for, while someone signs in
+
 const SignInFirst = () => {
   const navigate = useNavigate();
+  const signIn = () => {
+    sessionStorage.setItem(WANTED, window.location.search);
+    comeBackHere();
+    navigate("/signin");
+  };
   return (
     <div className="min-h-[calc(100dvh-5rem)] flex items-center justify-center bg-slate-50 p-6 font-body">
       <EmptyState
         icon={<Lock />} title="Sign in to continue" text="Explore every class and exam, build your own syllabus and track what you have learnt."
-        action={<button type="button" onClick={() => { comeBackHere(); navigate("/signin"); }} className={buttonPrimary}>Sign in or sign up</button>}
+        action={<button type="button" onClick={signIn} className={buttonPrimary}>Sign in or sign up</button>}
       />
     </div>
   );
@@ -70,7 +77,8 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
   const { data, error, denied, reload, put, patch, drop } = useSyllabuses(owner, (message) => notify(message, "error"));
   const library = useLibrary();
   const students = useRoster(staff.teacher);
-  const mine = useMine(!self && (staff.teacher || staff.admin));
+  const giver = !self && (staff.teacher || staff.admin);
+  const mine = useMine(giver);
   const [browsing, setBrowsing] = useState(false); // phones: the list on the left is a drawer
   const [newLibrary, setNewLibrary] = useState(false);
   const [editLibrary, setEditLibrary] = useState(false);
@@ -80,7 +88,7 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
   const person = data?.owner || { username: owner, name: owner };
   const who = firstName(person.name);
   const libraryId = params.get("library");
-  const mineId = params.get("from");
+  const mineId = giver ? params.get("from") : null;
   const find = params.get("find") || "";
   const canEdit = Boolean(data?.access.edit);
   const exploring = !libraryId && !mineId && (params.has("explore") || Boolean(find) || (canEdit && !list.length));
@@ -105,6 +113,12 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
     navigate("/dashboard", { state: { targetView: "syllabus", student: owner } });
   };
 
+  useEffect(() => {
+    const before = sessionStorage.getItem(WANTED);
+    sessionStorage.removeItem(WANTED);
+    if (before && ![...params.keys()].some((key) => key !== "new")) go(before, { back: false });
+  }, []);
+
   const main = useRef<HTMLElement>(null);
   useLayoutEffect(() => { if (main.current) main.current.scrollTop = scrolled.get(step) || 0; }, [step]);
 
@@ -120,7 +134,7 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
     />
   );
   const browseButton = (label: string) => (
-    <button type="button" onClick={() => setBrowsing(true)} aria-label="Open the list" className={`md:hidden ${buttonSmall} py-2.5! shrink-0`}><ListTree size={16} />{label}</button>
+    <button type="button" onClick={() => setBrowsing(true)} aria-label={label ? undefined : "Browse"} className={`md:hidden ${buttonSmall} py-2.5! shrink-0`}><ListTree size={16} />{label}</button>
   );
   const makeNew = (onExplore?: () => void) => canEdit && (
     <NewSyllabus

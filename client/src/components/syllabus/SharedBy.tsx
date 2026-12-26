@@ -2,7 +2,7 @@
 // a person instead of one syllabus, and open this for everyone who may not edit there.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookOpen, ChevronRight, RefreshCw, Share2 } from "lucide-react";
+import { BookOpen, ChevronRight, Compass, RefreshCw, Share2 } from "lucide-react";
 import EmptyState from "../EmptyState";
 import NotFound from "../NotFound";
 import { statusOf, syllabusApi } from "./api";
@@ -28,8 +28,8 @@ export const SharedBy = ({ username }: { username: string }) => {
         <EmptyState icon={<RefreshCw />} title="Couldn't load this page" text={error.message} action={<button type="button" onClick={load} className={buttonPrimary}>Try again</button>} />
       ) : !data ? <Loading /> : !data.syllabuses.length ? (
         <EmptyState
-          icon={<Share2 />} title={`${data.by} shares no syllabus right now`} text="Ask them for a new link. You can also start from our library."
-          action={<button type="button" onClick={() => navigate("/dashboard", { state: { targetView: "syllabus" } })} className={buttonPrimary}><BookOpen size={16} /> Syllabus Tracker</button>}
+          icon={<Share2 />} title={`${data.by} shares no syllabus right now`} text="Ask them for a new link. You can also look through every class and exam in our library."
+          action={<button type="button" onClick={() => navigate("/edit-syllabus?explore")} className={buttonPrimary}><Compass size={16} /> Explore</button>}
         />
       ) : (
         <>

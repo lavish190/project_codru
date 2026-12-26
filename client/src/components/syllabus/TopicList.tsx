@@ -2,7 +2,7 @@
 // Explorer, shared links); the tracker and the builder add their own buttons to TopicRow.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Compass } from "lucide-react";
-import { filterTree, inside, matcher, pathTo, plural, type TopicNode } from "./tree";
+import { filterTree, inside, listed, matcher, pathTo, plural, type TopicNode } from "./tree";
 import { buttonSmall, CheckMark, SearchBox } from "./ui";
 
 export const useOpen = (start: string[] = []) => {
@@ -117,6 +117,10 @@ const Row = ({ node, depth, look }: { node: TopicNode; depth: number; look: Look
   );
 };
 
+// What a closed subject is about, in a few names. "Part 1" and "Part 2" say little: then the names inside them.
+const glance = (topics: TopicNode[]): TopicNode[] =>
+  (topics.length && topics.length < 4 && topics.every((t) => t.children.length) ? glance(topics.flatMap((t) => t.children)) : topics);
+
 /** Subjects as cards that open, with a search box above them. */
 export const TopicList = ({ roots, picked, onPick, locked, owned, focus = "", about, tools }: {
   roots: TopicNode[];
@@ -170,17 +174,24 @@ export const TopicList = ({ roots, picked, onPick, locked, owned, focus = "", ab
           const on = Boolean(box && picked.has(root._id));
           return (
             <div key={root._id} id={elementId(root._id)} className={`border rounded-2xl bg-white overflow-hidden transition ${focus === root._id ? "border-brand-orange" : on ? "border-brand-blue/50" : "border-gray-200"}`}>
-              <div className={`flex items-center gap-1 pl-1.5 pr-2 py-1.5 ${on ? "bg-blue-50/50" : "bg-slate-50"}`}>
-                {box ? (
-                  <button type="button" role="checkbox" aria-checked={on} aria-label={`Choose ${root.title}`} onClick={() => choose(root._id)} className="w-9 h-9 flex items-center justify-center shrink-0"><CheckMark on={on} /></button>
-                ) : mine ? <span className="w-9 h-9 flex items-center justify-center text-green-500 shrink-0"><Check size={18} strokeWidth={3} /></span>
-                  : <span className="w-2 shrink-0" />}
-                <button type="button" onClick={() => (count ? rows.list.toggle(root._id) : box && choose(root._id))} className="flex-1 min-w-0 text-left py-1">
-                  <span className="block text-sm font-bold text-gray-800 leading-snug wrap-break-word">{root.title}</span>
-                  <span className="block text-[11px] text-gray-400 font-medium">{[count > 0 && plural(count, "topic"), mine && "Already added"].filter(Boolean).join(" · ")}</span>
-                </button>
-                <AskButton node={root} look={look} />
-                {count > 0 && <Chevron open={open} onClick={() => rows.list.toggle(root._id)} title={root.title} />}
+              <div className={on ? "bg-blue-50/50" : "bg-slate-50"}>
+                <div className="flex items-center gap-1 pl-1.5 pr-2 py-1.5">
+                  {box ? (
+                    <button type="button" role="checkbox" aria-checked={on} aria-label={`Choose ${root.title}`} onClick={() => choose(root._id)} className="w-9 h-9 flex items-center justify-center shrink-0"><CheckMark on={on} /></button>
+                  ) : mine ? <span className="w-9 h-9 flex items-center justify-center text-green-500 shrink-0"><Check size={18} strokeWidth={3} /></span>
+                    : <span className="w-2 shrink-0" />}
+                  <button type="button" onClick={() => (count ? rows.list.toggle(root._id) : box && choose(root._id))} className="flex-1 min-w-0 text-left py-1">
+                    <span className="block text-sm font-bold text-gray-800 leading-snug wrap-break-word">{root.title}</span>
+                    <span className="block text-[11px] text-gray-400 font-medium">{[count > 0 && plural(count, "topic"), mine && "Already added"].filter(Boolean).join(" · ")}</span>
+                  </button>
+                  <AskButton node={root} look={look} />
+                  {count > 0 && <Chevron open={open} onClick={() => rows.list.toggle(root._id)} title={root.title} />}
+                </div>
+                {!open && count > 0 && (
+                  <p onClick={() => rows.list.toggle(root._id)} className={`${box || mine ? "pl-11.5" : "pl-4.5"} pr-4 pb-3 -mt-1 text-xs text-gray-500 leading-relaxed cursor-pointer`}>
+                    <span className="line-clamp-2">{listed(glance(root.children).map((topic) => topic.title))}</span>
+                  </p>
+                )}
               </div>
               {asked === root._id && about?.(root)}
               {open && root.children.length > 0 && <div className="border-t border-gray-100">{root.children.map((child) => <Row key={child._id} node={child} depth={0} look={look} />)}</div>}

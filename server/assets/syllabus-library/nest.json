@@ -3,7 +3,7 @@
   "version": 1,
   "name": "NEST (NISER and CEBS)",
   "category": "Medical and science",
-  "description": "For the integrated M.Sc. at NISER Bhubaneswar and UM-DAE CEBS Mumbai. Based on the official NEST 2026 syllabus. The best three of the four subjects count.",
+  "description": "For future scientists: the integrated M.Sc. at NISER Bhubaneswar and UM-DAE CEBS Mumbai. Based on the official NEST 2026 syllabus. The best three of the four subjects count.",
   "order": 322,
   "pickSubjects": true,
   "subjects": [

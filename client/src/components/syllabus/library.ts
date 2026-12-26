@@ -1,7 +1,7 @@
 // The library everyone can look through and add from
 import { useEffect, useState } from "react";
 import { libraryApi, type Found, type LibraryItem } from "./api";
-import { matcher, plural } from "./tree";
+import { plural } from "./tree";
 
 let seen: LibraryItem[] | null = null;
 
@@ -26,11 +26,6 @@ export const byCategory = (items: LibraryItem[]) => {
   const groups = new Map<string, LibraryItem[]>();
   items.forEach((item) => groups.set(item.category, [...(groups.get(item.category) || []), item]));
   return [...groups];
-};
-
-export const searchLibrary = (items: LibraryItem[], query: string) => {
-  const matches = matcher(query);
-  return items.filter((item) => matches(item.name, item.category, item.description));
 };
 
 export const sizeText = (item: Pick<LibraryItem, "subjects" | "topics">) =>

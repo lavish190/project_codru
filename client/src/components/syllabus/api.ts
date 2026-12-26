@@ -41,11 +41,12 @@ export interface LibrarySyllabus {
   _id: string; name: string; category: string; description: string; pickSubjects: boolean;
   topics: Topic[]; removed: RemovedTopic[];
 }
-// A search in the whole library: every syllabus that has the topic, and where. `share` is how much
-// of the typed text was found (1 = all of it).
-export interface FoundTopic { _id: string; title: string; path: string[]; inside: number }
+// A search in the whole library: every syllabus that has the topic, and where. `named`: the ids of
+// syllabuses that are called this. `share` is how much of the typed text was found in topics (1 = all
+// of it); `exact`: some topic has just this name.
+export interface FoundTopic { _id: string; title: string; path: string[]; inside: number; contents: string[] } // contents: the first names inside it
 export interface FoundIn { _id: string; name: string; category: string; count: number; topics: FoundTopic[] }
-export interface Found { share: number; results: FoundIn[] }
+export interface Found { share: number; exact: boolean; named: string[]; results: FoundIn[] }
 export interface LibraryFields { name: string; category: string; description: string; pickSubjects: boolean }
 
 export interface Outline { title: string; children: Outline[] }
