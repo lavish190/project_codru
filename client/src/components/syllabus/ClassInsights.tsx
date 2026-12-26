@@ -91,7 +91,7 @@ export const ClassInsights = ({ onOpenStudent }: { onOpenStudent: (username: str
         />
       ) : (
         <>
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 mb-8">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 mb-8">
             {data.students.map((s) => <StudentCard key={s.username} student={s} onOpen={() => onOpenStudent(s.username)} />)}
           </div>
 

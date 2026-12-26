@@ -115,7 +115,7 @@ const SyllabusWidget = ({ data, view = 'circle', onView, onOpenSyllabus }: Sylla
 };
 
 const Summary = ({ course }: { course: Course }) => (
-  <span className="block min-w-0">
+  <span className="block flex-1 @xl:flex-none min-w-[min(100%,7rem)]">
     <span className="block text-sm font-bold text-slate-800 leading-snug wrap-break-word">{course.course}</span>
     <span className="block text-[11px] text-slate-500 mt-0.5">{course.completed.toLocaleString()} of {plural(course.total, 'topic')} done</span>
     {course.openDoubts > 0 && (
@@ -127,11 +127,11 @@ const Summary = ({ course }: { course: Course }) => (
 // On a wide card (2/3 or full width) the whole syllabus sits left of its subjects
 const Circles = ({ course, onOpen }: { course: Course; onOpen: () => void }) => (
   <div className="flex flex-col @xl:flex-row gap-5 @xl:gap-8">
-    <button type="button" onClick={onOpen} className="flex @xl:flex-col items-center gap-4 @xl:gap-3 p-3 @xl:p-5 rounded-2xl bg-slate-50 hover:bg-blue-50/60 transition text-left @xl:text-center @xl:w-48 @xl:shrink-0">
+    <button type="button" onClick={onOpen} className="flex flex-wrap @xl:flex-col items-center gap-x-4 gap-y-2 @xl:gap-3 p-3 @xl:p-5 rounded-2xl bg-slate-50 hover:bg-blue-50/60 transition text-left @xl:text-center @xl:w-48 @xl:shrink-0">
       <ProgressRing percent={course.percent} size={84} stroke={9} textClass="text-lg" />
       <Summary course={course} />
     </button>
-    <div className="flex-1 min-w-0 grid grid-cols-3 @md:grid-cols-4 @3xl:grid-cols-5 gap-x-2 gap-y-4 content-start">
+    <div className="flex-1 min-w-0 grid grid-cols-2 @[12rem]:grid-cols-3 @md:grid-cols-4 @3xl:grid-cols-5 gap-x-2 gap-y-4 content-start">
       {course.subjects.map((s) => (
         <div key={s._id} className="flex flex-col items-center text-center min-w-0" title={`${s.title}: ${s.completed} of ${s.total}`}>
           <ProgressRing percent={s.percent} size={54} stroke={6} textClass="text-[11px]" />
@@ -146,7 +146,7 @@ const Circles = ({ course, onOpen }: { course: Course; onOpen: () => void }) => 
 const Bars = ({ course, onOpen }: { course: Course; onOpen: () => void }) => (
   <div className="flex flex-col @xl:flex-row gap-5 @xl:gap-8">
     <button type="button" onClick={onOpen} className="block p-4 rounded-2xl bg-slate-50 hover:bg-blue-50/60 transition text-left @xl:w-64 @xl:shrink-0 @xl:self-start">
-      <span className="flex items-start justify-between gap-3 mb-3">
+      <span className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 mb-3">
         <Summary course={course} />
         <span className="text-2xl font-black text-slate-800 leading-none tabular-nums">{course.percent}%</span>
       </span>

@@ -60,7 +60,7 @@ export const ProgressBar = ({ percent, className = "h-2" }: { percent: number; c
 // PEOPLE, SEARCH, CHIPS
 // ==========================================
 export const Avatar = ({ person, size = 32 }: { person: Person; size?: number }) => (
-  <span className="rounded-full bg-brand-blue/10 text-brand-blue flex items-center justify-center font-bold overflow-hidden shrink-0" style={{ width: size, height: size, fontSize: size * 0.42 }}>
+  <span className="rounded-full bg-[#e8f0f6] text-brand-blue flex items-center justify-center font-bold overflow-hidden shrink-0" style={{ width: size, height: size, fontSize: size * 0.42 }}>
     {person.photo
       ? <img src={optimizeImage(person.photo)} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
       : (person.name || person.username || "?").charAt(0).toUpperCase()}

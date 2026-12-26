@@ -31,9 +31,10 @@ const WIDGET_CONFIG: any = {
   student_roster: { roles: ['teacher', 'verified_teacher'], component: StudentWidget },
 };
 
+// Next to the sidebar a third of a tablet is too narrow to read, so thirds start at laptop width
 const getWidthClass = (w: number) => {
-    if (w === 1) return 'w-full md:w-[calc(33.333%-1rem)]';
-    if (w === 2) return 'w-full md:w-[calc(66.666%-0.5rem)]';
+    if (w === 1) return 'w-full lg:w-[calc(50%-0.75rem)] xl:w-[calc(33.333%-1rem)]';
+    if (w === 2) return 'w-full xl:w-[calc(66.666%-0.5rem)]';
     return 'w-full';
 };
 

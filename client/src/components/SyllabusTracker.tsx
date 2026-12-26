@@ -255,21 +255,23 @@ const OneSyllabus = ({ syllabus, canTick, canSolve, student, onMark, onSolved, n
         />
       ) : (
         <>
-          <div className="sticky -top-4 md:-top-6 z-20 bg-white -mx-4 px-4 md:-mx-6 md:px-6 py-3 mb-2 flex flex-col md:flex-row md:items-center gap-3">
-            <SearchBox value={query} onChange={setQuery} className="md:flex-1 md:max-w-md" />
-            <div className="flex items-center gap-2 min-w-0 md:ml-auto">
-              <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain scrollbar-hide min-w-0">
-                {filters.map((f) => (
-                  <Chip key={f.id} active={filter === f.id} onClick={() => chooseFilter(f.id)}>
-                    {f.label}{f.count !== undefined && <span className={`tabular-nums ${filter === f.id ? "text-slate-300" : f.id === "doubts" && f.count ? "text-red-500" : "text-gray-400"}`}>{f.count}</span>}
-                  </Chip>
-                ))}
+          <div className="@container sticky -top-4 md:-top-6 z-20 bg-white -mx-4 px-4 md:-mx-6 md:px-6 py-3 mb-2">
+            <div className="flex flex-col @2xl:flex-row @2xl:items-center gap-3">
+              <SearchBox value={query} onChange={setQuery} className="@2xl:flex-1 @2xl:max-w-md" />
+              <div className="flex items-center gap-2 min-w-0 @2xl:ml-auto">
+                <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain scrollbar-hide min-w-0">
+                  {filters.map((f) => (
+                    <Chip key={f.id} active={filter === f.id} onClick={() => chooseFilter(f.id)}>
+                      {f.label}{f.count !== undefined && <span className={`tabular-nums ${filter === f.id ? "text-slate-300" : f.id === "doubts" && f.count ? "text-red-500" : "text-gray-400"}`}>{f.count}</span>}
+                    </Chip>
+                  ))}
+                </div>
+                {parents.length > 0 && (
+                  <button type="button" onClick={() => list.setAll(shown.roots, !allOpen)} title={allOpen ? "Close all" : "Open all"} aria-label={allOpen ? "Close all" : "Open all"} className={`${buttonSmall} px-2.5! lg:px-3.5! shrink-0 ml-auto`}>
+                    {allOpen ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}<span className="hidden lg:inline">{allOpen ? "Close all" : "Open all"}</span>
+                  </button>
+                )}
               </div>
-              {parents.length > 0 && (
-                <button type="button" onClick={() => list.setAll(shown.roots, !allOpen)} title={allOpen ? "Close all" : "Open all"} aria-label={allOpen ? "Close all" : "Open all"} className={`${buttonSmall} px-2.5! lg:px-3.5! shrink-0 ml-auto`}>
-                  {allOpen ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}<span className="hidden lg:inline">{allOpen ? "Close all" : "Open all"}</span>
-                </button>
-              )}
             </div>
           </div>
 
