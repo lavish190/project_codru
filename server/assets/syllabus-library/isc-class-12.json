@@ -358,6 +358,54 @@
       ]
     },
     {
+      "title": "Biotechnology",
+      "children": [
+        {
+          "title": "Molecular biology",
+          "children": [
+            "DNA structure and replication",
+            "Types of RNA",
+            "Transcription and translation",
+            "Genetic code",
+            "Gene regulation in prokaryotes"
+          ]
+        },
+        {
+          "title": "Genetic engineering",
+          "children": [
+            "Enzymes used in cloning",
+            "Vectors",
+            "Transformation and selection",
+            "DNA libraries",
+            "PCR, blotting and DNA sequencing",
+            "Bt crops, vaccines and CRISPR"
+          ]
+        },
+        {
+          "title": "Cell culture technology",
+          "children": [
+            "Microbial culture and bioreactors",
+            "Plant tissue culture",
+            "Animal cell culture",
+            "Hybridoma technology",
+            "CAR-T therapy"
+          ]
+        },
+        {
+          "title": "Bioinformatics",
+          "children": [
+            "Databases",
+            "Sequence alignment",
+            "Genomics and proteomics",
+            "Genome projects",
+            "Protein engineering",
+            "AI in drug design"
+          ]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
       "title": "Accountancy",
       "children": [
         {
