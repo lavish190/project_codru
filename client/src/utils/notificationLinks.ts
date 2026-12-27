@@ -60,6 +60,12 @@ const VIEW_ALIASES: Record<string, string> = {
   "admin/audit": "admin-audit-log",
   calendar: "schedule",
   "my-child": "child-progress",
+  devices: "settings", // opens Settings on its Devices tab, see rememberSettingsTab
+};
+
+/** "devices" is a tab of Settings: Settings opens on the tab saved here */
+export const rememberSettingsTab = (link?: string | null) => {
+  if (String(link || "").replace(/^\/+|\/+$/g, "").toLowerCase() === "devices") localStorage.setItem("settingsActiveTab", "devices");
 };
 
 // Old page paths that moved
@@ -86,7 +92,7 @@ export const tabTitleFor = (view: string): string => DASHBOARD_VIEWS[view] || "O
 
 export type NotificationTarget =
   | { kind: "none" }
-  | { kind: "dashboard"; view: string }
+  | { kind: "dashboard"; view: string; tab?: string }
   | { kind: "portal"; connectionId: string | null }
   | { kind: "external"; url: string }
   | { kind: "path"; path: string };
@@ -128,7 +134,7 @@ export const resolveNotificationLink = (raw?: string | null): NotificationTarget
 
   // A bare view name, e.g. "schedule" or "admissions-desk"
   const view = normalizeView(pathPart);
-  if (view && !query) return { kind: "dashboard", view };
+  if (view && !query) return { kind: "dashboard", view, ...(/^devices\/*$/i.test(pathPart) ? { tab: "devices" } : {}) };
 
   let path = link;
   for (const [pattern, replacement] of PATH_ALIASES) path = path.replace(pattern, replacement);
@@ -140,7 +146,7 @@ export const notificationUrl = (raw?: string | null): string => {
   const target = resolveNotificationLink(raw);
   switch (target.kind) {
     case "none": return "/";
-    case "dashboard": return `/dashboard?view=${encodeURIComponent(target.view)}`;
+    case "dashboard": return `/dashboard?view=${encodeURIComponent(target.tab || target.view)}`;
     case "portal": return `/dashboard?portal=${encodeURIComponent(target.connectionId || "open")}`;
     case "external": return target.url;
     default: return target.path;
@@ -161,7 +167,10 @@ export const openNotificationLink = (raw: string | null | undefined, navigate: N
   switch (target.kind) {
     case "none": return;
     case "portal": openCommunicationPortal(target.connectionId); return;
-    case "dashboard": navigate("/dashboard", { state: { targetView: target.view } }); return;
+    case "dashboard":
+      rememberSettingsTab(target.tab);
+      navigate("/dashboard", { state: { targetView: target.view } });
+      return;
     case "external": window.open(target.url, "_blank", "noopener"); return;
     default: navigate(target.path);
   }

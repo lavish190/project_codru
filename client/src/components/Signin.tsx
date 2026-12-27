@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { NavLink, useNavigate, useSearchParams } from "react-router-dom";
 import { Lock, Person, Visibility, VisibilityOff, Email, Mail } from "@mui/icons-material";
 import { TextField, InputAdornment, IconButton, Dialog } from "@mui/material";
 
@@ -9,6 +9,8 @@ import Muialert from "./Muialert";
 import GoogleIcon from "../assets/google.svg?url";
 import { UserData } from "../App";
 import { returnPath, takeReturnPath } from "../utils/afterSignIn";
+import { activeId, isSavedAccount, ownPage, startAccount } from "../utils/accounts";
+import AccountList, { useAccounts } from "./AccountList";
 
 interface SigninProps {
   userData: UserData;
@@ -20,6 +22,20 @@ function Signin({ setUserData }: SigninProps) {
   const [alertMessage, setAlertMessage] = useState("");
   const navigate = useNavigate();
 
+  // Someone is signed in already and another person joins them on this device
+  const [query] = useSearchParams();
+  const adding = query.has("add") && !!activeId();
+  const others = useAccounts().filter((a) => a.id !== activeId());
+  const wanted = query.get("open"); // a tapped notification of an account that needs its PIN
+  const open = isSavedAccount(wanted) ? { id: wanted!, url: ownPage(query.get("then")) || "/dashboard" } : null;
+  const [inPin, setInPin] = useState(false);
+
+  // Another person than before: the app starts afresh, so nothing of the last one stays
+  const goIn = (data: { token: string; name?: string; photo?: string }) => {
+    if (startAccount(data.token, data)) window.location.assign(adding ? "/dashboard" : takeReturnPath());
+    else navigate(takeReturnPath());
+  };
+
   const [value, setValue] = useState({
     username: "",
     password: "",
@@ -27,6 +43,7 @@ function Signin({ setUserData }: SigninProps) {
 
   // 🚨 NEW: Password Visibility State
   const [showPassword, setShowPassword] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   // 🚨 NEW: OTP Login States
   const [otpLoginOpen, setOtpLoginOpen] = useState(false);
@@ -64,6 +81,13 @@ function Signin({ setUserData }: SigninProps) {
       setShowAlert(true);
     }
     
+    if (params.get("ended")) {
+      setAlertMessage("You were signed out on this device. Please sign in again.");
+      setShowAlert(true);
+    }
+    // "Sign in again" for an account on this device
+    if (params.get("user")) setValue((prev) => ({ ...prev, username: params.get("user") || "" }));
+
     if (prefillEmail) {
       // 1. Prefill the standard username field just in case
       setValue(prev => ({ ...prev, username: prefillEmail }));
@@ -92,9 +116,7 @@ function Signin({ setUserData }: SigninProps) {
         isAdmin: !!data.isAdmin,
       }));
 
-      localStorage.setItem("jwtoken", data.token);
-      localStorage.setItem("Username", data.username);
-      navigate(takeReturnPath());
+      goIn(data);
     } else {
       setAlertMessage(data.error || "Failed to Sign In");
       setShowAlert(true);
@@ -180,11 +202,8 @@ function Signin({ setUserData }: SigninProps) {
           isAdmin: !!data.user?.isAdmin,
         }));
 
-        localStorage.setItem("jwtoken", data.token);
-        localStorage.setItem("Username", data.user?.username || "");
-        
         setOtpLoginOpen(false);
-        navigate(takeReturnPath());
+        goIn({ token: data.token, name: data.user?.name });
       } else {
         setAlertMessage(data.error || "Invalid OTP.");
         setShowAlert(true);
@@ -213,10 +232,25 @@ function Signin({ setUserData }: SigninProps) {
         {/* Right Side: Form */}
         <div className="md:w-1/2 p-8 md:p-12">
           <div className="mb-8 text-center md:text-left">
-            <h2 className="text-3xl font-display font-bold text-brand-blue">Sign In</h2>
-            <p className="text-gray-500 mt-2 font-body">Good to see you again!</p>
+            <h2 className="text-3xl font-display font-bold text-brand-blue">{adding ? "Add an account" : "Sign In"}</h2>
+            <p className="text-gray-500 mt-2 font-body">{adding ? "You stay signed in too. Switch any time from your photo." : "Good to see you again!"}</p>
+            {adding && <button type="button" onClick={() => navigate("/dashboard")} className="mt-2 text-sm font-bold text-brand-orange hover:underline">Back to the app</button>}
           </div>
 
+          {others.length > 0 && (
+            <div className="mb-8">
+              {!inPin && <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">On this device</p>}
+              <AccountList open={open} onStep={setInPin} onSignIn={(username) => { setValue({ username, password: "" }); passwordRef.current?.focus(); }} />
+              {!inPin && (
+                <div className="relative mt-8">
+                  <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-gray-200"></span></div>
+                  <div className="relative flex justify-center text-sm"><span className="px-4 bg-white text-gray-400">Or sign in as someone else</span></div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div hidden={inPin}>
           <form onSubmit={PostData} className="flex flex-col gap-5">
             <TextField
               fullWidth
@@ -243,6 +277,7 @@ function Signin({ setUserData }: SigninProps) {
                 fullWidth
                 variant="outlined"
                 name="password"
+                inputRef={passwordRef}
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
                 value={value.password}
@@ -298,7 +333,7 @@ function Signin({ setUserData }: SigninProps) {
           </form>
 
           <p className="mt-8 text-center text-gray-500 font-body">
-            New here? <NavLink to="/signup" className="text-brand-orange font-bold hover:underline">Create Account</NavLink>
+            New here? <NavLink to={adding ? "/signup?add=1" : "/signup"} className="text-brand-orange font-bold hover:underline">Create Account</NavLink>
           </p>
 
           <div className="relative my-8">
@@ -308,12 +343,13 @@ function Signin({ setUserData }: SigninProps) {
 
           <button 
             type="button"
-            onClick={() => window.location.href = `${import.meta.env.VITE_API}auth/google?returnTo=${encodeURIComponent(returnPath())}`}
+            onClick={() => window.location.href = `${import.meta.env.VITE_API}auth/google?returnTo=${encodeURIComponent(adding ? "/dashboard" : returnPath())}`}
             className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-200 text-gray-700 py-3.5 rounded-xl font-bold text-lg hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm active:scale-[0.98]"
           >
             <img src={GoogleIcon} alt="Google" className="w-6 h-6" />
             Continue with Google
           </button>
+          </div>
           
         </div>
       </div>

@@ -7,6 +7,7 @@ import RecommendationView from "./Stage3_Recommendation/RecommendationView";
 import ClassesBeginView from "./Stage4_Classes/ClassesBeginView";
 import ConfirmationView from "./Stage5_Confirmation/ConfirmationView";
 import ObservationView from "./Stage6_Observation/ObservationView";
+import { signOutAccount, startAccount } from "../../utils/accounts";
 
 export interface AdmissionData {
   _id?: string;
@@ -121,7 +122,7 @@ const AdmissionPortal: React.FC = () => {
     if (admissionData?.email && admissionData.email.toLowerCase() !== resumeEmail.toLowerCase().trim()) {
        const confirmLogout = window.confirm(`You are logged in as ${admissionData.email}. Proceeding will log you out. Continue?`);
        if (!confirmLogout) return;
-       localStorage.removeItem("jwtoken"); 
+       signOutAccount();
     }
 
     setIsResuming(true);
@@ -163,7 +164,7 @@ const AdmissionPortal: React.FC = () => {
 
       if (res.ok) {
         const data = await res.json();
-        localStorage.setItem("jwtoken", data.token);
+        startAccount(data.token);
         
         // Clean up and reload data!
         setShowResumeModal(false);

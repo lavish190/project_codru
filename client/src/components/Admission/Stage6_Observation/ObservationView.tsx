@@ -4,6 +4,7 @@ import {
   CalendarX2, User, Mail, LogOut, Loader2, AlertTriangle, UserPlus, PlayCircle
 } from "lucide-react";
 import { Button, Dialog, TextField } from "@mui/material";
+import { signOutAccount } from "../../../utils/accounts";
 import { classEndDate, formatClassTimeRange, formatTime, localDateKey, localTimeKey, timeZoneLabel } from "../../../utils/time";
 
 const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) => {
@@ -87,8 +88,8 @@ const ObservationView: React.FC<{ admissionData: any }> = ({ admissionData }) =>
     finally { setIsSubmittingReschedule(false); }
   };
 
-  const handleSwitchToStudent = () => {
-    localStorage.clear();
+  const handleSwitchToStudent = async () => {
+    await signOutAccount();
     // Redirects to signin with the email as a query parameter so you can pre-fill it!
     window.location.href = `/signin?prefill=${encodeURIComponent(studentEmail)}`;
   };

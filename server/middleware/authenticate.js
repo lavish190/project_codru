@@ -4,6 +4,7 @@ dotenv.config();
 const User = require("../models/userSchema");
 const { requestTimeZone } = require("../utils/timezone");
 const { tokenVersionMatches } = require("../utils/authTokens");
+const { checkSession } = require("../utils/sessions");
 
 const authenticate = async (req, res, next) => {
   try {
@@ -30,8 +31,14 @@ const authenticate = async (req, res, next) => {
     if (!tokenVersionMatches(verified, user)) {
       return res.status(401).json({ error: "Your password was changed. Please sign in again.", sessionEnded: true });
     }
+    // Signed out from "Manage devices", or on the device itself
+    const sid = await checkSession(verified, token, req);
+    if (!sid) {
+      return res.status(401).json({ error: "This device was signed out. Please sign in again.", sessionEnded: true });
+    }
 
     req.token = token;
+    req.sid = String(sid);
     req.user = user;
     req.userId = user._id;
     req.userID = user._id; // For all your previous code

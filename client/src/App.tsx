@@ -7,7 +7,10 @@ import {
   useNavigate,
   useSearchParams
 } from "react-router-dom";
-import { openNotificationLink, markNotificationRead } from "./utils/notificationLinks";
+import { openNotificationLink, markNotificationRead, notificationUrl } from "./utils/notificationLinks";
+import { activeId, isSavedAccount, openForAccount, ownPage, rememberAccount, renewOtherAccounts, signedOutElsewhere, startAccount, tokenOwner } from "./utils/accounts";
+import { SESSION_ENDED } from "./utils/apiAuth";
+import { socket } from "./socket";
 
 import { registerSW } from 'virtual:pwa-register';
 
@@ -37,6 +40,7 @@ const PaymentHistory = lazy(() => import("./components/PaymentHistory"));
 const PaymentStatus = lazy(() => import("./components/PaymentStatus"));
 const EnrollPage = lazy(() => import("./components/Enrol"));
 const ForgetPassword = lazy(() => import("./components/Forget_password"));
+const NotMe = lazy(() => import("./components/NotMe"));
 
 // --- TYPESCRIPT DEFINITIONS ---
 export interface UserData {
@@ -92,8 +96,11 @@ const PageLoading = () => (
 // Outside App on purpose: made inside it, they were new components each time App drew itself, and
 // the whole dashboard behind them was built again on every page change
 const PublicRoute = ({ loading, children }: { loading: boolean; children: React.ReactElement }) => {
+  const location = useLocation();
   if (loading) return <PageLoading />;
-  if (localStorage.getItem("jwtoken")) return <Navigate to="/dashboard" replace />;
+  // "?add=1": someone is signed in, and another person on this device signs in too
+  const adding = new URLSearchParams(location.search).has("add");
+  if (localStorage.getItem("jwtoken") && !adding) return <Navigate to="/dashboard" replace />;
   return children;
 };
 
@@ -148,6 +155,13 @@ function App() {
       if (event.data?.type !== "open-notification") return;
       // Tell the service worker it's handled, so it isn't sent again (RC6)
       tellServiceWorker({ type: "notification-handled" });
+      const { to, link, notifId } = event.data;
+      // It was for someone else who uses this device: open it as them
+      if (to && to !== activeId() && isSavedAccount(to)) {
+        const url = ownPage(notificationUrl(link)) || "/dashboard";
+        openForAccount(to, notifId ? `${url}${url.includes("?") ? "&" : "?"}notif=${encodeURIComponent(notifId)}` : url);
+        return;
+      }
       markNotificationRead(event.data.notifId);
       openNotificationLink(event.data.link, navigateTo);
     };
@@ -166,11 +180,20 @@ function App() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const notifId = params.get("notif");
-    if (!notifId) return;
-    markNotificationRead(notifId);
+    const to = params.get("for");
+    if (!notifId && !to) return;
+    const page = () => {
+      const rest = params.toString();
+      return `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`;
+    };
+    params.delete("for");
+    if (to && to !== activeId() && isSavedAccount(to)) {
+      openForAccount(to, page());
+      return;
+    }
     params.delete("notif");
-    const rest = params.toString();
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+    window.history.replaceState(window.history.state, "", page());
+    if (notifId) markNotificationRead(notifId);
   }, []);
 
   const isAuth =
@@ -328,8 +351,8 @@ function App() {
         // 🚨 Intercept expired/invalid tokens and auto-logout!
         if (res.status === 401) {
           console.warn("Token expired. Auto-logging out...");
-          ["jwtoken", "Username", "userId", "Photo", "Name"].forEach((k) => localStorage.removeItem(k));
-          window.location.href = "/signin";
+          signedOutElsewhere();
+          window.location.href = "/signin?ended=1";
           return;
         }
 
@@ -349,6 +372,8 @@ function App() {
         localStorage.setItem("userId", data.user._id);
         localStorage.setItem("Photo", data.user.photo || "");
         localStorage.setItem("Name", data.user.name || "");
+        rememberAccount(data.user, savedToken);
+        renewOtherAccounts();
 
         setUserData({
           _id: data.user._id,
@@ -407,7 +432,7 @@ function App() {
     const tokenFromUrl = urlParams.get('token');
 
     if (tokenFromUrl) {
-      localStorage.setItem("jwtoken", tokenFromUrl);
+      startAccount(tokenFromUrl);
     }
 
     if (tokenFromUrl) {
@@ -423,15 +448,48 @@ function App() {
   // Coming back to the tab, internet returning, or another tab signing in
   useEffect(() => {
     const onVisible = () => { if (document.visibilityState === "visible") syncProfile(); };
+    const onStorage = () => {
+      // Another tab switched to someone else or signed out: this tab follows with a clean start
+      const mine = tokenOwner(loadedTokenRef.current);
+      if (mine && mine !== activeId()) {
+        const theirs = /^\/(dashboard|edit-syllabus|update-report)/.test(window.location.pathname);
+        if (theirs) window.location.assign("/dashboard");
+        else window.location.reload();
+        return;
+      }
+      syncProfile();
+    };
     window.addEventListener("online", syncProfile);
-    window.addEventListener("storage", syncProfile);
+    window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.removeEventListener("online", syncProfile);
-      window.removeEventListener("storage", syncProfile);
+      window.removeEventListener("storage", onStorage);
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [syncProfile]);
+
+  // This device was signed out from another one. Checked once more after a moment, because
+  // changing the password here also ends the old login while the new one is on its way.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = (token: string | null) => {
+      if (!token || token !== localStorage.getItem("jwtoken")) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (localStorage.getItem("jwtoken") === token) loadProfile(token);
+      }, 2000);
+    };
+    const onRefused = (event: Event) => check((event as CustomEvent).detail);
+    const onEnded = () => check(localStorage.getItem("jwtoken"));
+    window.addEventListener(SESSION_ENDED, onRefused);
+    socket.on("session-ended", onEnded);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(SESSION_ENDED, onRefused);
+      socket.off("session-ended", onEnded);
+    };
+  }, [loadProfile]);
 
   // A signed-in page waits for this person's profile, so the dashboard never opens with
   // half the details (e.g. the "Unlock Academy" card for a verified teacher). A new token
@@ -593,6 +651,12 @@ function App() {
               <Route
                 path="/forget-password/:token"
                 element={<ForgetPassword />}
+              />
+
+              {/* "This wasn't me" in the sign-in email */}
+              <Route
+                path="/not-me/:key"
+                element={<NotMe />}
               />
 
               <Route 

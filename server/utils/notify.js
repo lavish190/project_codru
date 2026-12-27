@@ -4,6 +4,7 @@ const User = require("../models/userSchema");
 const AuditLog = require("../models/auditLogSchema");
 
 // options.allowBanned: still ping a suspended account (used for the suspension notice itself)
+// options.skipEndpoint: no device notification to this one browser (the one just signed in on)
 const sendAutoNotification = async (app, recipientId, message, link, triggeredBy, options = {}) => {
   try {
     const user = await User.findById(recipientId);
@@ -57,7 +58,8 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
     // 3. Web Push Logic
     if (canPing && user.pushSubscriptions && user.pushSubscriptions.length > 0) {
       const pushPayload = JSON.stringify({
-        title: "New Activity", 
+        title: `New Activity for ${user.name || user.username}`, // several people may share the device
+        to: String(user._id), // tapping it opens the app as this person
         body: message,
         link: safeLink,
         notifId: String(newNotif._id) // lets the app mark it read when the device notification is tapped
@@ -65,7 +67,8 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
 
       let deadEndpoints = []; 
 
-      const pushPromises = user.pushSubscriptions.map(async (sub) => {
+      const devices = user.pushSubscriptions.filter((sub) => sub.endpoint !== options.skipEndpoint);
+      const pushPromises = devices.map(async (sub) => {
         try {
           await webpush.sendNotification(sub, pushPayload);
         } catch (pushErr) {

@@ -107,7 +107,7 @@ const sendGlobalNotification = async (username, title, message, link) => {
       triggeredBy: "System", action: message, link: newNotif.link, date: newNotif.date,
     }).catch((err) => console.error("Audit log write failed:", err.message));
 
-    const payload = JSON.stringify({ title, body: message, link });
+    const payload = JSON.stringify({ title, body: message, link, to: String(user._id) });
     const pushPromises = user.pushSubscriptions.map(sub => 
       webpush.sendNotification(sub, payload).catch(err => {
         if (err.statusCode === 410 || err.statusCode === 404) {
@@ -145,7 +145,7 @@ router.post("/api/admin/broadcast", authenticate, async (req, res) => {
       await user.save();
 
       if (user.pushSubscriptions && user.pushSubscriptions.length > 0) {
-        const payload = JSON.stringify({ title: title || "CuTe Learning Alert!", body: message, link: link || "/dashboard" });
+        const payload = JSON.stringify({ title: title || "CuTe Learning Alert!", body: message, link: link || "/dashboard", to: String(user._id) });
         const devicePushes = user.pushSubscriptions.map(sub => 
           webpush.sendNotification(sub, payload).catch(err => {
             if (err.statusCode === 410 || err.statusCode === 404) {

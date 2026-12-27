@@ -108,7 +108,8 @@ const buildProgramDetails = (formData = {}) => {
   };
 };
 const jwt = require("jsonwebtoken");
-const { signLoginToken, userFromLoginToken } = require("../utils/authTokens");
+const { userFromLoginToken } = require("../utils/authTokens");
+const { signIn } = require("../utils/signIn");
 const { clientIp } = require("../utils/clientIp");
 const transporter = require('../utils/transporter'); 
 const ProgramIndex = require("../models/ProgramIndex");
@@ -396,7 +397,7 @@ router.post("/verify-new-user-submit", async (req, res) => {
     if (!newUser) return res.status(500).json({ error: "Could not create your account. Please try again." });
 
     // 5. Generate JWT (Matching your /register route exact payload)
-    const token = signLoginToken(newUser);
+    const token = await signIn(req, newUser, { method: "signup" });
 
     // 6. Create the Internship Application
     const application = await Internship.create({

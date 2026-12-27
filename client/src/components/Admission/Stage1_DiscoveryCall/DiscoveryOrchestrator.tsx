@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
 import { AdmissionData } from "../AdmissionPortal";
 import { trackAdsConversion } from "../../../utils/googleAds";
+import { signOutAccount, startAccount } from "../../../utils/accounts";
 
 interface Props {
   admissionData: AdmissionData | null;
@@ -264,7 +265,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
         return alert(data.error || "Invalid code.");
       }
       if (data.token) {
-        localStorage.setItem("jwtoken", data.token);
+        startAccount(data.token);
         executeBooking(data.token);
       } else if (data.needsAccount) {
         setShowOtpModal(false);
@@ -285,7 +286,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
       });
       const regData = await regRes.json();
       if (regRes.ok) {
-        localStorage.setItem("jwtoken", regData.token);
+        startAccount(regData.token);
         executeBooking(regData.token);
       } else alert(regData.error || "Registration failed.");
     } catch (error) { alert("Verification failed."); }
@@ -482,7 +483,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
                   onClick={() => {
                     setShowOverrideWarning(false);
                     // 🚨 Safely flush the old account to prevent cross-contamination
-                    localStorage.removeItem("jwtoken"); 
+                    signOutAccount();
                     executeBookingFlow(); 
                   }}
                   className="flex-1 py-3.5 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/20 transition active:scale-95"

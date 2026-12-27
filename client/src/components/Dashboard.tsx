@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
-import { normalizeView, tabTitleFor, openCommunicationPortal } from "../utils/notificationLinks";
+import { normalizeView, tabTitleFor, openCommunicationPortal, rememberSettingsTab } from "../utils/notificationLinks";
 import { useNavigate, NavLink, useParams, useLocation, useMatch, useNavigationType, Outlet } from "react-router-dom";
 import { List, ListItem, ListItemButton, ListItemText, ListItemIcon } from "@mui/material";
 import { 
   Loader2, Pen, CalendarClock, ListChecks, User, 
-  Settings, LogOut, TrendingUp, Backpack, Rss, 
+  Settings, LogOut, TrendingUp, Backpack, Rss, ChevronDown,
   Home, Users, Bookmark, Lock,
   GraduationCap,
   UserCog,
@@ -36,6 +36,7 @@ import Profile from "./Profile";
 import SettingsPanel from "./SettingsPanel";
 import Notification from "./Notification";
 import Navprofile from "./Navprofile";
+import { signOutHere } from "../utils/accounts";
 import MyPosts from "./MyPosts";
 import SavedPosts from "./SavedPosts";
 import Calendar from "./Calendar";
@@ -123,6 +124,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     // coming back from LinkedIn/Facebook: open Integrations to confirm the connection
     if (new URLSearchParams(location.search).get("social_connect")) return "integrations";
     // Opened from a notification: React state (in-app) or ?view= (device notification)
+    rememberSettingsTab(new URLSearchParams(location.search).get("view"));
     const linked = normalizeView(location.state?.targetView) || normalizeView(new URLSearchParams(location.search).get("view"));
     return linked || normalizeView(localStorage.getItem("currentView")) || "Overview";
   });
@@ -248,6 +250,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     const queryParams = new URLSearchParams(location.search);
     const target = normalizeView(location.state?.targetView) || normalizeView(queryParams.get("view"));
     const portal = queryParams.get("portal");
+    rememberSettingsTab(queryParams.get("view"));
 
     if (target) {
       setCurrentView(target);
@@ -328,33 +331,19 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
     }
   };
 
-  const SignOut = React.useCallback(async () => {
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API}signout`, {
-        method: "POST", 
-        headers: { "Content-Type": "application/json" },
-      });
+  // The profile menu, with everyone signed in on this device. It closes on any click outside it.
+  const toggleAccounts = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsSidebarOpen(false);
+    setShowProfile((open) => !open);
+  };
+  const greeting = (
+    <button type="button" onClick={toggleAccounts} title="Switch account" className="mt-4 flex items-center gap-1 text-lg font-display font-bold text-brand-blue hover:text-brand-orange transition-colors">
+      Hi, {userData.Name ? userData.Name.split(' ')[0] : "Explorer"}! <ChevronDown size={18} aria-hidden="true" />
+    </button>
+  );
 
-      if (res.ok) {
-        localStorage.removeItem("jwtoken"); 
-        localStorage.removeItem("Username");
-        localStorage.removeItem("Photo");
-        navigate("/");
-        window.location.reload();
-      } else {
-        const data = await res.json();
-        setAlertSeverity("error"); 
-        setAlertMessage(data.error || "Failed to log out"); 
-        setShowAlert(true);
-      }
-    } catch (error) {
-      localStorage.removeItem("jwtoken"); 
-      localStorage.removeItem("Username");
-      localStorage.removeItem("Photo");
-      navigate("/");
-      window.location.reload();
-    }
-  },[navigate]);
+  const SignOut = React.useCallback(() => { signOutHere("/"); }, []);
 
   const handleRequestApproval = async () => {
     setIsRequesting(true);
@@ -597,19 +586,21 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                 <Loader2 className="w-6 h-6 text-brand-orange animate-spin" />
               </div>
             )}
-            {userData.Photo ? (
-              <img src={optimizeImage(userData.Photo)} alt="Profile" className="w-20 h-20 rounded-full shadow-md border-4 border-white object-cover" referrerPolicy="no-referrer" />
-            ) : (
-              <div className="w-20 h-20 rounded-full bg-brand-orange flex items-center justify-center text-white text-2xl font-bold shadow-md border-4 border-white">
-                {userData.Name ? userData.Name.charAt(0).toUpperCase() : "U"}
-              </div>
-            )}
+            <button type="button" onClick={toggleAccounts} aria-label="Switch account" title="Switch account" className="block rounded-full">
+              {userData.Photo ? (
+                <img src={optimizeImage(userData.Photo)} alt="Profile" className="w-20 h-20 rounded-full shadow-md border-4 border-white object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                <span className="w-20 h-20 rounded-full bg-brand-orange flex items-center justify-center text-white text-2xl font-bold shadow-md border-4 border-white">
+                  {userData.Name ? userData.Name.charAt(0).toUpperCase() : "U"}
+                </span>
+              )}
+            </button>
             <button onClick={() => fileInputRef.current?.click()} className="absolute bottom-0 right-0 bg-brand-blue text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:bg-blue-700 transition transform hover:scale-110 z-20" title="Change Photo">
               <Pen className="w-3 h-3" />
             </button>
             <input type="file" ref={fileInputRef} className="hidden" onChange={handlePhotoInput} accept="image/*" />
           </div>
-          <h2 className="mt-4 text-lg font-display font-bold text-brand-blue">Hi, {userData.Name ? userData.Name.split(' ')[0] : "Explorer"}!</h2>
+          {greeting}
           <p className="text-xs font-bold uppercase tracking-wider mt-1 text-gray-400">
             {userData.Role || "User"}
           </p>
@@ -904,7 +895,7 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
         </div>
       )}
       
-      <Navprofile setShowProfile={setShowProfile} showProfile={showProfile} closeNavProfile={() => setShowProfile(false)} userData={userData} setUserData={setUserData} />
+      <Navprofile besideMenu setShowProfile={setShowProfile} showProfile={showProfile} closeNavProfile={() => setShowProfile(false)} userData={userData} setUserData={setUserData} />
 
       {/* MOBILE SLIDE-OVER SIDEBAR */}
       <AnimatePresence>
@@ -916,10 +907,10 @@ const Dashboard = ({ userData, setUserData }: DashboardProps) => {
                 <img src="/logo.svg" alt="CuTe Learning" className="w-22 drop-shadow-md" draggable="false" />
               </div>
               <div className="flex flex-col items-center py-6 border-b border-gray-100 relative shrink-0">
-                <div className="w-20 h-20 rounded-full border-4 border-white shadow-md overflow-hidden bg-brand-orange text-white flex items-center justify-center text-2xl font-bold">
+                <button type="button" onClick={toggleAccounts} aria-label="Switch account" className="w-20 h-20 rounded-full border-4 border-white shadow-md overflow-hidden bg-brand-orange text-white flex items-center justify-center text-2xl font-bold">
                   {userData.Photo ? <img src={optimizeImage(userData.Photo)} alt="Profile" className="w-full h-full object-cover" /> : (userData.Name?.charAt(0).toUpperCase() || "U")}
-                </div>
-                <h2 className="mt-4 text-lg font-display font-bold text-brand-blue">Hi, {userData.Name ? userData.Name.split(' ')[0] : "Explorer"}!</h2>
+                </button>
+                {greeting}
                 <p className="text-[10px] font-bold uppercase tracking-wider mt-1 text-gray-400">{userData.Role || "User"}</p>
               </div>
               <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col pt-2 pb-6">

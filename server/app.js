@@ -15,7 +15,10 @@ const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 const Post = require("./models/postSchema"); // Check if your path/filename is correct
 const User = require("./models/userSchema");
 const jwt = require("jsonwebtoken");
-const { signLoginToken, userFromLoginToken } = require("./utils/authTokens");
+const { userFromLoginToken } = require("./utils/authTokens");
+const { signIn } = require("./utils/signIn");
+const { endSessions } = require("./utils/sessions");
+const LoginSession = require("./models/loginSessionSchema");
 const http = require('http');
 const Counselor = require("./models/counselorSchema");
 const sendAutoNotification = require("./utils/notify");
@@ -67,8 +70,14 @@ io.on("connection", (socket) => {
       if (!token) return;
       const user = await userFromLoginToken(token, User, "username");
       if (!user) return;
+      // Someone else signed in on this page: it stops getting the last person's updates
+      if (socket.data.username && socket.data.username !== user.username) {
+        socket.leave(socket.data.username);
+        socket.leave(STAFF_ROOM);
+      }
       socket.join(user.username);
       socket.data.username = user.username; // lets a ban close this connection (RC5)
+      socket.data.sid = user.sid; // lets "Manage devices" sign this page out
       console.log(`User ${user.username} joined their notification room!`);
     } catch (err) {
       // Invalid or expired token: don't join
@@ -82,6 +91,7 @@ io.on("connection", (socket) => {
       if (isStaff(user)) {
         socket.join(STAFF_ROOM);
         socket.data.username = user.username;
+        socket.data.sid = user.sid;
       }
     } catch (err) {
       // Invalid or expired token: just don't join
@@ -146,6 +156,7 @@ const CourseEnrollment = require("./models/courseEnrollmentSchema");
 const { hiddenTestAccountIds } = require("./utils/testAccounts");
 
 app.use(require("./router/userauth.js"));
+app.use(require("./router/devices.js"));
 app.use(require("./router/postAuth.js"));
 app.use(require("./router/feedRoutes.js"));
 app.use(require("./router/courseauth.js"));
@@ -796,7 +807,7 @@ app.get("/auth/google/callback", async (req, res) => {
     }
 
     // Generate Token
-    const token = signLoginToken(user);
+    const token = await signIn(req, user, { method: isFirstTime ? "signup" : "google" });
 
     // 🚨 DESKTOP APP DEEP LINK REDIRECT
     if (source === "desktop") {
@@ -1080,6 +1091,8 @@ app.post("/save-subscription", authenticate, async (req, res) => {
       userId,
       { $push: { pushSubscriptions: subscription } } 
     );
+    // Signing this device out also stops its notifications
+    await LoginSession.updateOne({ _id: req.sid }, { $set: { pushEndpoint: subscription.endpoint } });
 
     res.status(200).json({ message: "Subscription saved and deduplicated." });
   } catch (error) {
@@ -1154,7 +1167,8 @@ app.delete("/user/:username", authenticate, async (req, res) => {
     // D. (Optional) If you have a Course schema, delete their courses too!
     // await Course.deleteMany({ creator: userId });
 
-    // 3. Finally, delete the user document itself
+    // 3. Sign them out everywhere, then delete the user document itself
+    await endSessions(req.app, { user: userId });
     const deleted = await User.deleteOne({ _id: userId });
 
     if (deleted.deletedCount === 0) {

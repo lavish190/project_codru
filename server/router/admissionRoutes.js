@@ -15,7 +15,8 @@ const Event = require("../models/eventSchema");
 const OTP = require("../models/otpSchema");
 const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
 const jwt = require("jsonwebtoken");
-const { signLoginToken, userFromLoginToken } = require("../utils/authTokens");
+const { userFromLoginToken } = require("../utils/authTokens");
+const { signIn } = require("../utils/signIn");
 const slots = require("../utils/bookingSlots");
 const { calendarClient } = require("../utils/bookingCalendarSync");           
 const Admission = require("../models/Admission");
@@ -389,10 +390,10 @@ router.post("/api/verify-admission-otp", async (req, res) => {
     const check = await checkOtp(cleanEmail, otp);
     if (!check.ok) return res.status(401).json({ error: check.message });
 
-    const user = await User.findOne({ email: cleanEmail }).select("_id username role isAdmin isBanned tokenVersion");
+    const user = await User.findOne({ email: cleanEmail }).select("_id name email username role isAdmin isBanned tokenVersion timeZone");
     if (user) {
       if (user.isBanned) return res.status(403).json({ error: "This account has been suspended. Please contact support." });
-      const token = signLoginToken(user, "7d");
+      const token = await signIn(req, user, { method: "code", days: 7 });
       return res.status(200).json({ needsAccount: false, token });
     }
 
