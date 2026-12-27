@@ -1,0 +1,93 @@
+{
+  "key": "icse-class-4",
+  "version": 1,
+  "name": "ICSE Class 4",
+  "category": "ICSE",
+  "description": "General outline for Class 4. CISCE schools choose their own books, so chapters can differ.",
+  "order": 145,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Recitation", "Conversations", "Short talks"] },
+        { "title": "Reading", "children": ["Stories", "Poems", "Unseen passages"] },
+        { "title": "Writing", "children": ["Paragraphs", "Stories", "Letters", "Diary entries"] },
+        {
+          "title": "Grammar",
+          "children": [
+            "Kinds of nouns",
+            "Pronouns",
+            "Tenses",
+            "Adjectives and comparison",
+            "Adverbs",
+            "Prepositions",
+            "Conjunctions",
+            "Punctuation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "पढ़ना", "children": ["कहानियाँ", "कविताएँ", "अपठित गद्यांश"] },
+        { "title": "लिखना", "children": ["अनुच्छेद", "पत्र", "चित्र वर्णन"] },
+        { "title": "व्याकरण", "children": ["संज्ञा", "सर्वनाम", "विशेषण", "क्रिया", "लिंग और वचन", "विराम चिह्न"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        { "title": "Numbers", "children": ["Numbers to six digits", "Roman numerals", "Rounding off"] },
+        {
+          "title": "Four operations",
+          "children": ["Addition and subtraction", "Multiplication", "Division", "Word problems"]
+        },
+        "Factors and multiples",
+        {
+          "title": "Fractions",
+          "children": ["Like and unlike fractions", "Equivalent fractions", "Adding and subtracting"]
+        },
+        { "title": "Geometry", "children": ["Lines and angles", "Shapes", "Circles", "Symmetry"] },
+        { "title": "Measurement", "children": ["Length, weight and capacity", "Perimeter and area"] },
+        { "title": "Time and money", "children": ["12-hour and 24-hour clock", "Bills"] },
+        { "title": "Data and chance", "children": ["Bar graphs", "Likely and unlikely"] }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        { "title": "Human body", "children": ["Teeth and digestion", "Food and nutrition", "Health and safety"] },
+        { "title": "Plants", "children": ["How plants make food", "Adaptation in plants"] },
+        { "title": "Animals", "children": ["Life cycles", "Adaptation in animals"] },
+        { "title": "Matter", "children": ["Solids, liquids and gases", "Solutions", "Water cycle"] },
+        "Force, work and energy",
+        "Light, shadows and measurement",
+        "Air and weather"
+      ]
+    },
+    {
+      "title": "Social Studies",
+      "children": [
+        { "title": "Past civilisations", "children": ["Early towns and rivers", "Life long ago"] },
+        { "title": "The Earth", "children": ["Land, water and air", "Continents and oceans"] },
+        { "title": "Maps", "children": ["Directions", "Symbols", "Reading a map"] },
+        { "title": "India", "children": ["Physical regions", "Climate", "Soils, forests and water"] },
+        { "title": "Our government", "children": ["Democracy", "Rights and duties"] },
+        { "title": "Our heritage", "children": ["Monuments", "Arts and crafts", "World heritage"] }
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        "Hardware, software and storage",
+        "Working with files and folders",
+        "Word processing",
+        { "title": "Block coding", "children": ["Moving a character", "Repeating steps"] },
+        "Using the internet safely"
+      ]
+    },
+    { "title": "Art and Craft", "children": ["Drawing and design", "Shades and patterns", "Folk art"] },
+    { "title": "Physical Education", "children": ["Athletics", "Team games", "Yoga", "First aid"] }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "key": "icse-class-8",
+  "version": 1,
+  "name": "ICSE Class 8",
+  "category": "ICSE",
+  "description": "CISCE curriculum for Class 8. Schools choose their own books, so the order of chapters can differ.",
+  "order": 149,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Group discussion", "Speeches and debates", "Role play"] },
+        { "title": "Reading", "children": ["Stories and poems", "Unseen passages", "Plays"] },
+        {
+          "title": "Grammar",
+          "children": [
+            "Clause analysis",
+            "Transformation of sentences",
+            "Active and passive voice",
+            "Reported speech",
+            "Subject-verb agreement",
+            "Modals"
+          ]
+        },
+        { "title": "Vocabulary", "children": ["Idioms and phrases", "Homonyms and homophones", "Figures of speech"] },
+        {
+          "title": "Writing",
+          "children": ["Formal letters", "Articles", "Reports", "Short stories", "Notice and e-mail"]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "सुनना और बोलना", "children": ["समूह चर्चा", "भाषण और वाद-विवाद", "कहानी और कविता सुनाना"] },
+        { "title": "पढ़ना", "children": ["अपठित गद्यांश", "अपठित पद्यांश", "कहानियाँ और निबंध"] },
+        { "title": "लेखन", "children": ["निबंध", "पत्र", "चित्र वर्णन", "प्रतिवेदन", "अनुच्छेद"] },
+        {
+          "title": "व्याकरण",
+          "children": [
+            "पद परिचय",
+            "वाक्य के भेद",
+            "वाच्य",
+            "समास",
+            "संधि",
+            "उपसर्ग और प्रत्यय",
+            "वाक्य शुद्धि",
+            "मुहावरे और लोकोक्तियाँ"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number system",
+          "children": [
+            "Rational numbers",
+            "Exponents",
+            "Squares and square roots",
+            "Cubes and cube roots",
+            "Playing with numbers",
+            "Sets"
+          ]
+        },
+        {
+          "title": "Commercial arithmetic",
+          "children": [
+            "Percentage",
+            "Profit, loss and discount",
+            "Simple and compound interest",
+            "Direct and inverse variation"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Algebraic expressions",
+            "Identities",
+            "Factorisation",
+            "Linear equations in one variable",
+            "Linear inequations"
+          ]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Polygons and quadrilaterals",
+            "Special types of quadrilaterals",
+            "Constructions",
+            "Representing 3-D in 2-D",
+            "Reflection and rotation"
+          ]
+        },
+        {
+          "title": "Mensuration",
+          "children": ["Area of trapezium and polygons", "Surface area, volume and capacity"]
+        },
+        { "title": "Data handling", "children": ["Graphs and pie charts", "Probability"] }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        { "title": "Matter", "children": ["Kinetic theory of matter"] },
+        {
+          "title": "Physical quantities and measurement",
+          "children": ["Density", "Relative density", "Floating and sinking"]
+        },
+        {
+          "title": "Force and pressure",
+          "children": ["Turning effect of force", "Pressure", "Liquid and atmospheric pressure"]
+        },
+        { "title": "Energy", "children": ["Work", "Kinetic and potential energy", "Power"] },
+        { "title": "Light energy", "children": ["Refraction", "Curved mirrors", "Dispersion of light"] },
+        { "title": "Heat transfer", "children": ["Boiling and evaporation", "Thermal expansion"] },
+        { "title": "Sound", "children": ["Loudness and pitch", "Music and noise", "Range of hearing"] },
+        { "title": "Electricity", "children": ["Household electricity", "Safety", "Static electricity"] }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        { "title": "Matter", "children": ["Three states", "Law of conservation of mass"] },
+        "Physical and chemical changes",
+        "Elements, compounds and mixtures",
+        {
+          "title": "Atomic structure",
+          "children": ["Protons, neutrons and electrons", "Atomic number and mass number", "Valency"]
+        },
+        { "title": "Language of chemistry", "children": ["Symbols, radicals and formulae", "Balancing equations"] },
+        {
+          "title": "Chemical reactions",
+          "children": ["Types of reactions", "Reactivity series", "Acids, bases and oxides"]
+        },
+        { "title": "Hydrogen", "children": ["Preparation", "Properties and uses"] },
+        { "title": "Water", "children": ["Properties", "Hard and soft water", "Solutions"] },
+        { "title": "Carbon and its compounds", "children": ["Forms of carbon", "Carbon dioxide", "Carbon monoxide"] }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Transport of food and minerals in plants",
+          "children": ["Diffusion and osmosis", "Root pressure", "Transpiration"]
+        },
+        {
+          "title": "Reproduction in plants and animals",
+          "children": ["Asexual reproduction", "Sexual reproduction in plants", "Human reproductive system"]
+        },
+        { "title": "Ecosystems", "children": ["Food chains and food webs", "Interdependence", "Forests"] },
+        { "title": "Endocrine system and adolescence", "children": ["Glands and hormones", "Growing up"] },
+        { "title": "Circulatory system", "children": ["Blood", "Heart", "Blood groups"] },
+        { "title": "Nervous system", "children": ["Brain and nerves", "Reflex action"] },
+        { "title": "Health and hygiene", "children": ["Diseases", "First aid", "Vaccination"] },
+        { "title": "Food production", "children": ["Crop management", "Useful microbes", "Animal husbandry"] }
+      ]
+    },
+    {
+      "title": "History and Civics",
+      "children": [
+        {
+          "title": "A period of transition",
+          "children": ["Renaissance and Reformation", "Voyages of discovery", "Industrial Revolution", "Imperialism"]
+        },
+        { "title": "The growth of nationalism", "children": ["French Revolution", "American War of Independence"] },
+        { "title": "The American Civil War", "children": ["Causes", "Abraham Lincoln"] },
+        {
+          "title": "India in the 18th century",
+          "children": ["Decline of the Mughal Empire", "Rise of regional kingdoms"]
+        },
+        {
+          "title": "Traders to rulers",
+          "children": ["East India Company", "Conquest of Bengal", "Expansion of British power"]
+        },
+        {
+          "title": "British policies and impact",
+          "children": ["Land revenue", "Artisans and weavers", "Modern education"]
+        },
+        { "title": "The Great Uprising of 1857", "children": ["Causes", "Main events", "Results"] },
+        { "title": "Socio-religious reforms", "children": ["Reformers and their work"] },
+        {
+          "title": "Struggle for freedom",
+          "children": ["Early years of the Congress", "Gandhian movements", "Independence and Partition"]
+        },
+        { "title": "Civics, the Union Legislature", "children": ["Lok Sabha", "Rajya Sabha"] },
+        {
+          "title": "Civics, the Union Executive",
+          "children": ["President", "Prime Minister and Council of Ministers"]
+        },
+        { "title": "Civics, the Judiciary", "children": ["Supreme Court", "High Courts"] },
+        { "title": "Civics, the United Nations", "children": ["Organs", "Agencies"] }
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Representation of geographical features",
+          "children": ["Contours", "Topographical sheets", "Settlement patterns"]
+        },
+        {
+          "title": "Population dynamics",
+          "children": ["World population", "Factors affecting population", "Population pyramids"]
+        },
+        { "title": "Migration", "children": ["Internal and external migration", "Effects", "Brain drain"] },
+        { "title": "Urbanisation", "children": ["Urbanisation in India", "Good and bad effects", "Smart cities"] },
+        { "title": "Natural and man-made disasters", "children": ["Types", "Disaster management", "Case studies"] },
+        {
+          "title": "Asia, the largest continent",
+          "children": ["Location", "Land and climate", "Vegetation and wildlife"]
+        },
+        {
+          "title": "India, geographical features",
+          "children": ["Location and political divisions", "Climate and monsoon", "Vegetation and wildlife"]
+        },
+        { "title": "India, human resources", "children": ["Health and education", "Skilled and unskilled labour"] }
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        "Operating systems and graphical user interface",
+        { "title": "Spreadsheet", "children": ["Functions", "Charts", "Sorting and filtering"] },
+        { "title": "HTML", "children": ["Links", "Tables", "Forms"] },
+        "Database basics",
+        { "title": "Computer networks", "children": ["Types", "Devices", "Internet"] },
+        "Cyber safety and ethics",
+        "Algorithms and flowcharts",
+        { "title": "Introduction to Java with BlueJ", "children": ["Conditions", "Loops", "Functions"] },
+        { "title": "App development", "children": ["Types of apps", "Designing an app"] },
+        { "title": "Animation", "children": ["Timeline and layers", "Keyframes"] },
+        {
+          "title": "Artificial intelligence and robotics",
+          "children": ["How machines learn", "Uses of AI", "Robotics"]
+        }
+      ]
+    }
+  ]
+}

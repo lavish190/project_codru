@@ -1,0 +1,523 @@
+{
+  "key": "icse-class-10",
+  "version": 1,
+  "name": "ICSE Class 10",
+  "category": "ICSE",
+  "description": "CISCE syllabus for the 2028 board exam. English, a second language, History, Civics and Geography, plus your options.",
+  "order": 151,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "English Language",
+          "children": [
+            "Composition",
+            "Formal and informal letters",
+            "Notice and e-mail",
+            "Unseen passage and summary",
+            "Functional grammar"
+          ]
+        },
+        { "title": "Drama, Julius Caesar (William Shakespeare)", "children": ["Act 3", "Act 4", "Act 5"] },
+        {
+          "title": "Treasure Chest, prose",
+          "children": [
+            "With the Photographer (Stephen Leacock)",
+            "The Elevator (William Sleator)",
+            "The Girl Who Can (Ama Ata Aidoo)",
+            "The Pedestrian (Ray Bradbury)",
+            "The Last Lesson (Alphonse Daudet)"
+          ]
+        },
+        {
+          "title": "Treasure Chest, poetry",
+          "children": [
+            "Haunted Houses (H.W. Longfellow)",
+            "The Glove and the Lions (Leigh Hunt)",
+            "When Great Trees Fall (Maya Angelou)",
+            "A Considerable Speck (Robert Frost)",
+            "The Power of Music (Sukumar Ray)"
+          ]
+        },
+        "Internal assessment"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "व्याकरण और लेखन", "children": ["निबंध", "पत्र", "अपठित गद्यांश", "व्याकरण"] },
+        {
+          "title": "साहित्य सागर, कहानियाँ",
+          "children": [
+            "बड़े घर की बेटी (प्रेमचंद)",
+            "संदेह (जयशंकर प्रसाद)",
+            "भीड़ में खोया आदमी (लीलाधर शर्मा पर्वतीय)",
+            "भेड़ें और भेड़िये (हरिशंकर परसाई)",
+            "दो कलाकार (मन्नू भंडारी)"
+          ]
+        },
+        {
+          "title": "साहित्य सागर, कविताएँ",
+          "children": [
+            "सूर के पद (सूरदास)",
+            "विनय के पद (तुलसीदास)",
+            "भिक्षुक (सूर्यकांत त्रिपाठी 'निराला')",
+            "चलना हमारा काम है (शिवमंगल सिंह 'सुमन')",
+            "मातृ मंदिर की ओर (सुभद्रा कुमारी चौहान)"
+          ]
+        },
+        { "title": "नया रास्ता (सुषमा अग्रवाल)", "children": ["सर्ग 14 से 26"] },
+        {
+          "title": "एकांकी संचय",
+          "children": [
+            "सूखी डाली (उपेंद्रनाथ 'अश्क')",
+            "महाभारत की एक साँझ (भारतभूषण अग्रवाल)",
+            "दीपदान (रामकुमार वर्मा)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "History and Civics",
+      "children": [
+        {
+          "title": "The Union Legislature",
+          "children": ["Federal set-up", "Lok Sabha", "Rajya Sabha", "Powers and procedures of Parliament"]
+        },
+        {
+          "title": "The Union Executive",
+          "children": ["President", "Vice-President", "Prime Minister and Council of Ministers"]
+        },
+        {
+          "title": "The Judiciary",
+          "children": ["Supreme Court", "High Courts", "Subordinate courts", "Lok Adalats"]
+        },
+        {
+          "title": "The Indian National Movement, 1857 to 1917",
+          "children": [
+            "First War of Independence, 1857",
+            "Growth of nationalism",
+            "First phase, the early nationalists",
+            "Second phase, the assertive nationalists",
+            "Muslim League and Lucknow Pact"
+          ]
+        },
+        {
+          "title": "Mass phase of the National Movement, 1915 to 1947",
+          "children": [
+            "Mahatma Gandhi and Non-Cooperation",
+            "Civil Disobedience Movement",
+            "Quit India Movement",
+            "Forward Bloc and INA",
+            "Independence and Partition of India"
+          ]
+        },
+        {
+          "title": "The contemporary world",
+          "children": [
+            "First World War",
+            "Rise of dictatorships",
+            "Second World War",
+            "United Nations",
+            "Major agencies of the United Nations",
+            "Non-Aligned Movement"
+          ]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Interpretation of topographical maps",
+          "children": [
+            "Grid references",
+            "Contours and landforms",
+            "Colour tints and symbols",
+            "Scale and directions",
+            "Drainage and settlement patterns"
+          ]
+        },
+        {
+          "title": "Map of India",
+          "children": [
+            "Mountains, plains and rivers",
+            "Passes and water bodies",
+            "Winds",
+            "Minerals and soils",
+            "Cities and population"
+          ]
+        },
+        {
+          "title": "Climate of India",
+          "children": ["What affects the climate", "Monsoon", "Seasons", "Distribution of rainfall"]
+        },
+        { "title": "Soil resources", "children": ["Types of soil", "Soil erosion", "Soil conservation"] },
+        { "title": "Natural vegetation", "children": ["Types of forest", "Forest conservation"] },
+        {
+          "title": "Water resources",
+          "children": ["Sources and need for conservation", "Irrigation", "Rainwater harvesting"]
+        },
+        {
+          "title": "Mineral and energy resources",
+          "children": ["Iron ore, manganese, copper and bauxite", "Conventional energy", "Non-conventional energy"]
+        },
+        { "title": "Agriculture", "children": ["Types of farming", "Food crops", "Cash crops"] },
+        {
+          "title": "Manufacturing industries",
+          "children": ["Importance and location of industries", "Agro-based industries", "Mineral-based industries"]
+        },
+        { "title": "Transport", "children": ["Means of transport", "Advantages and disadvantages"] },
+        {
+          "title": "Waste management",
+          "children": ["Impact of waste", "Need for waste management", "Reduce, reuse and recycle"]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Commercial mathematics",
+          "children": ["Goods and Services Tax", "Banking, recurring deposit accounts", "Shares and dividends"]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            "Linear inequations",
+            "Quadratic equations",
+            "Ratio and proportion",
+            "Factorisation of polynomials",
+            "Matrices",
+            "Arithmetic and geometric progressions",
+            "Coordinate geometry"
+          ]
+        },
+        { "title": "Geometry", "children": ["Similarity", "Loci", "Circles", "Constructions"] },
+        { "title": "Mensuration", "children": ["Cylinder", "Cone", "Sphere", "Combined solids"] },
+        { "title": "Trigonometry", "children": ["Trigonometric identities", "Heights and distances"] },
+        { "title": "Statistics", "children": ["Mean", "Median and quartiles", "Mode", "Histogram and ogive"] },
+        "Probability",
+        "Internal assessment"
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Force, work, power and energy",
+          "children": [
+            "Moment of a force and equilibrium",
+            "Centre of gravity",
+            "Uniform circular motion",
+            "Work, energy and power",
+            "Conservation of energy",
+            "Simple machines"
+          ]
+        },
+        {
+          "title": "Light",
+          "children": [
+            "Refraction through a glass block and prism",
+            "Total internal reflection",
+            "Lenses",
+            "Dispersion and scattering",
+            "Electromagnetic spectrum"
+          ]
+        },
+        {
+          "title": "Sound",
+          "children": [
+            "Reflection and echoes",
+            "Natural, damped and forced vibrations",
+            "Resonance",
+            "Loudness, pitch and quality"
+          ]
+        },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Ohm's law",
+            "Resistors in series and parallel",
+            "Electrical power and energy",
+            "Household circuits",
+            "Magnetic effect of a current",
+            "Electromagnetic induction"
+          ]
+        },
+        { "title": "Heat", "children": ["Calorimetry", "Specific heat capacity", "Latent heat"] },
+        {
+          "title": "Modern physics",
+          "children": ["Radioactivity", "Uses and dangers of radiation", "Nuclear fission and fusion"]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Periodic properties",
+          "children": [
+            "Modern periodic table",
+            "Atomic size",
+            "Ionisation potential",
+            "Electron affinity",
+            "Electronegativity"
+          ]
+        },
+        { "title": "Chemical bonding", "children": ["Electrovalent bond", "Covalent bond", "Coordinate bond"] },
+        {
+          "title": "Acids, bases and salts",
+          "children": ["Properties of acids and bases", "Indicators and pH", "Types of salts", "Preparing salts"]
+        },
+        {
+          "title": "Analytical chemistry",
+          "children": ["Action of sodium hydroxide and ammonium hydroxide", "Amphoteric oxides and hydroxides"]
+        },
+        {
+          "title": "Mole concept and stoichiometry",
+          "children": [
+            "Gay-Lussac's law",
+            "Avogadro's law",
+            "Vapour density",
+            "Empirical and molecular formula",
+            "Sums on equations"
+          ]
+        },
+        {
+          "title": "Electrolysis",
+          "children": [
+            "Electrolytes",
+            "Electrolysis of lead bromide, water and copper sulphate",
+            "Electroplating",
+            "Electrorefining"
+          ]
+        },
+        { "title": "Metallurgy", "children": ["Ores and extraction of metals", "Extraction of aluminium", "Alloys"] },
+        {
+          "title": "Study of compounds",
+          "children": ["Hydrogen chloride", "Ammonia", "Nitric acid", "Sulphuric acid"]
+        },
+        {
+          "title": "Organic chemistry",
+          "children": [
+            "Structure and isomerism",
+            "Homologous series",
+            "Naming",
+            "Alkanes, alkenes and alkynes",
+            "Ethanol",
+            "Acetic acid"
+          ]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        { "title": "Basic biology", "children": ["Chromosomes", "Cell cycle and mitosis", "Meiosis"] },
+        {
+          "title": "Plant physiology",
+          "children": [
+            "Absorption by roots",
+            "Transpiration",
+            "Photosynthesis",
+            "Plant growth regulators and tropic movements"
+          ]
+        },
+        {
+          "title": "Human anatomy and physiology",
+          "children": [
+            "Respiratory system",
+            "Circulatory system",
+            "Excretory system",
+            "Nervous system",
+            "Sense organs, eye and ear",
+            "Endocrine system",
+            "Reproductive system"
+          ]
+        },
+        {
+          "title": "Genetics",
+          "children": [
+            "Mendel's laws",
+            "Monohybrid and dihybrid crosses",
+            "Sex determination",
+            "X-linked inheritance"
+          ]
+        },
+        { "title": "Population", "children": ["Reasons for the rise in population", "Methods of population control"] },
+        {
+          "title": "Environmental concerns and pollution",
+          "children": ["Types and sources of pollution", "Waste", "Controlling pollution", "Swachh Bharat Abhiyan"]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Computer Applications",
+      "children": [
+        "Revision of Class 9",
+        {
+          "title": "Class as the basis of all computation",
+          "children": ["Objects and classes", "Class as a user-defined type"]
+        },
+        {
+          "title": "User-defined methods",
+          "children": ["Defining and calling methods", "Pure and impure methods", "Method overloading"]
+        },
+        {
+          "title": "Constructors",
+          "children": ["Default constructor", "Parameterised constructor", "Constructor overloading"]
+        },
+        {
+          "title": "Library classes",
+          "children": ["Wrapper classes", "Autoboxing and unboxing", "Character methods"]
+        },
+        {
+          "title": "Arrays",
+          "children": [
+            "Single-dimensional arrays",
+            "Selection sort and bubble sort",
+            "Linear search and binary search"
+          ]
+        },
+        { "title": "String handling", "children": ["String methods", "Programs on strings"] },
+        {
+          "title": "Disruptive technologies and cyber hygiene",
+          "children": [
+            "Artificial intelligence",
+            "Blockchain",
+            "Internet of Things",
+            "Robotics",
+            "Cloud computing and 5G",
+            "Safe habits online"
+          ]
+        },
+        "Laboratory programs and project"
+      ]
+    },
+    {
+      "title": "Robotics and Artificial Intelligence",
+      "children": [
+        { "title": "New age robotic systems", "children": ["Types of robots", "Machines and robots", "Cobots"] },
+        { "title": "Components of robots as a system", "children": ["Gears", "Sensors", "Actuators", "Controllers"] },
+        {
+          "title": "Visualisation, design and creation of components",
+          "children": ["Joints", "RR mechanism", "Designing in Tinkercad"]
+        },
+        {
+          "title": "Integrating robots as a system",
+          "children": ["Simple robotic systems", "Wheeled mobile robots", "Coding a single-board computer"]
+        },
+        {
+          "title": "Decision making in machines",
+          "children": [
+            "Automated and autonomous systems",
+            "Human and machine decisions",
+            "Basics of machine learning"
+          ]
+        },
+        {
+          "title": "Machine intelligence and cybersecurity",
+          "children": ["Turing test", "Hacking, fraud and data theft", "Ethical issues"]
+        },
+        {
+          "title": "Components of an AI project framework",
+          "children": ["Problem scoping", "Data acquisition", "Data exploration", "Modelling and evaluation"]
+        },
+        {
+          "title": "Introduction to data and programming with Python",
+          "children": ["NumPy, Pandas, SciPy and Matplotlib", "Lists and tuples", "Strings"]
+        },
+        "Assignments and demonstrations"
+      ]
+    },
+    {
+      "title": "Economics",
+      "children": [
+        { "title": "The productive mechanism", "children": ["Land", "Labour", "Capital", "Entrepreneur"] },
+        {
+          "title": "Theory of demand and supply",
+          "children": ["Law of demand", "Law of supply", "Shifts in the curves", "Elasticity"]
+        },
+        {
+          "title": "Market",
+          "children": ["Perfect competition", "Monopoly", "Monopolistic competition", "Oligopoly"]
+        },
+        {
+          "title": "Banking in India",
+          "children": [
+            "Money",
+            "Commercial banks",
+            "Central bank",
+            "Monetary policy",
+            "Taxes, public expenditure and public debt"
+          ]
+        },
+        { "title": "Inflation", "children": ["Stages", "Cost-push and demand-pull inflation"] },
+        {
+          "title": "Consumer awareness",
+          "children": [
+            "Exploitation of consumers",
+            "Rights and duties",
+            "Consumer Protection Act 2019",
+            "Right to Information",
+            "Food adulteration"
+          ]
+        },
+        "Internal assessment"
+      ]
+    },
+    {
+      "title": "Commercial Studies",
+      "children": [
+        {
+          "title": "Stakeholders in commercial organisations",
+          "children": ["Internal stakeholders", "External stakeholders"]
+        },
+        {
+          "title": "Marketing and sales",
+          "children": [
+            "Products and services",
+            "Pricing",
+            "Advertising and sales promotion",
+            "Consumer Protection Act 2019",
+            "E-commerce"
+          ]
+        },
+        {
+          "title": "Finance and accounting",
+          "children": [
+            "Capital and revenue items",
+            "Final accounts of a sole proprietorship",
+            "Costs",
+            "Budgeting",
+            "Sources of finance"
+          ]
+        },
+        {
+          "title": "Human resources",
+          "children": [
+            "Recruitment and selection",
+            "Training",
+            "Industrial relations and trade unions",
+            "Social security"
+          ]
+        },
+        { "title": "Logistics", "children": ["Transport", "Warehousing", "Insurance"] },
+        { "title": "Banking", "children": ["Central bank", "Internet banking and cards", "Financial fraud"] },
+        {
+          "title": "Government initiatives in environment protection",
+          "children": ["Environment (Protection) Act 1986", "Central Pollution Control Board"]
+        },
+        "Internal assessment"
+      ]
+    }
+  ]
+}

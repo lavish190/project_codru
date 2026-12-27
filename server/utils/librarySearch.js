@@ -1,7 +1,7 @@
 // ==========================================
 // FIND A TOPIC IN THE LIBRARY
 // "photosynthesis" -> every class and exam that teaches it, and where. Used by the Syllabus
-// Explorer. The topic names (about 16,000) are kept in memory, sorted by word, and are read
+// Explorer. The topic names (about 20,000) are kept in memory, sorted by word, and are read
 // again after the library changed.
 // ==========================================
 const { LibrarySyllabus, MasterNode } = require("../models/syllabusNodeSchema");
@@ -16,10 +16,10 @@ const MAX_WORDS = 12;
 // Capitals, accents, plurals, small words and how a number is written make no difference
 // ==========================================
 const SMALL = new Set("a an and as at by for from in is of on or syllabus the to with".split(" "));
-const SAME = {
+const SAME = new Map(Object.entries({
   math: "mathematics", maths: "mathematics", accounts: "accounting", accountancy: "accounting",
   i: "1", ii: "2", iii: "3", iv: "4", first: "1", second: "2", third: "3",
-};
+})); // a Map, because every plain object has a "constructor", and that is a topic in Java
 
 // "7th grade", "Std 7" and "Class VII" are all the word "class7", and "Class 9 and 10" is "class9
 // class10". So "class 7" doesn't find "Group 7", and "class 1" doesn't find Class 10.
@@ -32,7 +32,7 @@ const joinClasses = (text) => text
 const wordsOf = (text) => {
   const plain = joinClasses(String(text || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f'’]/g, ""));
   const words = (plain.match(/[\p{L}\p{M}\p{N}]+/gu) || []).filter((word) => !SMALL.has(word));
-  return [...new Set(words.map((word) => (SAME[word] || word).replace(/^(\d+)(st|nd|rd|th)$/, "$1").replace(/ies$/, "y").replace(/^(..+[^su])s$/, "$1")))];
+  return [...new Set(words.map((word) => (SAME.get(word) || word).replace(/^(\d+)(st|nd|rd|th)$/, "$1").replace(/ies$/, "y").replace(/^(..+[^su])s$/, "$1")))];
 };
 
 // 1 = the same word. A longer word that starts with it counts a little less ("algebra", "algebraic"),

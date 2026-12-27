@@ -1,0 +1,110 @@
+{
+  "key": "icse-class-5",
+  "version": 1,
+  "name": "ICSE Class 5",
+  "category": "ICSE",
+  "description": "General outline for Class 5. CISCE schools choose their own books, so chapters can differ.",
+  "order": 146,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Recitation", "Group discussion", "Short speeches"] },
+        { "title": "Reading", "children": ["Stories", "Poems", "Unseen passages"] },
+        { "title": "Writing", "children": ["Essays", "Letters", "Stories", "Notices"] },
+        {
+          "title": "Grammar",
+          "children": [
+            "Parts of speech",
+            "Tenses",
+            "Subject and predicate",
+            "Active and passive voice",
+            "Direct and indirect speech",
+            "Punctuation"
+          ]
+        },
+        { "title": "Vocabulary", "children": ["Synonyms and antonyms", "Homophones", "Idioms"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "पढ़ना", "children": ["कहानियाँ", "कविताएँ", "अपठित गद्यांश"] },
+        { "title": "लिखना", "children": ["निबंध", "पत्र", "संवाद"] },
+        {
+          "title": "व्याकरण",
+          "children": ["संज्ञा के भेद", "सर्वनाम", "विशेषण", "क्रिया", "काल", "पर्यायवाची और विलोम शब्द", "मुहावरे"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": ["Large numbers", "Negative numbers", "Factors and multiples", "HCF and LCM"]
+        },
+        { "title": "Four operations", "children": ["Order of operations", "Word problems"] },
+        { "title": "Fractions and decimals", "children": ["Four operations with fractions", "Decimals"] },
+        "Percentage and average",
+        { "title": "Geometry", "children": ["Angles", "Triangles and circles", "Symmetry", "Nets"] },
+        {
+          "title": "Measurement",
+          "children": ["Length, weight and capacity", "Perimeter, area and volume", "Time", "Money"]
+        },
+        { "title": "Data handling", "children": ["Bar graphs", "Pie charts"] }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "Living and non-living things",
+        { "title": "Human body", "children": ["Circulatory system", "Skeletal system", "Health and hygiene"] },
+        { "title": "Food and health", "children": ["Balanced diet", "Diseases"] },
+        { "title": "Plants", "children": ["Pollination", "Fruits and seeds", "Seed dispersal"] },
+        "States of matter",
+        { "title": "Air and water", "children": ["Air pollution", "Water pollution"] },
+        { "title": "Sound", "children": ["How sound is made", "Noise"] },
+        { "title": "Light", "children": ["Shadows and eclipses"] },
+        { "title": "Energy", "children": ["Sources of energy", "Saving energy"] },
+        "Simple machines"
+      ]
+    },
+    {
+      "title": "Social Studies",
+      "children": [
+        {
+          "title": "Evolution of mankind",
+          "children": ["Human evolution", "Stone Age", "Transport", "Writing and communication"]
+        },
+        { "title": "The Constitution of India", "children": ["Fundamental Rights and Duties", "The government"] },
+        {
+          "title": "Geographical features of the Earth",
+          "children": ["Latitudes and longitudes", "Weather and climate"]
+        },
+        {
+          "title": "India, a diverse country",
+          "children": ["Location and extent", "Neighbouring countries", "Climate", "Natural vegetation"]
+        },
+        { "title": "The environment", "children": ["Environmental concerns", "Natural disasters"] },
+        "Natural resources",
+        { "title": "Major occupations of India", "children": ["Agriculture", "Industries"] }
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        "History of computers",
+        "Types of software",
+        "Word processing",
+        "Presentations",
+        "Spreadsheets",
+        "Internet and online safety",
+        { "title": "Introduction to programming", "children": ["Algorithms", "Block coding"] },
+        "What is artificial intelligence?"
+      ]
+    },
+    { "title": "Art and Craft", "children": ["Drawing and painting", "Design", "Folk art", "Pottery and craft"] },
+    { "title": "Physical Education", "children": ["Athletics", "Team games", "Yoga", "First aid"] }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "key": "icse-class-7",
+  "version": 1,
+  "name": "ICSE Class 7",
+  "category": "ICSE",
+  "description": "CISCE curriculum for Class 7. Schools choose their own books, so the order of chapters can differ.",
+  "order": 148,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Group discussion", "Speeches and debates", "Role play"] },
+        { "title": "Reading", "children": ["Stories and poems", "Unseen passages", "Plays"] },
+        {
+          "title": "Grammar",
+          "children": [
+            "Phrases and clauses",
+            "Active and passive voice",
+            "Tenses",
+            "Direct and indirect speech",
+            "Sentence types"
+          ]
+        },
+        { "title": "Vocabulary", "children": ["Synonyms and antonyms", "Figures of speech", "Prefixes and suffixes"] },
+        { "title": "Writing", "children": ["Informal letters", "Posters", "Stories", "Descriptions"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "सुनना और बोलना", "children": ["समूह चर्चा", "भाषण और वाद-विवाद", "कहानी और कविता सुनाना"] },
+        { "title": "पढ़ना", "children": ["अपठित गद्यांश", "अपठित पद्यांश", "कहानियाँ और निबंध"] },
+        { "title": "लेखन", "children": ["निबंध", "पत्र", "चित्र वर्णन", "संवाद", "विज्ञापन"] },
+        {
+          "title": "व्याकरण",
+          "children": [
+            "संज्ञा और सर्वनाम के भेद",
+            "विशेषण",
+            "क्रिया और काल",
+            "क्रिया-विशेषण",
+            "कारक",
+            "वाक्य",
+            "उपसर्ग और प्रत्यय",
+            "पर्यायवाची और विलोम शब्द",
+            "मुहावरे और लोकोक्तियाँ"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number system",
+          "children": ["Integers", "Rational numbers", "Fractions", "Decimal fractions", "Exponents", "Sets"]
+        },
+        {
+          "title": "Commercial arithmetic",
+          "children": [
+            "Ratio and proportion",
+            "Unitary method",
+            "Percentage",
+            "Profit, loss and discount",
+            "Simple interest",
+            "Speed, distance and time"
+          ]
+        },
+        { "title": "Algebra", "children": ["Algebraic expressions", "Simple linear equations", "Inequalities"] },
+        {
+          "title": "Geometry",
+          "children": [
+            "Lines and angles",
+            "Triangles",
+            "Pythagoras' theorem",
+            "Symmetry",
+            "Recognition of solids",
+            "Congruency",
+            "Constructions"
+          ]
+        },
+        { "title": "Mensuration", "children": ["Perimeter", "Area"] },
+        { "title": "Data handling", "children": ["Mean, median and mode", "Graphs", "Probability"] }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        { "title": "Physical quantities and measurement", "children": ["Volume", "Area", "Density", "Speed"] },
+        { "title": "Motion", "children": ["Types of motion", "Uniform and non-uniform motion", "Mass and weight"] },
+        {
+          "title": "Energy",
+          "children": ["Kinetic and potential energy", "Forms of energy", "Conservation of energy"]
+        },
+        { "title": "Light energy", "children": ["Reflection and plane mirrors", "Speed of light", "Primary colours"] },
+        {
+          "title": "Heat",
+          "children": [
+            "Heat and temperature",
+            "Thermometers and scales",
+            "Effects of heat",
+            "Conduction, convection and radiation"
+          ]
+        },
+        { "title": "Sound", "children": ["Sources and vibration", "How sound travels", "Loudness and pitch"] },
+        {
+          "title": "Electricity and magnetism",
+          "children": ["Electric current and circuits", "Conductors and insulators", "Electromagnets"]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        { "title": "Matter and its composition", "children": ["States of matter", "Law of conservation of mass"] },
+        { "title": "Physical and chemical changes", "children": ["Physical changes", "Chemical changes"] },
+        {
+          "title": "Elements, compounds and mixtures",
+          "children": ["Metals and non-metals", "Compounds", "Separating mixtures"]
+        },
+        { "title": "Atoms, molecules and radicals", "children": ["Atoms and molecules", "Valency", "Radicals"] },
+        { "title": "Language of chemistry", "children": ["Chemical equations", "Reactants and products"] },
+        { "title": "Metals and non-metals", "children": ["Physical properties", "Uses", "Corrosion"] },
+        { "title": "Air and atmosphere", "children": ["Oxygen", "Oxides", "Pollution and acid rain"] }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        { "title": "Tissues", "children": ["Plant tissues", "Animal tissues"] },
+        {
+          "title": "Classification of plants",
+          "children": ["Kingdoms of life", "Fungi", "Bacteria and protists", "Plant groups"]
+        },
+        { "title": "Classification of animals", "children": ["Invertebrates", "Vertebrates"] },
+        { "title": "Photosynthesis and respiration", "children": ["Photosynthesis", "Respiration in plants"] },
+        { "title": "Human body", "children": ["Excretory system", "Nervous system"] },
+        { "title": "Health and hygiene", "children": ["Allergies", "Causes and prevention"] }
+      ]
+    },
+    {
+      "title": "History and Civics",
+      "children": [
+        {
+          "title": "Medieval Europe, rise and spread of Christianity",
+          "children": ["Life and teachings of Jesus", "Byzantium", "Crusades", "Monasteries"]
+        },
+        {
+          "title": "Rise and spread of Islam",
+          "children": ["Life and teachings of Prophet Muhammad", "The Caliphate"]
+        },
+        {
+          "title": "The Delhi Sultanate",
+          "children": ["Turkish invasions", "The five dynasties", "Administration", "Art and architecture"]
+        },
+        {
+          "title": "The Vijayanagar and Bahmani Kingdoms",
+          "children": ["Krishnadeva Raya", "Mahmud Gawan", "Hampi and Gol Gumbaz"]
+        },
+        {
+          "title": "The Mughal Empire",
+          "children": [
+            "Babur and Humayun",
+            "Sher Shah Suri",
+            "Akbar",
+            "Jahangir and Shah Jahan",
+            "Aurangzeb",
+            "Decline"
+          ]
+        },
+        { "title": "Religious reform movements", "children": ["Bhakti movement", "Sufi movement", "Guru Nanak"] },
+        { "title": "Civics, the Constitution of India", "children": ["Constituent Assembly", "Preamble"] },
+        {
+          "title": "Civics, Fundamental Rights and Directive Principles",
+          "children": ["Fundamental Rights and Duties", "Directive Principles"]
+        }
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        { "title": "Representation of geographical features", "children": ["Colour codes", "Scales", "Reading maps"] },
+        { "title": "Atmosphere", "children": ["Composition", "Layers", "Global warming"] },
+        {
+          "title": "Weather and climate",
+          "children": ["Elements of weather", "Weather instruments", "Temperature, winds and rainfall"]
+        },
+        {
+          "title": "Weathering and soil formation",
+          "children": ["Types of weathering", "Soil types", "Soil conservation"]
+        },
+        { "title": "Industries", "children": ["Types of industries", "Location of industries"] },
+        { "title": "Energy and power resources", "children": ["Conventional energy", "Non-conventional energy"] },
+        { "title": "Study of continents", "children": ["Europe", "Africa", "Australia", "Antarctica"] }
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        { "title": "Number system", "children": ["Binary numbers", "Conversions"] },
+        { "title": "Spreadsheet", "children": ["Entering and formatting data", "Formulas and functions", "Charts"] },
+        { "title": "HTML", "children": ["Tags", "Lists and tables", "Images"] },
+        "Computer viruses and cyber safety",
+        { "title": "Introduction to programming", "children": ["Conditions", "Loops"] },
+        {
+          "title": "Artificial intelligence and robotics",
+          "children": ["Uses of AI", "Data and patterns", "Robots and sensors"]
+        }
+      ]
+    }
+  ]
+}

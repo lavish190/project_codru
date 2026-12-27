@@ -1,0 +1,63 @@
+{
+  "key": "icse-class-1",
+  "version": 1,
+  "name": "ICSE Class 1",
+  "category": "ICSE",
+  "description": "General outline for Class 1. CISCE schools choose their own books, so chapters can differ.",
+  "order": 142,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Listening and speaking",
+          "children": ["Rhymes", "Stories", "Talking about pictures", "Greetings and polite words"]
+        },
+        { "title": "Reading", "children": ["Letter sounds and blends", "Sight words", "Simple sentences"] },
+        { "title": "Writing", "children": ["Neat letters and words", "Short sentences"] },
+        {
+          "title": "Grammar",
+          "children": ["Naming words", "Doing words", "One and many", "Capital letters and full stops"]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "सुनना और बोलना", "children": ["कविताएँ", "कहानियाँ", "अपने बारे में बताना"] },
+        { "title": "पढ़ना", "children": ["स्वर", "व्यंजन", "दो और तीन अक्षर वाले शब्द"] },
+        { "title": "लिखना", "children": ["अक्षर और शब्द", "छोटे वाक्य"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Numbers",
+          "children": ["Counting to 100", "Before, after and between", "Tens and ones", "Comparing numbers"]
+        },
+        { "title": "Addition and subtraction", "children": ["Adding", "Subtracting", "Word problems"] },
+        { "title": "Shapes and patterns", "children": ["Flat and solid shapes", "Patterns"] },
+        { "title": "Measurement", "children": ["Long and short", "Heavy and light"] },
+        { "title": "Time and money", "children": ["Days and months", "Reading the hour", "Coins and notes"] }
+      ]
+    },
+    {
+      "title": "Environmental Studies",
+      "children": [
+        { "title": "Myself and my family", "children": ["About me", "My family"] },
+        { "title": "My body", "children": ["Parts of the body", "Sense organs", "Keeping clean and healthy"] },
+        { "title": "What we need", "children": ["Food", "Clothes", "Homes", "Water"] },
+        { "title": "School and neighbourhood", "children": ["My school", "People who help us", "Places around us"] },
+        { "title": "Plants and animals", "children": ["Plants around us", "Animals around us"] },
+        { "title": "Safety", "children": ["Safety at home", "Safety on the road"] }
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": ["Computers around us", "Parts of a computer", "Uses of a computer", "Taking care of a computer"]
+    },
+    { "title": "Art and Craft", "children": ["Drawing and colouring", "Paper folding", "Clay modelling"] },
+    { "title": "Physical Education", "children": ["Running, jumping and throwing", "Simple games", "Yoga"] }
+  ]
+}

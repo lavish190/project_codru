@@ -1,0 +1,811 @@
+{
+  "key": "isc-class-11",
+  "version": 1,
+  "name": "ISC Class 11",
+  "category": "ICSE",
+  "description": "CISCE syllabus for the 2028 board exam, first year. English plus three to five subjects from science, commerce and humanities.",
+  "order": 152,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "English Language",
+          "children": [
+            "Composition",
+            "Directed writing",
+            "Proposal writing",
+            "Grammar, structure and usage",
+            "Comprehension and summary"
+          ]
+        },
+        { "title": "Drama, Macbeth (William Shakespeare)", "children": ["Act 1", "Act 2"] },
+        {
+          "title": "Prism, short stories",
+          "children": [
+            "A Living God (Lafcadio Hearn)",
+            "Advice to Youth (Mark Twain)",
+            "The Paper Menagerie (Ken Liu)",
+            "The Great Automatic Grammatizator (Roald Dahl)",
+            "Thank You, Ma'am (Langston Hughes)"
+          ]
+        },
+        {
+          "title": "Rhapsody, poems",
+          "children": [
+            "Abhisara, the Tryst (Rabindranath Tagore)",
+            "Why I Like the Hospital (Tony Hoagland)",
+            "Sonnet 116 (William Shakespeare)",
+            "Death of a Naturalist (Seamus Heaney)",
+            "Strange Meeting (Wilfred Owen)"
+          ]
+        },
+        { "title": "Project work", "children": ["Listening", "Speaking", "Writing"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "भाषा", "children": ["निबंध", "अपठित गद्यांश", "व्याकरण, वाक्य शुद्धि और मुहावरे"] },
+        {
+          "title": "गद्य संकलन",
+          "children": [
+            "पुत्र प्रेम (प्रेमचंद)",
+            "गौरी (सुभद्रा कुमारी चौहान)",
+            "शरणागत (वृंदावनलाल वर्मा)",
+            "सती (शिवानी)",
+            "आउटसाइडर (मालती जोशी)"
+          ]
+        },
+        {
+          "title": "काव्य मंजरी",
+          "children": [
+            "साखी (कबीरदास)",
+            "बाल लीला (सूरदास)",
+            "एक फूल की चाह (सियारामशरण गुप्त)",
+            "आः धरती कितना देती है (सुमित्रानंदन पंत)",
+            "नदी के द्वीप (अज्ञेय)"
+          ]
+        },
+        { "title": "सारा आकाश (राजेंद्र यादव)", "children": ["पूर्वार्द्ध"] },
+        { "title": "आषाढ़ का एक दिन (मोहन राकेश)", "children": ["अंक 1"] },
+        { "title": "परियोजना कार्य", "children": ["श्रवण", "वाचन", "लेखन"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        { "title": "Sets and functions", "children": ["Sets", "Relations and functions", "Trigonometry"] },
+        {
+          "title": "Algebra",
+          "children": [
+            "Complex numbers",
+            "Quadratic equations",
+            "Quadratic functions",
+            "Inequalities",
+            "Permutations and combinations",
+            "Binomial theorem",
+            "Sequences and series"
+          ]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": [
+            "Straight lines",
+            "Circles",
+            "Parabola",
+            "Ellipse",
+            "Hyperbola",
+            "Introduction to three-dimensional geometry"
+          ]
+        },
+        { "title": "Calculus", "children": ["Limits", "Derivatives"] },
+        { "title": "Statistics and probability", "children": ["Measures of dispersion", "Probability"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Physical world and measurement",
+          "children": ["SI units", "Errors and significant figures", "Dimensional analysis"]
+        },
+        {
+          "title": "Kinematics",
+          "children": [
+            "Motion in a straight line",
+            "Vectors",
+            "Motion in a plane",
+            "Projectile motion",
+            "Uniform circular motion"
+          ]
+        },
+        {
+          "title": "Laws of motion",
+          "children": ["Newton's laws", "Conservation of momentum", "Friction", "Dynamics of circular motion"]
+        },
+        {
+          "title": "Work, power and energy",
+          "children": ["Work", "Energy", "Power", "Conservation of energy", "Collisions"]
+        },
+        {
+          "title": "Motion of system of particles and rigid body",
+          "children": ["Centre of mass", "Torque", "Angular momentum", "Moment of inertia"]
+        },
+        {
+          "title": "Gravitation",
+          "children": [
+            "Kepler's laws",
+            "Universal gravitation",
+            "Gravitational potential",
+            "Escape velocity",
+            "Satellites"
+          ]
+        },
+        {
+          "title": "Properties of bulk matter",
+          "children": ["Elasticity", "Pressure in fluids", "Viscosity", "Bernoulli's theorem", "Surface tension"]
+        },
+        {
+          "title": "Heat and thermodynamics",
+          "children": [
+            "Thermal expansion",
+            "Calorimetry",
+            "Heat transfer",
+            "Blackbody radiation",
+            "Laws of thermodynamics"
+          ]
+        },
+        {
+          "title": "Behaviour of perfect gases and kinetic theory",
+          "children": ["Kinetic theory", "Root mean square speed", "Equipartition of energy", "Mean free path"]
+        },
+        {
+          "title": "Oscillations and waves",
+          "children": [
+            "Simple harmonic motion",
+            "Pendulum and spring",
+            "Transverse and longitudinal waves",
+            "Sound",
+            "Standing waves in strings and pipes"
+          ]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Some basic concepts of chemistry",
+          "children": ["Laws of chemical combination", "Mole concept", "Stoichiometry", "Concentration of solutions"]
+        },
+        {
+          "title": "Structure of atom",
+          "children": [
+            "Subatomic particles",
+            "Bohr's model",
+            "Quantum numbers",
+            "Orbitals",
+            "Electronic configuration"
+          ]
+        },
+        {
+          "title": "Classification of elements and periodicity in properties",
+          "children": ["Mendeleev's and modern periodic law", "Periodic trends"]
+        },
+        {
+          "title": "Chemical bonding and molecular structure",
+          "children": [
+            "Ionic bond",
+            "Covalent bond",
+            "VSEPR theory",
+            "Hybridisation",
+            "Molecular orbital theory",
+            "Hydrogen bonding"
+          ]
+        },
+        {
+          "title": "Chemical thermodynamics",
+          "children": ["First and second laws", "Enthalpy and Hess's law", "Entropy", "Gibbs free energy"]
+        },
+        {
+          "title": "Equilibrium",
+          "children": [
+            "Chemical equilibrium",
+            "Le Chatelier's principle",
+            "Ionic equilibrium",
+            "pH and buffers",
+            "Solubility product"
+          ]
+        },
+        { "title": "Redox reactions", "children": ["Oxidation number", "Balancing redox equations"] },
+        {
+          "title": "Organic chemistry, basic principles and techniques",
+          "children": [
+            "Naming",
+            "Isomerism",
+            "Electronic effects",
+            "Reaction mechanisms",
+            "Purification and analysis"
+          ]
+        },
+        { "title": "Hydrocarbons", "children": ["Alkanes", "Alkenes", "Alkynes", "Aromatic hydrocarbons"] },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Diversity of living organisms",
+          "children": ["The living world", "Biological classification", "Plant kingdom", "Animal kingdom"]
+        },
+        {
+          "title": "Structural organisation in animals and plants",
+          "children": [
+            "Morphology of flowering plants",
+            "Anatomy of flowering plants",
+            "Structural organisation in animals"
+          ]
+        },
+        {
+          "title": "Cell, structure and function",
+          "children": ["Cell, the unit of life", "Biomolecules", "Cell cycle and cell division"]
+        },
+        {
+          "title": "Plant physiology",
+          "children": ["Photosynthesis", "Respiration in plants", "Plant growth and development"]
+        },
+        {
+          "title": "Human physiology",
+          "children": [
+            "Breathing and exchange of gases",
+            "Body fluids and circulation",
+            "Excretory products and their elimination",
+            "Locomotion and movement",
+            "Neural control and coordination",
+            "Chemical coordination and integration"
+          ]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Computer Science",
+      "children": [
+        {
+          "title": "Numbers and encodings",
+          "children": ["Number systems", "Conversions", "ASCII, ISCII and Unicode"]
+        },
+        {
+          "title": "Propositional logic and hardware",
+          "children": ["Logic gates", "Half and full adders", "Arithmetic operations"]
+        },
+        {
+          "title": "Object-oriented programming in Java",
+          "children": ["Objects and classes", "JVM", "Compile-time and run-time errors", "Exceptions"]
+        },
+        {
+          "title": "Java basics",
+          "children": [
+            "Primitive types and wrapper classes",
+            "Variables and expressions",
+            "Statements and scope",
+            "Methods and constructors"
+          ]
+        },
+        { "title": "Arrays and strings in Java", "children": ["Arrays", "Strings", "Input, output and text files"] },
+        { "title": "Introduction to Python", "children": ["Data types", "Operators", "Flow of control"] },
+        {
+          "title": "Trends in computing and ethical issues",
+          "children": [
+            "AI and Internet of Things",
+            "Virtual and augmented reality",
+            "Cyber security and privacy",
+            "Intellectual property",
+            "Open source software"
+          ]
+        },
+        { "title": "Practical work", "children": ["Java programs", "Python programs", "Project"] }
+      ]
+    },
+    {
+      "title": "Artificial Intelligence",
+      "children": [
+        {
+          "title": "Basic concepts of AI",
+          "children": [
+            "What AI is",
+            "Role of data",
+            "Binary logic",
+            "Deterministic and probabilistic problems",
+            "AI project framework",
+            "Python basics"
+          ]
+        },
+        {
+          "title": "State of the art of AI and NLP",
+          "children": [
+            "History of AI",
+            "Machine learning, deep learning and neural networks",
+            "Image, speech and search",
+            "Natural language processing",
+            "AI in healthcare, transport and farming"
+          ]
+        },
+        {
+          "title": "Mathematics for AI",
+          "children": [
+            "Matrices",
+            "Vectors",
+            "Set theory and relational algebra",
+            "Mean, median and mode",
+            "Variance and standard deviation"
+          ]
+        },
+        {
+          "title": "Data visualisation",
+          "children": [
+            "Matplotlib, Seaborn and Excel",
+            "Missing values and outliers",
+            "Bar, histogram, scatter and pie charts"
+          ]
+        },
+        {
+          "title": "Data processing",
+          "children": ["Cleaning data with Pandas", "Exploring datasets", "Transforming data"]
+        },
+        {
+          "title": "Data modelling and simple linear regression",
+          "children": ["Types of data models", "Least squares line", "Regression coefficient"]
+        },
+        {
+          "title": "Ethical practices in AI",
+          "children": ["Avoiding bias", "Privacy", "Effect on the environment and people"]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Robotics",
+      "children": [
+        {
+          "title": "Introduction to robotics",
+          "children": ["New age robotics", "Parts of a robot", "Maths and physics of robots", "Project management"]
+        },
+        {
+          "title": "Mechanical system",
+          "children": [
+            "Reference frames",
+            "Degrees of freedom and 3-D modelling",
+            "Mechanisms",
+            "Robot kinematics",
+            "Materials and wheels",
+            "Robot specifications"
+          ]
+        },
+        {
+          "title": "Computing systems",
+          "children": [
+            "Boolean operators",
+            "Microcontrollers and single-board computers",
+            "Algorithms and flowcharts",
+            "Embedded C",
+            "Debugging and testing"
+          ]
+        },
+        {
+          "title": "Electrical and control systems",
+          "children": ["Motors and sensors", "Batteries", "Communication protocols", "Control systems"]
+        },
+        { "title": "Applications of robotic systems", "children": ["Manipulators", "Mobile robots", "Drones"] },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Biotechnology",
+      "children": [
+        {
+          "title": "Introduction to biotechnology",
+          "children": [
+            "History",
+            "Fermentation",
+            "Intellectual property rights",
+            "Ethics and biosafety",
+            "Buffers and pH"
+          ]
+        },
+        {
+          "title": "Cell biology",
+          "children": [
+            "Prokaryotic and eukaryotic cells",
+            "Chromosomes",
+            "Cell cycle, mitosis and meiosis",
+            "Stem cells",
+            "Microscopy"
+          ]
+        },
+        {
+          "title": "Biomolecules, separation techniques and defence strategies",
+          "children": [
+            "Carbohydrates, proteins and lipids",
+            "Enzymes",
+            "Chromatography",
+            "Centrifugation",
+            "Immunity and ELISA"
+          ]
+        },
+        {
+          "title": "Genetics",
+          "children": ["Mendel's laws", "Mutations", "Gene mapping and linkage", "Cancer genetics"]
+        },
+        {
+          "title": "Introduction to cell culture technology",
+          "children": [
+            "Laboratory instruments",
+            "Sterilisation",
+            "Counting cells",
+            "Nutrient media",
+            "Cryopreservation"
+          ]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Accountancy",
+      "children": [
+        {
+          "title": "Introduction to accounting",
+          "children": ["Basic terms", "Accounting and bookkeeping", "Users of accounts"]
+        },
+        { "title": "Accounting concepts", "children": ["GAAP", "Cash and accrual basis", "Accounting standards"] },
+        {
+          "title": "Journal, ledger and trial balance",
+          "children": ["Accounting equation", "Journal", "Subsidiary books", "Ledger", "Trial balance"]
+        },
+        { "title": "Bank reconciliation statement", "children": ["Preparation", "Amended cash book"] },
+        {
+          "title": "Depreciation",
+          "children": ["Straight line method", "Written down value method", "Disposal of an asset"]
+        },
+        { "title": "Bills of exchange", "children": ["Terms", "Entries in the books"] },
+        {
+          "title": "Final accounts",
+          "children": [
+            "Capital and revenue items",
+            "Provisions and reserves",
+            "Trading and profit and loss account",
+            "Balance sheet",
+            "Adjustments"
+          ]
+        },
+        { "title": "Rectification of errors", "children": ["Types of errors", "Suspense account"] },
+        {
+          "title": "Accounting for not-for-profit organisations",
+          "children": ["Receipts and payments account", "Income and expenditure account", "Balance sheet"]
+        },
+        "Computerised accounting system",
+        "Project work"
+      ]
+    },
+    {
+      "title": "Business Studies",
+      "children": [
+        {
+          "title": "Business, purpose and classification",
+          "children": ["Features and objectives", "Role of profit", "Industry and commerce", "Business ethics"]
+        },
+        {
+          "title": "Forms and types of business organisation",
+          "children": [
+            "Sole proprietorship",
+            "Partnership",
+            "Joint stock company",
+            "Forming a company",
+            "Public, private and joint sector",
+            "Cooperatives and global enterprises"
+          ]
+        },
+        {
+          "title": "Contemporary and evolving modes of business",
+          "children": ["E-business", "E-commerce", "E-banking, UPI and e-wallets"]
+        },
+        { "title": "Domestic trade", "children": ["Wholesale trade", "Retail trade", "Digital retailing"] },
+        {
+          "title": "Business risks and insurance",
+          "children": ["Types of risk", "Principles of insurance", "Life, health, fire, marine and motor insurance"]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Economics",
+      "children": [
+        {
+          "title": "Understanding economics",
+          "children": [
+            "Definitions",
+            "Micro and macroeconomics",
+            "Basic problems of an economy",
+            "Production possibility curve",
+            "Economic systems"
+          ]
+        },
+        {
+          "title": "Indian economic development",
+          "children": [
+            "Economy after liberalisation",
+            "Human Development Index",
+            "Planning and NITI Aayog",
+            "Poverty",
+            "Rural development",
+            "Human capital",
+            "Unemployment",
+            "Sustainable development"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": [
+            "Collecting and presenting data",
+            "Mean, median and mode",
+            "Dispersion",
+            "Correlation",
+            "Index numbers",
+            "Slope of a straight line"
+          ]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "History",
+      "children": [
+        {
+          "title": "Emergence of the colonial economy",
+          "children": ["Railways", "Revenue policy", "Modern industry in western India", "Forest policy"]
+        },
+        { "title": "Social movements", "children": ["Struggle against caste", "The women's question"] },
+        { "title": "Protest movements", "children": ["Indigo Uprising", "Deccan riots", "Munda Uprising"] },
+        {
+          "title": "Growth of nationalism",
+          "children": ["Swadeshi and anti-Partition movement", "Foundation of the Muslim League"]
+        },
+        {
+          "title": "Gandhian nationalism, 1916 to 1922",
+          "children": ["Rowlatt Act and Jallianwala Bagh", "Khilafat and Non-Cooperation Movement"]
+        },
+        {
+          "title": "Gandhian nationalism, 1927 to 1937",
+          "children": [
+            "Simon Commission and Nehru Report",
+            "Poorna Swaraj",
+            "Civil Disobedience and Round Table Conferences",
+            "Government of India Act 1935",
+            "Elections of 1937"
+          ]
+        },
+        { "title": "World War I", "children": ["Causes", "Paris Peace Settlements"] },
+        {
+          "title": "The Great Depression",
+          "children": ["Wall Street Crash", "Impact on USA, Germany and Japan", "Roosevelt and the New Deal"]
+        },
+        {
+          "title": "Rise of Communism under Stalin",
+          "children": ["Russian Revolution", "New Economic Policy", "Collectivisation and Five Year Plans", "Purges"]
+        },
+        {
+          "title": "Rise of Fascism under Mussolini",
+          "children": ["Unrest after the war", "March on Rome", "Policies"]
+        },
+        {
+          "title": "Rise of Nazism under Hitler",
+          "children": ["Weakness of the Weimar Republic", "Rise to power", "The Nazi state"]
+        },
+        "Rise of militarism in Japan",
+        "Project work"
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Geography as a discipline",
+          "children": ["Links with other subjects", "Systematic and regional approaches"]
+        },
+        {
+          "title": "Formation of the earth",
+          "children": [
+            "Theories of formation",
+            "Interior of the earth",
+            "Earthquakes and volcanoes",
+            "Rocks and the rock cycle"
+          ]
+        },
+        {
+          "title": "Changing face of the earth",
+          "children": [
+            "Plate tectonics",
+            "Mountains, plateaus and plains",
+            "Weathering",
+            "Landforms made by rivers, wind, glaciers and the sea"
+          ]
+        },
+        {
+          "title": "Atmosphere",
+          "children": [
+            "Composition and layers",
+            "Temperature",
+            "Pressure and winds",
+            "Moisture and precipitation",
+            "Climate change"
+          ]
+        },
+        {
+          "title": "Realms of water",
+          "children": ["Relief of the ocean floor", "Tides, waves and currents", "El Nino and La Nina"]
+        },
+        { "title": "Biosphere", "children": ["Ecosystems", "Biodiversity", "Conservation"] },
+        "Map work",
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Political Science",
+      "children": [
+        { "title": "Introduction to political science", "children": ["Meaning and scope", "Why we study politics"] },
+        {
+          "title": "Origin of the state",
+          "children": ["Elements of the state", "Social contract theory", "Evolutionary theory"]
+        },
+        { "title": "Political ideologies", "children": ["Liberalism", "Socialism", "Communism", "Fascism"] },
+        { "title": "Sovereignty", "children": ["Meaning and features", "Kinds of sovereignty"] },
+        { "title": "Law", "children": ["Meaning", "Kinds and sources"] },
+        { "title": "Liberty", "children": ["Negative and positive liberty", "Safeguards of liberty"] },
+        { "title": "Equality", "children": ["Kinds of equality", "Liberty and equality"] },
+        { "title": "Justice", "children": ["Kinds of justice"] },
+        { "title": "End of the Cold War", "children": ["Fall of the Soviet Union", "New world order"] },
+        { "title": "Unipolar world", "children": ["Rise of the United States"] },
+        { "title": "Regional cooperation", "children": ["Regional organisations"] },
+        { "title": "Non-Aligned Movement", "children": ["Origin", "Role today"] }
+      ]
+    },
+    {
+      "title": "Psychology",
+      "children": [
+        {
+          "title": "The subject psychology",
+          "children": [
+            "Schools of psychology",
+            "Modern approaches",
+            "Fields of psychology",
+            "Heredity and environment"
+          ]
+        },
+        {
+          "title": "Methods of psychology",
+          "children": [
+            "Scientific methods",
+            "Psychological tests and ethics",
+            "Samples and populations",
+            "Statistics"
+          ]
+        },
+        {
+          "title": "Attention and perception",
+          "children": [
+            "Attention",
+            "Sensation and perception",
+            "Perceptual organisation",
+            "Depth and colour",
+            "Illusions"
+          ]
+        },
+        {
+          "title": "Emotions and motivation",
+          "children": [
+            "Basic emotions",
+            "Theories of emotion",
+            "Motives and needs",
+            "Theories of motivation",
+            "Frustration and conflict"
+          ]
+        },
+        {
+          "title": "Learning",
+          "children": [
+            "Classical and operant conditioning",
+            "Insight and observational learning",
+            "Learning styles",
+            "Learning disabilities"
+          ]
+        },
+        {
+          "title": "Remembering and forgetting",
+          "children": ["Memory systems and models", "Causes of forgetting", "Improving memory"]
+        },
+        {
+          "title": "Thinking, problem solving and creativity",
+          "children": [
+            "Thought and language",
+            "Concepts and reasoning",
+            "Decision making",
+            "Problem solving",
+            "Creative thinking"
+          ]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Sociology",
+      "children": [
+        {
+          "title": "Origin and development of sociology and anthropology",
+          "children": ["Nature and scope", "Classical thinkers", "Links with other social sciences"]
+        },
+        {
+          "title": "Research methodology",
+          "children": ["Importance of research", "Methods", "Tools for collecting data"]
+        },
+        {
+          "title": "Basic concepts",
+          "children": ["Individual and society", "Rural and urban society", "Socialisation", "Culture"]
+        },
+        {
+          "title": "Social structure",
+          "children": ["Social groups", "Status and role", "Cooperation, competition and conflict"]
+        },
+        {
+          "title": "Social problems",
+          "children": [
+            "Overpopulation",
+            "Child labour",
+            "Juvenile delinquency",
+            "Problems of the aged and differently abled"
+          ]
+        },
+        {
+          "title": "Indian sociologists",
+          "children": ["Radha Kamal Mukherjee", "N.K. Bose", "Irawati Karve", "G.S. Ghurye", "M.N. Srinivas"]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Legal Studies",
+      "children": [
+        {
+          "title": "Basic features of the Indian Constitution",
+          "children": ["Meaning and features", "Preamble", "Constitutional and administrative law"]
+        },
+        { "title": "Law and jurisprudence", "children": ["Meaning of law", "Schools of thought", "Sources of law"] },
+        {
+          "title": "Civil procedure and consumer protection",
+          "children": ["Civil courts", "Res judicata", "Consumer rights"]
+        },
+        {
+          "title": "Intellectual property laws",
+          "children": ["Copyright", "Trademarks", "Patents", "Geographical indications"]
+        },
+        {
+          "title": "Family law and Hindu marriage",
+          "children": ["Valid, void and voidable marriages", "Divorce", "Maintenance"]
+        },
+        {
+          "title": "Bharatiya Nagarik Suraksha Sanhita 2023",
+          "children": ["Criminal courts", "Types of offences", "FIR and complaints", "Arrest"]
+        },
+        {
+          "title": "Cybersecurity and legal framework",
+          "children": ["Types of cybercrime", "IT Act 2000", "New issues such as AI and blockchain"]
+        },
+        "Project work"
+      ]
+    }
+  ]
+}

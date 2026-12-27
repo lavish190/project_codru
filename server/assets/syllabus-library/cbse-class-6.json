@@ -1,0 +1,179 @@
+{
+  "key": "cbse-class-6",
+  "version": 1,
+  "name": "CBSE Class 6",
+  "category": "CBSE",
+  "description": "NCERT books 2026-27: Poorvi, Malhar, Deepakam, Ganita Prakash, Curiosity, Exploring Society",
+  "order": 127,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "A Bottle of Dew",
+        "The Raven and the Fox",
+        "Rama to the Rescue",
+        "The Unlikely Best Friends",
+        "A Friend's Prayer",
+        "The Chair",
+        "Neem Baba",
+        "What a Bird Thought",
+        "Spices that Heal Us",
+        "Change of Heart",
+        "The Winner",
+        "Yoga: A Way of Life",
+        "Hamara Bharat: Incredible India!",
+        "The Kites",
+        "Ila Sachani: Embroidering Dreams with her Feet",
+        "National War Memorial"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "मल्हार",
+          "children": [
+            "मातृभूमि (सोहनलाल द्विवेदी)",
+            "गोल (मेजर ध्यानचंद)",
+            "पहली बूँद (गोपालकृष्ण कौल)",
+            "हार की जीत (सुदर्शन)",
+            "रहीम के दोहे",
+            "मेरी माँ (रामप्रसाद 'बिस्मिल')",
+            "जलाते चलो (द्वारिका प्रसाद माहेश्वरी)",
+            "सत्रिया और बिहू नृत्य (जया मेहता)",
+            "मैया मैं नहिं माखन खायो (सूरदास)",
+            "परीक्षा (प्रेमचंद)",
+            "चेतक की वीरता (श्यामनारायण पांडेय)",
+            "हिंद महासागर में छोटा-सा हिंदुस्तान (रामधारी सिंह 'दिनकर')",
+            "पेड़ की बात (जगदीशचंद्र बसु)"
+          ]
+        },
+        {
+          "title": "व्याकरण",
+          "children": [
+            "संज्ञा",
+            "सर्वनाम",
+            "विशेषण",
+            "क्रिया",
+            "क्रिया-विशेषण",
+            "काल",
+            "लिंग",
+            "विराम चिह्न",
+            "समानार्थी और विलोम शब्द",
+            "अनेकार्थक शब्द"
+          ]
+        },
+        { "title": "लेखन", "children": ["अनुच्छेद", "पत्र", "संवाद", "रचनात्मक लेखन"] }
+      ]
+    },
+    {
+      "title": "Sanskrit",
+      "children": [
+        {
+          "title": "दीपकम्",
+          "children": [
+            "वयं वर्णमालां पठामः",
+            "संयुक्तव्यञ्जनानि",
+            "एषः कः? एषा का? एतत् किम्?",
+            "अहं च त्वं च",
+            "संख्यागणना ननु सरला",
+            "अहं प्रातः उत्तिष्ठामि",
+            "शूराः वयं धीराः वयम्",
+            "सः एव महान् चित्रकारः",
+            "अतिथिदेवो भव",
+            "बुद्धिः सर्वार्थसाधिका",
+            "यः जानाति सः पण्डितः",
+            "त्वम् आपणं गच्छ",
+            "पृथिव्यां त्रीणि रत्नानि",
+            "आलस्यं हि मनुष्याणां शरीरस्थः महान् रिपुः",
+            "माधवस्य प्रियम् अङ्गम्",
+            "वृक्षाः सत्पुरुषाः इव"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Patterns in Mathematics",
+        "Lines and Angles",
+        "Number Play",
+        "Data Handling and Presentation",
+        "Prime Time",
+        "Perimeter and Area",
+        "Fractions",
+        "Playing with Constructions",
+        "Symmetry",
+        "The Other Side of Zero"
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "The Wonderful World of Science",
+        "Diversity in the Living World",
+        "Mindful Eating: A Path to a Healthy Body",
+        "Exploring Magnets",
+        "Measurement of Length and Motion",
+        "Materials Around Us",
+        "Temperature and its Measurement",
+        "A Journey through States of Water",
+        "Methods of Separation in Everyday Life",
+        "Living Creatures: Exploring their Characteristics",
+        "Nature's Treasures",
+        "Beyond Earth"
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        "Why Social Science?",
+        "Oceans and Continents",
+        "Landforms and Life",
+        "Timeline and Sources of History",
+        "India, That Is Bharat",
+        "The Beginnings of Indian Civilisation",
+        "India's Cultural Roots",
+        "Unity in Diversity, or 'Many in the One'",
+        "Family and Community",
+        "Grassroots Democracy: Governance",
+        "Grassroots Democracy: Local Government in Rural Areas",
+        "Grassroots Democracy: Local Government in Urban Areas",
+        "The Value of Work",
+        "Economic Activities Around Us"
+      ]
+    },
+    {
+      "title": "Computational Thinking and AI",
+      "children": [
+        {
+          "title": "Computational thinking",
+          "children": [
+            "Cross-sections and symmetry",
+            "Mixed number, shape and letter patterns",
+            "Linked clues and tables",
+            "Many-step rules",
+            "Spotting extra information"
+          ]
+        },
+        { "title": "Introduction to AI", "children": ["What AI is", "AI in everyday life"] },
+        "Basic data concepts",
+        "Simple pattern recognition and decision making",
+        "Ethics and digital responsibility"
+      ]
+    },
+    {
+      "title": "Vocational Education (Kaushal Bodh)",
+      "children": [
+        { "title": "Work with life forms", "children": ["School kitchen garden", "Biodiversity register"] },
+        { "title": "Work with machines and materials", "children": ["Maker skills", "Animation and games"] },
+        { "title": "Work in human services", "children": ["School museum", "Cooking without fire"] }
+      ]
+    },
+    { "title": "Art Education", "children": ["Visual arts", "Music", "Dance and movement", "Theatre"] },
+    {
+      "title": "Physical Education and Well-being",
+      "children": ["Movement and fitness", "Indian games", "Team games", "Yoga"]
+    }
+  ]
+}

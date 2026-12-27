@@ -1,0 +1,96 @@
+{
+  "key": "cbse-class-5",
+  "version": 1,
+  "name": "CBSE Class 5",
+  "category": "CBSE",
+  "description": "NCERT books 2026-27: Santoor, Veena, Maths Mela, Our Wondrous World",
+  "order": 126,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "Papa's Spectacles",
+        "Gone with the Scooter",
+        "The Rainbow",
+        "The Wise Parrot",
+        "The Frog",
+        "What a Tank!",
+        "Gilli Danda",
+        "The Decision of the Panchayat",
+        "Vocation",
+        "Glass Bangles"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "वीणा",
+          "children": [
+            "किरन",
+            "न्याय की कुर्सी",
+            "चाँद का कुरता",
+            "साङकेन",
+            "सुंदरिया",
+            "चतुर चित्रकार",
+            "मेरा बचपन",
+            "काजीरंगा राष्ट्रीय उद्यान की यात्रा",
+            "न्याय",
+            "तीन मछलियाँ",
+            "हमारे ये कलामंदिर",
+            "गंगा की कहानी"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "We the Travellers, part 1",
+        "Fractions",
+        "Angles as Turns",
+        "We the Travellers, part 2",
+        "Far and Near",
+        "The Dairy Farm",
+        "Shapes and Patterns",
+        "Weight and Capacity",
+        "Coconut Farm",
+        "Symmetrical Designs",
+        "Grandmother's Quilt",
+        "Racing Seconds",
+        "Animal Jumps",
+        "Maps and Locations",
+        "Data Through Pictures"
+      ]
+    },
+    {
+      "title": "The World Around Us (EVS)",
+      "children": [
+        "Water, The Essence of Life",
+        "Journey of a River",
+        "The Mystery of Food",
+        "Our School, A Happy Place",
+        "Our Vibrant Country",
+        "Some Unique Places",
+        "Energy, How Things Work",
+        "Clothes, How Things Are Made",
+        "Rhythms of Nature",
+        "Earth, Our Shared Home"
+      ]
+    },
+    {
+      "title": "Computational Thinking and AI",
+      "children": [
+        { "title": "Thinking about shapes", "children": ["Hidden cues", "Clockwise and anti-clockwise turns"] },
+        { "title": "Patterns", "children": ["Patterns that grow"] },
+        { "title": "Clues", "children": ["Linked clues"] },
+        { "title": "Step-by-step rules", "children": ["Rules with many steps"] }
+      ]
+    },
+    { "title": "Art Education", "children": ["Visual arts", "Music", "Dance and movement", "Theatre"] },
+    {
+      "title": "Physical Education and Well-being",
+      "children": ["Movement and fitness", "Indian games", "Team games", "Yoga"]
+    }
+  ]
+}

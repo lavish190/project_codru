@@ -87,7 +87,7 @@ export const tileFor = (words: string): (Look & { title: string; text: string })
 export const WAYS = { explore: { icon: drawn.compass, color: ink }, create: { icon: drawn.pencil, color: orange }, bring: { icon: drawn["cloud-download"], color: blue } };
 
 const GROUPS: Record<string, Look> = {
-  "NIOS": { icon: drawn.school, color: blue }, "Cambridge (IGCSE)": { icon: drawn.globe, color: orange }, "School entrance": { icon: drawn["door-open"], color: ink }, "Olympiads": { icon: drawn.trophy, color: orange },
+  "NIOS": { icon: drawn.school, color: blue }, "CBSE": { icon: drawn["book-open-text"], color: orange }, "ICSE": { icon: drawn["scroll-text"], color: ink }, "Cambridge (IGCSE)": { icon: drawn.globe, color: orange }, "School entrance": { icon: drawn["door-open"], color: ink }, "Olympiads": { icon: drawn.trophy, color: orange },
   "Engineering": { icon: drawn.cog, color: blue }, "Medical and science": { icon: drawn.stethoscope, color: orange }, "State entrance tests": { icon: drawn["map-pinned"], color: blue },
   "College entrance": { icon: drawn["graduation-cap"], color: ink }, "Commerce": { icon: drawn.calculator, color: orange }, "Study abroad": { icon: drawn.plane, color: blue }, "Defence": { icon: drawn.shield, color: ink },
   "UPSC and state services": { icon: drawn.landmark, color: orange }, "Government jobs": { icon: drawn["briefcase-business"], color: blue }, "Teaching": { icon: drawn.presentation, color: orange },
@@ -115,7 +115,7 @@ const looks = new Map<string, Look>();
 export const syllabusLook = ({ name, category }: Pick<LibraryItem, "name" | "category">): Look => {
   const key = `${category}|${name}`;
   if (!looks.has(key)) {
-    const [, small, from, to] = /\b(?:(LKG|UKG)|(?:Class|Grade) (\d+)(?: and (\d+))?)\b/.exec(name.startsWith(category.split(" ")[0]) ? name : "") || [];
+    const [, small, from, to] = /^(?:\S+ )?(?:(LKG|UKG)|(?:Class|Grade) (\d+)(?: and (\d+))?)\b/.exec(name) || []; // "ISC Class 11"
     const look = groupLook(category);
     looks.set(key, small || from ? { ...look, icon: text(small || (to ? `${from}- ${to}` : from)) } : look);
   }

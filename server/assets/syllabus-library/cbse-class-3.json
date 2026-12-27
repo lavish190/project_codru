@@ -1,0 +1,104 @@
+{
+  "key": "cbse-class-3",
+  "version": 1,
+  "name": "CBSE Class 3",
+  "category": "CBSE",
+  "description": "NCERT books 2026-27: Santoor, Veena, Maths Mela, Our Wondrous World",
+  "order": 124,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Fun with Friends", "children": ["Colours", "Badal and Moti", "Best Friends"] },
+        { "title": "Toys and Games", "children": ["Out in the Garden", "Talking Toys", "Paper Boats"] },
+        { "title": "Good Food", "children": ["The Big Laddoo", "Thank God", "Madhu's Wish"] },
+        { "title": "The Sky", "children": ["Night", "Chanda Mama Counts the Stars", "Chandrayaan"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "वीणा भाग 1",
+          "children": [
+            "सीखो",
+            "चींटी",
+            "कितने पैर?",
+            "बया हमारी चिड़िया रानी!",
+            "आम का पेड़",
+            "बीरबल की खिचड़ी",
+            "मित्र को पत्र",
+            "चतुर गीदड़",
+            "प्रकृति पर्व, फूलदेई",
+            "रस्साकशी",
+            "एक जादुई पिटारा",
+            "अपना-अपना काम",
+            "पेड़ों की अम्मा 'तिमक्का'",
+            "किसान की होशियारी",
+            "भारत",
+            "चंद्रयान",
+            "बोलने वाली माँद",
+            "हम अनेक किंतु एक"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "What's in a Name?",
+        "Toy Joy",
+        "Double Century",
+        "Vacation with My Nani Maa",
+        "Fun with Shapes",
+        "House of Hundreds, part 1",
+        "Raksha Bandhan",
+        "Fair Share",
+        "House of Hundreds, part 2",
+        "Fun at Class Party!",
+        "Filling and Lifting",
+        "Give and Take",
+        "Time Goes On",
+        "The Surajkund Fair"
+      ]
+    },
+    {
+      "title": "The World Around Us (EVS)",
+      "children": [
+        {
+          "title": "Our Families and Communities",
+          "children": ["Family and Friends", "Going to the Mela", "Celebrating Festivals"]
+        },
+        {
+          "title": "Life Around Us",
+          "children": ["Getting to Know Plants", "Plants and Animals Live Together", "Living in Harmony"]
+        },
+        {
+          "title": "Gifts of Nature",
+          "children": ["Water, A Precious Gift", "Food We Eat", "Staying Healthy and Happy"]
+        },
+        {
+          "title": "Things Around Us",
+          "children": ["This World of Things", "Making Things", "Taking Charge of Waste"]
+        }
+      ]
+    },
+    {
+      "title": "Computational Thinking and AI",
+      "children": [
+        { "title": "Thinking about shapes", "children": ["Views of 3-D shapes", "Hidden parts"] },
+        { "title": "Patterns", "children": ["Patterns with one change", "Patterns with two changes"] },
+        { "title": "Clues", "children": ["Breaking a problem into small parts", "Using simple clues"] },
+        {
+          "title": "Step-by-step rules",
+          "children": ["Number sequences", "Moves on a grid", "Putting steps in order"]
+        }
+      ]
+    },
+    { "title": "Art Education", "children": ["Visual arts", "Music", "Dance and movement", "Theatre"] },
+    {
+      "title": "Physical Education and Well-being",
+      "children": ["Movement and fitness", "Indian games", "Team games", "Yoga"]
+    }
+  ]
+}
