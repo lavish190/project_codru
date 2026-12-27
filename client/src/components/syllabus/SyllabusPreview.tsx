@@ -5,7 +5,7 @@ import { Check, CloudDownload, ListChecks } from "lucide-react";
 import { addedText, addTo, AddToButton, type People } from "./AddTo";
 import { myUsername, type Person, type Source, type Syllabus, type Topic } from "./api";
 import { sizeText } from "./library";
-import { AppIcon, syllabusLook } from "./looks";
+import { Doodle, syllabusLook } from "./looks";
 import type { Notify } from "./SyllabusActions";
 import { TopicList } from "./TopicList";
 import { subjectsOf, toTree, type TopicNode } from "./tree";
@@ -57,8 +57,8 @@ export const SyllabusPreview = ({ source, name, category, description, topics, p
 
   const look = "inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-full text-sm font-bold whitespace-nowrap transition active:scale-[0.98] disabled:pointer-events-none";
   const button = !roots.length ? null
-    : !canGive && complete && step === "look" ? <button type="button" onClick={() => onTrack(have!._id)} className={`${look} bg-white text-gray-900 hover:bg-blue-50`}><ListChecks size={17} /> Open in tracker</button>
-      : step === "look" && !chosen.length ? <span className={`${look} bg-white/10 text-slate-300`}>Choose subjects</span>
+    : !canGive && complete && step === "look" ? <button type="button" onClick={() => onTrack(have!._id)} className={`${look} bg-brand-blue text-white hover:bg-blue-700`}><ListChecks size={17} /> Open in tracker</button>
+      : step === "look" && !chosen.length ? <span className={`${look} bg-gray-200 text-gray-600`}>Choose subjects</span>
         : people ? (
           <AddToButton
             people={people} start={person.username} to={to} onTo={onTo} has={has} syllabus={name} busy={step === "busy"} done={step === "done"}
@@ -74,17 +74,17 @@ export const SyllabusPreview = ({ source, name, category, description, topics, p
 
   return (
     <>
-      <div className="md:sticky md:top-0 z-20 bg-white">
-        <div className="rounded-t-3xl bg-slate-900 text-white px-5 py-4 md:px-6 flex items-center gap-3 md:gap-4">
-          <AppIcon look={syllabusLook({ name, category })} className="w-12 md:w-14 shadow-none!" />
+      <div className="md:sticky md:top-0 z-20 bg-paper">
+        <div className="rounded-t-3xl border-[2.5px] border-ink bg-white px-4 py-3.5 md:px-6 flex items-center gap-3 md:gap-5">
+          <Doodle look={syllabusLook({ name, category })} className="w-12 md:w-16" />
           <div className="flex-1 min-w-0">
-            <h1 className="font-display text-lg md:text-2xl font-bold leading-tight wrap-break-word">{name}</h1>
-            <p className="text-xs md:text-sm text-slate-300 mt-0.5">{size}{part && <span className="hidden md:inline"> · {part}</span>}</p>
+            <h1 className="font-hand text-lg md:text-3xl leading-tight text-brand-blue wrap-break-word">{name}</h1>
+            <p className="text-xs md:text-sm text-gray-500 mt-0.5">{size}{part && <span className="hidden md:inline"> · {part}</span>}</p>
           </div>
           <div className="hidden md:block shrink-0">{button}</div>
         </div>
       </div>
-      <div className="border border-t-0 border-gray-200 rounded-b-3xl p-4 md:p-6">
+      <div className="border-[2.5px] border-t-0 border-ink bg-white rounded-b-3xl p-4 md:p-6">
         {description && <p className="text-sm md:text-base text-gray-600 leading-relaxed mb-4">{description}</p>}
         {roots.length ? (
           <TopicList
@@ -95,8 +95,8 @@ export const SyllabusPreview = ({ source, name, category, description, topics, p
       {/* Phones: always in reach */}
       {button && (
         <div className="md:hidden sticky bottom-3 z-20 mt-4">
-          <div className="rounded-full bg-slate-900 text-white shadow-xl shadow-slate-900/25 pl-5 pr-1.5 py-1.5 flex items-center gap-3">
-            <span className="flex-1 min-w-0 text-xs font-medium text-slate-300 line-clamp-2">{part || size}</span>
+          <div className="rounded-full bg-white border-[2.5px] border-ink shadow-xl shadow-ink/20 pl-5 pr-1.5 py-1.5 flex items-center gap-3">
+            <span className="flex-1 min-w-0 text-xs font-medium text-gray-500 line-clamp-2">{part || size}</span>
             {button}
           </div>
         </div>

@@ -176,7 +176,7 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
   const browse = (
     <Browse
       me={me} owner={person} loading={!data && !error} list={list} students={students} library={library.items} have={have} active={exploring ? "explore" : active?._id || libraryId || ""}
-      canAdd={canEdit} admin={staff.admin} onPerson={(username) => go("", { to: username, replace: editing })} onSyllabus={open} onLibrary={openLibrary} onExplore={explore}
+      named={editing} canAdd={canEdit} admin={staff.admin} onPerson={(username) => go("", { to: username, replace: editing })} onSyllabus={open} onLibrary={openLibrary} onExplore={explore}
       onNewLibrary={() => { setBrowsing(false); setNewLibrary(true); }}
     />
   );
@@ -187,10 +187,10 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
   const given = mineId ? mine?.find((s) => s._id === mineId) : null;
   const category = library.items?.find((i) => i._id === libraryId)?.category;
   const canGoBack = from?.back || find || group || libraryId || mineId;
-  const browseButton = <RoundButton label="Browse" icon={<ListTree size={18} />} onClick={() => setBrowsing(true)} className="md:hidden" />;
+  const browseButton = <RoundButton label="Browse" icon={<ListTree size={18} />} onClick={() => setBrowsing(true)} className={editing ? "md:hidden" : "lg:hidden"} />;
 
   return (
-    <div ref={layer} tabIndex={-1} className={`fixed inset-0 z-1500 h-dvh flex flex-col bg-white font-body outline-none ${slides ? "animate-slide-up" : ""}`}>
+    <div ref={layer} tabIndex={-1} className={`fixed inset-0 z-1500 h-dvh flex flex-col ${editing ? "bg-white" : "bg-paper"} [--font-display:"CuTe_Rounded","Arial_Rounded_MT_Bold",Arial,sans-serif] font-body outline-none ${slides ? "animate-slide-up" : ""}`}>
       <header ref={bar} className="shrink-0 h-16 short:h-12 px-3 sm:px-5 flex items-center gap-2 sm:gap-3 border-b border-transparent data-line:border-gray-200 transition-colors">
         <div className={`flex items-center gap-2 sm:gap-3 min-w-0 ${exploring ? "md:flex-1" : "flex-1"}`}>
           {canGoBack ? <RoundButton label="Back" icon={<ArrowLeft size={19} />} onClick={goBack} /> : exploring && browseButton}
@@ -206,13 +206,13 @@ const Explorer = ({ owner, staff }: { owner: string; staff: Staff }) => {
         <div className={`flex items-center justify-end gap-2 sm:gap-3 shrink-0 ${exploring ? "md:flex-1" : ""}`}>
           {editing && <button type="button" onClick={explore} className={headerButtonPrimary}><Compass size={16} /> Explore</button>}
           {!exploring && browseButton}
-          {!editing && <button type="button" onClick={() => setBrowsing(true)} className={`${buttonSmall} py-2.5! max-md:hidden`}><ListTree size={16} />Browse</button>}
           <RoundButton label="Close" icon={<X size={20} />} onClick={close} />
         </div>
       </header>
 
       <div className="flex-1 min-h-0 flex">
-        {editing && !denied && <aside className="hidden md:block w-72 lg:w-80 shrink-0 border-r border-gray-200 bg-slate-50 overflow-y-auto overscroll-contain">{browse}</aside>}
+        {/* The list stays beside every page where there is room for it */}
+        {!denied && <aside className={`hidden ${editing ? "md:block w-72 lg:w-80 border-gray-200 bg-slate-50" : "lg:block w-72 xl:w-80 border-ink/10"} shrink-0 border-r overflow-y-auto overscroll-contain`}>{browse}</aside>}
         {browsing && <Drawer onClose={() => setBrowsing(false)}>{browse}</Drawer>}
 
         <main ref={main} onScroll={(e) => { scrolled.set(step, e.currentTarget.scrollTop); showLine(); }} className="flex-1 min-w-0 overflow-y-auto overscroll-contain">
@@ -292,7 +292,7 @@ const useMine = (on: boolean) => {
 };
 
 const RoundButton = ({ label, icon, onClick, className = "" }: { label: string; icon: ReactNode; onClick: () => void; className?: string }) => (
-  <button type="button" onClick={onClick} aria-label={label} title={label} className={`w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 active:scale-95 flex items-center justify-center text-gray-700 shrink-0 transition ${className}`}>{icon}</button>
+  <button type="button" onClick={onClick} aria-label={label} title={label} className={`w-10 h-10 rounded-full bg-ink/7 hover:bg-ink/12 active:scale-95 flex items-center justify-center text-gray-700 shrink-0 transition ${className}`}>{icon}</button>
 );
 
 const Drawer = ({ onClose, children }: { onClose: () => void; children: ReactNode }) => {
@@ -315,8 +315,8 @@ const Drawer = ({ onClose, children }: { onClose: () => void; children: ReactNod
 // ==========================================
 // THE LIST ON THE LEFT: explore, mine, my students', the library
 // ==========================================
-const Browse = ({ me, owner, loading, list, students, library, have, active, canAdd, admin, onExplore, onPerson, onSyllabus, onLibrary, onNewLibrary }: {
-  me: string; owner: Person; loading: boolean; list: Syllabus[]; students: Person[] | null; library: LibraryItem[] | null; have: Set<string>; active: string; canAdd: boolean; admin: boolean;
+const Browse = ({ me, owner, loading, list, students, library, have, active, named, canAdd, admin, onExplore, onPerson, onSyllabus, onLibrary, onNewLibrary }: {
+  me: string; owner: Person; loading: boolean; list: Syllabus[]; students: Person[] | null; library: LibraryItem[] | null; have: Set<string>; active: string; named: boolean; canAdd: boolean; admin: boolean;
   onExplore: () => void; onPerson: (username: string) => void; onSyllabus: (id: string) => void; onLibrary: (id: string) => void; onNewLibrary: () => void;
 }) => {
   const [openGroups, setOpenGroups] = useState(new Set<string>());
@@ -338,7 +338,8 @@ const Browse = ({ me, owner, loading, list, students, library, have, active, can
   return (
     <div className="p-4 pb-8 space-y-6">
       <section className="space-y-1">
-        <h2 className="font-display font-bold text-xl text-brand-blue px-2 mb-3 flex items-center gap-2"><Globe size={22} /> Explorer</h2>
+        {/* Beside the list, the bar at the top says it already */}
+        <h2 className={`font-display font-bold text-xl text-brand-blue px-2 mb-3 flex items-center gap-2 ${named ? "" : "lg:hidden"}`}><Globe size={22} /> Explorer</h2>
         <div className="pb-3"><NavItem active={active === "explore"} onClick={onExplore} icon={<Compass size={17} />} label="Everything to learn" /></div>
         <PersonRow open={self} onClick={() => onPerson(me)} icon={<UserCircle size={20} className="text-gray-500" />} name="My syllabuses" />
         {self && theirs}

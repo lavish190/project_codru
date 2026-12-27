@@ -1,6 +1,21 @@
 @import url('https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* The two brand fonts of the website, for the Syllabus Explorer. Only loaded where they are used. */
+@font-face {
+  font-family: "CuTe Hand"; /* Segoe Print Bold */
+  src: url("./assets/fonts/segoe-print-bold.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "CuTe Rounded"; /* Arial Rounded MT Bold */
+  src: url("./assets/fonts/arial-rounded-bold.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 /* "rail": open foldables (iPhone Duo inner screen, Galaxy Fold inner screen), small
    tablets in split view and phones on their side. These screens are wide but short,
    so the app's bottom bar moves to a slim rail on the right, like iOS does on the
@@ -18,9 +33,12 @@
 @theme {
   --color-brand-orange: #ed7f23; 
   --color-brand-blue: #1765a4;   
+  --color-ink: #2b2320;    /* outlines of Habu's drawings */
+  --color-paper: #f7f4f1;  /* the website's background */
   
   --font-display: "Arial Rounded MT Bold", "Helvetica Rounded", Arial, sans-serif;
   --font-body: "Arimo", sans-serif;
+  --font-hand: "CuTe Hand", "Segoe Print", cursive;
 }
 
 /* =========================================

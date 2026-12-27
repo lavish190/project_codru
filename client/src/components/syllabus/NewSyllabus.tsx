@@ -27,7 +27,7 @@ export const NewSyllabus = ({ person: owner, people, onMade, onExplore }: NewSyl
   };
   return (
     <section className={onExplore ? "mt-10" : "mt-14 sm:mt-20"}>
-      {!onExplore && <SectionTitle more="With any topics you like.">Make your own.</SectionTitle>}
+      {!onExplore && <SectionTitle more="With any topics you like.">Make your own</SectionTitle>}
       {way === "create" ? <CreateForm {...form} /> : (
         <div className={grid}>
           {onExplore && <Card look={WAYS.explore} name="Explore" size="See all there is to learn" onClick={onExplore} />}
@@ -86,7 +86,7 @@ const CreateForm = (props: FormProps) => {
     if (name.trim() && !busy) create(name, subject.trim() ? [{ title: subject.trim(), children: [] }] : []);
   };
   return (
-    <form onSubmit={save} className="rounded-3xl bg-slate-50 px-5 py-6 sm:p-10 [&>*]:max-w-md [&>*]:mx-auto">
+    <form onSubmit={save} className="rounded-3xl bg-white border-2 border-ink/80 px-5 py-6 sm:p-10 [&>*]:max-w-md [&>*]:mx-auto">
       {props.choosePerson}
       <label className="block mb-4">
         <span className={labelClass}>Name</span>
