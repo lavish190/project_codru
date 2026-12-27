@@ -2,7 +2,7 @@
 // Explorer, shared links); the tracker and the builder add their own buttons to TopicRow.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Compass } from "lucide-react";
-import { AppIcon, subjectLook } from "./looks";
+import { Doodle, subjectLook } from "./looks";
 import { filterTree, inside, listed, matcher, pathTo, plural, type TopicNode } from "./tree";
 import { buttonSmall, CheckMark, SearchBox } from "./ui";
 
@@ -182,7 +182,7 @@ export const TopicList = ({ roots, picked, onPick, locked, owned, focus = "", ab
                   ) : mine ? <span className="w-9 h-9 flex items-center justify-center text-green-500 shrink-0"><Check size={18} strokeWidth={3} /></span>
                     : <span className="w-2 shrink-0" />}
                   <button type="button" onClick={() => (count ? rows.list.toggle(root._id) : box && choose(root._id))} className="flex-1 min-w-0 flex items-center gap-3 text-left">
-                    <AppIcon look={subjectLook(root.title)} className="w-10 shadow-md!" />
+                    <Doodle look={subjectLook(root.title)} className="w-10" />
                     <span className="min-w-0">
                       <span className="block text-[15px] font-bold text-gray-800 leading-snug wrap-break-word">{root.title}</span>
                       <span className="block text-xs text-gray-400 font-medium">{[count > 0 && plural(count, "topic"), mine && "Already added"].filter(Boolean).join(" · ")}</span>

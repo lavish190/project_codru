@@ -1,82 +1,69 @@
-// How the Explorer looks: every subject, class, job and group has its own icon and colour, like the
-// apps on a phone. The words in `find` are what a tap on it looks for in the library.
+// How the Explorer looks: every subject, class, job and group has its own marker drawing, in the three
+// colours of Habu's pens. The words in `find` are what a tap on it looks for in the library.
 import type { ComponentType } from "react";
-import {
-  Atom, BookOpen, BookOpenText, Brain, BriefcaseBusiness, Calculator, ChefHat, CloudDownload, CloudSun, Coins, Cog, Compass, CookingPot, Dna, DoorOpen, DraftingCompass, Dumbbell, FlaskConical, Flame, Globe,
-  GraduationCap, HardHat, Headphones, HeartPulse, Hourglass, Landmark, Languages, Laptop, Leaf, Lightbulb, Magnet, MapPinned, Medal, MessagesSquare, Mic, Microscope, Music, Newspaper, Orbit,
-  Palette, PawPrint, Pi, PiggyBank, Plane, Plus, Presentation, Puzzle, ReceiptIndianRupee, Rocket, Scale, School, ScrollText, Shapes, Shield, Siren, Sprout, Stethoscope, Telescope, TowerControl,
-  TrendingUp, Trophy, UsersRound,
-} from "lucide-react";
 import type { LibraryItem } from "./api";
+import DOODLES from "./doodles.json";
 
-type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
+type Icon = ComponentType<{ className?: string }>;
 export interface Look { icon: Icon; color: string }
 interface Idea extends Look { name: string; find?: string }
 
-// Light at the top, like app icons
-const vivid = (colors: string) => `bg-linear-to-b text-white ${colors}`;
-const blue = vivid("from-sky-400 to-blue-600 shadow-blue-600/30");
-const indigo = vivid("from-indigo-400 to-indigo-600 shadow-indigo-600/30");
-const violet = vivid("from-violet-400 to-violet-600 shadow-violet-600/30");
-const pink = vivid("from-fuchsia-400 to-pink-600 shadow-pink-600/30");
-const red = vivid("from-rose-400 to-red-500 shadow-red-500/30");
-const orange = vivid("from-orange-400 to-orange-600 shadow-orange-600/30");
-const yellow = vivid("from-amber-300 to-amber-500 shadow-amber-500/30");
-const lime = vivid("from-lime-400 to-green-600 shadow-green-600/30");
-const green = vivid("from-emerald-400 to-emerald-600 shadow-emerald-600/30");
-const teal = vivid("from-teal-400 to-teal-600 shadow-teal-600/30");
-const cyan = vivid("from-cyan-400 to-sky-600 shadow-sky-600/30");
-const slate = vivid("from-slate-500 to-slate-700 shadow-slate-700/30");
+const blue = "text-brand-blue", orange = "text-brand-orange", ink = "text-ink";
+const PENS = [blue, orange, ink];
+
+// Drawn by hand: the lines (stroked), and what is coloured in, a little beside the lines
+const drawn = Object.fromEntries(Object.entries(DOODLES).map(([name, [lines, inside]]) => [name, ({ className }) => (
+  <svg viewBox="0 0 96 96" className={`${className} overflow-visible`} fill="none" stroke="currentColor" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {inside && <path d={inside} fill="currentColor" stroke="none" opacity={0.16} transform="translate(4 4)" />}
+    <path d={lines} />
+  </svg>
+)])) as Record<keyof typeof DOODLES, Icon>;
 
 // A letter or a number instead of a picture
 const text = (value: string): Icon => ({ className }) => (
-  <svg viewBox="0 0 24 24" className={`${className} font-display overflow-visible`} aria-hidden="true">
-    <text x="12" y="12" dy="0.36em" textAnchor="middle" fontSize={value.length > 2 ? 14 : 22} fontWeight="700" fill="currentColor">{value}</text>
+  <svg viewBox="0 0 24 24" className={`${className} font-hand overflow-visible`} aria-hidden="true">
+    <text x="12" y="12" dy="0.36em" textAnchor="middle" fontSize={value.length > 2 ? 13 : 21} fontWeight="700" fill="currentColor">{value}</text>
   </svg>
 );
 
-/** An app icon. Its size comes from the class, e.g. "w-20". */
-export const AppIcon = ({ look: { icon: Icon, color }, className = "w-12" }: { look: Look; className?: string }) => (
-  <span className={`relative flex items-center justify-center shrink-0 aspect-square rounded-[26%] ${color} shadow-lg after:absolute after:inset-0 after:rounded-[inherit] after:inset-shadow-[0_1px_1px_rgb(255_255_255/0.4)] ${className}`}>
-    <Icon className="w-[52%] h-[52%]" strokeWidth={1.8} />
-  </span>
+/** A drawing. Its size comes from the class, e.g. "w-20". */
+export const Doodle = ({ look: { icon: Icon, color }, className = "w-12" }: { look: Look; className?: string }) => (
+  <Icon className={`block shrink-0 aspect-square ${color} ${className}`} />
 );
 
-export const SUBJECTS: Idea[] = [
-  { name: "Maths", icon: Pi, color: blue }, { name: "Physics", icon: Atom, color: violet }, { name: "Chemistry", icon: FlaskConical, color: teal },
-  { name: "Biology", icon: Leaf, color: lime }, { name: "Computers", find: "Computer science", icon: Laptop, color: slate }, { name: "English", icon: BookOpenText, color: red },
-  { name: "Hindi", icon: text("अ"), color: orange }, { name: "History", icon: Hourglass, color: yellow }, { name: "Geography", icon: Globe, color: cyan },
-  { name: "Economics", icon: TrendingUp, color: green }, { name: "Accounts", icon: ReceiptIndianRupee, color: indigo }, { name: "Psychology", icon: Brain, color: pink },
-];
+const ideas = (list: [name: string, drawing: keyof typeof DOODLES, find?: string][]): Idea[] =>
+  list.map(([name, drawing, find], i) => ({ name, find, icon: drawn[drawing], color: PENS[i % PENS.length] }));
 
-// Above the headline
-export const TASTERS: Idea[] = [
-  { name: "Animals", icon: PawPrint, color: orange }, { name: "Music", icon: Music, color: pink }, { name: "Magnets", icon: Magnet, color: red },
-  { name: "Solar system", icon: Rocket, color: indigo }, { name: "Painting", icon: Palette, color: yellow }, { name: "Weather", icon: CloudSun, color: cyan }, { name: "Genetics", icon: Dna, color: blue },
-];
+export const SUBJECTS = ideas([
+  ["Maths", "pi"], ["Physics", "atom"], ["Chemistry", "flask-conical"], ["Biology", "leaf"], ["Computers", "laptop", "Computer science"], ["English", "book-open-text"],
+  ["Hindi", "hindi"], ["History", "hourglass"], ["Geography", "globe"], ["Economics", "trending-up"], ["Accounts", "receipt-indian-rupee"], ["Psychology", "brain"],
+]);
 
-export const CLASSES: Idea[] = [
-  "bg-fuchsia-100 text-fuchsia-600", "bg-rose-100 text-rose-600", "bg-orange-100 text-orange-600", "bg-amber-100 text-amber-600", "bg-yellow-100 text-yellow-600", "bg-lime-100 text-lime-600", "bg-green-100 text-green-600",
-  "bg-emerald-100 text-emerald-600", "bg-teal-100 text-teal-600", "bg-cyan-100 text-cyan-600", "bg-sky-100 text-sky-600", "bg-blue-100 text-blue-600", "bg-indigo-100 text-indigo-600", "bg-violet-100 text-violet-600",
-].map((color, i) => ({ name: ["LKG", "UKG"][i] || `Class ${i - 1}`, icon: text(["LKG", "UKG"][i] || String(i - 1)), color }));
+// Smaller, under the subjects
+export const TASTERS = ideas([
+  ["Animals", "paw-print"], ["Music", "music"], ["Magnets", "magnet"], ["Solar system", "rocket"], ["Painting", "palette"], ["Weather", "cloud-sun"], ["Genetics", "dna"],
+]);
+
+// The books on the shelf. `short` is on the back of the book.
+const BOOKS = ["bg-brand-orange text-white h-[76%]", "bg-brand-blue text-white h-[82%]", "bg-[#f3c37a] text-ink h-[91%]", "bg-[#4d9a52] text-white h-[84%]", "bg-[#8fc0e6] text-ink h-[95%]", "bg-[#c75f12] text-white h-[88%]"];
+export const CLASSES: (Idea & { short: string; book: string })[] = Array.from({ length: 14 }, (_, i) => {
+  const short = ["LKG", "UKG"][i] || String(i - 1);
+  return { name: ["LKG", "UKG"][i] || `Class ${short}`, short, icon: text(short), color: PENS[i % PENS.length], book: BOOKS[i % BOOKS.length] };
+});
 
 // Found through the descriptions in the library ("To become a doctor or dentist: ...")
-export const JOBS: Idea[] = [
-  { name: "Doctor", icon: Stethoscope, color: vivid("from-rose-500 to-rose-700") }, { name: "Engineer", icon: HardHat, color: vivid("from-amber-500 to-orange-700") },
-  { name: "Scientist", icon: Microscope, color: vivid("from-violet-500 to-violet-700") }, { name: "Pilot", icon: Plane, color: vivid("from-sky-500 to-sky-700") },
-  { name: "Chef", icon: ChefHat, color: vivid("from-red-500 to-red-700") }, { name: "Designer", icon: Palette, color: vivid("from-fuchsia-500 to-fuchsia-700") },
-  { name: "Police officer", icon: Siren, color: vivid("from-blue-600 to-blue-800") }, { name: "Lawyer", icon: Scale, color: vivid("from-stone-500 to-stone-700") },
-  { name: "Teacher", icon: Presentation, color: vivid("from-emerald-500 to-emerald-700") }, { name: "Architect", icon: DraftingCompass, color: vivid("from-cyan-600 to-cyan-800") },
-  { name: "Army officer", icon: Medal, color: vivid("from-green-600 to-green-800") }, { name: "IAS officer", icon: Landmark, color: vivid("from-indigo-500 to-indigo-700") },
-  { name: "Banker", icon: PiggyBank, color: vivid("from-pink-500 to-pink-700") }, { name: "Chartered accountant", icon: Calculator, color: vivid("from-teal-500 to-teal-700") },
-];
+export const JOBS = ideas([
+  ["Doctor", "stethoscope"], ["Engineer", "hard-hat"], ["Scientist", "microscope"], ["Pilot", "plane"], ["Chef", "chef-hat"], ["Designer", "palette"], ["Police officer", "siren"],
+  ["Lawyer", "scale"], ["Teacher", "presentation"], ["Architect", "drafting-compass"], ["Army officer", "medal"], ["IAS officer", "landmark"], ["Banker", "piggy-bank"], ["Chartered accountant", "calculator"],
+]);
 
-export const QUESTIONS: (Idea & { question: string })[] = [
-  { question: "How do plants make food?", name: "Photosynthesis", icon: Sprout, color: lime }, { question: "What is out there in space?", name: "Solar system", icon: Orbit, color: indigo },
-  { question: "Why do volcanoes erupt?", name: "Volcanoes", icon: Flame, color: red }, { question: "How does my body work?", name: "Human body", icon: HeartPulse, color: pink },
-  { question: "Why do magnets pull?", name: "Magnets", icon: Magnet, color: slate }, { question: "Where does money come from?", name: "Money", icon: Coins, color: yellow },
-  { question: "Who makes the rules?", name: "Constitution", icon: ScrollText, color: orange }, { question: "How tall is that tower?", name: "Trigonometry", icon: TowerControl, color: cyan },
-];
+const QUESTION: Record<string, string> = {
+  "Photosynthesis": "How do plants make food?", "Solar system": "What is out there in space?", "Volcanoes": "Why do volcanoes erupt?", "Human body": "How does my body work?",
+  "Magnets": "Why do magnets pull?", "Money": "Where does money come from?", "Constitution": "Who makes the rules?", "Trigonometry": "How tall is that tower?",
+};
+export const QUESTIONS = ideas([
+  ["Photosynthesis", "sprout"], ["Solar system", "orbit"], ["Volcanoes", "flame"], ["Human body", "heart-pulse"], ["Magnets", "magnet"], ["Money", "coins"], ["Constitution", "scroll-text"], ["Trigonometry", "tower-control"],
+]).map((idea) => ({ ...idea, question: QUESTION[idea.name] }));
 
 /** The tile that looks for these words: its page has the same icon */
 export const tileFor = (words: string): (Look & { title: string; text: string }) | null => {
@@ -93,30 +80,30 @@ export const tileFor = (words: string): (Look & { title: string; text: string })
 };
 
 // What someone can do when they don't choose from the library
-export const WAYS = { explore: { icon: Compass, color: orange }, create: { icon: Plus, color: blue }, bring: { icon: CloudDownload, color: green } };
+export const WAYS = { explore: { icon: drawn.compass, color: ink }, create: { icon: drawn.pencil, color: orange }, bring: { icon: drawn["cloud-download"], color: blue } };
 
 const GROUPS: Record<string, Look> = {
-  "NIOS": { icon: School, color: blue }, "Cambridge (IGCSE)": { icon: Globe, color: violet }, "School entrance": { icon: DoorOpen, color: orange }, "Olympiads": { icon: Trophy, color: yellow },
-  "Engineering": { icon: Cog, color: slate }, "Medical and science": { icon: Stethoscope, color: red }, "State entrance tests": { icon: MapPinned, color: green },
-  "College entrance": { icon: GraduationCap, color: indigo }, "Commerce": { icon: Calculator, color: teal }, "Study abroad": { icon: Plane, color: cyan }, "Defence": { icon: Shield, color: lime },
-  "UPSC and state services": { icon: Landmark, color: orange }, "Government jobs": { icon: BriefcaseBusiness, color: blue }, "Teaching": { icon: Presentation, color: pink },
+  "NIOS": { icon: drawn.school, color: blue }, "Cambridge (IGCSE)": { icon: drawn.globe, color: orange }, "School entrance": { icon: drawn["door-open"], color: ink }, "Olympiads": { icon: drawn.trophy, color: orange },
+  "Engineering": { icon: drawn.cog, color: blue }, "Medical and science": { icon: drawn.stethoscope, color: orange }, "State entrance tests": { icon: drawn["map-pinned"], color: blue },
+  "College entrance": { icon: drawn["graduation-cap"], color: ink }, "Commerce": { icon: drawn.calculator, color: orange }, "Study abroad": { icon: drawn.plane, color: blue }, "Defence": { icon: drawn.shield, color: ink },
+  "UPSC and state services": { icon: drawn.landmark, color: orange }, "Government jobs": { icon: drawn["briefcase-business"], color: blue }, "Teaching": { icon: drawn.presentation, color: orange },
 };
-export const groupLook = (group: string): Look => GROUPS[group] || { icon: Shapes, color: slate };
+export const groupLook = (group: string): Look => GROUPS[group] || { icon: drawn.shapes, color: blue };
 
 // A subject by the words in its name; the first line that fits counts
 const SUBJECT_WORDS = ([
-  ["math|arithmetic|algebra|geometry|number theory|combinatorics|numerical|quantitative|statistics", Pi, blue], ["physics", Atom, violet], ["chemistry", FlaskConical, teal],
-  ["account|cost", ReceiptIndianRupee, indigo], ["econom|financ|money", TrendingUp, green], ["law|legal", Scale, slate], ["zoology|animal", PawPrint, orange],
-  ["biology|botany|agriculture|environment|nature|evs", Leaf, lime], ["astronomy|space", Telescope, indigo], ["computer|informatics|information|data entry|typing|coding", Laptop, slate],
-  ["hindi|sanskrit|indian language", text("अ"), orange], ["languages|language [12]|local language", Languages, cyan], ["listening", Headphones, violet], ["speaking", Mic, pink],
-  ["interview|situation", MessagesSquare, green], ["business|management|commerce", BriefcaseBusiness, blue], ["psychology|feelings|personal|child", Brain, pink],
-  ["histor|heritage|tradition|culture", Hourglass, yellow], ["geograph|geology|world|global", Globe, cyan], ["sociology|anthropology|social stud", UsersRound, orange],
-  ["politic|civics|social|public|planning", Landmark, orange], ["music|guitar|piano", Music, pink], ["arts?\\b|paint|draw|creative|design|perform", Palette, yellow],
-  ["medical science|health", Stethoscope, red], ["physical|sport|yoga", Dumbbell, orange], ["home science|cook", CookingPot, orange], ["science", Microscope, teal],
-  ["engineering|electric|mechanic|robot", Cog, slate], ["english|reading|writing|literature|verbal|language|comprehension", BookOpenText, red], ["philosophy|ethics|essay", Lightbulb, yellow],
-  ["knowledge|awareness|current|general studies|media|communication", Newspaper, cyan], ["reasoning|logic|intelligence|mental|aptitude|ability|judg|decision", Puzzle, indigo],
-] as [string, Icon, string][]).map(([words, icon, color]) => ({ find: new RegExp(`\\b(${words})`, "i"), icon, color }));
-export const subjectLook = (title: string): Look => SUBJECT_WORDS.find(({ find }) => find.test(title)) || { icon: BookOpen, color: blue };
+  ["geometry", "triangle-right"], ["statistics", "chart-pie"], ["arithmetic|numerical|quantitative", "calculator"], ["math|algebra|number theory|combinatorics", "pi"], ["physics", "atom"], ["chemistry", "flask-conical"],
+  ["account|cost", "receipt-indian-rupee"], ["financ|money", "piggy-bank"], ["econom", "trending-up"], ["law|legal", "scale"], ["zoology|animal", "paw-print"], ["agriculture", "tractor"], ["botany", "sprout"],
+  ["environment|nature|evs", "trees"], ["biology", "leaf"], ["astronomy|space", "telescope"], ["data entry|typing", "keyboard"], ["computer|informatics|information|coding", "laptop"],
+  ["hindi|sanskrit|indian language", "hindi"], ["languages|language [12]|local language", "languages"], ["listening", "headphones"], ["speaking", "mic"], ["interview|situation", "messages-square"],
+  ["management", "handshake"], ["business|commerce", "briefcase-business"], ["psychology|feelings|personal|child", "brain"], ["histor|heritage|tradition|culture", "hourglass"], ["geology", "mountain"],
+  ["geograph|world|global", "globe"], ["sociology|anthropology|social stud", "users-round"], ["politic|civics", "vote"], ["civil engineering|planning", "building"], ["social|public", "landmark"],
+  ["music|guitar|piano", "music"], ["perform|drama|theatre", "drama"], ["arts?\\b|paint|draw|creative|design", "palette"], ["medical science|health", "stethoscope"], ["physical|sport|yoga", "dumbbell"],
+  ["home science|cook", "cooking-pot"], ["science", "microscope"], ["electric", "zap"], ["mechanic", "wrench"], ["engineering|robot", "cog"], ["writing|essay|descriptive", "pencil"],
+  ["english|reading|literature|verbal|language|comprehension", "book-open-text"], ["philosophy|ethics", "lightbulb"], ["mass|media|communication", "megaphone"], ["knowledge|awareness|current|general studies", "newspaper"],
+  ["reasoning|logic|intelligence|mental|aptitude|ability|judg|decision", "puzzle"], ["paper|part|section|phase|practice|test", "clipboard-list"],
+] as [string, keyof typeof DOODLES][]).map(([words, drawing], i) => ({ find: new RegExp(`\\b(${words})`, "i"), icon: drawn[drawing], color: PENS[i % PENS.length] }));
+export const subjectLook = (title: string): Look => SUBJECT_WORDS.find(({ find }) => find.test(title)) || { icon: drawn["book-open"], color: blue };
 
 const looks = new Map<string, Look>();
 
