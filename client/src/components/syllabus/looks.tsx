@@ -19,12 +19,16 @@ const drawn = Object.fromEntries(Object.entries(DOODLES).map(([name, [lines, ins
   </svg>
 )])) as Record<keyof typeof DOODLES, Icon>;
 
-// A letter or a number instead of a picture
-const text = (value: string): Icon => ({ className }) => (
-  <svg viewBox="0 0 24 24" className={`${className} font-hand overflow-visible`} aria-hidden="true">
-    <text x="12" y="12" dy="0.36em" textAnchor="middle" fontSize={value.length > 2 ? 13 : 21} fontWeight="700" fill="currentColor">{value}</text>
-  </svg>
-);
+// Letters or numbers instead of a picture, always inside the drawing's square. A space starts a second line.
+const text = (value: string): Icon => {
+  const lines = value.split(" ");
+  const size = Math.min(21, 32 / Math.max(...lines.map((line) => line.length)));
+  return ({ className }) => (
+    <svg viewBox="0 0 24 24" className={`${className} font-hand`} aria-hidden="true">
+      {lines.map((line, i) => <text key={i} x="12" y={12 + (i - (lines.length - 1) / 2) * size} dy="0.36em" textAnchor="middle" fontSize={size} fontWeight="700" fill="currentColor">{line}</text>)}
+    </svg>
+  );
+};
 
 /** A drawing. Its size comes from the class, e.g. "w-20". */
 export const Doodle = ({ look: { icon: Icon, color }, className = "w-12" }: { look: Look; className?: string }) => (
@@ -113,7 +117,7 @@ export const syllabusLook = ({ name, category }: Pick<LibraryItem, "name" | "cat
   if (!looks.has(key)) {
     const [, small, from, to] = /\b(?:(LKG|UKG)|(?:Class|Grade) (\d+)(?: and (\d+))?)\b/.exec(name.startsWith(category.split(" ")[0]) ? name : "") || [];
     const look = groupLook(category);
-    looks.set(key, small || from ? { ...look, icon: text(small || (to ? `${from}-${to}` : from)) } : look);
+    looks.set(key, small || from ? { ...look, icon: text(small || (to ? `${from}- ${to}` : from)) } : look);
   }
   return looks.get(key)!;
 };
