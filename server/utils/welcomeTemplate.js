@@ -1,5 +1,6 @@
 const welcomeTemplate = (userName) => {
   const LOGO_URL = "https://res.cloudinary.com/da6jhcsmm/image/upload/v1772999280/logo_no_bg1_mfmk8x.png";
+  const APP_URL = (process.env.FRONTEND_URL || "https://app.curiousteamlearning.com").replace(/\/$/, "");
 
   return `
     <div style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; max-width: 600px; margin: 20px auto; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid #f1f5f9;">
@@ -27,7 +28,7 @@ const welcomeTemplate = (userName) => {
           </ul>
         </div>
 
-        <a href="https://yourdomain.com/login" style="display: inline-block; background-color: #ed7f23; color: #ffffff; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(237, 127, 35, 0.2);">
+        <a href="${APP_URL}/signin" style="display: inline-block; background-color: #ed7f23; color: #ffffff; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 16px; box-shadow: 0 4px 6px rgba(237, 127, 35, 0.2);">
           Get Started Now
         </a>
 
