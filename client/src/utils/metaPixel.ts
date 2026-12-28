@@ -1,6 +1,6 @@
 // Meta Pixel (Facebook and Instagram ads). The id is in Meta Events Manager; an empty id loads nothing.
 // Only the public call booking page loads it, never the pages where children learn, so it is not in index.html.
-const PIXEL_ID = "";
+const PIXEL_ID = "1799342537803783";
 const LIVE_HOST = "app.curiousteamlearning.com";
 
 type Fbq = {
