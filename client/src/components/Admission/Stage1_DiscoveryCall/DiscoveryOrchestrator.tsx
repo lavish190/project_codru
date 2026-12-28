@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
 import { AdmissionData } from "../AdmissionPortal";
 import { trackAdsConversion } from "../../../utils/googleAds";
+import { trackMetaBooking, trackMetaPageView } from "../../../utils/metaPixel";
 import { signOutAccount, startAccount } from "../../../utils/accounts";
 
 interface Props {
@@ -67,6 +68,8 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
   const submitButtonRef = useRef<HTMLButtonElement>(null);
 
   const [availableUTCSlots, setAvailableUTCSlots] = useState<string[]>([]);
+
+  useEffect(() => { trackMetaPageView(); }, []);
 
   const [formData, setFormData] = useState({
     parentName: admissionData?.name || "",
@@ -244,6 +247,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
       const data = await res.json();
       if (res.ok) {
         trackAdsConversion("discoveryCall", { email: formData.email, phone: formData.phone });
+        trackMetaBooking();
         setFormData(prev => ({ ...prev, meetLink: data.meetLink, meetingDateISO: startDateTime.toISOString() }));
         setShowOtpModal(false);
         setShowNewUserModal(false);
