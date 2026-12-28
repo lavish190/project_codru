@@ -22,14 +22,15 @@ import Muialert from "./Muialert";
 import Popup from "./Popup"; 
 import { ThemeContext } from "../context/ThemeContext";
 import PageHeader from "./PageHeader";
+import DevicesSettings from "./DevicesSettings";
+import PinSettings from "./PinSettings";
+import { signOutHere } from "../utils/accounts";
 import { friendlyAlertText } from "../utils/waText";
 
 interface SettingsPanelProps {
   userData: any;
   setUserData: React.Dispatch<React.SetStateAction<any>>;
 }
-
-const username = localStorage.getItem("Username");
 
 // --- 1. GENERAL SETTINGS ---
 const GeneralSettings = () => {
@@ -117,13 +118,12 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
   const confirmDeleteAccount = async () => {
     setIsDeleting(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API}user/${username}`, {
+      const response = await fetch(`${import.meta.env.VITE_API}user/${localStorage.getItem("Username")}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
       });
       if (response.ok) {
-        localStorage.clear();
-        navigate("/");
+        signOutHere("/");
       } else {
         setAlertSeverity("error");
         setAlertMessage("Failed to delete account.");
@@ -198,6 +198,7 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
           <Button type="submit" variant="contained" sx={{ backgroundColor: '#1765a4', borderRadius: '10px', textTransform: 'none', fontWeight: 'bold', paddingX: 4 }}>Update Password</Button>
         </div>
       </form>
+      <PinSettings onResult={(severity, message) => { setAlertSeverity(severity); setAlertMessage(message); setShowAlert(true); }} />
 
       <h3 className="text-xl font-display font-bold text-red-600 mb-4 mt-10">Danger Zone</h3>
       <div className="bg-red-50 p-6 rounded-2xl border border-red-100 shadow-sm flex items-center justify-between">
@@ -476,7 +477,7 @@ const NotificationSettings = ({ userData, setUserData }: SettingsPanelProps) => 
 
 // --- 4. MAIN PARENT COMPONENT ---
 const SettingsPanel = ({ userData, setUserData }: SettingsPanelProps) => {
-  const tabs = ["general", "account", "notifications"];
+  const tabs = ["general", "account", "devices", "notifications"];
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("settingsActiveTab") || "general");
   const [direction, setDirection] = useState(0);
 
@@ -510,6 +511,7 @@ const SettingsPanel = ({ userData, setUserData }: SettingsPanelProps) => {
     switch (activeTab) {
       case "general": return <GeneralSettings />;
       case "account": return <AccountSettings userData={userData} setUserData={setUserData} />;
+      case "devices": return <DevicesSettings onChangePassword={() => setTabWithDirection("account")} />;
       case "notifications": return <NotificationSettings userData={userData} setUserData={setUserData} />;
       default: return <GeneralSettings />;
     }
@@ -522,12 +524,13 @@ const SettingsPanel = ({ userData, setUserData }: SettingsPanelProps) => {
       <PageHeader icon={<SettingsIcon />} title="Settings" subtitle="Account, password and alerts" className="px-4 shrink-0" />
 
       {/* --- TAB NAVIGATION --- */}
-      <div className="sticky top-0 z-30 bg-white flex justify-center md:justify-start space-x-6 md:space-x-8 border-b border-gray-100 pt-2 pb-4 mb-6 hide-scrollbar px-4 shrink-0">
+      <div className="sticky top-0 z-30 bg-white flex justify-center-safe md:justify-start gap-x-3 min-[380px]:gap-x-6 md:gap-x-5 lg:gap-x-8 overflow-x-auto border-b border-gray-100 pt-2 pb-4 mb-6 hide-scrollbar px-4 shrink-0">
         {tabs.map((tab) => (
           <button
             key={tab}
+            ref={(el) => { if (el && activeTab === tab) el.scrollIntoView({ block: "nearest", inline: "nearest" }); }}
             onClick={() => setTabWithDirection(tab)}
-            className={`whitespace-nowrap text-[11px] md:text-sm font-bold uppercase tracking-widest transition-colors relative ${
+            className={`whitespace-nowrap text-[11px] md:text-sm font-bold uppercase tracking-wider min-[380px]:tracking-widest transition-colors relative ${
               activeTab === tab ? "text-brand-orange" : "text-gray-400 hover:text-gray-600"
             }`}
           >

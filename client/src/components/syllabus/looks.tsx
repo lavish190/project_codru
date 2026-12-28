@@ -19,12 +19,16 @@ const drawn = Object.fromEntries(Object.entries(DOODLES).map(([name, [lines, ins
   </svg>
 )])) as Record<keyof typeof DOODLES, Icon>;
 
-// A letter or a number instead of a picture
-const text = (value: string): Icon => ({ className }) => (
-  <svg viewBox="0 0 24 24" className={`${className} font-hand overflow-visible`} aria-hidden="true">
-    <text x="12" y="12" dy="0.36em" textAnchor="middle" fontSize={value.length > 2 ? 13 : 21} fontWeight="700" fill="currentColor">{value}</text>
-  </svg>
-);
+// Letters or numbers instead of a picture, always inside the drawing's square. A space starts a second line.
+const text = (value: string): Icon => {
+  const lines = value.split(" ");
+  const size = Math.min(21, 32 / Math.max(...lines.map((line) => line.length)));
+  return ({ className }) => (
+    <svg viewBox="0 0 24 24" className={`${className} font-hand`} aria-hidden="true">
+      {lines.map((line, i) => <text key={i} x="12" y={12 + (i - (lines.length - 1) / 2) * size} dy="0.36em" textAnchor="middle" fontSize={size} fontWeight="700" fill="currentColor">{line}</text>)}
+    </svg>
+  );
+};
 
 /** A drawing. Its size comes from the class, e.g. "w-20". */
 export const Doodle = ({ look: { icon: Icon, color }, className = "w-12" }: { look: Look; className?: string }) => (
@@ -83,7 +87,7 @@ export const tileFor = (words: string): (Look & { title: string; text: string })
 export const WAYS = { explore: { icon: drawn.compass, color: ink }, create: { icon: drawn.pencil, color: orange }, bring: { icon: drawn["cloud-download"], color: blue } };
 
 const GROUPS: Record<string, Look> = {
-  "NIOS": { icon: drawn.school, color: blue }, "Cambridge (IGCSE)": { icon: drawn.globe, color: orange }, "School entrance": { icon: drawn["door-open"], color: ink }, "Olympiads": { icon: drawn.trophy, color: orange },
+  "NIOS": { icon: drawn.school, color: blue }, "CBSE": { icon: drawn["book-open-text"], color: orange }, "ICSE": { icon: drawn["scroll-text"], color: ink }, "Cambridge (IGCSE)": { icon: drawn.globe, color: orange }, "School entrance": { icon: drawn["door-open"], color: ink }, "Olympiads": { icon: drawn.trophy, color: orange },
   "Engineering": { icon: drawn.cog, color: blue }, "Medical and science": { icon: drawn.stethoscope, color: orange }, "State entrance tests": { icon: drawn["map-pinned"], color: blue },
   "College entrance": { icon: drawn["graduation-cap"], color: ink }, "Commerce": { icon: drawn.calculator, color: orange }, "Study abroad": { icon: drawn.plane, color: blue }, "Defence": { icon: drawn.shield, color: ink },
   "UPSC and state services": { icon: drawn.landmark, color: orange }, "Government jobs": { icon: drawn["briefcase-business"], color: blue }, "Teaching": { icon: drawn.presentation, color: orange },
@@ -111,9 +115,9 @@ const looks = new Map<string, Look>();
 export const syllabusLook = ({ name, category }: Pick<LibraryItem, "name" | "category">): Look => {
   const key = `${category}|${name}`;
   if (!looks.has(key)) {
-    const [, small, from, to] = /\b(?:(LKG|UKG)|(?:Class|Grade) (\d+)(?: and (\d+))?)\b/.exec(name.startsWith(category.split(" ")[0]) ? name : "") || [];
+    const [, small, from, to] = /^(?:\S+ )?(?:(LKG|UKG)|(?:Class|Grade) (\d+)(?: and (\d+))?)\b/.exec(name) || []; // "ISC Class 11"
     const look = groupLook(category);
-    looks.set(key, small || from ? { ...look, icon: text(small || (to ? `${from}-${to}` : from)) } : look);
+    looks.set(key, small || from ? { ...look, icon: text(small || (to ? `${from}- ${to}` : from)) } : look);
   }
   return looks.get(key)!;
 };

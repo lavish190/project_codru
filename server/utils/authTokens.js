@@ -3,11 +3,14 @@
 // bumps tokenVersion, so every older token (other devices) stops working at once.
 // Tokens issued before this change have no "tv" and count as version 0, which matches
 // every account that hasn't changed its password since, so nobody is logged out early.
+// "sid" is the signed-in device the token belongs to (utils/sessions.js). Routes that let
+// someone in use utils/signIn.js, which makes that record; they don't sign tokens themselves.
 const jwt = require("jsonwebtoken");
+const { checkSession } = require("./sessions");
 
-const signLoginToken = (user, expiresIn = "14d") =>
+const signLoginToken = (user, expiresIn, sid) =>
   jwt.sign(
-    { _id: user._id, username: user.username, role: user.role, isAdmin: user.isAdmin, tv: user.tokenVersion || 0 },
+    { _id: user._id, username: user.username, role: user.role, isAdmin: user.isAdmin, tv: user.tokenVersion || 0, sid: String(sid) },
     process.env.TOKEN_SECRET,
     { expiresIn }
   );
@@ -38,13 +41,15 @@ const verifyResetToken = async (token, User) => {
 
 // For code that reads a login token outside the authenticate middleware (sockets,
 // optional-login routes): the user, or null if the token is invalid or expired, the
-// account is banned, or the password has changed since (U8, U10).
+// account is banned, the password has changed since (U8, U10) or this device was signed
+// out. The user comes with `sid`, the id of the signed-in device.
 const userFromLoginToken = async (token, User, select = "") => {
   try {
     const verified = jwt.verify(String(token || ""), process.env.TOKEN_SECRET);
     const user = await User.findById(verified._id).select(`${select} isBanned tokenVersion`.trim()).lean();
     if (!user || user.isBanned || !tokenVersionMatches(verified, user)) return null;
-    return user;
+    const sid = await checkSession(verified, token);
+    return sid ? { ...user, sid: String(sid) } : null;
   } catch {
     return null;
   }

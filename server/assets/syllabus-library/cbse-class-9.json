@@ -1,0 +1,914 @@
+{
+  "key": "cbse-class-9",
+  "version": 1,
+  "name": "CBSE Class 9",
+  "category": "CBSE",
+  "description": "CBSE curriculum 2026-27 with the new NCERT books. Three languages, Maths, Science and Social Science, plus your options.",
+  "order": 130,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "Kaveri, prose",
+          "children": [
+            "How I Taught My Grandmother to Read",
+            "The Pot Maker",
+            "Winds of Change",
+            "Vitamin-M",
+            "The World of Limitless Possibilities",
+            "Twin Melodies",
+            "Carrier of Words",
+            "Follow That Dream"
+          ]
+        },
+        {
+          "title": "Kaveri, poems",
+          "children": [
+            "Bharat Our Land",
+            "Gifts of Grace, Honouring Our Vocations",
+            "Canvas of Soil",
+            "I Cannot Remember My Mother",
+            "Nine Gold Medals",
+            "A Friend Found in Music",
+            "Words",
+            "Believe in Yourself"
+          ]
+        },
+        {
+          "title": "Reading",
+          "children": ["Factual and literary passages", "Case-based passages with charts and data"]
+        },
+        {
+          "title": "Grammar",
+          "children": [
+            "Tenses",
+            "Modals",
+            "Reported speech",
+            "Conditionals",
+            "Subject-verb agreement",
+            "Determiners",
+            "Noun and relative clauses",
+            "Editing and rearranging sentences"
+          ]
+        },
+        {
+          "title": "Writing",
+          "children": [
+            "Notice, invitation or poster",
+            "Formal letter and email",
+            "Factual description",
+            "Speech or article",
+            "Descriptive and narrative essay"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "गंगा, गद्य",
+          "children": [
+            "दो बैलों की कथा (प्रेमचंद)",
+            "क्या लिखूँ? (पदुमलाल पुन्नालाल बख्शी)",
+            "संवादहीन (शेखर जोशी)",
+            "ऐसी भी बातें होती हैं (यतीन्द्र मिश्र)",
+            "आखिरी चट्टान तक (मोहन राकेश)",
+            "रीढ़ की हड्डी (जगदीशचंद्र माथुर)",
+            "मैं और मेरा देश (कन्हैयालाल मिश्र 'प्रभाकर')"
+          ]
+        },
+        {
+          "title": "गंगा, काव्य",
+          "children": [
+            "पद (रैदास)",
+            "राम-लक्ष्मण-परशुराम संवाद (तुलसीदास)",
+            "भारति, जय, विजयकरे! (निराला)",
+            "झाँसी की रानी (सुभद्रा कुमारी चौहान)",
+            "घर की याद (भवानीप्रसाद मिश्र)"
+          ]
+        },
+        {
+          "title": "साथ-साथ पढ़ें",
+          "children": [
+            "निर्मल जीत सिंह सेखों",
+            "तब याद तुम्हारी आती है (रामनरेश त्रिपाठी)",
+            "वैष्णव जन तो तेने कहिए (नरसी मेहता)"
+          ]
+        },
+        {
+          "title": "व्याकरण",
+          "children": [
+            "उपसर्ग और प्रत्यय",
+            "संज्ञा, सर्वनाम, विशेषण और क्रिया",
+            "अर्थ की दृष्टि से वाक्य-भेद",
+            "शब्दालंकार",
+            "समानार्थी शब्द और मुहावरे",
+            "विराम चिह्न"
+          ]
+        },
+        { "title": "लेखन", "children": ["अनुच्छेद लेखन", "पत्र लेखन", "संवाद लेखन", "सूचना लेखन", "चित्र वर्णन"] }
+      ]
+    },
+    {
+      "title": "Sanskrit",
+      "children": [
+        {
+          "title": "शारदा",
+          "children": [
+            "सत्यं शिवं सुन्दरं संस्कृतम्",
+            "सुखस्य मूलं धर्मः धर्मस्य मूलम् अर्थः",
+            "आत्मवत्सर्वभूतेषु यः पश्यति सः पण्डितः",
+            "न खलु वयस्तेजसो हेतुः",
+            "एषा सा कृतकबुद्धिः मानवबुद्धेः सहकरी",
+            "मनःपूतं समाचरेत्",
+            "उपायं चिन्तयेत् प्राज्ञस्तथापायं च चिन्तयेत्",
+            "अन्नाद् आनन्दं प्रति",
+            "कृतं प्रतिकृतं भूयादेष धर्मः सनातनः",
+            "णमो अरिहन्ताणम्",
+            "वर्णोच्चारण-शिक्षा २"
+          ]
+        },
+        {
+          "title": "व्याकरणम्",
+          "children": [
+            "सन्धिः",
+            "शब्दरूपाणि",
+            "धातुरूपाणि",
+            "कारकम् उपपदविभक्तयः च",
+            "प्रत्ययाः",
+            "समासाः",
+            "सङ्ख्याः",
+            "अव्ययानि"
+          ]
+        },
+        { "title": "रचना", "children": ["पत्रलेखनम्", "चित्रवर्णनम्", "संवादः कथापूर्तिः च"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number system",
+          "children": [
+            "Rational and irrational numbers",
+            "Numbers on the number line",
+            "Decimal expansions",
+            "Proof that √2 and √3 are irrational",
+            "Square root spiral"
+          ]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": ["Cartesian plane", "Distance between two points", "Midpoint of a line segment"]
+        },
+        {
+          "title": "Introduction to polynomials",
+          "children": [
+            "Expressions and degree",
+            "Linear polynomials",
+            "Linear growth and decay",
+            "Slope and y-intercept"
+          ]
+        },
+        {
+          "title": "Sequences and progressions",
+          "children": [
+            "Rules for sequences",
+            "Arithmetic progressions",
+            "Geometric progressions",
+            "Fractals and the Tower of Hanoi"
+          ]
+        },
+        {
+          "title": "Exploring algebraic identities",
+          "children": ["Identities shown with shapes", "Factorisation", "Rational expressions"]
+        },
+        {
+          "title": "Linear equations in two variables",
+          "children": [
+            "Graphs of linear equations",
+            "Pairs of equations",
+            "Consistent and inconsistent pairs",
+            "Substitution and elimination"
+          ]
+        },
+        {
+          "title": "Introduction to Euclid's geometry",
+          "children": ["Axioms and postulates", "Making a square in the Sulbasutras"]
+        },
+        { "title": "Lines and angles", "children": ["Types of angles", "Intersecting lines", "Parallel lines"] },
+        {
+          "title": "Triangles",
+          "children": ["Congruence conditions", "Isosceles triangle theorems", "Proofs with triangles"]
+        },
+        { "title": "Quadrilaterals", "children": ["Parallelograms", "Midpoint theorem"] },
+        { "title": "Circles", "children": ["Chords", "Angles subtended by chords and arcs", "Cyclic quadrilaterals"] },
+        {
+          "title": "Area and perimeter",
+          "children": ["Circles and pi", "Heron's formula", "Brahmagupta's formula", "Sectors"]
+        },
+        { "title": "Surface area and volume", "children": ["Cuboids and cylinders", "Cones and pyramids", "Spheres"] },
+        {
+          "title": "Statistics",
+          "children": ["Reading and drawing graphs", "Mean, median and mode", "Weighted average"]
+        },
+        {
+          "title": "Introduction to probability",
+          "children": ["Probability scale", "Empirical and theoretical probability", "Tree diagrams"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics at Advanced Level (optional)",
+      "children": [
+        {
+          "title": "Sets",
+          "children": [
+            "Writing sets",
+            "Types of sets",
+            "Subsets and power sets",
+            "Venn diagrams",
+            "Union, intersection and difference",
+            "De Morgan's laws",
+            "Counting with two and three sets"
+          ]
+        },
+        {
+          "title": "Logarithms",
+          "children": [
+            "Logarithms and exponents",
+            "Laws of logarithms",
+            "Change of base",
+            "Common and natural logarithms",
+            "Logarithms in real life"
+          ]
+        },
+        {
+          "title": "Relations and functions",
+          "children": [
+            "Ordered pairs and Cartesian products",
+            "Domain, range and codomain",
+            "What makes a function",
+            "Graphs of standard functions",
+            "Shifting graphs"
+          ]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": [
+            "Quadrants and reflections",
+            "Slope",
+            "Parallel and perpendicular lines",
+            "Forms of the equation of a line"
+          ]
+        },
+        {
+          "title": "Combinatorics",
+          "children": ["Fundamental principle of counting", "Factorials", "Permutations", "Combinations"]
+        },
+        {
+          "title": "More progressions",
+          "children": ["Sum of a geometric progression", "Infinite geometric progression"]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        { "title": "Exploring science", "children": ["How science works"] },
+        {
+          "title": "Cell",
+          "children": [
+            "Discovery of the cell",
+            "Plant and animal cells",
+            "Prokaryotic and eukaryotic cells",
+            "Cell organelles",
+            "Cell membrane and transport",
+            "Cell division"
+          ]
+        },
+        {
+          "title": "Tissues",
+          "children": [
+            "Meristematic tissue",
+            "Permanent plant tissues",
+            "Epithelial and connective tissue",
+            "Muscular and nervous tissue",
+            "Muscles, bones and their care"
+          ]
+        },
+        {
+          "title": "Motion",
+          "children": [
+            "Distance and displacement",
+            "Speed and velocity",
+            "Acceleration",
+            "Graphs of motion",
+            "Equations of motion",
+            "Uniform circular motion"
+          ]
+        },
+        {
+          "title": "Mixtures and their separation",
+          "children": [
+            "Homogeneous and heterogeneous mixtures",
+            "Solutions and concentration",
+            "Suspensions and colloids",
+            "Separation techniques"
+          ]
+        },
+        {
+          "title": "Force and laws of motion",
+          "children": [
+            "Balanced and unbalanced forces",
+            "Friction",
+            "Newton's first law",
+            "Newton's second law",
+            "Newton's third law"
+          ]
+        },
+        {
+          "title": "Work, energy and simple machines",
+          "children": [
+            "Work",
+            "Kinetic energy",
+            "Potential energy",
+            "Conservation of energy",
+            "Power",
+            "Simple machines and mechanical advantage"
+          ]
+        },
+        {
+          "title": "Structure of the atom",
+          "children": [
+            "Electrons, protons and neutrons",
+            "Models of the atom",
+            "Electron distribution",
+            "Valency",
+            "Isotopes and isobars"
+          ]
+        },
+        {
+          "title": "Atoms and molecules",
+          "children": [
+            "Laws of chemical combination",
+            "Dalton's atomic theory",
+            "Molecules and ions",
+            "Chemical formulae",
+            "Molecular and formula unit mass"
+          ]
+        },
+        {
+          "title": "Sound",
+          "children": [
+            "Production of sound",
+            "How sound travels",
+            "Features of a sound wave",
+            "Speed of sound",
+            "Echo and echolocation"
+          ]
+        },
+        {
+          "title": "Reproduction",
+          "children": [
+            "Asexual reproduction",
+            "Reproduction in flowering plants",
+            "Human reproductive system",
+            "Reproductive health"
+          ]
+        },
+        {
+          "title": "Diversity of life",
+          "children": ["Why we classify", "Five kingdoms", "Naming living things", "Viruses"]
+        },
+        {
+          "title": "Earth as a system",
+          "children": [
+            "Energy from the sun",
+            "Heating of land and water",
+            "Winds",
+            "Cycles of matter in nature",
+            "Human impact"
+          ]
+        },
+        {
+          "title": "Practical work",
+          "children": [
+            "Solutions, suspensions and colloids",
+            "Separating mixtures",
+            "Conservation of mass",
+            "Slides of onion peel and cheek cells",
+            "Plant and animal tissues",
+            "Budding and spore formation",
+            "Parts of a flower",
+            "Conservation of energy with a pendulum",
+            "Speed of a pulse",
+            "Mechanical advantage of a lever",
+            "Newton's second law",
+            "Graphs of motion"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science at Advanced Level (optional)",
+      "children": [
+        {
+          "title": "Measurement",
+          "children": ["Systems of units", "SI base units", "Unit conversion", "Estimation and error"]
+        },
+        {
+          "title": "Understanding motion",
+          "children": [
+            "Frames of reference",
+            "Scalars and vectors",
+            "Adding vectors with diagrams",
+            "Equations of motion",
+            "Distance in the nth second"
+          ]
+        },
+        {
+          "title": "Newton's laws of motion",
+          "children": [
+            "Pseudo forces",
+            "Gravitation and orbits",
+            "Centripetal force",
+            "Air resistance",
+            "Change of g with height and depth",
+            "Torque"
+          ]
+        },
+        {
+          "title": "Advanced simple machines",
+          "children": ["Wheel and axle", "Efficiency", "Gear trains", "Pulley systems"]
+        },
+        {
+          "title": "Work and energy",
+          "children": [
+            "Conservative and non-conservative forces",
+            "Hooke's law",
+            "Elastic potential energy",
+            "Gravitational potential energy"
+          ]
+        },
+        {
+          "title": "Structure of the atom",
+          "children": [
+            "Discovery of the electron, proton and neutron",
+            "Line spectra",
+            "Rutherford's model",
+            "Bohr's model"
+          ]
+        },
+        {
+          "title": "Chemical bonding",
+          "children": ["Octet rule", "Lewis structures", "Exceptions to the octet rule", "Metallic bonding"]
+        },
+        { "title": "Separating mixtures", "children": ["Column chromatography", "Fractional distillation"] },
+        {
+          "title": "Microscopes",
+          "children": [
+            "History of microscopes",
+            "Light microscope",
+            "Electron microscope",
+            "Slide preparation",
+            "Magnification and resolution"
+          ]
+        },
+        {
+          "title": "Biotechnology",
+          "children": [
+            "Traditional and modern biotechnology",
+            "Microbes as tools",
+            "Biotechnology in farming",
+            "Biotechnology in medicine",
+            "Food processing and bio-enzymes",
+            "Bioremediation and biofuels",
+            "Bioreactors"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        {
+          "title": "Understanding social science",
+          "children": ["What social science studies", "Social science in Indian thought"]
+        },
+        {
+          "title": "Shaping of the earth's surface",
+          "children": [
+            "Interior of the earth",
+            "Plate tectonics",
+            "Weathering and erosion",
+            "Rivers, wind, ice and waves",
+            "Landforms and disasters"
+          ]
+        },
+        {
+          "title": "Atmosphere and climate",
+          "children": [
+            "Layers of the atmosphere",
+            "Weather and climate",
+            "Seasons and the monsoon in India",
+            "Climate change and carbon footprint",
+            "Floods"
+          ]
+        },
+        {
+          "title": "Early humans and the beginning of civilisation",
+          "children": [
+            "Early human ancestors",
+            "Stone Ages",
+            "Shift to farming",
+            "Harappan civilisation",
+            "Mesopotamia, Egypt and China"
+          ]
+        },
+        {
+          "title": "State and society up to 1000 CE",
+          "children": [
+            "Vedic society and polity",
+            "Early empires and their administration",
+            "Knowledge traditions",
+            "Trade, guilds and crafts"
+          ]
+        },
+        {
+          "title": "Democracy",
+          "children": [
+            "Features of democracy",
+            "Types of democracy",
+            "Roots of democracy in India",
+            "Challenges to democracy",
+            "Democracy around the world"
+          ]
+        },
+        {
+          "title": "Elections",
+          "children": [
+            "Why elections matter",
+            "Electoral systems",
+            "Constituencies and voter lists",
+            "Election Commission",
+            "Political parties"
+          ]
+        },
+        {
+          "title": "Building blocks in economics",
+          "children": [
+            "Scarcity and choice",
+            "What economists do",
+            "Three central problems",
+            "Economic systems",
+            "Welfare economics"
+          ]
+        },
+        {
+          "title": "The price puzzle",
+          "children": [
+            "Demand",
+            "Supply",
+            "Exceptions to the rules",
+            "Price ceilings",
+            "Market failure and public goods"
+          ]
+        },
+        {
+          "title": "Oceans and life",
+          "children": ["Ocean floor", "Waves, tides and currents", "Marine resources", "Rules of the sea"]
+        },
+        {
+          "title": "Life on earth",
+          "children": ["Biomes", "Biosphere reserves", "Forests and forest dwellers", "Conservation and ecotourism"]
+        },
+        {
+          "title": "Resistance and resilience, 1000 to 1700 CE",
+          "children": ["Regional kingdoms and alliances", "Art, architecture and forts", "Bhakti movement", "Economy"]
+        },
+        {
+          "title": "India and the world, 1900 BCE to 1200 CE",
+          "children": [
+            "Trade with other civilisations",
+            "Cultural links with Southeast Asia",
+            "Indian knowledge systems"
+          ]
+        },
+        {
+          "title": "Authority",
+          "children": [
+            "Authority in Indian political thought",
+            "Types of authority",
+            "Justice and security",
+            "Role of the citizen"
+          ]
+        },
+        {
+          "title": "From ideas to start-ups",
+          "children": [
+            "Entrepreneurship",
+            "Resources for a business",
+            "India's start-up ecosystem",
+            "MSMEs",
+            "Business plan and basic accounts"
+          ]
+        },
+        {
+          "title": "Managing your finances",
+          "children": [
+            "Budgeting",
+            "Savings and investments",
+            "Interest and inflation",
+            "Risk and insurance",
+            "Income tax"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computational Thinking and AI",
+      "children": [
+        { "title": "AI is already in your life", "children": ["AI and automation", "AI around us in India"] },
+        {
+          "title": "How machines learn from examples",
+          "children": ["Training data", "Bias in data", "Train a simple classifier"]
+        },
+        {
+          "title": "When AI gets it wrong",
+          "children": ["Hallucinations", "Deepfakes", "Checks before you trust an answer"]
+        },
+        {
+          "title": "Your data, your rights, your responsibility",
+          "children": ["Consent and fairness", "Digital Personal Data Protection Act 2023", "Reporting misuse"]
+        },
+        {
+          "title": "Working with modern AI tools",
+          "children": ["Writing good prompts", "AI as a helper, not a replacement"]
+        }
+      ]
+    },
+    {
+      "title": "Artificial Intelligence (417)",
+      "children": [
+        {
+          "title": "AI reflection, project cycle and ethics",
+          "children": [
+            "AI in daily life",
+            "Three domains of AI",
+            "Problem scoping",
+            "Data acquisition and exploration",
+            "Modelling",
+            "Evaluation and deployment",
+            "AI ethics and bias",
+            "Pros and cons of AI"
+          ]
+        },
+        {
+          "title": "Data literacy",
+          "children": [
+            "What data literacy is",
+            "Data privacy and security",
+            "Acquiring and interpreting data",
+            "Data visualisation and dashboards"
+          ]
+        },
+        { "title": "Maths for AI", "children": ["Role of maths in AI", "Statistics", "Probability"] },
+        {
+          "title": "Generative AI",
+          "children": [
+            "What generative AI is",
+            "Types of generative AI",
+            "Benefits and limits",
+            "Ethics of generative AI"
+          ]
+        },
+        {
+          "title": "Introduction to Python",
+          "children": ["Variables and data types", "Operators", "Input and output", "Conditions and loops", "Lists"]
+        },
+        {
+          "title": "Employability skills",
+          "children": [
+            "Communication skills",
+            "Self-management skills",
+            "ICT skills",
+            "Entrepreneurial skills",
+            "Green skills"
+          ]
+        },
+        "Practical file and project"
+      ]
+    },
+    {
+      "title": "Information Technology (402)",
+      "children": [
+        {
+          "title": "IT and ITeS industry",
+          "children": ["IT, ITeS and BPO services", "IT-BPM industry in India", "Uses of IT"]
+        },
+        {
+          "title": "Data entry and keyboarding",
+          "children": ["Keyboard and mouse", "Touch typing", "Typing speed", "Typing posture"]
+        },
+        {
+          "title": "Digital documentation",
+          "children": [
+            "Creating and saving documents",
+            "Editing text",
+            "Formatting text and pages",
+            "Tables",
+            "Mail merge",
+            "Printing"
+          ]
+        },
+        {
+          "title": "Electronic spreadsheet",
+          "children": [
+            "Cells, rows and columns",
+            "Formulas and functions",
+            "Fill handle and series",
+            "Relative, mixed and absolute references",
+            "Charts"
+          ]
+        },
+        {
+          "title": "Digital presentation",
+          "children": [
+            "Parts of a good presentation",
+            "Slides and layouts",
+            "Images, tables and shapes",
+            "Slide master",
+            "Animations and transitions"
+          ]
+        },
+        {
+          "title": "Employability skills",
+          "children": [
+            "Communication skills",
+            "Self-management skills",
+            "ICT skills",
+            "Entrepreneurial skills",
+            "Green skills"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computer Applications (165)",
+      "children": [
+        {
+          "title": "Basics of information technology",
+          "children": [
+            "Computer systems and their parts",
+            "Memory and storage",
+            "Input and output devices",
+            "System and application software",
+            "Networks, Wi-Fi and cloud",
+            "Multimedia"
+          ]
+        },
+        {
+          "title": "Cyber safety",
+          "children": [
+            "Safe browsing",
+            "Passwords and privacy",
+            "Cyberstalking and reporting cybercrime",
+            "Viruses and adware"
+          ]
+        },
+        {
+          "title": "Office tools",
+          "children": ["Word processing", "Presentations", "Spreadsheets, formulas and charts"]
+        },
+        { "title": "Practical work", "children": ["Documents", "Presentations", "Spreadsheets", "Project"] }
+      ]
+    },
+    {
+      "title": "Home Science (064)",
+      "children": [
+        { "title": "Concept and scope of home science", "children": ["What home science is", "Fields and careers"] },
+        {
+          "title": "Human growth and development",
+          "children": ["Growth and development", "Heredity and environment", "Milestones from birth to age 3"]
+        },
+        {
+          "title": "Family and values",
+          "children": ["Types of family", "Role of the family", "Values in life", "The girl child"]
+        },
+        {
+          "title": "Food, nutrition and health",
+          "children": ["Functions of food", "Nutrients", "Malnutrition", "Balanced diet"]
+        },
+        { "title": "Fibre and fabric", "children": ["Natural and man-made fibres", "Features of fabrics"] },
+        {
+          "title": "Resource management",
+          "children": ["Types of resources", "Waste management and the 5 Rs", "Kitchen waste"]
+        },
+        { "title": "Safety and emergencies", "children": ["Hazards at home", "Safety measures", "First aid"] },
+        {
+          "title": "Practical work",
+          "children": [
+            "Observing child development",
+            "Germination and fermentation",
+            "Identifying fibres",
+            "First aid kit"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Elements of Business (154)",
+      "children": [
+        {
+          "title": "Fundamentals of business",
+          "children": [
+            "Features of business activities",
+            "Business, profession and employment",
+            "Vocational activities",
+            "Factors that affect business"
+          ]
+        },
+        {
+          "title": "Industry and commerce",
+          "children": ["Types of industry", "Trade", "Banking and insurance", "Transport"]
+        },
+        {
+          "title": "Starting a business",
+          "children": ["Forms of business organisation", "Sole proprietorship", "Partnership"]
+        },
+        { "title": "Areas of business", "children": ["Finance", "Marketing", "Human resources"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Elements of Book-Keeping and Accountancy (254)",
+      "children": [
+        { "title": "Introduction to book-keeping", "children": ["Need and objectives", "Meaning of accounting"] },
+        {
+          "title": "Accounting equation",
+          "children": ["Business entity concept", "Dual aspect", "Effect of transactions"]
+        },
+        {
+          "title": "Accounts and rules of debit and credit",
+          "children": ["Types of accounts", "Rules of debit and credit", "Vouchers"]
+        },
+        { "title": "Journal", "children": ["Simple journal entries", "Subsidiary books"] },
+        { "title": "Ledger", "children": ["Posting entries", "Balancing accounts"] },
+        {
+          "title": "Cash transactions",
+          "children": ["Simple cash book", "Cash book with discount column", "Petty cash book"]
+        },
+        { "title": "Trial balance", "children": ["Purpose", "Preparing a trial balance"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Painting (049)",
+      "children": [
+        {
+          "title": "Fundamentals of visual arts",
+          "children": ["Elements and principles of art", "Poster colours, water colours, oil pastels and pencils"]
+        },
+        {
+          "title": "Story of Indian art",
+          "children": [
+            "Wizard's Dance, Bhimbetka",
+            "Yaksha and Yakshi",
+            "Sun Temple, Konark",
+            "Alpana, Rangoli and Mandana"
+          ]
+        },
+        { "title": "Practical work", "children": ["Still life", "Portfolio"] }
+      ]
+    },
+    {
+      "title": "Physical Education and Well-being",
+      "children": [
+        {
+          "title": "Physical culture in India",
+          "children": ["Aims of physical education", "History of sports in India", "Physical literacy", "Careers"]
+        },
+        {
+          "title": "Health, fitness and wellness",
+          "children": ["Parts of fitness", "Dimensions of wellness", "First aid and CPR"]
+        },
+        {
+          "title": "Science and sports",
+          "children": ["Bones and joints", "Muscles", "Heart and lungs in exercise", "Growth and development"]
+        },
+        { "title": "Technology in sports", "children": ["Digital data", "Wearables"] },
+        { "title": "Sports for all", "children": ["Inclusion", "Women in sports", "Khelo India and Fit India"] },
+        {
+          "title": "Olympic movement",
+          "children": ["Olympic values", "Ancient and modern Olympics", "Olympic symbols"]
+        },
+        { "title": "Yoga", "children": ["Yoga for health", "Yoga in adolescence", "Memory and concentration"] },
+        { "title": "Games and sports", "children": ["Skills of a chosen sport"] }
+      ]
+    }
+  ]
+}

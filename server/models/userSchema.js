@@ -30,6 +30,9 @@ const userSchema = new mongoose.Schema({
   isTestAccount: { type: Boolean, default: false },
   // Bumped when the password changes; login tokens with an older version stop working (U10)
   tokenVersion: { type: Number, default: 0 },
+  // Optional 4-digit PIN, asked when someone switches to this account on a shared device
+  hasPin: { type: Boolean, default: false },
+  pinHash: { type: String, select: false },
   socialOverride: { type: Boolean, default: false }, // 🚨 NEW: Admin toggle for student social media access
 
   // ==========================================

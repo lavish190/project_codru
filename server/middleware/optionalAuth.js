@@ -3,14 +3,16 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/userSchema");
 const { tokenVersionMatches } = require("../utils/authTokens");
+const { checkSession } = require("../utils/sessions");
 
 const optionalAuth = async (req, res, next) => {
   try {
     const header = req.headers.authorization || "";
     if (header.startsWith("Bearer ")) {
-      const verified = jwt.verify(header.split(" ")[1], process.env.TOKEN_SECRET);
+      const token = header.split(" ")[1];
+      const verified = jwt.verify(token, process.env.TOKEN_SECRET);
       const user = await User.findById(verified._id);
-      if (user && !user.isBanned && tokenVersionMatches(verified, user)) {
+      if (user && !user.isBanned && tokenVersionMatches(verified, user) && await checkSession(verified, token, req)) {
         req.user = user;
         req.userId = user._id;
       }

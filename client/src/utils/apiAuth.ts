@@ -1,4 +1,5 @@
 import axios from "axios";
+import { deviceId } from "./accounts";
 
 // Sends the login token with every request to our own API.
 // Many older calls were written without an Authorization header; the server now
@@ -19,6 +20,12 @@ const getTimeZone = () => {
   }
 };
 
+// The server refused a login because that device was signed out (or the password changed).
+// App.tsx listens, and opens the sign-in page if it was the login in use.
+export const SESSION_ENDED = "cute:session-ended";
+const announceEnded = (authorization?: string | null) =>
+  window.dispatchEvent(new CustomEvent(SESSION_ENDED, { detail: String(authorization || "").replace(/^Bearer /, "") }));
+
 let installed = false;
 
 export const installApiAuth = () => {
@@ -34,7 +41,14 @@ export const installApiAuth = () => {
     }
     const tz = getTimeZone();
     if (tz && !config.headers?.["X-Timezone"]) config.headers.set?.("X-Timezone", tz);
+    config.headers.set?.("X-Device", deviceId());
     return config;
+  });
+  axios.interceptors.response.use(undefined, (error) => {
+    if (error?.response?.status === 401 && error.response.data?.sessionEnded) {
+      announceEnded(error.config?.headers?.Authorization);
+    }
+    return Promise.reject(error);
   });
 
   const originalFetch = window.fetch.bind(window);
@@ -47,6 +61,12 @@ export const installApiAuth = () => {
     if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
     const tz = getTimeZone();
     if (tz && !headers.has("X-Timezone")) headers.set("X-Timezone", tz);
-    return originalFetch(input, { ...init, headers });
+    headers.set("X-Device", deviceId());
+    const answer = originalFetch(input, { ...init, headers });
+    answer.then((res) => {
+      if (res.status !== 401) return;
+      res.clone().json().then((data) => { if (data?.sessionEnded) announceEnded(headers.get("Authorization")); }).catch(() => {});
+    }, () => {});
+    return answer;
   };
 };

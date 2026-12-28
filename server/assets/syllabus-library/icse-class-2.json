@@ -1,0 +1,75 @@
+{
+  "key": "icse-class-2",
+  "version": 1,
+  "name": "ICSE Class 2",
+  "category": "ICSE",
+  "description": "General outline for Class 2. CISCE schools choose their own books, so chapters can differ.",
+  "order": 143,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Poems", "Stories", "Role play"] },
+        { "title": "Reading", "children": ["Short stories", "Simple passages"] },
+        { "title": "Writing", "children": ["Sentences", "Picture composition", "A short paragraph"] },
+        {
+          "title": "Grammar",
+          "children": ["Nouns", "Pronouns", "Verbs", "Adjectives", "Singular and plural", "Punctuation"]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "सुनना और बोलना", "children": ["कविताएँ", "कहानियाँ", "बातचीत"] },
+        { "title": "पढ़ना", "children": ["मात्राएँ", "छोटी कहानियाँ"] },
+        { "title": "लिखना", "children": ["मात्रा वाले शब्द", "छोटे वाक्य", "चित्र देखकर लिखना"] },
+        { "title": "व्याकरण", "children": ["नाम वाले शब्द", "एक और अनेक", "उल्टे अर्थ वाले शब्द"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        { "title": "Numbers", "children": ["Numbers to 1000", "Place value", "Odd and even numbers"] },
+        { "title": "Addition and subtraction", "children": ["Regrouping", "Word problems"] },
+        { "title": "Multiplication and division", "children": ["Repeated addition", "Tables", "Equal sharing"] },
+        { "title": "Shapes and patterns", "children": ["Flat and solid shapes", "Patterns"] },
+        { "title": "Measurement", "children": ["Length", "Weight", "Capacity"] },
+        { "title": "Time and money", "children": ["Clock and calendar", "Adding money"] },
+        { "title": "Data handling", "children": ["Reading simple pictographs"] }
+      ]
+    },
+    {
+      "title": "Environmental Studies",
+      "children": [
+        { "title": "Family and festivals", "children": ["Families", "Festivals"] },
+        { "title": "My body", "children": ["Inside our body", "Good habits", "Healthy food"] },
+        {
+          "title": "Homes and neighbourhood",
+          "children": ["Types of houses", "Places in the neighbourhood", "Community helpers"]
+        },
+        {
+          "title": "Plants and animals",
+          "children": ["Types of plants", "Wild and domestic animals", "Homes and young ones of animals"]
+        },
+        { "title": "Air, water and weather", "children": ["Air", "Water", "Seasons"] },
+        {
+          "title": "Transport and communication",
+          "children": ["Land, water and air transport", "Ways to send a message"]
+        },
+        "Safety and first aid"
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        "Parts of a computer and what they do",
+        "Using the mouse",
+        "Using the keyboard",
+        "Drawing with a paint program"
+      ]
+    },
+    { "title": "Art and Craft", "children": ["Drawing and colouring", "Printing", "Paper craft"] },
+    { "title": "Physical Education", "children": ["Running, jumping and throwing", "Team games", "Yoga"] }
+  ]
+}

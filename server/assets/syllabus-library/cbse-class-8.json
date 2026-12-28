@@ -1,0 +1,211 @@
+{
+  "key": "cbse-class-8",
+  "version": 1,
+  "name": "CBSE Class 8",
+  "category": "CBSE",
+  "description": "NCERT books 2026-27: Poorvi, Malhar, Deepakam, Ganita Prakash, Curiosity, Exploring Society",
+  "order": 129,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        "The Wit that Won Hearts",
+        "A Concrete Example",
+        "Wisdom Paves the Way",
+        "A Tale of Valour: Major Somnath Sharma and the Battle of Badgam",
+        "Somebody's Mother",
+        "Verghese Kurien: I Too Had A Dream",
+        "The Case of the Fifth Word",
+        "The Magic Brush of Dreams",
+        "Spectacular Wonders",
+        "The Cherry Tree",
+        "Harvest Hymn",
+        "Waiting for the Rain",
+        "Feathered Friend",
+        "Magnifying Glass",
+        "Bibha Chowdhuri: The Beam of Light that Lit the Path for Women in Indian Science"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "मल्हार",
+          "children": [
+            "स्वदेश (गयाप्रसाद शुक्ल 'सनेही')",
+            "दो गौरैया (भीष्म साहनी)",
+            "एक आशीर्वाद (दुष्यंत कुमार)",
+            "हरिद्वार (भारतेंदु हरिश्चंद्र)",
+            "कबीर के दोहे",
+            "एक टोकरी भर मिट्टी (माधवराव सप्रे)",
+            "मत बाँधो (महादेवी वर्मा)",
+            "नए मेहमान (उदयशंकर भट्ट)",
+            "आदमी का अनुपात (गिरिजा कुमार माथुर)",
+            "तरुण के स्वप्न (सुभाषचंद्र बोस)"
+          ]
+        },
+        {
+          "title": "व्याकरण",
+          "children": [
+            "सर्वनाम और विशेषण के भेद",
+            "सकर्मक और अकर्मक क्रिया",
+            "क्रिया-विशेषण",
+            "काल",
+            "कारक",
+            "उपसर्ग और प्रत्यय",
+            "समास",
+            "निपात",
+            "पर्यायवाची, विलोम और अनेकार्थी शब्द",
+            "वाक्यांश के लिए एक शब्द",
+            "मुहावरे",
+            "विराम चिह्न"
+          ]
+        },
+        { "title": "लेखन", "children": ["अनुच्छेद", "पत्र", "संवाद", "रचनात्मक लेखन"] }
+      ]
+    },
+    {
+      "title": "Sanskrit",
+      "children": [
+        {
+          "title": "दीपकम्",
+          "children": [
+            "संगच्छध्वं संवदध्वम्",
+            "अल्पानामपि वस्तूनां संहतिः कार्यसाधिका",
+            "सुभाषितरसं पीत्वा जीवनं सफलं कुरु",
+            "प्रणम्यो देशभक्तोऽयं गोपबन्धुर्महामनाः",
+            "गीता सुगीता कर्तव्या",
+            "डिजिभारतम्, युगपरिवर्तनम्",
+            "मञ्जुलमञ्जूषा सुन्दरसुरभाषा",
+            "पश्यत कोणमैशान्यं भारतस्य मनोहरम्",
+            "कोऽरुक्? कोऽरुक्? कोऽरुक्?",
+            "सन्निमित्ते वरं त्यागः (क-भागः)",
+            "सन्निमित्ते वरं त्यागः (ख-भागः)",
+            "सम्यग्वर्णप्रयोगेण ब्रह्मलोके महीयते",
+            "वर्णोच्चारण-शिक्षा",
+            "शब्दरूपाणि",
+            "धातुरूपाणि"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Part 1",
+          "children": [
+            "A Square and A Cube",
+            "Power Play",
+            "A Story of Numbers",
+            "Quadrilaterals",
+            "Number Play",
+            "We Distribute, Yet Things Multiply",
+            "Proportional Reasoning 1"
+          ]
+        },
+        {
+          "title": "Part 2",
+          "children": [
+            "Fractions in Disguise",
+            "The Baudhayana-Pythagoras Theorem",
+            "Proportional Reasoning 2",
+            "Exploring Some Geometric Themes",
+            "Tales by Dots and Lines",
+            "Algebra Play",
+            "Area"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "Exploring the Investigative World of Science",
+        "The Invisible Living World: Beyond Our Naked Eye",
+        "Health: The Ultimate Treasure",
+        "Electricity: Magnetic and Heating Effects",
+        "Exploring Forces",
+        "Pressure, Winds, Storms, and Cyclones",
+        "Particulate Nature of Matter",
+        "Nature of Matter: Elements, Compounds, and Mixtures",
+        "The Amazing World of Solutes, Solvents, and Solutions",
+        "Light: Mirrors and Lenses",
+        "Keeping Time with the Skies",
+        "How Nature Works in Harmony",
+        "Our Home: Earth, a Unique Life Sustaining Planet"
+      ]
+    },
+    {
+      "title": "Social Science",
+      "children": [
+        {
+          "title": "Part 1",
+          "children": [
+            "Natural Resources and Their Use",
+            "Reshaping India's Political Map",
+            "The Rise of the Marathas",
+            "The Colonial Era in India",
+            "Universal Franchise and India's Electoral System",
+            "The Parliamentary System: Legislature and Executive",
+            "Factors of Production"
+          ]
+        },
+        {
+          "title": "Part 2",
+          "children": [
+            "World Geography: Some Glimpses",
+            "India's Long Road to Independence",
+            "A Journey Through Indian Architecture",
+            "The Role of the Judiciary in Our Society",
+            "Citizenship: Rights and Duties",
+            "Dynamics of Population",
+            "India's Urban Landscape",
+            "Cultural Currents: 13th to 17th Centuries"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computational Thinking and AI",
+      "children": [
+        {
+          "title": "Computational thinking",
+          "children": [
+            "Number systems, symbols and codes",
+            "Powers and geometric sequences",
+            "Processes with many steps",
+            "Conditional instructions",
+            "Finding the best way"
+          ]
+        },
+        "AI project lifecycle",
+        { "title": "AI and its applications", "children": ["No-code AI tools"] },
+        "Data and fairness in AI",
+        "Ethics and responsible AI"
+      ]
+    },
+    {
+      "title": "Vocational Education (Kaushal Bodh)",
+      "children": [
+        {
+          "title": "Work with life forms",
+          "children": ["Hydroponics, growing plants without soil", "Feeding and caring for farm animals"]
+        },
+        {
+          "title": "Work with machines and materials",
+          "children": ["Working with wood and bamboo", "Home automation"]
+        },
+        {
+          "title": "Work in human services",
+          "children": ["Water audit", "Creating advertisements for small businesses"]
+        }
+      ]
+    },
+    { "title": "Art Education", "children": ["Visual arts", "Music", "Dance and movement", "Theatre"] },
+    {
+      "title": "Physical Education and Well-being",
+      "children": ["Movement and fitness", "Indian games", "Team games", "Yoga"]
+    }
+  ]
+}

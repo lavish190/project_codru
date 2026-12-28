@@ -23,7 +23,9 @@ const PUBLIC_PROFILE_FIELDS = "_id name username photo role isVerifiedStaff qual
 const { isVerifiedTeacher } = require("../middleware/requireRole");
 const authenticate = require("../middleware/authenticate");
 const optionalAuth = require("../middleware/optionalAuth");
-const { signLoginToken, signResetToken, verifyResetToken } = require("../utils/authTokens");
+const { signResetToken, verifyResetToken } = require("../utils/authTokens");
+const { signIn, renewLogin } = require("../utils/signIn");
+const { endSessions, endByToken } = require("../utils/sessions");
 const loginLimiter = require("../utils/loginLimiter");
 const { escapeRegex, searchText } = require("../utils/regex");
 const { resetPasswordTemplate } = require("../utils/resetPasswordTemplate");
@@ -140,7 +142,7 @@ router.post("/register", async (req, res) => {
       });
       
       // 3. Generate Token and Respond
-      const token = signLoginToken(user);
+      const token = await signIn(req, user, { method: "signup" });
       
       res.status(201).json({ 
         message: "Registration successful", 
@@ -210,7 +212,7 @@ router.post("/signin", async (req, res) => {
     await loginLimiter.clearAccount(attemptKeys);
 
     // 4. Generate Token (Set to 14 days)
-    const token = signLoginToken(user);
+    const token = await signIn(req, user, { method: "password" });
 
     // 🚨 FIX: Change cookie fallback lifespan to match 14 days in milliseconds
     const fourteenDaysInMs = 14 * 24 * 60 * 60 * 1000; 
@@ -381,7 +383,8 @@ router.post("/change-password", authenticate, async (req, res) => {
     user.password = newPassword;
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
-    const freshToken = signLoginToken(user);
+    const freshToken = await renewLogin(user, req.sid);
+    await endSessions(req.app, { user: user._id, _id: { $ne: req.sid } });
 
     // 2. IN-APP NOTIFICATION
     await sendAutoNotification(
@@ -510,6 +513,8 @@ router.post("/reset-password/:token", async (req, res) => {
     if (result.matchedCount === 0) {
       return res.status(400).json({ error: "This reset link has already been used. Please request a new one." });
     }
+
+    await endSessions(req.app, { user: userId });
 
     res.status(200).json({ message: "Password has been reset successfully" });
     
@@ -641,8 +646,8 @@ router.post("/verify-otp-login", async (req, res) => {
       return res.status(403).json({ error: "Your account has been suspended. Please contact support.", banned: true });
     }
 
-    // 5. Generate the login token (carries tokenVersion, see utils/authTokens.js)
-    const token = signLoginToken(user, "7d");
+    // 5. Remember this device and make its login token (utils/signIn.js)
+    const token = await signIn(req, user, { method: "code", days: 7 });
 
     // 6. Send back the token and user details to log them in
     res.status(200).json({ 
@@ -717,7 +722,7 @@ router.get("/profile", authenticate, async (req, res) => {
     if (timeLeft < sevenDaysInSeconds) {
       console.log(`[AUTH] Token running low (${Math.round(timeLeft/86400)} days left). Issuing renewal for ${user.username}`);
       
-      newToken = signLoginToken(user);
+      newToken = await renewLogin(user, req.sid);
 
       const cookieExpire = process.env.COOKIEEXPIRE ? Number(process.env.COOKIEEXPIRE) : (14 * 24 * 60 * 60 * 1000);
       res.cookie("token", newToken, {
@@ -754,8 +759,9 @@ router.get("/userlist", authenticate, async (req, res) => {
 });
 
 // Sign out route
-router.post("/signout", (req, res) => {
+router.post("/signout", async (req, res) => {
   try {
+    await endByToken(req.app, (req.headers.authorization || "").replace(/^Bearer /, ""));
     res.clearCookie("token");
     res.status(200).json({ message: "Signed out successfully" });
   } catch (error) {

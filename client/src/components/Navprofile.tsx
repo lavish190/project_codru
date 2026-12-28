@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { X, Pen, User, LogOut, FileText, Loader2, Shield, Users, Home } from "lucide-react";
 import Muialert from "./Muialert";
 import { optimizeImage } from "../utils/image";
+import { signOutHere } from "../utils/accounts";
+import AccountList from "./AccountList";
 
 interface NavprofileProps {
   setShowProfile: (show: boolean) => void;
@@ -10,6 +12,7 @@ interface NavprofileProps {
   closeNavProfile: () => void;
   userData: any;
   setUserData: any;
+  besideMenu?: boolean; // in the dashboard it opens next to the left menu, where the photo is
 }
 
 export default function Navprofile({
@@ -18,10 +21,12 @@ export default function Navprofile({
   closeNavProfile,
   userData,
   setUserData,
+  besideMenu,
 }: NavprofileProps) {
   const [showAlert, setShowAlert] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [inPin, setInPin] = useState(false); // the PIN of another account is asked for
   const navigate = useNavigate();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -33,23 +38,9 @@ export default function Navprofile({
   const isParent = userData?.role === "Parent";
   const isAdmin = userData?.isAdmin;
 
-  const SignOut = async () => {
-    try {
-      await fetch(`${import.meta.env.VITE_API}signout`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-      
-      localStorage.removeItem("jwtoken"); 
-      localStorage.removeItem("Username");
-      localStorage.removeItem("Photo");
-
-      closeNavProfile();
-      navigate("/signin");
-      window.location.reload(); 
-    } catch (error) {
-      console.error("Logout error", error);
-    }
+  const SignOut = () => {
+    closeNavProfile();
+    signOutHere("/signin");
   };
 
   const handlePhotoInput = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -115,10 +106,13 @@ export default function Navprofile({
 
   // 🚨 FIX: Using "click" instead of "mousedown" prevents the double-toggle bug!
   const handleClickOutside = (event: MouseEvent) => {
-    if (navProfileRef.current && !navProfileRef.current.contains(event.target as Node)) {
+    // composedPath: the tapped thing may be gone already (a row that turned into the PIN)
+    if (navProfileRef.current && !event.composedPath().includes(navProfileRef.current)) {
       closeNavProfile();
     }
   };
+
+  useEffect(() => { if (!showProfile) setInPin(false); }, [showProfile]);
 
   useEffect(() => {
     document.addEventListener("click", handleClickOutside);
@@ -136,14 +130,14 @@ export default function Navprofile({
   return (
     <div 
       ref={navProfileRef} 
-      className="
-        fixed z-60 bg-white overflow-hidden flex flex-col p-5 border border-gray-100
+      className={`
+        fixed ${besideMenu ? "z-95" : "z-60"} bg-white overflow-y-auto overscroll-contain custom-scrollbar flex flex-col p-5 border border-gray-100
         /* 📱 MOBILE: Bottom Sheet */
         bottom-16 short:bottom-12 left-0 w-full max-h-[85vh] rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.15)] animate-slide-up
         /* 💻 DESKTOP: Top Right Dropdown */
         rail:bottom-auto rail:top-20 rail:right-22 rail:left-auto rail:w-96 rail:max-h-[80vh] rail:rounded-3xl rail:animate-fade-in-down
-        md:bottom-auto md:top-20 md:right-8 md:left-auto md:w-80 md:rounded-3xl md:shadow-2xl md:animate-fade-in-down
-      "
+        ${besideMenu ? "md:bottom-auto md:top-24 md:left-76 md:right-auto md:max-h-[calc(100dvh-7rem)] [@media(max-height:620px)]:md:top-4 [@media(max-height:620px)]:md:max-h-[calc(100dvh-2rem)]" : "md:bottom-auto md:top-20 md:right-8 md:left-auto"} md:w-80 md:rounded-3xl md:shadow-2xl md:animate-fade-in-down
+      `}
     >
       {/* Close Button */}
       <button 
@@ -154,7 +148,7 @@ export default function Navprofile({
       </button>
 
       {/* Profile Header */}
-      <div className="flex flex-col items-center mt-2 mb-4 shrink-0">
+      <div className={`${inPin ? "hidden" : "flex"} flex-col items-center mt-2 mb-4 shrink-0`}>
         <div className="relative group cursor-pointer" onClick={handlePenClick}>
           <div className="w-20 h-20 rounded-full border-4 border-brand-orange/20 overflow-hidden relative">
             {isUploading && (
@@ -182,15 +176,17 @@ export default function Navprofile({
         
         {/* Cute Role Badge */}
         <span className="mt-2 text-[10px] uppercase tracking-widest font-black text-brand-orange bg-brand-orange/10 px-3 py-1 rounded-full">
-          {userData?.role || "User"} {isAdmin && "• ADMIN"}
+          {userData?.Role || "User"} {isAdmin && "• ADMIN"}
         </span>
       </div>
 
-      <hr className="border-gray-100 my-4 shrink-0" />
+      <hr className={`${inPin ? "hidden" : ""} border-gray-100 my-4 shrink-0`} />
 
-      {/* Action Buttons Container (Scrollable on tiny mobile screens) */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2 pb-2">
-        
+      {/* Action Buttons Container (the whole menu scrolls on small screens) */}
+      <div className="shrink-0 flex flex-col gap-2 pb-2">
+        {/* Everyone signed in on this device */}
+        <AccountList menu onStep={setInPin} />
+        {!inPin && (<>
         {/* 🚨 Dynamic Role-Based Buttons */}
         {isStudent && (
           <button
@@ -244,6 +240,7 @@ export default function Navprofile({
             <LogOut className="w-4 h-4" /> Sign Out
           </button>
         </div>
+        </>)}
       </div>
 
       {showAlert && (

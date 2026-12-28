@@ -1,0 +1,642 @@
+{
+  "key": "cbse-class-10",
+  "version": 1,
+  "name": "CBSE Class 10",
+  "category": "CBSE",
+  "description": "CBSE curriculum 2026-27 for the Class 10 board exam. Two languages, Maths, Science and Social Science, plus your options.",
+  "order": 131,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English Language and Literature (184)",
+      "children": [
+        {
+          "title": "First Flight, prose",
+          "children": [
+            "A Letter to God",
+            "Nelson Mandela, Long Walk to Freedom",
+            "Stories About Flying",
+            "From the Diary of Anne Frank",
+            "Glimpses of India",
+            "Mijbil the Otter",
+            "Madam Rides the Bus",
+            "The Sermon at Benares",
+            "The Proposal"
+          ]
+        },
+        {
+          "title": "First Flight, poems",
+          "children": [
+            "Dust of Snow",
+            "Fire and Ice",
+            "A Tiger in the Zoo",
+            "How to Tell Wild Animals",
+            "The Ball Poem",
+            "Amanda!",
+            "The Trees",
+            "Fog",
+            "The Tale of Custard the Dragon",
+            "For Anne Gregory"
+          ]
+        },
+        {
+          "title": "Footprints Without Feet",
+          "children": [
+            "A Triumph of Surgery",
+            "The Thief's Story",
+            "The Midnight Visitor",
+            "A Question of Trust",
+            "Footprints Without Feet",
+            "The Making of a Scientist",
+            "The Necklace",
+            "Bholi",
+            "The Book that Saved the Earth"
+          ]
+        },
+        { "title": "Reading", "children": ["Discursive passage", "Case-based passage"] },
+        {
+          "title": "Grammar",
+          "children": ["Determiners", "Tenses", "Modals", "Subject-verb agreement", "Reported speech"]
+        },
+        { "title": "Writing", "children": ["Formal letter", "Analytical paragraph"] }
+      ]
+    },
+    {
+      "title": "Hindi Course A (002)",
+      "children": [
+        {
+          "title": "क्षितिज भाग 2, काव्य",
+          "children": [
+            "पद (सूरदास)",
+            "राम-लक्ष्मण-परशुराम संवाद (तुलसीदास)",
+            "आत्मकथ्य (जयशंकर प्रसाद)",
+            "उत्साह, अट नहीं रही है (निराला)",
+            "यह दंतुरित मुसकान, फसल (नागार्जुन)",
+            "संगतकार (मंगलेश डबराल)"
+          ]
+        },
+        {
+          "title": "क्षितिज भाग 2, गद्य",
+          "children": [
+            "नेताजी का चश्मा (स्वयं प्रकाश)",
+            "बालगोबिन भगत (रामवृक्ष बेनीपुरी)",
+            "लखनवी अंदाज़ (यशपाल)",
+            "एक कहानी यह भी (मन्नू भंडारी)",
+            "नौबतखाने में इबादत (यतींद्र मिश्र)",
+            "संस्कृति (भदंत आनंद कौसल्यायन)"
+          ]
+        },
+        { "title": "कृतिका भाग 2", "children": ["माता का अँचल", "साना-साना हाथ जोड़ि", "मैं क्यों लिखता हूँ?"] },
+        { "title": "व्याकरण", "children": ["रचना के आधार पर वाक्य भेद", "वाच्य", "पद परिचय", "अर्थालंकार"] },
+        {
+          "title": "लेखन",
+          "children": ["अनुच्छेद लेखन", "पत्र लेखन", "स्ववृत्त या ई-मेल लेखन", "विज्ञापन या संदेश लेखन"]
+        }
+      ]
+    },
+    {
+      "title": "Hindi Course B (085)",
+      "children": [
+        {
+          "title": "स्पर्श भाग 2, काव्य",
+          "children": [
+            "साखी (कबीर)",
+            "पद (मीरा)",
+            "मनुष्यता (मैथिलीशरण गुप्त)",
+            "पर्वत प्रदेश में पावस (सुमित्रानंदन पंत)",
+            "तोप (वीरेन डंगवाल)",
+            "कर चले हम फ़िदा (कैफ़ी आज़मी)",
+            "आत्मत्राण (रवींद्रनाथ ठाकुर)"
+          ]
+        },
+        {
+          "title": "स्पर्श भाग 2, गद्य",
+          "children": [
+            "बड़े भाई साहब (प्रेमचंद)",
+            "डायरी का एक पन्ना (सीताराम सेकसरिया)",
+            "तताँरा-वामीरो कथा (लीलाधर मंडलोई)",
+            "तीसरी कसम के शिल्पकार शैलेंद्र (प्रहलाद अग्रवाल)",
+            "अब कहाँ दूसरे के दुख से दुखी होने वाले (निदा फ़ाज़ली)",
+            "पतझर में टूटी पत्तियाँ (रवींद्र केलेकर)",
+            "कारतूस (हबीब तनवीर)"
+          ]
+        },
+        { "title": "संचयन भाग 2", "children": ["हरिहर काका", "सपनों के-से दिन", "टोपी शुक्ला"] },
+        { "title": "व्याकरण", "children": ["पदबंध", "रचना के आधार पर वाक्य रूपांतरण", "समास", "मुहावरे"] },
+        {
+          "title": "लेखन",
+          "children": ["अनुच्छेद लेखन", "औपचारिक पत्र", "सूचना लेखन", "विज्ञापन लेखन", "ई-मेल या लघुकथा लेखन"]
+        }
+      ]
+    },
+    {
+      "title": "Sanskrit (122)",
+      "children": [
+        {
+          "title": "शेमुषी भाग 2",
+          "children": [
+            "शुचिपर्यावरणम्",
+            "बुद्धिर्बलवती सदा",
+            "शिशुलालनम्",
+            "जननी तुल्यवत्सला",
+            "सुभाषितानि",
+            "सौहार्दं प्रकृतेः शोभा",
+            "विचित्रः साक्षी",
+            "सूक्तयः",
+            "अन्योक्तयः"
+          ]
+        },
+        {
+          "title": "व्याकरणम्",
+          "children": ["सन्धिः", "समासः", "प्रत्ययाः", "वाच्यपरिवर्तनम्", "समयः", "अव्ययपदानि", "अशुद्धि-संशोधनम्"]
+        },
+        {
+          "title": "रचनात्मककार्यम्",
+          "children": ["पत्रलेखनम्", "चित्रवर्णनम् अथवा अनुच्छेदलेखनम्", "संस्कृतेन अनुवादः"]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics (041 and 241)",
+      "children": [
+        {
+          "title": "Number systems",
+          "children": [
+            {
+              "title": "Real numbers",
+              "children": ["Fundamental theorem of arithmetic", "Proofs that √2, √3 and √5 are irrational"]
+            }
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": [
+            {
+              "title": "Polynomials",
+              "children": ["Zeros of a polynomial", "Zeros and coefficients of a quadratic polynomial"]
+            },
+            {
+              "title": "Pair of linear equations in two variables",
+              "children": [
+                "Solving with graphs",
+                "Consistent and inconsistent pairs",
+                "Substitution",
+                "Elimination",
+                "Word problems"
+              ]
+            },
+            {
+              "title": "Quadratic equations",
+              "children": [
+                "Solving by factorisation",
+                "Quadratic formula",
+                "Discriminant and nature of roots",
+                "Word problems"
+              ]
+            },
+            {
+              "title": "Arithmetic progressions",
+              "children": ["The nth term", "Sum of first n terms", "Word problems"]
+            }
+          ]
+        },
+        { "title": "Coordinate geometry", "children": ["Distance formula", "Section formula"] },
+        {
+          "title": "Geometry",
+          "children": [
+            {
+              "title": "Triangles",
+              "children": ["Similar triangles", "Basic proportionality theorem", "Criteria for similarity"]
+            },
+            { "title": "Circles", "children": ["Tangent to a circle", "Tangents from an outside point"] }
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": [
+            {
+              "title": "Introduction to trigonometry",
+              "children": ["Trigonometric ratios", "Ratios of 0°, 30°, 45°, 60° and 90°", "Trigonometric identities"]
+            },
+            { "title": "Heights and distances", "children": ["Angle of elevation", "Angle of depression"] }
+          ]
+        },
+        {
+          "title": "Mensuration",
+          "children": [
+            { "title": "Areas related to circles", "children": ["Sector of a circle", "Segment of a circle"] },
+            {
+              "title": "Surface areas and volumes",
+              "children": ["Surface area of combined solids", "Volume of combined solids"]
+            }
+          ]
+        },
+        {
+          "title": "Statistics and probability",
+          "children": [
+            {
+              "title": "Statistics",
+              "children": ["Mean of grouped data", "Median of grouped data", "Mode of grouped data"]
+            },
+            { "title": "Probability", "children": ["Classical definition", "Problems on single events"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Science (086)",
+      "children": [
+        {
+          "title": "Chemical reactions and equations",
+          "children": [
+            "Balanced equations",
+            "Types of chemical reactions",
+            "Exothermic and endothermic reactions",
+            "Oxidation and reduction"
+          ]
+        },
+        {
+          "title": "Acids, bases and salts",
+          "children": [
+            "Properties of acids and bases",
+            "pH scale",
+            "Sodium hydroxide, bleaching powder and baking soda",
+            "Washing soda and plaster of Paris"
+          ]
+        },
+        {
+          "title": "Metals and non-metals",
+          "children": [
+            "Physical and chemical properties",
+            "Reactivity series",
+            "Ionic compounds",
+            "Extraction of metals",
+            "Corrosion"
+          ]
+        },
+        {
+          "title": "Carbon and its compounds",
+          "children": [
+            "Covalent bonding",
+            "Homologous series",
+            "Naming carbon compounds",
+            "Chemical properties",
+            "Ethanol and ethanoic acid",
+            "Soaps and detergents"
+          ]
+        },
+        { "title": "Life processes", "children": ["Nutrition", "Respiration", "Transportation", "Excretion"] },
+        {
+          "title": "Control and coordination",
+          "children": ["Nervous system", "Reflex action", "Coordination in plants", "Hormones in animals"]
+        },
+        {
+          "title": "How do organisms reproduce?",
+          "children": [
+            "Asexual reproduction",
+            "Sexual reproduction in plants",
+            "Human reproduction",
+            "Reproductive health"
+          ]
+        },
+        { "title": "Heredity", "children": ["Mendel's laws", "Sex determination"] },
+        {
+          "title": "Light, reflection and refraction",
+          "children": [
+            "Spherical mirrors",
+            "Mirror formula",
+            "Laws of refraction and refractive index",
+            "Lenses and lens formula",
+            "Power of a lens"
+          ]
+        },
+        {
+          "title": "The human eye and the colourful world",
+          "children": ["Working of the eye", "Defects of vision", "Prism and dispersion", "Scattering of light"]
+        },
+        {
+          "title": "Electricity",
+          "children": [
+            "Current and potential difference",
+            "Ohm's law",
+            "Resistance and resistivity",
+            "Series and parallel circuits",
+            "Heating effect of current",
+            "Electric power"
+          ]
+        },
+        {
+          "title": "Magnetic effects of electric current",
+          "children": [
+            "Magnetic field lines",
+            "Field due to a current",
+            "Force on a conductor",
+            "Domestic circuits, AC and DC"
+          ]
+        },
+        { "title": "Our environment", "children": ["Ecosystem and food chains", "Ozone layer", "Managing waste"] },
+        {
+          "title": "Practical work",
+          "children": [
+            "pH of samples",
+            "Reactions of acids and bases",
+            "Types of reactions",
+            "Reactivity of metals",
+            "Ohm's law",
+            "Resistors in series and parallel",
+            "Stomata",
+            "Carbon dioxide from respiration",
+            "Ethanoic acid",
+            "Soap in hard and soft water",
+            "Focal length of a mirror and a lens",
+            "Glass slab",
+            "Glass prism",
+            "Binary fission and budding",
+            "Embryo of a dicot seed"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Social Science (087)",
+      "children": [
+        {
+          "title": "History, India and the Contemporary World 2",
+          "children": [
+            "The rise of nationalism in Europe",
+            "Nationalism in India",
+            "The making of a global world",
+            "The age of industrialisation",
+            "Print culture and the modern world"
+          ]
+        },
+        {
+          "title": "Geography, Contemporary India 2",
+          "children": [
+            "Resources and development",
+            "Forest and wildlife resources",
+            "Water resources",
+            "Agriculture",
+            "Minerals and energy resources",
+            "Manufacturing industries",
+            "Lifelines of national economy"
+          ]
+        },
+        {
+          "title": "Political science, Democratic Politics 2",
+          "children": [
+            "Power-sharing",
+            "Federalism",
+            "Gender, religion and caste",
+            "Political parties",
+            "Outcomes of democracy"
+          ]
+        },
+        {
+          "title": "Economics, Understanding Economic Development",
+          "children": [
+            "Development",
+            "Sectors of the Indian economy",
+            "Money and credit",
+            "Globalisation and the Indian economy",
+            "Consumer rights"
+          ]
+        },
+        {
+          "title": "Map work",
+          "children": [
+            "Freedom movement places",
+            "Soils and dams",
+            "Crops",
+            "Minerals and power plants",
+            "Industries and software parks",
+            "Ports and airports"
+          ]
+        },
+        { "title": "Project work", "children": ["Interdisciplinary project", "Disaster management"] }
+      ]
+    },
+    {
+      "title": "Artificial Intelligence (417)",
+      "children": [
+        {
+          "title": "AI project cycle and ethical frameworks",
+          "children": ["AI project cycle", "Three domains of AI", "Ethical frameworks", "Bioethics"]
+        },
+        {
+          "title": "Advanced concepts of modelling",
+          "children": [
+            "AI, machine learning and deep learning",
+            "Supervised learning",
+            "Unsupervised learning",
+            "Reinforcement learning",
+            "Neural networks"
+          ]
+        },
+        {
+          "title": "Evaluating models",
+          "children": [
+            "Why models are evaluated",
+            "Train-test split",
+            "Accuracy and error",
+            "Precision, recall and F1 score",
+            "Ethics in evaluation"
+          ]
+        },
+        { "title": "Statistical data", "children": ["Data science basics", "No-code AI with Orange", "Case study"] },
+        {
+          "title": "Computer vision",
+          "children": ["Pixels and images", "Convolution", "Convolutional neural networks"]
+        },
+        {
+          "title": "Natural language processing",
+          "children": [
+            "Uses of NLP",
+            "Stages of NLP",
+            "Chatbots",
+            "Text processing",
+            "Bag of Words and TF-IDF",
+            "Sentiment analysis"
+          ]
+        },
+        { "title": "Advance Python", "children": ["Jupyter Notebook", "Python basics", "Functions and libraries"] },
+        {
+          "title": "Employability skills",
+          "children": [
+            "Communication skills",
+            "Self-management skills",
+            "ICT skills",
+            "Entrepreneurial skills",
+            "Green skills"
+          ]
+        },
+        "Practical file and project"
+      ]
+    },
+    {
+      "title": "Information Technology (402)",
+      "children": [
+        {
+          "title": "Digital documentation (advanced)",
+          "children": ["Styles", "Images and drawing objects", "Templates", "Table of contents", "Track changes"]
+        },
+        {
+          "title": "Electronic spreadsheet (advanced)",
+          "children": [
+            "Consolidating data and subtotals",
+            "What-if scenarios",
+            "Goal seek and solver",
+            "Macros",
+            "Linking sheets",
+            "Sharing and reviewing"
+          ]
+        },
+        {
+          "title": "Database management system",
+          "children": [
+            "Database concepts",
+            "Data models and keys",
+            "Creating tables",
+            "Relationships",
+            "Queries",
+            "Forms and reports"
+          ]
+        },
+        {
+          "title": "Healthy, safe and secure workplace",
+          "children": [
+            "Workplace hazards",
+            "Ergonomics",
+            "Accidents and evacuation",
+            "Fire and electrical safety",
+            "First aid"
+          ]
+        },
+        {
+          "title": "Employability skills",
+          "children": [
+            "Communication skills",
+            "Self-management skills",
+            "ICT skills",
+            "Entrepreneurial skills",
+            "Green skills"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Computer Applications (165)",
+      "children": [
+        {
+          "title": "Networking",
+          "children": [
+            "Web, websites and browsers",
+            "Internet protocols",
+            "Search, email and online services",
+            "Mobile technologies, 3G to 5G"
+          ]
+        },
+        {
+          "title": "HTML",
+          "children": [
+            "Creating and viewing web pages",
+            "Headings, text and lists",
+            "Images",
+            "Tables",
+            "Links",
+            "Forms",
+            "Audio and video",
+            "Basic CSS"
+          ]
+        },
+        {
+          "title": "Cyber ethics",
+          "children": [
+            "Netiquette",
+            "Software licences and open source",
+            "Intellectual property and plagiarism",
+            "Freedom of information and digital divide",
+            "E-commerce, privacy and fraud"
+          ]
+        },
+        { "title": "Practical work", "children": ["Web page design", "Report file", "Project"] }
+      ]
+    },
+    {
+      "title": "Home Science (064)",
+      "children": [
+        {
+          "title": "Human growth and development",
+          "children": ["Play from birth to 5 years", "Childhood", "Adolescence"]
+        },
+        { "title": "Management of resources", "children": ["Time and energy", "Fatigue", "Work simplification"] },
+        {
+          "title": "Food and personal hygiene",
+          "children": ["Hygienic handling of food", "Kitchen hygiene", "Food storage"]
+        },
+        {
+          "title": "Meal planning",
+          "children": ["Factors that affect meal planning", "Food groups", "Balanced meals"]
+        },
+        {
+          "title": "Food safety and consumer education",
+          "children": ["Consumer problems", "Food adulteration", "Food standards"]
+        },
+        {
+          "title": "Care of fabrics and apparel",
+          "children": ["Cleaning agents", "Stain removal", "Storing fabrics"]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Elements of Business (154)",
+      "children": [
+        { "title": "Joint stock company", "children": ["Private company", "Public company"] },
+        { "title": "Sources of business finance", "children": ["Owned funds", "Borrowed funds"] },
+        { "title": "Communication in business", "children": ["Letters and email", "Video conference and telephone"] },
+        { "title": "Selling and distribution", "children": ["Cash and credit sale", "Hire purchase and instalments"] },
+        {
+          "title": "Large scale retail trade",
+          "children": ["Departmental stores", "Multiple shops", "Non-store retailing"]
+        },
+        { "title": "Selling", "children": ["Personal selling", "Sales promotion", "Advertising"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Elements of Book-Keeping and Accountancy (254)",
+      "children": [
+        { "title": "Capital and revenue", "children": ["Receipts", "Expenditure", "Deferred revenue expenditure"] },
+        {
+          "title": "Depreciation",
+          "children": ["Need for depreciation", "Straight line method", "Diminishing balance method"]
+        },
+        { "title": "Bank reconciliation statement", "children": ["Meaning", "Preparing the statement"] },
+        { "title": "Bills of exchange", "children": ["Nature and terms", "Journal entries"] },
+        { "title": "Final accounts", "children": ["Trading account", "Profit and loss account", "Balance sheet"] },
+        { "title": "Incomplete records", "children": ["Statement of affairs", "Statement of profit"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Painting (049)",
+      "children": [
+        {
+          "title": "Fundamentals of visual arts",
+          "children": ["Elements of art", "Principles of art", "Methods and materials"]
+        },
+        {
+          "title": "Story of Indian art",
+          "children": [
+            "Bodhisattva Padmapani, Ajanta",
+            "Ashokan Lion Capital",
+            "Kailashnatha Temple, Ellora",
+            "Madhubani and Warli"
+          ]
+        },
+        { "title": "Practical work", "children": ["Painting composition", "Portfolio"] }
+      ]
+    }
+  ]
+}

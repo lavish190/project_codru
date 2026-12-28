@@ -11,6 +11,7 @@ import {
 import SignUpAnim from "./SignUpAnim";
 import FunDatePicker from "./FunDatePicker";
 import Muialert from "./Muialert";
+import { startAccount } from "../utils/accounts";
 import GoogleIcon from "../assets/google.svg";
 
 function Signup() {
@@ -145,17 +146,15 @@ function Signup() {
 
       if (res.ok) {
         // 1. AUTO-LOGIN
-        localStorage.setItem("jwtoken", data.token);
-        localStorage.setItem("Username", data.username);
-        localStorage.setItem("Name", data.name);
-        localStorage.setItem("Photo", data.photo || "");
+        const another = startAccount(data.token, data);
 
         // 2. SMART REDIRECT
         const returnTo = sessionStorage.getItem("redirectPath") || "/";
         sessionStorage.removeItem("redirectPath"); 
 
         // 3. App.tsx asks for their role there, once their profile has loaded
-        navigate(returnTo);
+        if (another) window.location.assign("/dashboard");
+        else navigate(returnTo);
       } else {
         // The email check ran out (30 minutes) or was skipped: ask for a new code
         if (data.needsEmailVerification) setValue((prev) => ({ ...prev, otp: "", isEmailVerified: false }));

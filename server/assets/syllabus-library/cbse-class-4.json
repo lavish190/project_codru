@@ -1,0 +1,85 @@
+{
+  "key": "cbse-class-4",
+  "version": 1,
+  "name": "CBSE Class 4",
+  "category": "CBSE",
+  "description": "NCERT books 2026-27: Santoor, Veena, Maths Mela, Our Wondrous World",
+  "order": 125,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "My Land", "children": ["Together We Can", "The Tinkling Bells", "Be Smart, Be Safe"] },
+        { "title": "My Beautiful World", "children": ["One Thing at a Time", "The Old Stag", "Braille"] },
+        { "title": "Fun with Games", "children": ["Fit Body, Fit Mind, Fit Nation", "The Lagori Champions", "Hekko"] },
+        { "title": "Up High", "children": ["The Swing", "A Journey to the Magical Mountains", "Maheshwar"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        {
+          "title": "वीणा",
+          "children": [
+            "चिड़िया का गीत",
+            "बगीचे का घोंघा",
+            "नीम",
+            "हमारा आहार",
+            "आसमान गिरा",
+            "जयपुर से पत्र",
+            "नकली हीरे",
+            "ओणम के रंग",
+            "मिठाइयों का सम्मेलन",
+            "कैमरा",
+            "कविता का कमाल",
+            "शतरंज में मात",
+            "हमारा आदित्य"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        "Shapes Around Us",
+        "Hide and Seek",
+        "Pattern Around Us",
+        "Thousands Around Us",
+        "Sharing and Measuring",
+        "Measuring Length",
+        "The Cleanest Village",
+        "Weigh it, Pour it",
+        "Equal Groups",
+        "Elephants, Tigers, and Leopards",
+        "Fun with Symmetry",
+        "Ticking Clocks and Turning Calendar",
+        "The Transport Museum",
+        "Data Handling"
+      ]
+    },
+    {
+      "title": "The World Around Us (EVS)",
+      "children": [
+        { "title": "Our Community", "children": ["Living Together", "Exploring Our Neighbourhood"] },
+        { "title": "Life Around Us", "children": ["Nature Trail", "Growing Up With Nature"] },
+        { "title": "Health and Well-being", "children": ["Food for Health", "Happy and Healthy Living"] },
+        { "title": "Things Around Us", "children": ["How Things Work", "How Things are Made"] },
+        { "title": "Our Environment", "children": ["Different Lands, Different Lives", "Our Sky"] }
+      ]
+    },
+    {
+      "title": "Computational Thinking and AI",
+      "children": [
+        { "title": "Thinking about shapes", "children": ["Mirror images", "Symmetry"] },
+        { "title": "Patterns", "children": ["Patterns with more changes"] },
+        { "title": "Clues", "children": ["Counting and grouping with clues"] },
+        { "title": "Step-by-step rules", "children": ["Swaps", "Putting things in order"] }
+      ]
+    },
+    { "title": "Art Education", "children": ["Visual arts", "Music", "Dance and movement", "Theatre"] },
+    {
+      "title": "Physical Education and Well-being",
+      "children": ["Movement and fitness", "Indian games", "Team games", "Yoga"]
+    }
+  ]
+}

@@ -1,0 +1,532 @@
+{
+  "key": "icse-class-9",
+  "version": 1,
+  "name": "ICSE Class 9",
+  "category": "ICSE",
+  "description": "CISCE syllabus for the 2028 board exam, first year. English, a second language, History, Civics and Geography, plus your options.",
+  "order": 150,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "English Language",
+          "children": [
+            "Composition",
+            "Formal and informal letters",
+            "Notice and e-mail",
+            "Unseen passage and summary",
+            "Functional grammar"
+          ]
+        },
+        { "title": "Drama, Julius Caesar (William Shakespeare)", "children": ["Act 1", "Act 2"] },
+        {
+          "title": "Treasure Chest, prose",
+          "children": [
+            "Bonku Babu's Friend (Satyajit Ray)",
+            "Oliver Asks for More (Charles Dickens)",
+            "The Model Millionaire (Oscar Wilde)",
+            "Home-coming (Rabindranath Tagore)",
+            "The Boy who Broke the Bank (Ruskin Bond)"
+          ]
+        },
+        {
+          "title": "Treasure Chest, poetry",
+          "children": [
+            "The Night Mail (W.H. Auden)",
+            "Skimbleshanks, the Railway Cat (T.S. Eliot)",
+            "I Remember, I Remember (Thomas Hood)",
+            "A Doctor's Journal Entry for August 6, 1945 (Vikram Seth)",
+            "A Work of Artifice (Marge Piercy)"
+          ]
+        },
+        "Internal assessment"
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "व्याकरण और लेखन", "children": ["निबंध", "पत्र", "अपठित गद्यांश", "व्याकरण"] },
+        {
+          "title": "साहित्य सागर, कहानियाँ",
+          "children": [
+            "बात अठन्नी की (सुदर्शन)",
+            "काकी (सियारामशरण गुप्त)",
+            "महायज्ञ का पुरस्कार (यशपाल)",
+            "नेताजी का चश्मा (स्वयं प्रकाश)",
+            "अपना-अपना भाग्य (जैनेंद्र कुमार)"
+          ]
+        },
+        {
+          "title": "साहित्य सागर, कविताएँ",
+          "children": [
+            "साखी (कबीरदास)",
+            "गिरिधर की कुंडलियाँ (गिरिधर कविराय)",
+            "स्वर्ग बना सकते हैं (रामधारी सिंह 'दिनकर')",
+            "वह जन्मभूमि मेरी (सोहनलाल द्विवेदी)",
+            "मेघ आए (सर्वेश्वर दयाल सक्सेना)"
+          ]
+        },
+        { "title": "नया रास्ता (सुषमा अग्रवाल)", "children": ["सर्ग 1 से 13"] },
+        {
+          "title": "एकांकी संचय",
+          "children": [
+            "संस्कार और भावना (विष्णु प्रभाकर)",
+            "बहू की विदा (विनोद रस्तोगी)",
+            "मातृभूमि का मान (हरिकृष्ण 'प्रेमी')"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "History and Civics",
+      "children": [
+        {
+          "title": "Our Constitution",
+          "children": [
+            "Framing of the Constitution",
+            "Salient features",
+            "Fundamental Rights and Duties",
+            "Directive Principles"
+          ]
+        },
+        {
+          "title": "Elections",
+          "children": ["Direct and indirect elections", "Election Commission", "How elections are held"]
+        },
+        {
+          "title": "The State Legislatures",
+          "children": ["Legislative Assembly", "Legislative Council", "Powers and functions"]
+        },
+        {
+          "title": "The Harappan Civilisation",
+          "children": ["Sources", "Origin and extent", "Urban planning", "Trade, art and craft", "Decline"]
+        },
+        { "title": "The Vedic period", "children": ["Vedas and epics", "Early and Later Vedic society"] },
+        {
+          "title": "Jainism and Buddhism",
+          "children": [
+            "Causes for their rise",
+            "Teachings of Mahavira",
+            "Teachings of the Buddha",
+            "Causes for their decline"
+          ]
+        },
+        {
+          "title": "The Mauryan Empire",
+          "children": ["Sources", "Chandragupta Maurya and Ashoka", "Mauryan administration"]
+        },
+        { "title": "The Sangam Age", "children": ["Sources", "Society and economy"] },
+        {
+          "title": "The Age of the Guptas",
+          "children": ["Sources", "Samudragupta and Chandragupta Vikramaditya", "Education, science and culture"]
+        },
+        {
+          "title": "Medieval India",
+          "children": [
+            "The Cholas",
+            "The Delhi Sultanate",
+            "The Mughal Empire",
+            "Composite culture, Bhakti and Sufi movements"
+          ]
+        },
+        {
+          "title": "The modern age in Europe",
+          "children": ["The Renaissance", "The Reformation", "The Industrial Revolution"]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Our world",
+          "children": [
+            "Earth as a planet",
+            "Latitudes and longitudes",
+            "Time zones and the International Date Line",
+            "Rotation and revolution"
+          ]
+        },
+        {
+          "title": "Structure of the earth",
+          "children": [
+            "Core, mantle and crust",
+            "Landforms",
+            "Rocks",
+            "Volcanoes",
+            "Earthquakes",
+            "Weathering",
+            "Denudation by rivers and wind"
+          ]
+        },
+        { "title": "Hydrosphere", "children": ["Tides", "Ocean currents"] },
+        {
+          "title": "Atmosphere",
+          "children": [
+            "Composition and layers",
+            "Insolation and temperature",
+            "Pressure belts and winds",
+            "Humidity",
+            "Condensation and precipitation"
+          ]
+        },
+        { "title": "Pollution", "children": ["Types", "Sources", "Effects", "Prevention"] },
+        {
+          "title": "Natural regions of the world",
+          "children": ["Climate", "Vegetation", "How people adapt", "Eight natural regions"]
+        },
+        { "title": "Map work", "children": ["Oceans, rivers, mountains and plateaus on a world map"] },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        { "title": "Pure arithmetic", "children": ["Rational and irrational numbers", "Surds", "Rationalisation"] },
+        { "title": "Commercial mathematics", "children": ["Compound interest", "Growth and depreciation"] },
+        {
+          "title": "Algebra",
+          "children": ["Expansions", "Factorisation", "Simultaneous linear equations", "Indices", "Logarithms"]
+        },
+        {
+          "title": "Geometry",
+          "children": [
+            "Congruent triangles",
+            "Mid-point theorem",
+            "Pythagoras' theorem",
+            "Rectilinear figures",
+            "Constructions of polygons",
+            "Circles, chords and arcs"
+          ]
+        },
+        {
+          "title": "Statistics",
+          "children": ["Collecting and presenting data", "Frequency polygons", "Mean and median"]
+        },
+        {
+          "title": "Mensuration",
+          "children": [
+            "Area and perimeter of triangles and quadrilaterals",
+            "Circles",
+            "Surface area and volume of cubes and cuboids"
+          ]
+        },
+        {
+          "title": "Trigonometry",
+          "children": ["Trigonometric ratios", "Ratios of standard angles", "Complementary angles"]
+        },
+        {
+          "title": "Coordinate geometry",
+          "children": ["Cartesian plane", "Solving equations with graphs", "Distance formula"]
+        },
+        "Internal assessment"
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Measurements and experimentation",
+          "children": ["SI units", "Vernier callipers", "Screw gauge", "Simple pendulum"]
+        },
+        {
+          "title": "Motion in one dimension",
+          "children": [
+            "Distance and displacement",
+            "Speed, velocity and acceleration",
+            "Graphs of motion",
+            "Equations of motion"
+          ]
+        },
+        {
+          "title": "Laws of motion",
+          "children": [
+            "Contact and non-contact forces",
+            "Newton's first law and inertia",
+            "Newton's second law",
+            "Newton's third law",
+            "Gravitation"
+          ]
+        },
+        {
+          "title": "Fluids",
+          "children": [
+            "Pressure and Pascal's law",
+            "Atmospheric pressure",
+            "Upthrust and Archimedes' principle",
+            "Floatation",
+            "Density"
+          ]
+        },
+        {
+          "title": "Heat and energy",
+          "children": [
+            "Heat and temperature",
+            "Anomalous expansion of water",
+            "Energy flow and food chains",
+            "Sources of energy",
+            "Global warming"
+          ]
+        },
+        { "title": "Light", "children": ["Reflection and plane mirrors", "Spherical mirrors"] },
+        {
+          "title": "Sound",
+          "children": ["Nature of sound waves", "Speed of sound", "Range of hearing", "Ultrasonic sound"]
+        },
+        {
+          "title": "Electricity and magnetism",
+          "children": [
+            "Electric circuits",
+            "Current, potential difference and resistance",
+            "Magnetic field",
+            "Earth's magnetism",
+            "Electromagnets"
+          ]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "The language of chemistry",
+          "children": [
+            "Symbols and valency",
+            "Radicals and formulae",
+            "Balancing equations",
+            "Relative atomic and molecular masses"
+          ]
+        },
+        {
+          "title": "Chemical changes and reactions",
+          "children": ["Combination", "Decomposition", "Displacement", "Double decomposition", "Energy changes"]
+        },
+        {
+          "title": "Water",
+          "children": [
+            "Solutions and solubility",
+            "Water of crystallisation",
+            "Efflorescence, deliquescence and hygroscopy",
+            "Hard and soft water"
+          ]
+        },
+        {
+          "title": "Atomic structure and chemical bonding",
+          "children": ["Atomic models", "Isotopes", "Octet rule", "Electrovalent bond", "Covalent bond"]
+        },
+        {
+          "title": "The periodic table",
+          "children": ["Dobereiner's triads", "Newlands' octaves", "Mendeleev's table", "Modern periodic table"]
+        },
+        {
+          "title": "Study of the first element, hydrogen",
+          "children": ["Preparation", "Bosch process", "Oxidation and reduction"]
+        },
+        {
+          "title": "Study of gas laws",
+          "children": [
+            "Boyle's law",
+            "Charles's law",
+            "Absolute zero",
+            "Gas equation",
+            "Standard temperature and pressure"
+          ]
+        },
+        {
+          "title": "Atmospheric and environmental chemistry",
+          "children": ["Acid rain", "Global warming", "Ozone depletion", "Water pollution"]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Basic biology",
+          "children": [
+            "Cell, the unit of life",
+            "Prokaryotic and eukaryotic cells",
+            "Plant and animal cells",
+            "Cell organelles"
+          ]
+        },
+        { "title": "Tissues", "children": ["Plant tissues", "Animal tissues"] },
+        {
+          "title": "Flowering plants",
+          "children": [
+            "Structure of a flower",
+            "Inflorescence and placentation",
+            "Pollination",
+            "Fertilisation, fruit and seed"
+          ]
+        },
+        { "title": "Plant physiology", "children": ["Seeds and germination", "Respiration in plants"] },
+        { "title": "Diversity in the animal kingdom", "children": ["Non-chordates", "Chordates"] },
+        {
+          "title": "Economic importance of bacteria and fungi",
+          "children": ["Useful and harmful bacteria", "Useful fungi"]
+        },
+        {
+          "title": "Human anatomy and physiology",
+          "children": ["Nutrition and balanced diet", "Teeth", "Digestive system", "Skeleton and joints", "Skin"]
+        },
+        {
+          "title": "Health and hygiene",
+          "children": [
+            "How diseases spread",
+            "Bacterial, viral, protozoan and worm diseases",
+            "Aids to health",
+            "Health organisations"
+          ]
+        },
+        "Practical work"
+      ]
+    },
+    {
+      "title": "Computer Applications",
+      "children": [
+        {
+          "title": "Introduction to object-oriented programming",
+          "children": ["Principles", "Procedure and object-oriented languages", "Introduction to Java"]
+        },
+        {
+          "title": "Elementary concept of objects and classes",
+          "children": ["State and behaviour", "Class as an object factory"]
+        },
+        {
+          "title": "Values and data types",
+          "children": ["Character sets", "Escape sequences", "Tokens", "Data types", "Type conversion"]
+        },
+        { "title": "Operators in Java", "children": ["Arithmetic", "Relational", "Logical", "Assignment", "Ternary"] },
+        {
+          "title": "Input in Java",
+          "children": ["Initialisation", "Parameters", "Scanner", "Types of errors", "Comments"]
+        },
+        "Mathematical library methods",
+        { "title": "Conditional constructs in Java", "children": ["If and if-else", "Switch-case"] },
+        {
+          "title": "Iterative constructs in Java",
+          "children": ["For loop", "While loop", "Do-while loop", "Break and continue"]
+        },
+        "Nested for loops",
+        {
+          "title": "Computing and ethics",
+          "children": ["Intellectual property", "Privacy", "Protecting data", "Good behaviour online"]
+        },
+        "Laboratory programs and project"
+      ]
+    },
+    {
+      "title": "Robotics and Artificial Intelligence",
+      "children": [
+        {
+          "title": "Introduction to robotics",
+          "children": ["What robots are", "History and Asimov's laws", "Types of robots", "Robots in real life"]
+        },
+        { "title": "Robot as a system", "children": ["Mechanical parts", "Electronic parts", "Computing parts"] },
+        { "title": "Concepts in robotics", "children": ["Types of motion", "Joints and links", "Degrees of freedom"] },
+        {
+          "title": "Introduction to artificial intelligence",
+          "children": ["What AI is", "History of AI", "Turing test", "Uses and benefits", "AI ethics"]
+        },
+        {
+          "title": "Role of data and evolution of computing",
+          "children": ["Types of data", "Deterministic and probabilistic computing"]
+        },
+        {
+          "title": "Introduction to data and programming with Python",
+          "children": ["Data types", "Operators", "Conditions", "Loops", "Functions"]
+        },
+        {
+          "title": "AI concepts and AI project framework",
+          "children": [
+            "Broad and narrow AI",
+            "Expert systems",
+            "Computer vision and NLP",
+            "Neural networks",
+            "AI project cycle"
+          ]
+        },
+        "Assignments and demonstrations"
+      ]
+    },
+    {
+      "title": "Economics",
+      "children": [
+        {
+          "title": "Introduction to economics",
+          "children": [
+            "Definitions",
+            "Micro and macroeconomics",
+            "Economic and non-economic activities",
+            "Basic terms"
+          ]
+        },
+        {
+          "title": "Types of economies",
+          "children": [
+            "Capitalist",
+            "Socialist",
+            "Mixed",
+            "Developed and developing economies",
+            "Growth and development"
+          ]
+        },
+        { "title": "Problems of an economy", "children": ["Limited resources", "What, how and for whom to produce"] },
+        {
+          "title": "The Indian economy, a study",
+          "children": ["Primary sector", "Secondary sector", "Tertiary sector"]
+        },
+        {
+          "title": "Major problems of the Indian economy",
+          "children": ["Poverty", "Unemployment", "Government schemes"]
+        },
+        {
+          "title": "Major reforms and emerging trends",
+          "children": [
+            "Liberalisation, privatisation and globalisation",
+            "Smart cities",
+            "Digital India and Skill India"
+          ]
+        },
+        "Internal assessment"
+      ]
+    },
+    {
+      "title": "Commercial Studies",
+      "children": [
+        {
+          "title": "Commercial activities",
+          "children": [
+            "Types of commercial activity",
+            "Business and industry",
+            "Non-profit organisations",
+            "Commerce and its aids",
+            "Types of commercial organisations"
+          ]
+        },
+        {
+          "title": "Important departments of a commercial organisation",
+          "children": ["Production", "Marketing and sales", "Finance and accounting", "Human resources"]
+        },
+        { "title": "Communication in commercial organisations", "children": ["Process and role", "Methods"] },
+        {
+          "title": "Introduction to accounting and bookkeeping",
+          "children": ["Basic terms", "Principles and concepts", "Journal", "Ledger", "Trial balance"]
+        },
+        { "title": "Banking", "children": ["Functions of commercial banks", "Types of accounts"] },
+        { "title": "Trade", "children": ["E-commerce and e-trade"] },
+        {
+          "title": "Social responsibility towards the environment",
+          "children": ["E-waste", "Recycling and afforestation", "Eco-friendly products"]
+        },
+        "Internal assessment"
+      ]
+    }
+  ]
+}

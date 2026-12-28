@@ -1,0 +1,186 @@
+{
+  "key": "icse-class-6",
+  "version": 1,
+  "name": "ICSE Class 6",
+  "category": "ICSE",
+  "description": "CISCE curriculum for Class 6. Schools choose their own books, so the order of chapters can differ.",
+  "order": 147,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Group discussion", "Speeches and debates", "Role play"] },
+        { "title": "Reading", "children": ["Stories and poems", "Unseen passages", "Plays"] },
+        {
+          "title": "Grammar",
+          "children": [
+            "Pronouns",
+            "Subject-verb agreement",
+            "Transitive and intransitive verbs",
+            "Tenses",
+            "Prepositions and conjunctions"
+          ]
+        },
+        { "title": "Vocabulary", "children": ["Synonyms and antonyms", "Homophones", "Idioms"] },
+        { "title": "Writing", "children": ["Paragraphs", "Informal letters", "Stories", "Diary entries"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "सुनना और बोलना", "children": ["समूह चर्चा", "भाषण और वाद-विवाद", "कहानी और कविता सुनाना"] },
+        { "title": "पढ़ना", "children": ["अपठित गद्यांश", "अपठित पद्यांश", "कहानियाँ और निबंध"] },
+        { "title": "लेखन", "children": ["निबंध", "पत्र", "चित्र वर्णन", "संवाद"] },
+        {
+          "title": "व्याकरण",
+          "children": [
+            "संज्ञा",
+            "सर्वनाम",
+            "विशेषण",
+            "क्रिया",
+            "लिंग, वचन और कारक",
+            "काल",
+            "विराम चिह्न",
+            "पर्यायवाची और विलोम शब्द",
+            "मुहावरे"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Number system",
+          "children": [
+            "Natural and whole numbers",
+            "Place value and estimation",
+            "Integers",
+            "HCF and LCM",
+            "Fractions",
+            "Decimals",
+            "Sets"
+          ]
+        },
+        {
+          "title": "Ratio and proportion",
+          "children": ["Ratio", "Proportion", "Unitary method", "Percentage", "Speed, distance and time"]
+        },
+        { "title": "Algebra", "children": ["Algebraic expressions", "Substitution", "Simple linear equations"] },
+        {
+          "title": "Geometry",
+          "children": [
+            "Lines and angles",
+            "Triangles",
+            "Quadrilaterals and polygons",
+            "Circles",
+            "Symmetry",
+            "Constructions",
+            "Recognition of solids"
+          ]
+        },
+        { "title": "Mensuration", "children": ["Perimeter", "Area"] },
+        { "title": "Data handling", "children": ["Pictographs", "Bar graphs", "Mean and median"] }
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        { "title": "Matter", "children": ["States of matter", "Particles of matter"] },
+        {
+          "title": "Physical quantities and measurement",
+          "children": ["Length", "Mass", "Time", "Temperature", "Area"]
+        },
+        { "title": "Force", "children": ["Effects of a force", "Friction"] },
+        {
+          "title": "Simple machines",
+          "children": ["Levers", "Pulley", "Wheel and axle", "Inclined plane, wedge and screw"]
+        },
+        { "title": "Light", "children": ["Rectilinear propagation", "Shadows and eclipses", "Pinhole camera"] },
+        {
+          "title": "Magnetism",
+          "children": ["Properties of magnets", "Magnetic field", "Making a magnet", "Earth as a magnet"]
+        }
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Introduction to chemistry",
+          "children": ["Importance of chemistry", "Laboratory apparatus and safety"]
+        },
+        {
+          "title": "Elements, compounds, symbols and formulae",
+          "children": ["Elements", "Compounds", "Symbols", "Formulae"]
+        },
+        { "title": "Matter", "children": ["Solids, liquids and gases", "Changes of state"] },
+        { "title": "Pure substances and mixtures", "children": ["Types of mixtures", "Separating mixtures"] },
+        { "title": "Water", "children": ["Importance of water", "Solutions", "Making water safe"] },
+        { "title": "Air and atmosphere", "children": ["Composition of air", "Uses of gases", "Air pollution"] }
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        { "title": "Plant life", "children": ["The leaf", "The flower", "Pollination and fertilisation", "Seeds"] },
+        { "title": "The cell", "children": ["Parts of a cell", "Plant and animal cells"] },
+        { "title": "Human body", "children": ["Digestive system", "Respiratory system", "Circulatory system"] },
+        { "title": "Health and hygiene", "children": ["Types of diseases", "Preventing diseases"] },
+        { "title": "Adaptation", "children": ["Aquatic animals and plants", "Desert life", "Mountain life"] }
+      ]
+    },
+    {
+      "title": "History and Civics",
+      "children": [
+        {
+          "title": "Introduction to history",
+          "children": ["How we learn about the past", "Archaeological and literary sources"]
+        },
+        { "title": "Early humans", "children": ["Stone Age", "Early inventions"] },
+        { "title": "River valley civilisations", "children": ["Indus Valley", "Mesopotamia", "Egypt", "China"] },
+        { "title": "The Vedic civilisation", "children": ["Vedas and epics", "Early and Later Vedic periods"] },
+        { "title": "Mahavira and Buddha", "children": ["Teachings of Jainism", "Teachings of Buddhism"] },
+        {
+          "title": "Rise of kingdoms and republics",
+          "children": ["Mahajanapadas", "Magadha", "Alexander's invasion"]
+        },
+        { "title": "The Mauryan Empire", "children": ["Chandragupta", "Ashoka", "Administration and art"] },
+        { "title": "The Gupta Empire", "children": ["Rulers", "Science and the arts"] },
+        {
+          "title": "Civics, rural local self-government",
+          "children": ["Gram Sabha and Gram Panchayat", "Block Samiti", "Zila Parishad"]
+        },
+        { "title": "Civics, urban local self-government", "children": ["Municipal corporations", "Municipalities"] }
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Representation of geographical features",
+          "children": ["Latitudes and longitudes", "Types of maps", "Symbols, scale and direction"]
+        },
+        { "title": "Landforms", "children": ["Mountains", "Plateaus", "Plains", "River valleys"] },
+        { "title": "Water bodies", "children": ["Oceans", "Seas, bays and gulfs", "Lakes and rivers"] },
+        { "title": "Agriculture", "children": ["Types of farming", "Main crops"] },
+        { "title": "Minerals", "children": ["Types of minerals", "Uses", "Conservation"] },
+        { "title": "Study of continents", "children": ["North America", "South America"] }
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        "Categories of computers and computer languages",
+        "File management",
+        { "title": "Word processor", "children": ["Tables", "Mail merge"] },
+        { "title": "Presentation", "children": ["Visual effects"] },
+        "Programming with Scratch",
+        "Introduction to HTML",
+        { "title": "Internet", "children": ["Surfing and searching", "Online safety"] },
+        { "title": "Introduction to programming", "children": ["Constants and variables", "Commands and statements"] },
+        { "title": "Artificial intelligence and robotics", "children": ["What AI is", "Robots around us"] }
+      ]
+    }
+  ]
+}

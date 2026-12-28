@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { Email } from "@mui/icons-material";
 import FunDatePicker from "./FunDatePicker";
+import { startAccount } from "../utils/accounts";
 import dayjs from "dayjs";
 
 type ApplicationStatus = 'new' | 'draft' | 'pending' | 'rejected' | 'approved' | 'feedback_submitted' | 'completed';
@@ -216,8 +217,7 @@ const InternshipPortal = () => {
       if (res.ok) {
         const data = await res.json();
         
-        localStorage.setItem("jwtoken", data.token); 
-        if (data.user?.username) localStorage.setItem("Username", data.user.username);
+        startAccount(data.token);
         
         alert("✅ OTP Correct! You are now logged in. Uploading your file to Drive...");
 
@@ -391,8 +391,7 @@ const InternshipPortal = () => {
 
       const data = await res.json();
       if (res.ok) {
-        localStorage.setItem("jwtoken", data.token); 
-        localStorage.setItem("Username", data.user.username);
+        startAccount(data.token);
         window.location.reload();
       } else {
         alert(data.error || "Verification failed.");

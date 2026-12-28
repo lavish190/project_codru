@@ -1,0 +1,712 @@
+{
+  "key": "isc-class-12",
+  "version": 1,
+  "name": "ISC Class 12",
+  "category": "ICSE",
+  "description": "CISCE syllabus for the 2028 board exam, after ICSE. English plus three to five subjects from science, commerce and humanities.",
+  "order": 153,
+  "pickSubjects": true,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        {
+          "title": "English Language",
+          "children": [
+            "Composition",
+            "Directed writing",
+            "Proposal writing",
+            "Grammar, structure and usage",
+            "Comprehension and summary"
+          ]
+        },
+        { "title": "Drama, Macbeth (William Shakespeare)", "children": ["Act 3", "Act 4", "Act 5"] },
+        {
+          "title": "Prism, short stories",
+          "children": [
+            "Atithi (Rabindranath Tagore)",
+            "The Cookie Lady (Philip K. Dick)",
+            "There Will Come Soft Rains (Ray Bradbury)",
+            "Indigo (Satyajit Ray)",
+            "The Medicine Bag (Virginia Driving Hawk Sneve)"
+          ]
+        },
+        {
+          "title": "Rhapsody, poems",
+          "children": [
+            "Telephone Conversation (Wole Soyinka)",
+            "Tithonus (Alfred, Lord Tennyson)",
+            "Beethoven (Shane Koyczan)",
+            "Small Towns and the River (Mamang Dai)",
+            "Death be not Proud (John Donne)"
+          ]
+        },
+        { "title": "Project work", "children": ["Listening", "Speaking", "Writing"] }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "भाषा", "children": ["निबंध", "अपठित गद्यांश", "व्याकरण, वाक्य शुद्धि और मुहावरे"] },
+        {
+          "title": "गद्य संकलन",
+          "children": [
+            "दासी (जयशंकर प्रसाद)",
+            "क्या निराश हुआ जाए (हजारी प्रसाद द्विवेदी)",
+            "भक्तिन (महादेवी वर्मा)",
+            "संस्कृति है क्या (रामधारी सिंह 'दिनकर')",
+            "मजबूरी (मन्नू भंडारी)"
+          ]
+        },
+        {
+          "title": "काव्य मंजरी",
+          "children": [
+            "तुलसीदास के पद",
+            "जाग तुझको दूर जाना (महादेवी वर्मा)",
+            "उद्यमी नर (रामधारी सिंह 'दिनकर')",
+            "बादल को घिरते देखा है (नागार्जुन)",
+            "अँधेरे का दीपक (हरिवंश राय बच्चन)"
+          ]
+        },
+        { "title": "सारा आकाश (राजेंद्र यादव)", "children": ["उत्तरार्द्ध"] },
+        { "title": "आषाढ़ का एक दिन (मोहन राकेश)", "children": ["अंक 2", "अंक 3"] },
+        { "title": "परियोजना कार्य", "children": ["श्रवण", "वाचन", "लेखन"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        {
+          "title": "Relations and functions",
+          "children": [
+            "Types of relations",
+            "Types of functions",
+            "Composite and inverse functions",
+            "Inverse trigonometric functions"
+          ]
+        },
+        {
+          "title": "Algebra",
+          "children": ["Matrices", "Determinants", "Adjoint and inverse", "Solving linear equations"]
+        },
+        {
+          "title": "Calculus",
+          "children": [
+            "Continuity and differentiability",
+            "Differentiation",
+            "Tangents and normals",
+            "Increasing and decreasing functions",
+            "Maxima and minima",
+            "Integration",
+            "Definite integrals",
+            "Area under curves",
+            "Differential equations"
+          ]
+        },
+        {
+          "title": "Vector algebra",
+          "children": ["Basics of vectors", "Dot product", "Cross product", "Section formula"]
+        },
+        {
+          "title": "Three-dimensional geometry",
+          "children": ["Direction cosines and ratios", "Lines", "Planes", "Skew lines", "Distances and angles"]
+        },
+        { "title": "Linear programming", "children": ["Setting up a problem", "Graphical method", "Feasible region"] },
+        {
+          "title": "Probability",
+          "children": [
+            "Conditional probability",
+            "Independent events",
+            "Total probability",
+            "Bayes' theorem",
+            "Random variables and their mean"
+          ]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Physics",
+      "children": [
+        {
+          "title": "Electrostatics",
+          "children": [
+            "Electric charges and Coulomb's law",
+            "Electric field and Gauss's theorem",
+            "Potential",
+            "Capacitance and dielectrics"
+          ]
+        },
+        {
+          "title": "Current electricity",
+          "children": [
+            "Drift velocity",
+            "Ohm's law and resistivity",
+            "Cells and EMF",
+            "Kirchhoff's laws",
+            "Wheatstone bridge, metre bridge and potentiometer"
+          ]
+        },
+        {
+          "title": "Magnetic effects of current and magnetism",
+          "children": [
+            "Biot-Savart law",
+            "Ampere's law",
+            "Forces on charges and conductors",
+            "Moving coil galvanometer",
+            "Magnetic materials"
+          ]
+        },
+        {
+          "title": "Electromagnetic induction and alternating currents",
+          "children": [
+            "Faraday's and Lenz's laws",
+            "Self and mutual inductance",
+            "Transformer",
+            "LCR circuits and resonance",
+            "AC generator"
+          ]
+        },
+        { "title": "Electromagnetic waves", "children": ["Displacement current", "Electromagnetic spectrum"] },
+        {
+          "title": "Optics",
+          "children": [
+            "Mirrors and lenses",
+            "Prism",
+            "Optical instruments",
+            "Huygens' principle",
+            "Young's double slit experiment",
+            "Diffraction at a single slit"
+          ]
+        },
+        { "title": "Dual nature of radiation and matter", "children": ["Photoelectric effect", "De Broglie waves"] },
+        {
+          "title": "Atoms and nuclei",
+          "children": [
+            "Rutherford's and Bohr's models",
+            "Hydrogen spectrum",
+            "Binding energy",
+            "Nuclear fission and fusion"
+          ]
+        },
+        {
+          "title": "Electronic devices",
+          "children": [
+            "Energy bands",
+            "The p-n junction",
+            "Diodes and rectifiers",
+            "LED, photodiode, solar cell and Zener diode"
+          ]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "children": [
+        {
+          "title": "Solutions",
+          "children": ["Concentration", "Raoult's law", "Colligative properties", "Van't Hoff factor"]
+        },
+        {
+          "title": "Electrochemistry",
+          "children": [
+            "Electrochemical cells",
+            "Nernst equation",
+            "Conductance",
+            "Electrolysis",
+            "Batteries and corrosion"
+          ]
+        },
+        {
+          "title": "Chemical kinetics",
+          "children": ["Rate of reaction", "Order and molecularity", "Half-life", "Activation energy"]
+        },
+        {
+          "title": "The d- and f-block elements",
+          "children": ["Transition elements", "Potassium dichromate and permanganate", "Lanthanoids and actinoids"]
+        },
+        { "title": "Coordination compounds", "children": ["Werner's theory", "Naming", "Isomerism", "Bonding"] },
+        { "title": "Haloalkanes and haloarenes", "children": ["Preparation", "Properties and reactions"] },
+        { "title": "Alcohols, phenols and ethers", "children": ["Alcohols", "Phenols", "Ethers"] },
+        {
+          "title": "Aldehydes, ketones and carboxylic acids",
+          "children": ["Aldehydes and ketones", "Carboxylic acids"]
+        },
+        { "title": "Organic compounds containing nitrogen", "children": ["Amines", "Diazonium salts"] },
+        { "title": "Biomolecules", "children": ["Carbohydrates", "Proteins", "Vitamins", "Nucleic acids"] },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Biology",
+      "children": [
+        {
+          "title": "Reproduction",
+          "children": ["Sexual reproduction in flowering plants", "Human reproduction", "Reproductive health"]
+        },
+        {
+          "title": "Genetics and evolution",
+          "children": ["Principles of inheritance and variation", "Molecular basis of inheritance", "Evolution"]
+        },
+        {
+          "title": "Biology and human welfare",
+          "children": ["Human health and diseases", "Microbes in human welfare"]
+        },
+        {
+          "title": "Biotechnology and its applications",
+          "children": ["Recombinant DNA technology", "Applications in health and agriculture"]
+        },
+        {
+          "title": "Ecology and environment",
+          "children": ["Organisms and populations", "Ecosystem", "Biodiversity and conservation"]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Computer Science",
+      "children": [
+        {
+          "title": "Boolean algebra",
+          "children": ["Propositional logic", "Truth tables", "Boolean theorems", "Karnaugh maps"]
+        },
+        {
+          "title": "Computer hardware",
+          "children": [
+            "Logic gates",
+            "Adders and subtractors",
+            "Encoders and decoders",
+            "Multiplexers",
+            "Universal gates"
+          ]
+        },
+        { "title": "Methods in Java", "children": ["Objects as parameters", "Static members", "The this operator"] },
+        {
+          "title": "Arrays and strings in Java",
+          "children": ["Single and double dimensional arrays", "Sorting", "Address calculation", "String handling"]
+        },
+        { "title": "Recursion", "children": ["Base case", "Recursive methods"] },
+        {
+          "title": "Inheritance and interfaces",
+          "children": ["Subclasses", "Abstract classes", "Polymorphism", "Interfaces"]
+        },
+        {
+          "title": "Programming in Python",
+          "children": ["Data types", "Flow of control", "Strings", "Lists", "Tuples"]
+        },
+        { "title": "Data structures", "children": ["Binary trees", "Tree traversals"] },
+        "Complexity and Big O notation",
+        { "title": "Practical work", "children": ["Java programs", "Python programs"] }
+      ]
+    },
+    {
+      "title": "Artificial Intelligence",
+      "children": [
+        {
+          "title": "Applications of AI",
+          "children": [
+            "Natural language processing",
+            "Statistics and probability",
+            "Hypothesis testing",
+            "Regression"
+          ]
+        },
+        { "title": "Paradigms of AI", "children": ["Neural networks", "Machine learning", "Deep learning"] },
+        {
+          "title": "Practical implications of artificial neural networks",
+          "children": ["Preparing data", "Building a network", "Training", "Evaluating", "Tuning"]
+        },
+        {
+          "title": "Practical implications of machine learning",
+          "children": ["Predictive maintenance", "Fraud detection", "Medical diagnosis"]
+        },
+        {
+          "title": "Introduction to computer vision",
+          "children": [
+            "Image classification",
+            "Object detection",
+            "Facial recognition",
+            "Colour detection",
+            "Object tracking"
+          ]
+        },
+        { "title": "Practical file", "children": ["Programming assignments", "Case studies"] }
+      ]
+    },
+    {
+      "title": "Robotics",
+      "children": [
+        { "title": "Introduction", "children": ["Robot design and selection", "ROS and Gazebo", "Robotics ethics"] },
+        {
+          "title": "Robotics in healthcare",
+          "children": ["Types of healthcare robots", "Surgical robots", "Ultrasound robots", "Exoskeletons"]
+        },
+        {
+          "title": "Robotics in agriculture",
+          "children": ["Seeding and spraying robots", "Ground mobile robots", "Monitoring and sensing robots"]
+        },
+        {
+          "title": "Smart manufacturing and Industry 4.0 and 5.0",
+          "children": ["Industrial arms", "Cobots", "Automated guided vehicles", "3-D printing and welding robots"]
+        },
+        {
+          "title": "Space robotics",
+          "children": ["Planetary rovers", "Probes and landers", "Mars rovers", "Chandrayaan and Gaganyaan"]
+        },
+        "Practical work and assignments"
+      ]
+    },
+    {
+      "title": "Biotechnology",
+      "children": [
+        {
+          "title": "Molecular biology",
+          "children": [
+            "DNA structure and replication",
+            "Types of RNA",
+            "Transcription and translation",
+            "Genetic code",
+            "Gene regulation in prokaryotes"
+          ]
+        },
+        {
+          "title": "Genetic engineering",
+          "children": [
+            "Enzymes used in cloning",
+            "Vectors",
+            "Transformation and selection",
+            "DNA libraries",
+            "PCR, blotting and DNA sequencing",
+            "Bt crops, vaccines and CRISPR"
+          ]
+        },
+        {
+          "title": "Cell culture technology",
+          "children": [
+            "Microbial culture and bioreactors",
+            "Plant tissue culture",
+            "Animal cell culture",
+            "Hybridoma technology",
+            "CAR-T therapy"
+          ]
+        },
+        {
+          "title": "Bioinformatics",
+          "children": [
+            "Databases",
+            "Sequence alignment",
+            "Genomics and proteomics",
+            "Genome projects",
+            "Protein engineering",
+            "AI in drug design"
+          ]
+        },
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Accountancy",
+      "children": [
+        {
+          "title": "Accounting for partnership",
+          "children": [
+            "Fundamentals of partnership",
+            "Goodwill",
+            "Admission of a partner",
+            "Retirement and death of a partner",
+            "Dissolution of a firm"
+          ]
+        },
+        {
+          "title": "Accounting for companies",
+          "children": ["Issue of shares", "Issue of debentures", "Final accounts of companies"]
+        },
+        { "title": "Financial statement analysis", "children": ["Comparative statements", "Common-size statements"] },
+        {
+          "title": "Cash flow statement",
+          "children": ["Operating activities", "Investing activities", "Financing activities"]
+        },
+        {
+          "title": "Ratio analysis",
+          "children": ["Liquidity ratios", "Solvency ratios", "Activity ratios", "Profitability ratios"]
+        },
+        { "title": "Using an electronic spreadsheet", "children": ["Concepts and features", "Charts"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Business Studies",
+      "children": [
+        {
+          "title": "Business environment",
+          "children": ["Meaning and features", "Internal and external factors", "SWOT analysis"]
+        },
+        {
+          "title": "Management",
+          "children": [
+            "Meaning and levels",
+            "Principles of Taylor and Fayol",
+            "Planning",
+            "Organising",
+            "Staffing",
+            "Directing",
+            "Controlling",
+            "Coordination"
+          ]
+        },
+        {
+          "title": "Financing",
+          "children": [
+            "Financial planning",
+            "Capital structure",
+            "Fixed and working capital",
+            "Shares and debentures",
+            "Loans and short-term finance",
+            "Stock exchange and SEBI"
+          ]
+        },
+        {
+          "title": "Marketing",
+          "children": ["Concept and functions", "Product", "Price", "Place", "Promotion", "Consumer protection"]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Economics",
+      "children": [
+        {
+          "title": "Microeconomic theory",
+          "children": [
+            "Demand",
+            "Elasticity of demand",
+            "Supply",
+            "Market mechanism",
+            "Concepts of production",
+            "Cost and revenue",
+            "Forms of market and equilibrium of a firm"
+          ]
+        },
+        "Theory of income and employment",
+        "Money and banking",
+        "Balance of payments and exchange rate",
+        "Public finance",
+        "National income",
+        "Project work"
+      ]
+    },
+    {
+      "title": "History",
+      "children": [
+        {
+          "title": "Towards independence and Partition, 1939 to 1947",
+          "children": ["Quit India Movement", "Subhas Chandra Bose and the INA", "Transfer of power"]
+        },
+        {
+          "title": "Establishment of Indian democracy, 1947 to 1966",
+          "children": ["Princely states", "First general election", "Reorganisation of states"]
+        },
+        {
+          "title": "Development of Indian democracy, 1964 to 1977",
+          "children": ["Lal Bahadur Shastri", "Opposition parties", "Naxal movement", "JP Movement", "Emergency"]
+        },
+        {
+          "title": "Changing face of Indian democracy, 1977 to 1986",
+          "children": ["Janata Government", "Centre-State relations"]
+        },
+        { "title": "India's foreign policy", "children": ["Wars with Pakistan", "Sino-Indian War"] },
+        {
+          "title": "Movements for women's rights",
+          "children": ["Towards Equality Report", "Movements against dowry and domestic violence"]
+        },
+        {
+          "title": "World War II",
+          "children": ["Causes and appeasement", "Course of the war", "Reasons for the Axis defeat"]
+        },
+        { "title": "Decolonisation", "children": ["China", "Ghana", "Kenya"] },
+        { "title": "Cold War, 1945 to 1991", "children": ["Origins", "Crises", "Detente", "Breakup of the USSR"] },
+        {
+          "title": "Protest movements",
+          "children": ["Civil Rights Movement in the USA", "Anti-Apartheid movement", "Second Wave Feminism"]
+        },
+        { "title": "Middle East", "children": ["Israeli-Palestinian conflict", "Arab-Israeli wars", "Oslo Accords"] },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Geography",
+      "children": [
+        {
+          "title": "Physical environment of India",
+          "children": [
+            "Location",
+            "Geological structure",
+            "Physiographic divisions",
+            "Drainage",
+            "Climate and monsoon",
+            "Natural vegetation"
+          ]
+        },
+        {
+          "title": "Population and human settlements",
+          "children": ["Distribution and growth", "Migration", "Age, sex and literacy", "Rural and urban settlements"]
+        },
+        {
+          "title": "Resources and their use",
+          "children": [
+            "Land use",
+            "Water and irrigation",
+            "Agriculture",
+            "Fishing",
+            "Minerals",
+            "Conventional and non-conventional energy"
+          ]
+        },
+        {
+          "title": "Transport and communication",
+          "children": [
+            "Railways and roads",
+            "Waterways, airways and pipelines",
+            "Ports and trade",
+            "Modern communication"
+          ]
+        },
+        {
+          "title": "Industries",
+          "children": ["Industrial regions", "Agro-based industries", "Mineral-based industries", "Tourism"]
+        },
+        {
+          "title": "Regional economic development",
+          "children": ["Chhattisgarh", "Electronics industry of Bengaluru", "Haldia port"]
+        },
+        "Map work",
+        "Practical and project work"
+      ]
+    },
+    {
+      "title": "Political Science",
+      "children": [
+        {
+          "title": "Constitution and government",
+          "children": [
+            "Forms of government",
+            "Constitution",
+            "Franchise and representation",
+            "The legislature",
+            "The executive",
+            "The judiciary"
+          ]
+        },
+        {
+          "title": "Indian democracy",
+          "children": [
+            "Preamble and salient features",
+            "Fundamental Rights and Directive Principles",
+            "Local self-government",
+            "Challenges to Indian democracy"
+          ]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Psychology",
+      "children": [
+        {
+          "title": "Intelligence and ability",
+          "children": [
+            "Theories of intelligence",
+            "Intelligence tests",
+            "Emotional intelligence",
+            "Aptitude, achievement and interest"
+          ]
+        },
+        { "title": "Personality", "children": ["Theories of personality", "Ways to assess personality"] },
+        { "title": "Lifespan development", "children": ["Infancy", "Childhood", "Adolescence"] },
+        { "title": "Stress and stress management", "children": ["Types and causes", "Effects", "Coping with stress"] },
+        {
+          "title": "Psychological disorders and psychotherapy",
+          "children": [
+            "Anxiety and mood disorders",
+            "Personality and childhood disorders",
+            "Schizophrenia",
+            "Therapies"
+          ]
+        },
+        {
+          "title": "Social thought and social behaviour",
+          "children": ["Social perception", "Groups", "Conformity and obedience"]
+        },
+        { "title": "Attitudes", "children": ["Forming and changing attitudes", "Prejudice"] },
+        {
+          "title": "Psychology and social concerns",
+          "children": ["Counselling", "Environment and behaviour", "Poverty"]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Sociology",
+      "children": [
+        { "title": "Social institutions", "children": ["Kinship", "Marriage", "Family"] },
+        {
+          "title": "Religion and society",
+          "children": ["Beliefs and rituals", "Theories of religion", "Functions of religion"]
+        },
+        {
+          "title": "Political organisation",
+          "children": ["Political organisation and social change", "Panchayati Raj"]
+        },
+        {
+          "title": "Economic organisation",
+          "children": ["Tribal economies", "Agrarian economy", "Jajmani system", "Traditional markets"]
+        },
+        { "title": "Tribal India", "children": ["Features of tribes", "Present problems", "Government policies"] },
+        { "title": "Social stratification", "children": ["Class", "Caste", "Gender"] },
+        {
+          "title": "Social change and development",
+          "children": [
+            "Industrialisation and urbanisation",
+            "Globalisation",
+            "Social movements",
+            "Education and media"
+          ]
+        },
+        "Project work"
+      ]
+    },
+    {
+      "title": "Legal Studies",
+      "children": [
+        {
+          "title": "Bharatiya Nyaya Sanhita 2023",
+          "children": [
+            "Elements and stages of a crime",
+            "Punishments",
+            "Defences",
+            "Offences against people and property"
+          ]
+        },
+        {
+          "title": "Alternative dispute resolution",
+          "children": ["Tribunals", "Arbitration", "Mediation and conciliation", "Lok Adalat"]
+        },
+        { "title": "Legal Services Authorities Act 1987", "children": ["Free legal aid"] },
+        { "title": "Indian Contract Act 1872", "children": ["Essentials of a valid contract", "Void agreements"] },
+        {
+          "title": "Law of torts",
+          "children": ["Intentional torts", "Negligence", "Strict and absolute liability", "Cyber torts"]
+        },
+        { "title": "Transfer of Property Act 1882", "children": ["Types of property", "Modes of transfer"] },
+        "Fundamental Rights, Directive Principles and Fundamental Duties",
+        {
+          "title": "Important laws",
+          "children": ["Protection of Human Rights Act 1993", "Lokpal and Lokayukta Act 2013"]
+        },
+        "Legal maxims",
+        "Project work"
+      ]
+    }
+  ]
+}

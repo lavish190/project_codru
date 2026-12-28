@@ -1,0 +1,88 @@
+{
+  "key": "icse-class-3",
+  "version": 1,
+  "name": "ICSE Class 3",
+  "category": "ICSE",
+  "description": "General outline for Class 3. CISCE schools choose their own books, so chapters can differ.",
+  "order": 144,
+  "subjects": [
+    {
+      "title": "English",
+      "children": [
+        { "title": "Listening and speaking", "children": ["Reading aloud", "Recitation", "Telling a story"] },
+        { "title": "Reading", "children": ["Stories", "Poems", "Unseen passages"] },
+        { "title": "Writing", "children": ["Paragraphs", "Picture composition", "Informal letters"] },
+        {
+          "title": "Grammar",
+          "children": [
+            "Nouns",
+            "Pronouns",
+            "Verbs and tense",
+            "Adjectives",
+            "Articles",
+            "Prepositions",
+            "Punctuation"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hindi",
+      "children": [
+        { "title": "पढ़ना", "children": ["कहानियाँ", "कविताएँ", "अपठित गद्यांश"] },
+        { "title": "लिखना", "children": ["श्रुतलेख", "अनुच्छेद", "चित्र वर्णन"] },
+        { "title": "व्याकरण", "children": ["संज्ञा", "सर्वनाम", "लिंग", "वचन", "विलोम शब्द"] }
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "children": [
+        { "title": "Numbers", "children": ["Numbers to 9999", "Place value", "Rounding off"] },
+        {
+          "title": "Four operations",
+          "children": ["Addition and subtraction", "Multiplication", "Division", "Word problems"]
+        },
+        { "title": "Fractions", "children": ["Halves, thirds and quarters", "Fraction of a group"] },
+        { "title": "Geometry", "children": ["Flat and solid shapes", "Symmetry", "Patterns"] },
+        { "title": "Measurement", "children": ["Length", "Weight", "Capacity"] },
+        { "title": "Time and money", "children": ["Reading time", "Calendar", "Money problems"] },
+        { "title": "Data handling", "children": ["Tables", "Pictographs"] }
+      ]
+    },
+    {
+      "title": "Science",
+      "children": [
+        "Living and non-living things",
+        { "title": "Plants", "children": ["Parts of a plant", "Types of plants"] },
+        { "title": "Animals", "children": ["Food", "Homes", "Birds"] },
+        { "title": "Human body", "children": ["Organ systems", "Food and health", "Cleanliness"] },
+        { "title": "Matter and materials", "children": ["Solids, liquids and gases", "Everyday materials"] },
+        "Air, water and weather",
+        "Light, sound and force"
+      ]
+    },
+    {
+      "title": "Social Studies",
+      "children": [
+        "The Earth and the solar system",
+        { "title": "Family and society", "children": ["Changing families", "Living together"] },
+        { "title": "Our neighbourhood", "children": ["Community helpers", "Civic habits"] },
+        "Transport and communication",
+        { "title": "India", "children": ["States and capitals", "Festivals", "Food and clothes"] },
+        "Maps and directions"
+      ]
+    },
+    {
+      "title": "Computer Studies",
+      "children": [
+        { "title": "How a computer works", "children": ["Input, process and output"] },
+        "Hardware and software",
+        "Creating and saving files",
+        "Drawing and typing tools",
+        "Step-by-step instructions"
+      ]
+    },
+    { "title": "Art and Craft", "children": ["Drawing and painting", "Collage", "Craft with waste material"] },
+    { "title": "Physical Education", "children": ["Athletics", "Team games", "Yoga", "Health habits"] }
+  ]
+}
