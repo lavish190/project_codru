@@ -101,8 +101,8 @@ DATABASE=your_chromadb_database_name
 
 **Example** (DO NOT use these):
 ```env
-GOOGLE_API_KEY2=AIzaSyDVfCabcdef1234567890ghijklmnopqrst
-API_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+GOOGLE_API_KEY2=your_key_here
+API_KEY=ey__Key__here
 TENANT=default
 DATABASE=my_chatbot
 ```
