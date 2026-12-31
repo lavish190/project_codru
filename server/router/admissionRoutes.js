@@ -31,6 +31,7 @@ const tzUtil = require("../utils/timezone");
 
 const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent welcome emails
 const { discoveryCallTemplate, discoveryCallSubject } = require("../utils/discoveryCallTemplate");
+const { isBookingWhatsAppOn, bookingWhatsAppNumber, sendBookingWhatsApp } = require("../utils/bookingWhatsApp");
 const transporter = require('../utils/transporter'); // Adjust the path if needed
 
 // Import Middleware & Helpers
@@ -408,12 +409,15 @@ router.post("/api/verify-admission-otp", async (req, res) => {
   }
 });
 
+// Does the booking form offer the call details on WhatsApp?
+router.get("/api/booking-options", (req, res) => res.json({ whatsapp: isBookingWhatsAppOn() }));
+
 // ==========================================
 // 4. CONFIRM DISCOVERY CALL (STAGE 1 BOOKING)
 // ==========================================
 router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
   try {
-    const { date, description, title, parentName, phone, email, childAge, currentSchooling } = req.body; 
+    const { date, description, title, parentName, phone, email, childAge, currentSchooling, whatsappOk } = req.body; 
     const meetingDateUTC = slots.parseSlotDate(date);
     if (!meetingDateUTC) {
       return res.status(400).json({ error: "Please pick a valid time in the next 30 days." });
@@ -497,6 +501,19 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
         meetLink: hasRealMeetLink(newBooking.meetLink) ? newBooking.meetLink : "",
       }),
     }, (err) => { if (err) console.error("Discovery call email failed:", err.message); });
+
+    // The same details on WhatsApp, if the parent ticked the box. Without a Meet link yet, the
+    // calendar sync job sends it when the link arrives.
+    if (whatsappOk === true && isBookingWhatsAppOn()) {
+      const to = bookingWhatsAppNumber(phone, req.user.timeZone);
+      if (to) {
+        Booking.updateOne(
+          { _id: newBooking._id },
+          { $set: { whatsapp: { to, name: parentName || req.user.name, timeZone: req.user.timeZone } } }
+        ).then(() => sendBookingWhatsApp(req.app, newBooking._id))
+          .catch((err) => console.error("Booking WhatsApp failed:", err.message));
+      }
+    }
 
     // CRM: move the lead to "Trial Scheduled" and stop automated brochure follow-ups
     try {

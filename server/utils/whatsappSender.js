@@ -42,7 +42,7 @@ const touchContact = (to, lastMessage, contactName) =>
     { upsert: true, returnDocument: "after", strict: false }
   );
 
-const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, senderName = "System Template", contactName = null }) => {
+const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, buttonUrlSuffix = null, senderName = "System Template", contactName = null }) => {
   const components = [];
 
   // 1. DYNAMIC HEADER
@@ -57,6 +57,11 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
   // 2. BODY VARIABLES
   if (variables.length > 0) {
     components.push({ type: "body", parameters: variables.map((text) => ({ type: "text", text: String(text) })) });
+  }
+
+  // End of the link on the template's first button, when that link has a variable
+  if (buttonUrlSuffix) {
+    components.push({ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: encodeURIComponent(buttonUrlSuffix) }] });
   }
 
   // 3. WHATSAPP FLOW BUTTON (if the template is a Flow)
