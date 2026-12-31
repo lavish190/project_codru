@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { 
@@ -9,6 +9,7 @@ import {
     Eye, FileText, MessageCircle, Briefcase } from 'lucide-react';
 import { showPhone } from '../utils/phone';
 import { wheelScrollX } from '../utils/wheelScrollX';
+import { keepScroll, readManagementView, restoreScroll, saveManagementView, type ManagementTab, type TaskView } from '../utils/managementView';
 import SendDetailsDialog, { type LeadDetails } from "./SendDetailsDialog";
 import CopyButton from "./CopyButton";
 import FeesPdf from "./FeesPdf";
@@ -149,8 +150,9 @@ const PriorityBadge = ({ priority }: { priority?: string }) => {
 
 const CRM = () => {
     // Primary Tabs & Views
-    const [activeTab, setActiveTab] = useState<'tasks' | 'pipeline' | 'split'>('tasks');
-    const [taskView, setTaskView] = useState<'list' | 'team' | 'status' | 'leads' | 'calendar'>('list');
+    const [opened] = useState(readManagementView); // how this person left the page on this device
+    const [activeTab, setActiveTab] = useState<ManagementTab>(opened.tab);
+    const [taskView, setTaskView] = useState<TaskView>(opened.taskView);
     
     const [leads, setLeads] = useState<Lead[]>([]);
     const [tasks, setTasks] = useState<Task[]>([]);
@@ -158,8 +160,8 @@ const CRM = () => {
     
     // Filters & States
     const [isLoading, setIsLoading] = useState(true);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [staffFilter, setStaffFilter] = useState<{username: string, name: string, photo?: string} | null>(null);
+    const [searchQuery, setSearchQuery] = useState(opened.search);
+    const [staffFilter, setStaffFilter] = useState<{username: string, name: string, photo?: string} | null>(opened.staff);
     const [filterInput, setFilterInput] = useState("");
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
     
@@ -169,6 +171,7 @@ const CRM = () => {
 
     // Refs
     const filterRef = useRef<HTMLDivElement>(null);
+    const boardsRef = useRef<HTMLDivElement>(null);
     const clickStartPos = useRef<{x: number, y: number} | null>(null);
 
     // Drag & Drop State
@@ -214,6 +217,20 @@ const CRM = () => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    useEffect(() => {
+        saveManagementView({
+            tab: activeTab, taskView, search: searchQuery,
+            staff: staffFilter && { username: staffFilter.username, name: staffFilter.name },
+        });
+    }, [activeTab, taskView, searchQuery, staffFilter]);
+
+    // Boards are drawn again after loading and on every change of view
+    useLayoutEffect(() => {
+        if (boardsRef.current) restoreScroll(boardsRef.current);
+    }, [activeTab, taskView, isLoading]);
+
+    useLayoutEffect(() => keepScroll(boardsRef.current), [isLoading]);
+
     const fetchDashboardData = async () => {
         setIsLoading(true);
         try {
@@ -229,6 +246,8 @@ const CRM = () => {
             setLeads(leadsRes.data);
             setTasks(tasksRes.data);
             setTeamMembers(teamRes.data);
+            // A remembered filter gets its photo back, or goes away if that person left the team
+            setStaffFilter(prev => prev && (teamRes.data.find((m: any) => m.username === prev.username) || null));
         } catch (error) {
             console.error("Failed to fetch CRM data:", error);
             showToast("Failed to load dashboard data.", "error");
@@ -640,13 +659,13 @@ const CRM = () => {
                         <Loader2 className="w-10 h-10 text-brand-blue animate-spin" />
                     </div>
                 ) : (
-                    <div className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
+                    <div ref={boardsRef} className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
                         
                         {/* =========================================
                             ✅ 1. TASK VIEW: HIGH-DENSITY LIST
                         ========================================= */}
                         {((activeTab === 'tasks' && taskView === 'list') || activeTab === 'split') && (
-                            <div className={`${activeTab === 'split' ? 'relative w-1/2 border-r border-gray-200' : 'absolute inset-0'} overflow-y-auto custom-scrollbar p-4 md:p-6 z-10`}>
+                            <div data-scroll="list" className={`${activeTab === 'split' ? 'relative w-1/2 border-r border-gray-200' : 'absolute inset-0'} overflow-y-auto custom-scrollbar p-4 md:p-6 z-10`}>
                                 {filteredTasks.length === 0 ? (
                                     <div className="flex flex-col items-center justify-center py-20 text-gray-400">
                                         <CheckSquare size={48} className="opacity-20 mb-4" />
@@ -679,7 +698,7 @@ const CRM = () => {
                             ✅ 2. TASK VIEW: TEAM BOARD 
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'team' && (
-                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
+                            <div data-scroll="team" ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 {/* Unassigned Column */}
                                 <div className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                     <div className="flex items-center justify-between p-3 rounded-t-2xl border-b-2 bg-slate-100 border-slate-300 text-slate-700">
@@ -689,7 +708,7 @@ const CRM = () => {
                                         </div>
                                         <button onClick={() => openNewTaskModal()} className="p-1 bg-white/50 rounded-lg hover:bg-white transition" title="Add unassigned task"><Plus size={14}/></button>
                                     </div>
-                                    <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                    <div data-scroll="team/-" className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                         {pendingTasks.filter(t => t.assignedTo.length === 0).map(task => renderTaskCard(task, true))}
                                     </div>
                                 </div>
@@ -707,7 +726,7 @@ const CRM = () => {
                                                 </div>
                                                 <button onClick={() => openNewTaskModal(member.username)} className="p-1 bg-white/50 rounded-lg hover:bg-white transition" title={`Add task for ${member.name}`}><Plus size={14}/></button>
                                             </div>
-                                            <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                            <div data-scroll={`team/${member.username}`} className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                                 {memberTasks.map(task => renderTaskCard(task, true))}
                                             </div>
                                         </div>
@@ -720,14 +739,14 @@ const CRM = () => {
                             ✅ 3. TASK VIEW: STATUS KANBAN
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'status' && (
-                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
+                            <div data-scroll="status" ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 {/* Overdue Column */}
                                 <div className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                     <div className="flex items-center justify-between p-3 rounded-t-2xl border-b-2 bg-rose-50 border-rose-500 text-rose-700">
                                         <h3 className="font-bold text-sm uppercase tracking-wider">Overdue</h3>
                                         <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{pendingTasks.filter(t => t.dueDate && new Date(t.dueDate) < new Date()).length}</span>
                                     </div>
-                                    <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                    <div data-scroll="status/overdue" className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                         {pendingTasks.filter(t => t.dueDate && new Date(t.dueDate) < new Date()).map(task => renderTaskCard(task, true))}
                                     </div>
                                 </div>
@@ -737,7 +756,7 @@ const CRM = () => {
                                         <h3 className="font-bold text-sm uppercase tracking-wider">Upcoming</h3>
                                         <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{pendingTasks.filter(t => !t.dueDate || new Date(t.dueDate) >= new Date()).length}</span>
                                     </div>
-                                    <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                    <div data-scroll="status/upcoming" className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                         {pendingTasks.filter(t => !t.dueDate || new Date(t.dueDate) >= new Date()).map(task => renderTaskCard(task, true))}
                                     </div>
                                 </div>
@@ -747,7 +766,7 @@ const CRM = () => {
                                         <h3 className="font-bold text-sm uppercase tracking-wider">Completed</h3>
                                         <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{completedTasks.length}</span>
                                     </div>
-                                    <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                    <div data-scroll="status/completed" className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                         {completedTasks.map(task => renderTaskCard(task, true))}
                                     </div>
                                 </div>
@@ -758,13 +777,13 @@ const CRM = () => {
                             ✅ 4. TASK VIEW: LEAD BOARD
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'leads' && (
-                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
+                            <div data-scroll="leads" ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 <div className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                     <div className="flex items-center justify-between p-3 rounded-t-2xl border-b-2 bg-slate-100 border-slate-300 text-slate-700">
                                         <h3 className="font-bold text-sm uppercase tracking-wider">General (No Lead)</h3>
                                         <button onClick={() => openNewTaskModal()} className="p-1 bg-white/50 rounded-lg hover:bg-white transition"><Plus size={14}/></button>
                                     </div>
-                                    <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                    <div data-scroll="leads/-" className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                         {pendingTasks.filter(t => !t.leadId).map(task => renderTaskCard(task, true))}
                                     </div>
                                 </div>
@@ -776,7 +795,7 @@ const CRM = () => {
                                                 <h3 className="font-bold text-sm truncate max-w-50">{lead.name}</h3>
                                                 <button onClick={() => openNewTaskModal(undefined, lead._id)} className="p-1 bg-white/50 rounded-lg hover:bg-white transition"><Plus size={14}/></button>
                                             </div>
-                                            <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                            <div data-scroll={`leads/${lead._id}`} className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                                 {leadTasks.map(task => renderTaskCard(task, true))}
                                             </div>
                                         </div>
@@ -789,14 +808,14 @@ const CRM = () => {
                             ✅ 5. TASK VIEW: CALENDAR TIMELINE
                         ========================================= */}
                         {activeTab === 'tasks' && taskView === 'calendar' && (
-                            <div ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
+                            <div data-scroll="calendar" ref={wheelScrollX} className="absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth">
                                 {sortedCalendarDates.map(dateLabel => (
                                     <div key={dateLabel} className="flex flex-col w-[320px] shrink-0 h-full max-h-full">
                                         <div className={`flex items-center justify-between p-3 rounded-t-2xl border-b-2 ${dateLabel === 'Unscheduled' ? 'bg-slate-100 border-slate-300 text-slate-700' : 'bg-brand-blue/10 border-brand-blue text-brand-blue'}`}>
                                             <h3 className="font-bold text-sm tracking-wider">{dateLabel}</h3>
                                             <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{calendarGroups[dateLabel].length}</span>
                                         </div>
-                                        <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                        <div data-scroll={`calendar/${dateLabel}`} className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                             {calendarGroups[dateLabel].map(task => renderTaskCard(task, true))}
                                         </div>
                                     </div>
@@ -808,7 +827,7 @@ const CRM = () => {
                             📊 PIPELINE VIEW
                         ========================================= */}
                         {(activeTab === 'pipeline' || activeTab === 'split') && (
-                            <div ref={wheelScrollX} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth`}>
+                            <div data-scroll="pipeline" ref={wheelScrollX} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth`}>
                                 {PIPELINE_STAGES.map(stage => {
                                     const columnLeads = leads.filter(l => {
                                         const matchesStage = (l.status === stage || (!l.status && stage === 'New'));
@@ -823,7 +842,7 @@ const CRM = () => {
                                                 <h3 className="font-bold text-sm uppercase tracking-wider">{stage}</h3>
                                                 <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{columnLeads.length}</span>
                                             </div>
-                                            <div className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
+                                            <div data-scroll={`pipeline/${stage}`} className="flex-1 overflow-y-auto custom-scrollbar p-2 bg-gray-50/50 rounded-b-2xl border-x border-b border-gray-100 space-y-2">
                                                 {columnLeads.map(lead => (
                                                     <div key={lead._id} draggable onDragStart={(e) => handleLeadDragStart(e, lead._id)} className="bg-white p-3 rounded-xl shadow-sm border border-gray-200 cursor-grab active:cursor-grabbing hover:shadow-md hover:border-brand-blue/30 transition-all group flex flex-col">
                                                         
