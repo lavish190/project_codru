@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { TextField, Button, Dialog, Autocomplete } from "@mui/material";
+import { TextField, Button, Dialog, Autocomplete, Checkbox, FormControlLabel } from "@mui/material";
 import { UserCheck, Calendar as CalendarIcon, Clock, Loader2, ArrowRight, Lock, Mail, Globe, ChevronLeft, ChevronRight, AlertTriangle } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
@@ -70,6 +70,16 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
   const [availableUTCSlots, setAvailableUTCSlots] = useState<string[]>([]);
 
   useEffect(() => { trackMetaPageView(); }, []);
+
+  // Offered only when the server can send it. Never ticked in advance: it is the parent's permission.
+  const [whatsappOffered, setWhatsappOffered] = useState(false);
+  const [whatsappOk, setWhatsappOk] = useState(false);
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_API}api/booking-options`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setWhatsappOffered(!!data?.whatsapp))
+      .catch(() => {});
+  }, []);
 
   const [formData, setFormData] = useState({
     parentName: admissionData?.name || "",
@@ -241,7 +251,8 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
           phone: formData.phone,
           email: formData.email,
           childAge: formData.childAge,
-          currentSchooling: formData.currentSchooling
+          currentSchooling: formData.currentSchooling,
+          whatsappOk
         })
       });
       const data = await res.json();
@@ -321,6 +332,13 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
               <TextField label="Email Address" type="email" name="email" value={formData.email} onChange={handleInputChange} fullWidth required sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
               <TextField label="Phone Number" name="phone" value={formData.phone} onChange={handleInputChange} fullWidth required sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
             </div>
+            {whatsappOffered && (
+              <FormControlLabel
+                control={<Checkbox checked={whatsappOk} onChange={(e) => setWhatsappOk(e.target.checked)} sx={{ py: 0, color: '#1765a4', '&.Mui-checked': { color: '#1765a4' } }} />}
+                label={<span className="text-sm text-gray-600">Send my call details on WhatsApp too, from Curious Team Learning. <span className="text-gray-500">Outside India, start your number with + and the country code.</span></span>}
+                sx={{ alignItems: 'flex-start', mt: '-12px', mr: 0 }}
+              />
+            )}
             <TextField label="Child's Age" type="number" name="childAge" value={formData.childAge} onChange={handleInputChange} fullWidth required sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
             <TextField label="Current Schooling Situation" name="currentSchooling" placeholder="e.g., Traditional School, Unschooling..." value={formData.currentSchooling} onChange={handleInputChange} fullWidth multiline rows={3} required sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
           </div>

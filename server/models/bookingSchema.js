@@ -35,6 +35,17 @@ const bookingSchema = new mongoose.Schema({
     attempts: { type: Number, default: 0 },
     lastError: { type: String },
   },
+  // Our WhatsApp message with the call details (utils/bookingWhatsApp.js). Set only when the
+  // parent ticked the box; triedAt = sent, or tried once.
+  whatsapp: {
+    type: new mongoose.Schema({
+      to: { type: String },
+      name: { type: String },
+      timeZone: { type: String },
+      triedAt: { type: Date, default: null },
+    }, { _id: false }),
+    default: undefined,
+  },
   description: { type: String },   
   guests: [{ type: String }],      
   

@@ -11,6 +11,7 @@ const { google } = require("googleapis");
 const Booking = require("../models/bookingSchema");
 const Event = require("../models/eventSchema");
 const sendAutoNotification = require("./notify");
+const { sendBookingWhatsApp } = require("./bookingWhatsApp");
 
 const FALLBACK_LINK = "https://meet.google.com";
 const MAX_ATTEMPTS = 10;
@@ -95,7 +96,10 @@ const syncBookingMeetLinks = async (app, { calendar = calendarClient(), limit = 
         { $set: { googleEventId: event.id, htmlLink: event.htmlLink, ...(link ? { meetLink: link } : {}) } }
       );
 
-      if (link) linked++;
+      if (link) {
+        linked++;
+        await sendBookingWhatsApp(app, booking._id); // waited for this link
+      }
       if (createdNow && app && booking.parent) {
         await sendAutoNotification(
           app, booking.parent,
