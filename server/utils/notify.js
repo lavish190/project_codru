@@ -40,16 +40,14 @@ const sendAutoNotification = async (app, recipientId, message, link, triggeredBy
       triggeredBy: newNotif.triggeredBy, action: message, link: safeLink, date: newNotif.date,
     }).catch((err) => console.error("Audit log write failed:", err.message));
 
-    // Step B: The 1-Year Database Cleanup 
-    const oneYearAgo = new Date();
-    oneYearAgo.setDate(oneYearAgo.getDate() - 365);
-    
-    // This silently deletes notifications older than 1 year to protect DB size
-    await User.findByIdAndUpdate(recipientId, {
-      $pull: {
-        notifications: { date: { $lt: oneYearAgo } }
-      }
-    });
+    // Step B: The 1-Year Database Cleanup. Dates are saved as text ("Thu Dec 31 2026 ..."),
+    // so they are compared here: a $lt in MongoDB goes by the weekday's letters and
+    // deleted every new notification on Mondays, Thursdays and Fridays.
+    const oneYearAgo = Date.now() - 365 * 24 * 60 * 60 * 1000;
+    const oldIds = user.notifications.filter((n) => new Date(n.date).getTime() < oneYearAgo).map((n) => n._id);
+    if (oldIds.length) {
+      await User.findByIdAndUpdate(recipientId, { $pull: { notifications: { _id: { $in: oldIds } } } });
+    }
 
     // RC5: a suspended account gets no device or live pings (the notification is still
     // saved, so it's there if the suspension is lifted)

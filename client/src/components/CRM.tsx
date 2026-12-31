@@ -30,6 +30,8 @@ interface Lead {
 const SOURCE_STYLES: Record<string, string> = {
     website: "bg-sky-50 text-sky-600 border-sky-200",
     whatsapp: "bg-emerald-50 text-emerald-600 border-emerald-200",
+    facebook: "bg-blue-50 text-blue-700 border-blue-200",
+    instagram: "bg-pink-50 text-pink-600 border-pink-200",
     manual: "bg-slate-50 text-slate-500 border-slate-200",
 };
 
@@ -827,7 +829,7 @@ const CRM = () => {
                                                                 }}
                                                                 className="w-full mb-2 bg-slate-50 p-2 rounded-lg border border-slate-100 cursor-pointer hover:border-brand-blue/30 transition-all group/read"
                                                             >
-                                                                <p className="text-[11px] text-gray-500 leading-snug line-clamp-2">{lead.description}</p>
+                                                                <p className="text-[11px] text-gray-500 leading-snug line-clamp-4 whitespace-pre-line">{lead.description}</p>
                                                                 <p className="text-[9px] text-brand-blue font-bold mt-1 opacity-0 group-hover/read:opacity-100 transition-opacity">Read Full Notes →</p>
                                                             </div>
                                                         )}

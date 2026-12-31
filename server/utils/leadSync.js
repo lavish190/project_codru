@@ -6,6 +6,7 @@ const Contact = require("../models/Contact");
 const Lead = require("../models/Lead");
 const PlanLead = require("../models/planLeadSchema");
 const Enquiry = require("../models/enquirySchema");
+const MetaLead = require("../models/metaLeadSchema");
 const User = require("../models/userSchema");
 const sendAutoNotification = require("./notify");
 const { normalizePhone, phoneVariants } = require("./phone");
@@ -75,20 +76,14 @@ const linkPlanLeadToCrm = async (planLead) => {
   return lead;
 };
 
-// Find or create the CRM lead for a website contact form message (one lead per phone).
-// The message goes on top of the lead's notes. A Lost lead that writes again is fresh
-// interest, so it reopens as New. `reopen: false` (old messages from the backfill) only
-// adds the note and the source.
-const ENQUIRY_STATUS_TEXT = "Wrote on the website contact form";
-const linkEnquiryToCrm = async (enquiry, { reopen = true } = {}) => {
-  const phone = normalizePhone(enquiry.countryCode ? `${enquiry.countryCode}${enquiry.phone}` : enquiry.phone);
+const indiaDay = (date) => new Date(date || Date.now())
+  .toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+
+// Find the CRM lead for this phone and put the note on top of its notes, or create it.
+// Returns { lead, created }, or null without a usable phone.
+const addNoteToCrmLead = async ({ phone, name, email, note, source, contactId, statusText, reopen }) => {
   const variants = phoneVariants(phone);
   if (variants.length === 0) return null;
-
-  const day = new Date(enquiry.createdAt || Date.now())
-    .toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
-  const message = String(enquiry.message || "").trim().slice(0, 1500);
-  const note = `Website message, ${day}${enquiry.city ? ` (${enquiry.city})` : ""}: ${message}`;
 
   const findLead = () => Lead.findOne({ phoneNumber: { $in: variants } }).sort({ createdAt: 1 });
   let lead = await findLead();
@@ -102,41 +97,85 @@ const linkEnquiryToCrm = async (enquiry, { reopen = true } = {}) => {
       if (existing) return existing;
       created = true;
       return Lead.create({
-        name: enquiry.name,
+        name,
         phoneNumber: phone,
-        email: enquiry.email,
+        email,
         status: "New",
-        contactId: `enquiry_${enquiry._id}`,
+        contactId,
         description: note,
-        sources: ["website"],
-        followUpStatus: reopen ? ENQUIRY_STATUS_TEXT : ""
+        sources: [source],
+        followUpStatus: reopen ? statusText : ""
       });
     });
   }
 
   if (!created) {
     const set = { description: lead.description ? `${note}\n\n${lead.description}` : note };
-    if (!lead.email && enquiry.email) set.email = enquiry.email;
+    if (!lead.email && email) set.email = email;
     // WhatsApp-only leads are often named after the phone number or "New Student"
-    if (!lead.name || lead.name === lead.phoneNumber || lead.name === "New Student") set.name = enquiry.name;
+    if (!lead.name || lead.name === lead.phoneNumber || lead.name === "New Student") set.name = name;
     if (reopen) {
-      // A real website message brings a chat filed under "Other" back as a lead
+      // A new message brings a chat filed under "Other" back as a lead
       if (lead.hidden) {
         set.hidden = false;
         await Contact.updateMany({ phoneNumber: { $in: variants } }, { $set: { isOther: false, otherReason: "" } });
       }
       if (lead.status === "Lost") set.status = "New";
       // Leads further along (call booked, enrolled) keep their own status line
-      if (["New", "Contacted", "Lost"].includes(lead.status)) set.followUpStatus = ENQUIRY_STATUS_TEXT;
+      if (["New", "Contacted", "Lost"].includes(lead.status)) set.followUpStatus = statusText;
     }
-    lead = await Lead.findByIdAndUpdate(lead._id, { $set: set, $addToSet: { sources: "website" } }, { returnDocument: "after" });
+    lead = await Lead.findByIdAndUpdate(lead._id, { $set: set, $addToSet: { sources: source } }, { returnDocument: "after" });
   }
 
+  return { lead, created };
+};
+
+// Find or create the CRM lead for a website contact form message (one lead per phone).
+// The message goes on top of the lead's notes. A Lost lead that writes again is fresh
+// interest, so it reopens as New. `reopen: false` (old messages from the backfill) only
+// adds the note and the source.
+const ENQUIRY_STATUS_TEXT = "Wrote on the website contact form";
+const linkEnquiryToCrm = async (enquiry, { reopen = true } = {}) => {
+  const message = String(enquiry.message || "").trim().slice(0, 1500);
+  const result = await addNoteToCrmLead({
+    phone: normalizePhone(enquiry.countryCode ? `${enquiry.countryCode}${enquiry.phone}` : enquiry.phone),
+    name: enquiry.name,
+    email: enquiry.email,
+    note: `Website message, ${indiaDay(enquiry.createdAt)}${enquiry.city ? ` (${enquiry.city})` : ""}: ${message}`,
+    source: "website",
+    contactId: `enquiry_${enquiry._id}`,
+    statusText: ENQUIRY_STATUS_TEXT,
+    reopen
+  });
+  if (!result) return null;
+
+  const { lead } = result;
   if (enquiry._id && (!enquiry.crmLeadId || String(enquiry.crmLeadId) !== String(lead._id))) {
     await Enquiry.updateOne({ _id: enquiry._id }, { $set: { crmLeadId: lead._id } });
     enquiry.crmLeadId = lead._id;
   }
-  return { lead, created };
+  return result;
+};
+
+// Same for a parent who filled in the form inside a Facebook or Instagram ad (MetaLead).
+const linkMetaLeadToCrm = async (metaLead) => {
+  const place = metaLead.platform === "instagram" ? "Instagram" : "Facebook";
+  const answers = metaLead.answers.map((a) => `${a.question.replace(/[:\s]+$/, "")}${/\?\s*$/.test(a.question) ? "" : ":"} ${a.answer}`).join("\n");
+  const result = await addNoteToCrmLead({
+    phone: normalizePhone(metaLead.phone),
+    name: metaLead.name || metaLead.phone,
+    email: metaLead.email,
+    note: `${place} ad form, ${indiaDay(metaLead.submittedAt)}${answers ? `\n${answers}` : ""}`,
+    source: metaLead.platform,
+    contactId: `meta_${metaLead.leadgenId}`,
+    statusText: `Filled in the ${place} ad form`,
+    reopen: true
+  });
+  if (result) {
+    await MetaLead.updateOne({ _id: metaLead._id }, { $set: { crmLeadId: result.lead._id } });
+    metaLead.crmLeadId = result.lead._id;
+  }
+  return result;
 };
 
 // Count a brochure view, ignoring repeats within 30 minutes.
@@ -247,4 +286,4 @@ const markDiscoveryCallBooked = async ({ phone, email, date }) => {
   );
 };
 
-module.exports = { linkPlanLeadToCrm, linkEnquiryToCrm, recordBrochureView, markDiscoveryCallBooked, VIEW_DEDUPE_MS };
+module.exports = { linkPlanLeadToCrm, linkEnquiryToCrm, linkMetaLeadToCrm, recordBrochureView, markDiscoveryCallBooked, VIEW_DEDUPE_MS };
