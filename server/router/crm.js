@@ -330,6 +330,10 @@ router.put('/leads/:id', staffOnly, async (req, res) => {
     try {
         // Tracking fields are maintained by the server; a stale edit form must not overwrite them
         const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, details, ...updates } = req.body;
+        if (updates.phoneNumber !== undefined) {
+            updates.phoneNumber = normalizePhone(updates.phoneNumber); // typed with + or spaces, saved as digits
+            if (!updates.phoneNumber) return res.status(400).json({ error: "Please enter a valid phone number." });
+        }
         const lead = await Lead.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after' })
                                .populate('assignedTo', 'name username photo');
         res.status(200).json(lead);

@@ -7,6 +7,7 @@ import {
     Plus, Trash2, Edit2, Users, X, CheckCircle2, AlertCircle, GripVertical,
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
     Eye, FileText, MessageCircle, Briefcase } from 'lucide-react';
+import { showPhone } from '../utils/phone';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import SendDetailsDialog, { type LeadDetails } from "./SendDetailsDialog";
 import CopyButton from "./CopyButton";
@@ -387,7 +388,7 @@ const CRM = () => {
             setLeads(prev => prev.map(l => l._id === editLeadData._id ? editLeadData : l));
             setEditLeadData(null);
             showToast("Lead updated successfully!", "success");
-        } catch (error) { showToast("Failed to save lead edits.", "error"); }
+        } catch (error) { showToast((error as any)?.response?.data?.error || "Failed to save lead edits.", "error"); }
         finally { setIsSaving(false); }
     };
 
@@ -811,7 +812,7 @@ const CRM = () => {
                                 {PIPELINE_STAGES.map(stage => {
                                     const columnLeads = leads.filter(l => {
                                         const matchesStage = (l.status === stage || (!l.status && stage === 'New'));
-                                        const matchesSearch = l.name.toLowerCase().includes(searchQuery.toLowerCase()) || l.phoneNumber.includes(searchQuery);
+                                        const matchesSearch = l.name.toLowerCase().includes(searchQuery.toLowerCase()) || showPhone(l.phoneNumber).includes(searchQuery.trim());
                                         const matchesStaff = !staffFilter || (l.assignedTo && l.assignedTo.some(u => u.username === staffFilter.username));
                                         
                                         return matchesStage && matchesSearch && matchesStaff;
@@ -833,7 +834,7 @@ const CRM = () => {
                                                                 <CopyButton text={lead.name} label="name" />
                                                             </div>
                                                             <div className="flex items-center gap-1 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                                                                <button onClick={(e) => { e.stopPropagation(); setEditLeadData(lead); }} className="p-1 text-gray-400 hover:text-brand-blue"><Edit2 size={14} /></button>
+                                                                <button onClick={(e) => { e.stopPropagation(); setEditLeadData({ ...lead, phoneNumber: showPhone(lead.phoneNumber) }); }} className="p-1 text-gray-400 hover:text-brand-blue"><Edit2 size={14} /></button>
                                                                 <button onClick={(e) => { e.stopPropagation(); handleDeleteLead(lead._id); }} className="p-1 text-gray-400 hover:text-rose-500"><Trash2 size={14} /></button>
                                                             </div>
                                                         </div>
@@ -865,8 +866,8 @@ const CRM = () => {
 
                                                         <div className="text-xs font-medium mb-3 space-y-1">
                                                             <div className="flex items-center gap-1.5 text-brand-orange">
-                                                                <Phone size={12} className="shrink-0" /> {lead.phoneNumber}
-                                                                <CopyButton text={lead.phoneNumber} label="phone number" className="-ml-1" />
+                                                                <Phone size={12} className="shrink-0" /> {showPhone(lead.phoneNumber)}
+                                                                <CopyButton text={showPhone(lead.phoneNumber)} label="phone number" className="-ml-1" />
                                                             </div>
                                                             {lead.email && (
                                                                 <div className="flex items-center gap-1.5 text-gray-500 min-w-0">
@@ -1326,7 +1327,7 @@ const CRM = () => {
                                 </div>
                                 {expandedItem.lead && (
                                     <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-2 text-sm font-medium">
-                                        <span className="flex items-center gap-1.5"><Phone size={14} className="shrink-0" /> {expandedItem.lead.phoneNumber}<CopyButton text={expandedItem.lead.phoneNumber} label="phone number" onBlue /></span>
+                                        <span className="flex items-center gap-1.5"><Phone size={14} className="shrink-0" /> {showPhone(expandedItem.lead.phoneNumber)}<CopyButton text={showPhone(expandedItem.lead.phoneNumber)} label="phone number" onBlue /></span>
                                         {expandedItem.lead.email && (
                                             <span className="flex items-center gap-1.5 min-w-0"><Mail size={14} className="shrink-0" /><span className="truncate">{expandedItem.lead.email}</span><CopyButton text={expandedItem.lead.email} label="email" onBlue /></span>
                                         )}
@@ -1357,7 +1358,7 @@ const CRM = () => {
                                 <div className="space-y-4 flex flex-col">
                                     <div className="flex gap-4 flex-col sm:flex-row">
                                         <div className="flex-1"><div className="flex items-center justify-between"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Name</label><CopyButton text={editLeadData.name} label="name" /></div><input type="text" value={editLeadData.name} onChange={e => setEditLeadData({...editLeadData, name: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
-                                        <div className="flex-1"><div className="flex items-center justify-between"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Phone Number *</label><CopyButton text={editLeadData.phoneNumber} label="phone number" /></div><input type="text" value={editLeadData.phoneNumber} onChange={e => setEditLeadData({...editLeadData, phoneNumber: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
+                                        <div className="flex-1"><div className="flex items-center justify-between"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Phone Number *</label><CopyButton text={showPhone(editLeadData.phoneNumber)} label="phone number" /></div><input type="text" value={editLeadData.phoneNumber} onChange={e => setEditLeadData({...editLeadData, phoneNumber: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
                                     </div>
                                     {editLeadData.email && (
                                         <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700">

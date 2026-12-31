@@ -10,6 +10,7 @@ import { Button, TextField, Chip, Drawer, IconButton, Tabs, Tab, MenuItem, Selec
 import RecommendationView from "./Admission/Stage3_Recommendation/RecommendationView";
 import { yearlyFeeForDuration } from "../utils/pricing";
 import { browserTimeZone, classEndDate, formatClassTimeRange, formatTime, isValidTimeZone, localDateKey, localTimeKey, parseDateKey, timeZoneLabel, zonedWallClockToDate } from "../utils/time";
+import { showPhone } from "../utils/phone";
 import CopyButton from "./CopyButton";
 import PageHeader from "./PageHeader";
 
@@ -201,6 +202,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
   const BASE_YEARLY_FEE = yearlyFeeForDuration(PLAN_BASE_YEARLY_FEE, classDuration);
   // The family's own zone (saved from their browser), shown next to class times when it differs
   const parentZone = activeDossierData?.admission?.parent?.timeZone;
+  const parentPhone = showPhone(activeDossierData?.admission?.parent?.phone, !parentZone || ["Asia/Kolkata", "Asia/Calcutta"].includes(parentZone));
   // (compare clock readings, so aliases like Asia/Calcutta = Asia/Kolkata don't count as different)
   const familyTimeZone = isValidTimeZone(parentZone) && formatTime(new Date(), parentZone) !== formatTime(new Date()) ? parentZone : null;
   const [previewAdmission, setPreviewAdmission] = useState<any>(null);
@@ -853,7 +855,7 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
               <div className="flex-1 min-w-0 overflow-hidden pr-3">
                 <div className="flex items-center gap-1"><h2 className="text-xl font-display font-bold text-slate-800 truncate">{activeDossierData.admission.parent?.name}</h2><CopyButton text={activeDossierData.admission.parent?.name} label="name" /></div>
                 <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-1 w-full overflow-hidden"><Mail size={12} className="shrink-0"/><span className="truncate">{activeDossierData.admission.parent?.email}</span><CopyButton text={activeDossierData.admission.parent?.email} label="email" /></p>
-                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 w-full overflow-hidden"><Phone size={12} className="shrink-0"/><span className="truncate">{activeDossierData.admission.parent?.phone || "No phone"}</span><CopyButton text={activeDossierData.admission.parent?.phone} label="phone number" /></p>
+                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 w-full overflow-hidden"><Phone size={12} className="shrink-0"/><span className="truncate">{parentPhone || "No phone"}</span><CopyButton text={parentPhone} label="phone number" /></p>
               </div>
               <IconButton onClick={() => setDossierOpen(false)} size="small" sx={{ bgcolor: '#f1f5f9', shrink: 0 }}><X size={18} /></IconButton>
             </div>

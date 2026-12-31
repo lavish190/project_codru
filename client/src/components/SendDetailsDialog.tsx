@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
+import { showPhone } from "../utils/phone";
 import { FEES_PDF_URL } from "./FeesPdf";
 import { FileText, Loader2, MessageCircle, X } from "lucide-react";
 
@@ -87,7 +88,7 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
         <div className="p-4 flex justify-between items-center bg-brand-blue text-white shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <MessageCircle size={20} className="shrink-0" />
-            <h3 className="text-lg font-bold truncate">Send details to {lead.phoneNumber}</h3>
+            <h3 className="text-lg font-bold truncate">Send details to {showPhone(lead.phoneNumber)}</h3>
           </div>
           <button onClick={onClose} aria-label="Close" className="hover:bg-white/20 p-1.5 rounded-full transition"><X size={20} /></button>
         </div>

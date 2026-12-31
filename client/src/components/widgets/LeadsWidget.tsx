@@ -1,3 +1,4 @@
+import { showPhone } from "../../utils/phone";
 import React, { useState, useEffect, useRef } from 'react';
 import { KanbanSquare, GripVertical, Phone, User, Plus, X, Loader2, AlignLeft, ArrowDown, ArrowUp } from 'lucide-react';
 
@@ -239,7 +240,7 @@ const LeadsWidget = ({ data }: { data: any }) => {
                                 <span className="text-xs font-bold text-slate-800 truncate leading-tight">{lead.name || "Unknown"}</span>
                                 <div className="flex items-center gap-2 mt-1">
                                     <span className="flex items-center gap-1 text-[9px] font-bold text-slate-500">
-                                        <Phone size={8} /> {lead.phoneNumber}
+                                        <Phone size={8} /> {showPhone(lead.phoneNumber)}
                                     </span>
                                 </div>
                                 {/* Description Snippet */}
@@ -277,7 +278,7 @@ const LeadsWidget = ({ data }: { data: any }) => {
                   <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-brand-blue text-white">
                       <div className="flex flex-col pr-4">
                         <h3 className="text-sm font-bold leading-tight truncate">{expandedLead.name || "Lead Details"}</h3>
-                        <span className="text-[10px] text-blue-200 font-medium flex items-center gap-1 mt-0.5"><Phone size={10}/> {expandedLead.phone}</span>
+                        <span className="text-[10px] text-blue-200 font-medium flex items-center gap-1 mt-0.5"><Phone size={10}/> {showPhone(expandedLead.phone)}</span>
                       </div>
                       <button onClick={() => setExpandedLead(null)} className="hover:bg-white/20 p-1.5 rounded-full transition shrink-0"><X size={16}/></button>
                   </div>
