@@ -8,16 +8,35 @@
 //   {{1}} parent's first name   {{2}} who sends it
 //   {{3}} class, e.g. "Class 1" {{4}} end of the syllabus link, e.g. "nios/class-1"
 //
-// The PDF is assets/pdfs/guides/details-and-fees.pdf. Replace it when a fee or step changes.
+// The PDF is the one uploaded from the Management page (models/LeadPdf.js). Until someone
+// uploads one, it is assets/pdfs/guides/details-and-fees.pdf.
 // ==========================================
 const fs = require("fs");
 const path = require("path");
 const axios = require("axios");
+const LeadPdf = require("../models/LeadPdf");
 const { GRAPH_BASE } = require("./metaGraph");
 const { uploadWhatsAppFile, sendWhatsAppTemplate } = require("./whatsappSender");
 
 const PDF_PATH = path.join(__dirname, "..", "assets", "pdfs", "guides", "details-and-fees.pdf");
 const PDF_NAME = "CuTe-details-and-fees.pdf";
+const PDF_KEY = "details-and-fees";
+
+const getDetailsPdf = async () => {
+  const uploaded = await LeadPdf.findOne({ key: PDF_KEY }).select("data");
+  return uploaded?.data || fs.promises.readFile(PDF_PATH);
+};
+
+// Who replaced the PDF and when; empty while it is still the one that came with the app
+const getDetailsPdfInfo = async () => {
+  const uploaded = await LeadPdf.findOne({ key: PDF_KEY }).select("uploadedBy updatedAt").lean();
+  return uploaded ? { uploadedBy: uploaded.uploadedBy, uploadedAt: uploaded.updatedAt } : {};
+};
+
+const isPdf = (buffer) => buffer.subarray(0, 1024).includes("%PDF-");
+
+const replaceDetailsPdf = (data, uploadedBy) =>
+  LeadPdf.updateOne({ key: PDF_KEY }, { $set: { data, uploadedBy } }, { upsert: true });
 
 const MESSAGES = {
   hi: {
@@ -102,7 +121,7 @@ const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, cl
     classSlug ? classLabel(classSlug) : MESSAGES[lang].anyClass,
     classSlug ? `nios/${classSlug}` : "nios",
   ];
-  const documentId = await uploadWhatsAppFile(fs.readFileSync(PDF_PATH), PDF_NAME, "application/pdf");
+  const documentId = await uploadWhatsAppFile(await getDetailsPdf(), PDF_NAME, "application/pdf");
   return sendWhatsAppTemplate({
     app, to, variables, contactName, senderName,
     templateName: MESSAGES[lang].templateName,
@@ -112,4 +131,7 @@ const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, cl
   });
 };
 
-module.exports = { MESSAGES, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails };
+module.exports = {
+  MESSAGES, PDF_NAME, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
+  getDetailsPdf, getDetailsPdfInfo, isPdf, replaceDetailsPdf,
+};

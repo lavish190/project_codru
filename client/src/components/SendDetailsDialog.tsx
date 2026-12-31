@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import axios from "axios";
+import { FEES_PDF_URL } from "./FeesPdf";
 import { FileText, Loader2, MessageCircle, X } from "lucide-react";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
@@ -24,10 +25,10 @@ const classLabel = (slug: string) => (slug.startsWith("class-") ? `Class ${slug.
 // Same rule as the server (utils/leadDetails.js)
 const firstNameOf = (name: string) => (name || "").trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'’.-]/gu, "").slice(0, 30);
 
-// The class, when the notes name exactly one
+// The class, when the notes name exactly one ("Class 6", or "Which class is your child in?" then "6th")
 const classFromNotes = (notes = "") => {
   const found = new Set<string>();
-  for (const m of notes.matchAll(/\b(?:(lkg|junior kg)|(ukg|senior kg)|(?:class|grade)[\s:-]*(\d{1,2})(?!\d))/gi)) {
+  for (const m of notes.matchAll(/\b(?:(lkg|junior kg)|(ukg|senior kg)|(?:class|grade)(?:[\s:-]*|\b[^\n?]*\?\s+)(\d{1,2})(?!\d|\s*(?:-|–|to)\s*\d))/gi)) {
     if (m[1]) found.add("lkg");
     else if (m[2]) found.add("ukg");
     else if (+m[3] >= 1 && +m[3] <= 12) found.add(`class-${+m[3]}`);
@@ -113,7 +114,7 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
             ))}
           </div>
           <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3 min-h-40">
-            <a href={`${API_BASE}/guide-pdf/details-and-fees?view=1`} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-2.5 bg-white rounded-lg text-sm font-bold text-brand-blue hover:underline">
+            <a href={FEES_PDF_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-2.5 bg-white rounded-lg text-sm font-bold text-brand-blue hover:underline">
               <FileText size={18} className="shrink-0" /> CuTe-details-and-fees.pdf
             </a>
             {preview ? <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap wrap-anywhere">{preview}</p>

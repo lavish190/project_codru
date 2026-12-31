@@ -10,6 +10,7 @@ import { Button, TextField, Chip, Drawer, IconButton, Tabs, Tab, MenuItem, Selec
 import RecommendationView from "./Admission/Stage3_Recommendation/RecommendationView";
 import { yearlyFeeForDuration } from "../utils/pricing";
 import { browserTimeZone, classEndDate, formatClassTimeRange, formatTime, isValidTimeZone, localDateKey, localTimeKey, parseDateKey, timeZoneLabel, zonedWallClockToDate } from "../utils/time";
+import CopyButton from "./CopyButton";
 import PageHeader from "./PageHeader";
 
 // --- Interfaces ---
@@ -850,9 +851,9 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
             {/* Drawer Header */}
             <div className="bg-white p-5 border-b border-slate-200 flex justify-between items-start shrink-0">
               <div className="flex-1 min-w-0 overflow-hidden pr-3">
-                <h2 className="text-xl font-display font-bold text-slate-800 truncate">{activeDossierData.admission.parent?.name}</h2>
-                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-1 w-full overflow-hidden"><Mail size={12} className="shrink-0"/><span className="truncate">{activeDossierData.admission.parent?.email}</span></p>
-                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 w-full overflow-hidden"><Phone size={12} className="shrink-0"/><span className="truncate">{activeDossierData.admission.parent?.phone || "No phone"}</span></p>
+                <div className="flex items-center gap-1"><h2 className="text-xl font-display font-bold text-slate-800 truncate">{activeDossierData.admission.parent?.name}</h2><CopyButton text={activeDossierData.admission.parent?.name} label="name" /></div>
+                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-1 w-full overflow-hidden"><Mail size={12} className="shrink-0"/><span className="truncate">{activeDossierData.admission.parent?.email}</span><CopyButton text={activeDossierData.admission.parent?.email} label="email" /></p>
+                <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5 w-full overflow-hidden"><Phone size={12} className="shrink-0"/><span className="truncate">{activeDossierData.admission.parent?.phone || "No phone"}</span><CopyButton text={activeDossierData.admission.parent?.phone} label="phone number" /></p>
               </div>
               <IconButton onClick={() => setDossierOpen(false)} size="small" sx={{ bgcolor: '#f1f5f9', shrink: 0 }}><X size={18} /></IconButton>
             </div>

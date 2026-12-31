@@ -1,13 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import axios from 'axios';
 import { 
     KanbanSquare, CheckSquare, Search, Loader2, 
-    MoreVertical, Phone, Clock, User as UserIcon, Calendar,
+    MoreVertical, Phone, Mail, Clock, User as UserIcon, Calendar,
     Plus, Trash2, Edit2, Users, X, CheckCircle2, AlertCircle, GripVertical,
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
     Eye, FileText, MessageCircle, Briefcase } from 'lucide-react';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import SendDetailsDialog, { type LeadDetails } from "./SendDetailsDialog";
+import CopyButton from "./CopyButton";
+import FeesPdf from "./FeesPdf";
+import LeadNotes from "./LeadNotes";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
@@ -575,7 +579,7 @@ const CRM = () => {
                     <div className="flex items-center gap-3 w-full md:w-auto">
                         
                         {/* SEARCHABLE FILTER DROPDOWN */}
-                        <div className="relative shrink-0" ref={filterRef}>
+                        <div className={`relative ${activeTab === 'tasks' ? 'shrink-0' : 'flex-1 min-w-0 md:flex-none'}`} ref={filterRef}>
                             {staffFilter ? (
                                 <button onClick={() => setShowFilterDropdown(!showFilterDropdown)} className="flex items-center gap-2 px-4 py-2 border border-brand-blue bg-blue-50 text-brand-blue shadow-sm rounded-xl text-sm font-bold transition-all">
                                     {staffFilter.photo ? <img src={staffFilter.photo} className="w-5 h-5 rounded-full object-cover shadow-sm" /> : <div className="w-5 h-5 rounded-full bg-brand-blue text-white flex items-center justify-center text-[10px]">{(staffFilter.name || "U").charAt(0).toUpperCase()}</div>}
@@ -590,7 +594,7 @@ const CRM = () => {
                                         onChange={(e) => { setFilterInput(e.target.value); setShowFilterDropdown(true); }}
                                         onFocus={() => setShowFilterDropdown(true)}
                                         placeholder="Filter by team..."
-                                        className="w-48 pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 text-sm transition-all"
+                                        className={`${activeTab === 'tasks' ? 'w-48' : 'w-full md:w-48'} pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 text-sm transition-all`}
                                     />
                                 </div>
                             )}
@@ -626,6 +630,7 @@ const CRM = () => {
                                 </div>
                             </>
                         )}
+                        {activeTab !== 'tasks' && <FeesPdf showToast={showToast} />}
                     </div>
                 </div>
 
@@ -823,7 +828,10 @@ const CRM = () => {
                                                         
                                                         {/* Header: Name & Action Icons */}
                                                         <div className="flex justify-between items-start mb-1.5">
-                                                            <h4 className="font-bold text-sm text-gray-800 truncate pr-2">{lead.name}</h4>
+                                                            <div className="flex items-center min-w-0 pr-2">
+                                                                <h4 className="font-bold text-sm text-gray-800 truncate">{lead.name}</h4>
+                                                                <CopyButton text={lead.name} label="name" />
+                                                            </div>
                                                             <div className="flex items-center gap-1 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                                                                 <button onClick={(e) => { e.stopPropagation(); setEditLeadData(lead); }} className="p-1 text-gray-400 hover:text-brand-blue"><Edit2 size={14} /></button>
                                                                 <button onClick={(e) => { e.stopPropagation(); handleDeleteLead(lead._id); }} className="p-1 text-gray-400 hover:text-rose-500"><Trash2 size={14} /></button>
@@ -850,13 +858,22 @@ const CRM = () => {
                                                                 }}
                                                                 className="w-full mb-2 bg-slate-50 p-2 rounded-lg border border-slate-100 cursor-pointer hover:border-brand-blue/30 transition-all group/read"
                                                             >
-                                                                <p className="text-[11px] text-gray-500 leading-snug line-clamp-4 whitespace-pre-line">{lead.description}</p>
+                                                                <p className="text-[11px] text-gray-500 leading-snug line-clamp-6 whitespace-pre-line"><LeadNotes notes={lead.description} compact /></p>
                                                                 <p className="text-[9px] text-brand-blue font-bold mt-1 opacity-0 group-hover/read:opacity-100 transition-opacity">Read Full Notes →</p>
                                                             </div>
                                                         )}
 
-                                                        <div className="flex items-center gap-1.5 text-xs text-brand-orange font-medium mb-3">
-                                                            <Phone size={12} /> {lead.phoneNumber}
+                                                        <div className="text-xs font-medium mb-3 space-y-1">
+                                                            <div className="flex items-center gap-1.5 text-brand-orange">
+                                                                <Phone size={12} className="shrink-0" /> {lead.phoneNumber}
+                                                                <CopyButton text={lead.phoneNumber} label="phone number" className="-ml-1" />
+                                                            </div>
+                                                            {lead.email && (
+                                                                <div className="flex items-center gap-1.5 text-gray-500 min-w-0">
+                                                                    <Mail size={12} className="shrink-0" /> <span className="truncate">{lead.email}</span>
+                                                                    <CopyButton text={lead.email} label="email" className="-ml-1" />
+                                                                </div>
+                                                            )}
                                                         </div>
 
                                                         <LeadInsights lead={lead} />
@@ -1307,16 +1324,16 @@ const CRM = () => {
                         </div>
                         <div className="p-6 md:p-8 overflow-y-auto custom-scrollbar flex-1 bg-slate-50/50">
                             <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Complete Notes / Description</h4>
-                            <p className="text-sm md:text-base text-slate-700 leading-relaxed whitespace-pre-wrap">{expandedItem.description}</p>
+                            <p className="text-sm md:text-base text-slate-700 leading-relaxed whitespace-pre-wrap"><LeadNotes notes={expandedItem.description} /></p>
                         </div>
                     </div>
                 </div>
             )}
 
             {/* ✏️ EDIT LEAD MODAL */}
-            {editLeadData && (
+            {editLeadData && createPortal(
                 <div className="fixed inset-0 z-10000 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2xl md:rounded-4xl w-full max-w-md md:max-w-3xl overflow-hidden shadow-2xl animate-in zoom-in duration-200">
+                    <div className="bg-white rounded-2xl md:rounded-4xl w-full max-w-md md:max-w-3xl max-h-full overflow-y-auto shadow-2xl animate-in zoom-in duration-200">
                         <div className="p-4 md:p-6 border-b border-gray-100 flex justify-between items-center bg-brand-blue text-white">
                             <div className="flex items-center gap-2"><Edit2 size={20} /><h3 className="text-lg font-bold">Edit Lead</h3></div>
                             <button onClick={() => setEditLeadData(null)} className="hover:bg-white/20 p-1.5 rounded-full transition"><X size={20}/></button>
@@ -1326,9 +1343,15 @@ const CRM = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-6">
                                 <div className="space-y-4 flex flex-col">
                                     <div className="flex gap-4 flex-col sm:flex-row">
-                                        <div className="flex-1"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Name</label><input type="text" value={editLeadData.name} onChange={e => setEditLeadData({...editLeadData, name: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
-                                        <div className="flex-1"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Phone Number *</label><input type="text" value={editLeadData.phoneNumber} onChange={e => setEditLeadData({...editLeadData, phoneNumber: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
+                                        <div className="flex-1"><div className="flex items-center justify-between"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Name</label><CopyButton text={editLeadData.name} label="name" /></div><input type="text" value={editLeadData.name} onChange={e => setEditLeadData({...editLeadData, name: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
+                                        <div className="flex-1"><div className="flex items-center justify-between"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Phone Number *</label><CopyButton text={editLeadData.phoneNumber} label="phone number" /></div><input type="text" value={editLeadData.phoneNumber} onChange={e => setEditLeadData({...editLeadData, phoneNumber: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue" /></div>
                                     </div>
+                                    {editLeadData.email && (
+                                        <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700">
+                                            <Mail size={14} className="shrink-0 text-slate-400" /><span className="truncate">{editLeadData.email}</span>
+                                            <CopyButton text={editLeadData.email} label="email" className="ml-auto" />
+                                        </div>
+                                    )}
                                     <div className="flex-1 flex flex-col"><label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Notes / Description</label><textarea value={editLeadData.description} onChange={e => setEditLeadData({...editLeadData, description: e.target.value})} className="w-full mt-1 flex-1 min-h-30 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue resize-none text-sm text-slate-700" /></div>
                                 </div>
 
@@ -1378,7 +1401,8 @@ const CRM = () => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
 
             {detailsLead && (
@@ -1394,7 +1418,7 @@ const CRM = () => {
             )}
 
             {/* TOAST NOTIFICATION */}
-            {toast.show && (
+            {toast.show && createPortal(
                 <div className="fixed bottom-40 md:bottom-8 left-1/2 -translate-x-1/2 z-11000 animate-in fade-in slide-in-from-bottom-8 duration-300 pointer-events-none">
                     <div className={`flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl border font-bold text-sm tracking-wide ${
                         toast.type === 'success' ? 'bg-green-50 text-green-700 border-green-200 shadow-green-900/10' : 'bg-rose-50 text-rose-700 border-rose-200 shadow-rose-900/10'
@@ -1402,7 +1426,8 @@ const CRM = () => {
                         {toast.type === 'success' ? <CheckCircle2 size={20} className="text-green-500" /> : <AlertCircle size={20} className="text-rose-500" />}
                         {toast.message}
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

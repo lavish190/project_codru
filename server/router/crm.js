@@ -20,7 +20,11 @@ const canTouchTask = async (req, res) => {
 };
 const { normalizePhone, phoneVariants } = require('../utils/phone');
 const Message = require('../models/Message');
-const { MESSAGES, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails } = require('../utils/leadDetails');
+const multer = require("multer");
+const {
+    MESSAGES, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
+    getDetailsPdfInfo, isPdf, replaceDetailsPdf
+} = require('../utils/leadDetails');
 const { hiddenTestAccountIds } = require("../utils/testAccounts");
 
 // Toggle CuTe Team Status
@@ -243,6 +247,27 @@ router.get('/lead-details', staffOnly, async (req, res) => {
         messages: Object.entries(MESSAGES).map(([lang, m]) => ({
             lang, label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
         }))
+    });
+});
+
+router.get('/lead-details/pdf', staffOnly, async (req, res) => {
+    try {
+        res.status(200).json(await getDetailsPdfInfo());
+    } catch (error) { res.status(500).json({ error: "Failed" }); }
+});
+
+const pdfUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } }).single("pdf"); // MongoDB keeps at most 16 MB in one record
+router.put('/lead-details/pdf', staffOnly, (req, res) => {
+    pdfUpload(req, res, async (uploadError) => {
+        if (uploadError?.code === "LIMIT_FILE_SIZE") return res.status(413).json({ error: "This PDF is over 10 MB. Please make it smaller." });
+        if (uploadError || !req.file || !isPdf(req.file.buffer)) return res.status(400).json({ error: "Please choose a PDF file." });
+        try {
+            await replaceDetailsPdf(req.file.buffer, req.user.name || req.user.username || "");
+            res.status(200).json(await getDetailsPdfInfo());
+        } catch (error) {
+            console.error("Details PDF upload error:", error.message);
+            res.status(500).json({ error: "Couldn't save the PDF. Please try again." });
+        }
     });
 });
 

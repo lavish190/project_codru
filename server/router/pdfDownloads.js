@@ -4,6 +4,7 @@
 // Each one downloads with a readable file name; add ?view=1 to open it in the browser instead.
 const express = require("express");
 const path = require("path");
+const { PDF_NAME, getDetailsPdf } = require("../utils/leadDetails");
 
 const router = express.Router();
 const PDFS = path.join(__dirname, "..", "assets", "pdfs");
@@ -16,13 +17,16 @@ const GUIDES = {
   "nios-homeschooling-guide": "CuTe-NIOS-Homeschooling-Guide-2026-27.pdf",
   "igcse-homeschooling-guide": "CuTe-IGCSE-Homeschooling-Guide-2026-27.pdf",
   "starting-homeschooling-first-month": "CuTe-Starting-Homeschooling-First-Month-Guide.pdf",
-  "details-and-fees": "CuTe-details-and-fees.pdf", // not in guides.json: sent to leads (utils/leadDetails.js)
 };
 
-function sendPdf(req, res, file, fileName, notFound) {
+function setPdfHeaders(req, res, fileName) {
   const disposition = req.query.view === "1" ? "inline" : "attachment";
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `${disposition}; filename="${fileName}"`);
+}
+
+function sendPdf(req, res, file, fileName, notFound) {
+  setPdfHeaders(req, res, fileName);
   res.setHeader("Cache-Control", "public, max-age=86400");
   res.sendFile(file, (err) => {
     if (err && !res.headersSent) res.status(404).send(notFound);
@@ -38,6 +42,19 @@ router.get("/syllabus-pdf/:board/:slug", (req, res) => {
   const year = match[1] ? match[1].toUpperCase() : `${unit}-${match[2]}`;
   sendPdf(req, res, path.join(PDFS, "syllabus", req.params.board, `${req.params.slug}.pdf`),
     `CuTe-${board.name}-${year}-Syllabus.pdf`, "Syllabus not found.");
+});
+
+// Sent to leads, and the team can replace it from the Management page, so it is never cached
+router.get("/guide-pdf/details-and-fees", async (req, res) => {
+  try {
+    const pdf = await getDetailsPdf();
+    setPdfHeaders(req, res, PDF_NAME);
+    res.setHeader("Cache-Control", "no-cache");
+    res.send(pdf);
+  } catch (err) {
+    console.error("Details PDF error:", err.message);
+    res.status(500).send("Couldn't open the PDF. Please try again.");
+  }
 });
 
 router.get("/guide-pdf/:slug", (req, res) => {

@@ -93,4 +93,4 @@ const sendBookingWhatsApp = async (app, bookingId) => {
   }
 };
 
-module.exports = { isBookingWhatsAppOn, bookingWhatsAppNumber, sendBookingWhatsApp, firstName };
+module.exports = { TEMPLATE_NAME, isBookingWhatsAppOn, bookingWhatsAppNumber, sendBookingWhatsApp, firstName };
