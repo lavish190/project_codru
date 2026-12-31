@@ -16,7 +16,7 @@ const leadSchema = new mongoose.Schema({
     notes: { type: String, default: "" },
     conversionValue: { type: Number, default: 0 }, // For tracking revenue later!
 
-    // 🔗 Where this person reached us from: 'whatsapp', 'website', 'manual'
+    // 🔗 Where this person reached us from: 'whatsapp', 'website', 'manual', 'facebook', 'instagram'
     sources: [{ type: String }],
 
     // 📄 Website brochure requests (one PlanLead per plan requested)

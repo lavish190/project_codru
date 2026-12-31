@@ -12,6 +12,7 @@ const SocialConnection = require('../models/SocialConnection');
 // 🚨 IMPORT YOUR NEW MODULAR PUBLISHERS HERE
 const { publishToLinkedIn, publishToFacebook, notifySocialFailure } = require('./publishers');
 const { runBrochureFollowUps } = require('./brochureFollowUp');
+const { syncMetaLeads } = require('./metaLeads');
 const { indexMissingPosts } = require('./feedEngine');
 const { syncYouTubeVideos } = require('./youtubeSync');
 const { syncLinkedInVideoSchedule, postDueLinkedInVideos } = require('./linkedinPageVideos');
@@ -292,6 +293,10 @@ const startAllCronJobs = (app) => {
       console.error("Payment re-check error:", err.message || err);
     }
   });
+
+  // 1f. FACEBOOK / INSTAGRAM AD LEADS (every 2 min): new ad form answers go to the CRM,
+  // and admins get a notification and an email. Off until META_LEADS_TOKEN is set.
+  cron.schedule('*/2 * * * *', () => { syncMetaLeads(app); });
 
   // 1e. YOUTUBE CLASS VIDEOS (every 3 hours, at :15): copy newly public channel videos for the
   // website's Real classes gallery, and rebuild the site once if anything changed.
