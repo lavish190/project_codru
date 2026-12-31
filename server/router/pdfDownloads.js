@@ -16,6 +16,7 @@ const GUIDES = {
   "nios-homeschooling-guide": "CuTe-NIOS-Homeschooling-Guide-2026-27.pdf",
   "igcse-homeschooling-guide": "CuTe-IGCSE-Homeschooling-Guide-2026-27.pdf",
   "starting-homeschooling-first-month": "CuTe-Starting-Homeschooling-First-Month-Guide.pdf",
+  "details-and-fees": "CuTe-details-and-fees.pdf", // not in guides.json: sent to leads (utils/leadDetails.js)
 };
 
 function sendPdf(req, res, file, fileName, notFound) {

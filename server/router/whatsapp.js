@@ -54,6 +54,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 const { sendWhatsAppTemplate } = require('../utils/whatsappSender');
 const { GRAPH_BASE, getPhoneNumberId } = require('../utils/metaGraph');
 const { phoneVariants, normalizePhone } = require('../utils/phone');
+const { MESSAGES } = require('../utils/leadDetails');
 const { handleFollowUpReply } = require('../utils/followUpReplies');
 
 // ==========================================
@@ -610,7 +611,10 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
 router.get('/templates/ready', staffOnly, async (req, res) => {
     try {
         // This ensures the Chat UI only gets templates you have set up!
-        const templates = await Template.find({ isConfigured: true, metaStatus: 'APPROVED' }).sort({ createdAt: -1 });
+        const templates = await Template.find({
+            isConfigured: true, metaStatus: 'APPROVED',
+            metaName: { $nin: Object.values(MESSAGES).map((m) => m.templateName) } // need the PDF: sent from the lead card
+        }).sort({ createdAt: -1 });
         res.status(200).json(templates);
     } catch (error) {
         res.status(500).json({ error: "Failed to load templates." });

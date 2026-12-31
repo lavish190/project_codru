@@ -28,6 +28,15 @@ const leadSchema = new mongoose.Schema({
     // 💬 Latest automated follow-up state, for the CRM card
     followUpStatus: { type: String, default: "" },
 
+    // 📄 Last time the details and fees PDF was sent on WhatsApp (utils/leadDetails.js)
+    details: {
+        sentAt: { type: Date },
+        sentBy: { type: String },
+        waId: { type: String },   // finds the message, for "Delivered" or "Read"
+        lang: { type: String },
+        classSlug: { type: String }
+    },
+
     // Hidden from the CRM while its WhatsApp chat sits in the "Other" folder
     hidden: { type: Boolean, default: false }
 }, { timestamps: true });

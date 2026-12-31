@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
 const User = require("../models/userSchema");
 const Lead = require('../models/Lead');
 const Task = require('../models/Task');
@@ -18,6 +19,8 @@ const canTouchTask = async (req, res) => {
     return task;
 };
 const { normalizePhone, phoneVariants } = require('../utils/phone');
+const Message = require('../models/Message');
+const { MESSAGES, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails } = require('../utils/leadDetails');
 const { hiddenTestAccountIds } = require("../utils/testAccounts");
 
 // Toggle CuTe Team Status
@@ -60,7 +63,19 @@ router.get('/leads', authenticate, async (req, res) => { // 🚨 Added authentic
 
         const leads = await Lead.find({ hidden: { $ne: true } })
             .sort({ createdAt: -1 })
-            .populate('assignedTo', 'name username photo');
+            .populate('assignedTo', 'name username photo')
+            .lean();
+
+        // Did the details PDF reach the parent? (WhatsApp tells us through the webhook)
+        const waIds = leads.map((l) => l.details?.waId).filter(Boolean);
+        if (waIds.length) {
+            const messages = await Message.find({ wa_id: { $in: waIds } }).select('wa_id status errorMessage').lean();
+            const byId = new Map(messages.map((m) => [m.wa_id, m]));
+            for (const lead of leads) {
+                const message = byId.get(lead.details?.waId);
+                if (message) Object.assign(lead.details, { status: message.status, error: message.errorMessage });
+            }
+        }
         res.status(200).json(leads);
     } catch (error) {
         console.error("🚨 KANBAN LEADS CRASH:", error); 
@@ -218,6 +233,67 @@ router.post('/leads/manual', staffOnly, async (req, res) => {
     }
 });
 
+// ==========================================
+// SEND THE DETAILS AND FEES PDF ON WHATSAPP
+// ==========================================
+router.get('/lead-details', staffOnly, async (req, res) => {
+    const states = await getTemplateStates();
+    res.status(200).json({
+        senderName: /^cute$/i.test(req.user.name || '') ? '' : cleanFirstName(req.user.name), // the shared company account has no first name
+        messages: Object.entries(MESSAGES).map(([lang, m]) => ({
+            lang, label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
+        }))
+    });
+});
+
+router.post('/leads/:id/send-details', staffOnly, async (req, res) => {
+    try {
+        const { lang, classSlug = "" } = req.body;
+        const firstName = cleanFirstName(req.body.firstName);
+        if (!Object.hasOwn(MESSAGES, lang)) return res.status(400).json({ error: "Please choose a language." });
+        if (!/\p{L}/u.test(firstName)) return res.status(400).json({ error: "Please enter the parent's first name." });
+        const senderName = cleanFirstName(req.body.senderName);
+        if (!/\p{L}/u.test(senderName)) return res.status(400).json({ error: "Please enter your first name." });
+        if (classSlug !== "" && !isClassSlug(classSlug)) return res.status(400).json({ error: "Please choose a class from the list." });
+        if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: "Lead not found." });
+
+        const lead = await Lead.findById(req.params.id).lean();
+        if (!lead) return res.status(404).json({ error: "Lead not found." });
+        const to = normalizePhone(lead.phoneNumber);
+        if (!/^[1-9]\d{7,14}$/.test(to)) return res.status(400).json({ error: "This lead's phone number doesn't look right." });
+
+        const state = (await getTemplateStates())[lang];
+        if (!["APPROVED", "UNKNOWN"].includes(state.status)) {
+            return res.status(409).json({ error: "WhatsApp hasn't approved this message yet." });
+        }
+
+        // Claimed first, so a double click or two people can't send it twice
+        const sentAt = new Date();
+        const claimed = await Lead.updateOne(
+            { _id: lead._id, $or: [{ "details.sentAt": null }, { "details.sentAt": { $lt: new Date(sentAt - 60 * 1000) } }] },
+            { $set: { "details.sentAt": sentAt } }
+        );
+        if (!claimed.modifiedCount) return res.status(409).json({ error: "This was sent less than a minute ago." });
+
+        let sent;
+        try {
+            sent = await sendLeadDetails({ app: req.app, to, lang, state, firstName, senderName, classSlug, contactName: lead.name });
+        } catch (error) {
+            await Lead.updateOne({ _id: lead._id }, lead.details ? { $set: { details: lead.details } } : { $unset: { details: 1 } });
+            throw error;
+        }
+
+        const details = { sentAt, sentBy: senderName, waId: sent.wa_id, lang, classSlug };
+        await Lead.updateOne({ _id: lead._id }, { $set: { details } });
+        res.status(200).json({ details: { ...details, status: "sent" } });
+    } catch (error) {
+        const metaError = error.response?.data?.error;
+        console.error("Send Details Error:", metaError || error.message);
+        const reason = metaError?.error_data?.details || metaError?.message;
+        res.status(500).json({ error: reason ? `WhatsApp didn't accept it: ${reason}` : "Couldn't send it. Please try again." });
+    }
+});
+
 router.delete('/leads/:id', staffOnly, async (req, res) => {
     try {
         await Lead.findByIdAndDelete(req.params.id);
@@ -228,7 +304,7 @@ router.delete('/leads/:id', staffOnly, async (req, res) => {
 router.put('/leads/:id', staffOnly, async (req, res) => {
     try {
         // Tracking fields are maintained by the server; a stale edit form must not overwrite them
-        const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, ...updates } = req.body;
+        const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, details, ...updates } = req.body;
         const lead = await Lead.findByIdAndUpdate(req.params.id, updates, { returnDocument: 'after' })
                                .populate('assignedTo', 'name username photo');
         res.status(200).json(lead);

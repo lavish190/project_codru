@@ -7,6 +7,7 @@ import {
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
     Eye, FileText, MessageCircle, Briefcase } from 'lucide-react';
 import { wheelScrollX } from '../utils/wheelScrollX';
+import SendDetailsDialog, { type LeadDetails } from "./SendDetailsDialog";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
@@ -25,6 +26,7 @@ interface Lead {
     brochureViewCount?: number;
     lastBrochureViewAt?: string | null;
     followUpStatus?: string;
+    details?: LeadDetails;
 }
 
 const SOURCE_STYLES: Record<string, string> = {
@@ -84,6 +86,24 @@ const LeadInsights = ({ lead }: { lead: Lead }) => {
                 </div>
             )}
         </div>
+    );
+};
+
+// "Send details" on a lead card; once sent, it says when and whether the parent read it
+const DetailsButton = ({ lead, onClick }: { lead: Lead; onClick: () => void }) => {
+    const { sentAt, sentBy, status, error } = lead.details || {};
+    const failed = status === 'failed';
+    const word = failed ? "Details not delivered" : status === 'read' ? "Details read" : status === 'delivered' ? "Details delivered" : "Details sent";
+    return (
+        <button
+            onClick={(e) => { e.stopPropagation(); onClick(); }}
+            title={failed ? error : sentAt ? `Sent by ${sentBy}. Click to send again.` : "Send the details and fees PDF on WhatsApp"}
+            className={`w-full mb-3 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                failed ? 'bg-rose-50 text-rose-600 border-rose-200' : sentAt ? 'bg-white text-emerald-600 border-emerald-200 hover:bg-emerald-50' : 'bg-orange-50 text-brand-orange border-orange-200 hover:bg-orange-100'
+            }`}
+        >
+            <FileText size={12} /> {sentAt ? `${word} · ${timeAgo(sentAt)}` : "Send details on WhatsApp"}
+        </button>
     );
 };
 
@@ -154,6 +174,7 @@ const CRM = () => {
     const [showLeadModal, setShowLeadModal] = useState(false);
     const [editTaskData, setEditTaskData] = useState<Task | null>(null);
     const [editLeadData, setEditLeadData] = useState<Lead | null>(null);
+    const [detailsLead, setDetailsLead] = useState<Lead | null>(null);
     const [expandedItem, setExpandedItem] = useState<{title: string, description: string} | null>(null);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -839,6 +860,7 @@ const CRM = () => {
                                                         </div>
 
                                                         <LeadInsights lead={lead} />
+                                                        {!["Converted", "Lost"].includes(stage) && <DetailsButton lead={lead} onClick={() => setDetailsLead(lead)} />}
                                                         
                                                         {/* Footer: Date & Assigned Staff Avatars */}
                                                         <div className="flex justify-between items-center text-[10px] text-gray-400 font-bold pt-2 border-t border-gray-50 mt-auto">
@@ -1357,6 +1379,18 @@ const CRM = () => {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {detailsLead && (
+                <SendDetailsDialog
+                    lead={detailsLead}
+                    onClose={() => setDetailsLead(null)}
+                    onSent={(details) => {
+                        setLeads(prev => prev.map(l => l._id === detailsLead._id ? { ...l, details } : l));
+                        setDetailsLead(null);
+                        showToast("Details sent on WhatsApp.");
+                    }}
+                />
             )}
 
             {/* TOAST NOTIFICATION */}
