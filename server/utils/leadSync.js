@@ -160,12 +160,17 @@ const linkEnquiryToCrm = async (enquiry, { reopen = true } = {}) => {
 // Same for a parent who filled in the form inside a Facebook or Instagram ad (MetaLead).
 const linkMetaLeadToCrm = async (metaLead) => {
   const place = metaLead.platform === "instagram" ? "Instagram" : "Facebook";
-  const answers = metaLead.answers.map((a) => `${a.question.replace(/[:\s]+$/, "")}${/\?\s*$/.test(a.question) ? "" : ":"} ${a.answer}`).join("\n");
+  // Question on one line, answer on the next, then a blank line. The CRM shows the answers in
+  // bold and finds them by this layout (client/src/components/LeadNotes.tsx).
+  const answers = metaLead.answers.map(({ question, answer }) => {
+    const asked = question.replace(/\s+/g, " ").replace(/[:\s]+$/, "");
+    return `${asked}${asked.endsWith("?") ? "" : ":"}\n${answer.trim().replace(/\n\s*\n/g, "\n")}`;
+  }).join("\n\n");
   const result = await addNoteToCrmLead({
     phone: normalizePhone(metaLead.phone),
     name: metaLead.name || metaLead.phone,
     email: metaLead.email,
-    note: `${place} ad form, ${indiaDay(metaLead.submittedAt)}${answers ? `\n${answers}` : ""}`,
+    note: `${place} ad form, ${indiaDay(metaLead.submittedAt)}${answers ? `\n\n${answers}` : ""}`,
     source: metaLead.platform,
     contactId: `meta_${metaLead.leadgenId}`,
     statusText: `Filled in the ${place} ad form`,

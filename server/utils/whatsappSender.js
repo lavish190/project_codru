@@ -4,6 +4,7 @@
 // Every send is logged to the Message collection so it shows in the app's WhatsApp inbox.
 // ==========================================
 const axios = require("axios");
+const FormData = require("form-data");
 const Message = require("../models/Message");
 const Contact = require("../models/Contact");
 const Template = require("../models/Template");
@@ -21,6 +22,20 @@ const postToMeta = (payload) =>
       maxContentLength: Infinity
     }
   );
+
+// Gives Meta a file to send; returns its media id
+const uploadWhatsAppFile = async (buffer, filename, contentType) => {
+  const form = new FormData();
+  form.append("messaging_product", "whatsapp");
+  form.append("type", contentType);
+  form.append("file", buffer, { filename, contentType });
+  const res = await axios.post(`${GRAPH_BASE}/${getPhoneNumberId()}/media`, form, {
+    headers: { ...form.getHeaders(), Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}` },
+    maxBodyLength: Infinity,
+    maxContentLength: Infinity
+  });
+  return res.data.id;
+};
 
 const { STAFF_ROOM } = require("../middleware/requireRole");
 
@@ -42,7 +57,7 @@ const touchContact = (to, lastMessage, contactName) =>
     { upsert: true, returnDocument: "after", strict: false }
   );
 
-const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, buttonUrlSuffix = null, senderName = "System Template", contactName = null }) => {
+const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en", variables = [], headerUrl = null, headerDocument = null, logText = null, buttonUrlSuffix = null, senderName = "System Template", contactName = null }) => {
   const components = [];
 
   // 1. DYNAMIC HEADER
@@ -53,6 +68,9 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
     else if (lowerUrl.match(/\.(mp4|3gp|mov|avi)$/i)) mediaType = "video";
     components.push({ type: "header", parameters: [{ type: mediaType, [mediaType]: { link: headerUrl } }] });
   }
+
+  // A file already uploaded to Meta: { id, filename }
+  if (headerDocument) components.push({ type: "header", parameters: [{ type: "document", document: headerDocument }] });
 
   // 2. BODY VARIABLES
   if (variables.length > 0) {
@@ -85,7 +103,7 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
     wa_id,
     senderName,
     userNumber: to,
-    messageBody: `[Template: ${templateName}]`,
+    messageBody: logText || `[Template: ${templateName}]`,
     botNumberId: getPhoneNumberId(),
     messageType: "template",
     direction: "outgoing",
@@ -93,7 +111,7 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
     timestamp: new Date()
   });
   try {
-    await touchContact(to, `[Template: ${templateName}]`, contactName);
+    await touchContact(to, logText || `[Template: ${templateName}]`, contactName);
   } catch (err) {
     console.error("[WhatsApp] Contact update failed:", err.message);
   }
@@ -124,4 +142,4 @@ const sendWhatsAppText = async ({ app, to, body, senderName = "Sales Bot" }) => 
   return { wa_id, message: savedMessage };
 };
 
-module.exports = { sendWhatsAppTemplate, sendWhatsAppText };
+module.exports = { uploadWhatsAppFile, sendWhatsAppTemplate, sendWhatsAppText };
