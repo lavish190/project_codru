@@ -602,9 +602,25 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
       model: User
     });
     if (!booking) return res.status(404).json({ error: "Booking record not found." });
+    if (booking.type && booking.type !== "discovery_call") {
+      return res.status(400).json({ error: "This is not a discovery call." });
+    }
+    if (!booking.parent) return res.status(404).json({ error: "This family's parent account no longer exists." });
 
-    if (booking.counselor.toString() !== req.user._id.toString() && !req.user.isAdmin) {
+    // The counselor on the call, the one the family is assigned to now, or an admin
+    const currentAdmission = await Admission.findOne({ parent: booking.parent._id }).select("admissionStage assignedCounselor");
+    const allowed = [booking.counselor, currentAdmission?.assignedCounselor].map(String);
+    if (!allowed.includes(String(req.user._id)) && !req.user.isAdmin) {
       return res.status(403).json({ error: "Unauthorized access." });
+    }
+
+    if (["approve_step2", "mark_missed"].includes(action)) {
+      // The attendance job may have moved them already; never pull a family back
+      if (currentAdmission?.admissionStage > 1) {
+        return res.status(409).json({ error: `This family is already on Stage ${currentAdmission.admissionStage}.` });
+      }
+      if (booking.status === "cancelled") return res.status(409).json({ error: "This call was cancelled." });
+      if (booking.date > new Date()) return res.status(400).json({ error: "This call hasn't started yet." });
     }
 
     if (counselorNotes !== undefined) booking.counselorNotes = counselorNotes;
@@ -616,6 +632,7 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
     if (action === "approve_step2") {
       booking.status = "completed";
       booking.completedBy = "counselor_manual";
+      booking.attendanceChecked = true;
       targetStage = 2;
 
       // Sync Admission Document
@@ -624,7 +641,8 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
         {
           $set: {
             admissionStage: 2,
-            assignedCounselor: req.user._id,
+            // An admin pressing the button must not take the family from its counselor
+            assignedCounselor: currentAdmission?.assignedCounselor || booking.counselor,
             "stage1_Discovery.completedAt": new Date()
           }
         },
@@ -640,6 +658,7 @@ router.put("/api/counselor/update-discovery-status/:bookingId", authenticate, as
       }
     } else if (action === "mark_missed") {
       booking.status = "missed";
+      booking.attendanceChecked = true;
       
       if (req.app && req.app.get("io")) {
         await sendAutoNotification(
@@ -696,10 +715,14 @@ router.get("/api/my-admission-progress", authenticate, async (req, res) => {
       });
     }
 
+    // A missed call is over: without its details the parent gets the booking form again
+    const discoveryCall = admission.stage1_Discovery?.booking;
+    const call = admission.admissionStage === 1 && discoveryCall?.status === "missed" ? null : discoveryCall;
+
     res.status(200).json({
       admissionStage: admission.admissionStage,
-      meetLink: admission.stage1_Discovery?.booking?.meetLink || null,
-      meetingDateISO: admission.stage1_Discovery?.booking?.date || null,
+      meetLink: call?.meetLink || null,
+      meetingDateISO: call?.date || null,
       leadDetails: admission.leadDetails || null, // Added so frontend can fallback to student name
       stage2_Assessment: admission.stage2_Assessment || null,
       stage3_Recommendation: admission.stage3_Recommendation || null,

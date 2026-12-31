@@ -560,6 +560,30 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
     } catch (err) { console.error("Failed to load dossier", err); }
   };
 
+  // The call that decides Stage 1: the family's current booking, else their latest discovery call
+  const discoveryCall = activeDossierData?.relatedBookings.find(b => b._id === activeDossierData.admission.stage1_Discovery?.booking)
+    || activeDossierData?.relatedBookings.find(b => (b.type || "discovery_call") === "discovery_call" && b.status !== "cancelled");
+
+  // For calls the Google Meet check couldn't confirm (parent joined under another name or account)
+  const handleDiscoveryCall = async (bookingId: string, action: "approve_step2" | "mark_missed") => {
+    if (action === "mark_missed" && !window.confirm("Mark this call as missed? The parent is told and can book a new time.")) return;
+    setSavingId(bookingId);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API}api/counselor/update-discovery-status/${bookingId}`, {
+        method: "PUT", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+        body: JSON.stringify({ action })
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Failed to update the discovery call.");
+        if (res.status !== 409) return;
+      }
+      setDossierOpen(false);
+      viewMode === "pipeline" ? fetchPipeline() : fetchSchedule();
+    } catch (err) { alert("Failed to update the discovery call."); }
+    finally { setSavingId(null); }
+  };
+
   const handleCompleteStage2 = async (admissionId: string) => {
     if (scholarshipPercent > 48) { alert("Scholarship cannot exceed 48%"); return; }
     setSavingId(admissionId);
@@ -1301,6 +1325,28 @@ const CounselorAdmissionsDesk: React.FC<{ userData: any }> = ({ userData }) => {
             {/* Action Footer */}
             <div className="bg-white p-4 border-t border-slate-200 shrink-0 space-y-4">
               
+              {/* STAGE 1 -> STAGE 2: DISCOVERY CALL DONE */}
+              {activeDossierData.admission.admissionStage === 1 && (
+                !discoveryCall || new Date(discoveryCall.date) > new Date() ? (
+                  <div className="text-center text-xs font-bold text-slate-500 bg-slate-100 py-3 px-3 rounded-xl border border-slate-200">
+                    {discoveryCall ? "You can move this family to Stage 2 once the discovery call has started." : "The parent hasn't booked a discovery call yet."}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Button fullWidth variant="contained" onClick={() => handleDiscoveryCall(discoveryCall._id, "approve_step2")} disabled={savingId === discoveryCall._id} sx={{ bgcolor: '#1765a4', borderRadius: '12px', py: 1.5, fontWeight: 'bold', textTransform: 'none', fontSize: '14px', boxShadow: 'none' }}>
+                      {savingId === discoveryCall._id ? <Loader2 size={18} className="animate-spin" /> : "Mark Discovery Call Complete & Move to Stage 2"}
+                    </Button>
+                    {discoveryCall.status === "missed" ? (
+                      <p className="text-center text-xs font-bold text-slate-500">Marked as missed. The parent can book a new time.</p>
+                    ) : (
+                      <Button fullWidth onClick={() => handleDiscoveryCall(discoveryCall._id, "mark_missed")} disabled={savingId === discoveryCall._id} sx={{ borderRadius: '12px', color: '#64748b', fontWeight: 'bold', textTransform: 'none', fontSize: '12px' }}>
+                        Parent Missed the Call
+                      </Button>
+                    )}
+                  </div>
+                )
+              )}
+
               {/* STAGE 2 -> STAGE 3 APPROVAL */}
               {activeDossierData.admission.admissionStage === 2 && (
                 <Button fullWidth variant="contained" onClick={() => handleCompleteStage2(activeDossierData.admission._id)} disabled={savingId === activeDossierData.admission._id || scholarshipPercent > 48} sx={{ bgcolor: '#ed7f23', borderRadius: '12px', py: 1.5, fontWeight: 'bold', textTransform: 'none', fontSize: '14px', boxShadow: 'none', "&:hover": { bgcolor: "#d96c1c" } }}>
