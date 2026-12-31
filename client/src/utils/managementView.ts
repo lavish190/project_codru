@@ -1,6 +1,7 @@
-// Remembers how each person left the Management page (tab, task view, team filter, search
-// and scroll positions), so it opens the same way next time. It is kept in this browser
-// only, so a laptop and a phone each keep their own.
+// Remembers how each person left the Management page (tab, task view, team filter and
+// scroll positions), so it opens the same way next time. It is kept in this browser only,
+// so a laptop and a phone each keep their own. The search text is left out on purpose: an
+// old search would hide new leads.
 import { activeId } from "./accounts";
 
 const TABS = ["tasks", "pipeline", "split"] as const;
@@ -15,7 +16,6 @@ export interface ManagementView {
   tab: ManagementTab;
   taskView: TaskView;
   staff: { username: string; name: string } | null;
-  search: string;
   scroll: Record<string, Position>;
 }
 
@@ -30,7 +30,6 @@ export const readManagementView = (): ManagementView => {
     tab: TABS.find((t) => t === saved.tab) || "tasks",
     taskView: TASK_VIEWS.find((v) => v === saved.taskView) || "list",
     staff: saved.staff?.username ? { username: saved.staff.username, name: saved.staff.name || saved.staff.username } : null,
-    search: typeof saved.search === "string" ? saved.search : "",
     scroll: saved.scroll && typeof saved.scroll === "object" ? saved.scroll : {},
   };
 };
@@ -71,7 +70,8 @@ export const keepScroll = (box: HTMLElement | null) => {
 
   const onScroll = (e: Event) => {
     const el = e.target;
-    if (!(el instanceof HTMLElement) || !el.dataset.scroll) return;
+    // Search results are shorter, so their positions don't replace the real ones
+    if (box.dataset.searching || !(el instanceof HTMLElement) || !el.dataset.scroll) return;
     moved.set(el.dataset.scroll, [Math.round(el.scrollLeft), Math.round(el.scrollTop)]);
     window.clearTimeout(timer);
     timer = window.setTimeout(store, 200);

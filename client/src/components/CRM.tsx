@@ -160,7 +160,7 @@ const CRM = () => {
     
     // Filters & States
     const [isLoading, setIsLoading] = useState(true);
-    const [searchQuery, setSearchQuery] = useState(opened.search);
+    const [searchQuery, setSearchQuery] = useState("");
     const [staffFilter, setStaffFilter] = useState<{username: string, name: string, photo?: string} | null>(opened.staff);
     const [filterInput, setFilterInput] = useState("");
     const [showFilterDropdown, setShowFilterDropdown] = useState(false);
@@ -219,10 +219,10 @@ const CRM = () => {
 
     useEffect(() => {
         saveManagementView({
-            tab: activeTab, taskView, search: searchQuery,
+            tab: activeTab, taskView,
             staff: staffFilter && { username: staffFilter.username, name: staffFilter.name },
         });
-    }, [activeTab, taskView, searchQuery, staffFilter]);
+    }, [activeTab, taskView, staffFilter]);
 
     // Boards are drawn again after loading and on every change of view
     useLayoutEffect(() => {
@@ -659,7 +659,7 @@ const CRM = () => {
                         <Loader2 className="w-10 h-10 text-brand-blue animate-spin" />
                     </div>
                 ) : (
-                    <div ref={boardsRef} className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
+                    <div ref={boardsRef} data-searching={searchQuery ? true : undefined} className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
                         
                         {/* =========================================
                             ✅ 1. TASK VIEW: HIGH-DENSITY LIST
