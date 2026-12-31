@@ -18,7 +18,11 @@ const userSchema = new mongoose.Schema({
   timeZone: { type: String }, // IANA zone last sent by the browser (e.g. "Asia/Kolkata")
   altPhone: { type: String },
   address: { type: String },
+  // The two declarations in the profile (utils/consent.js), with the date of the last change
   declaration: { type: Boolean, default: false },
+  declarationAt: { type: Date },
+  promoConsent: { type: Boolean, default: false },
+  promoConsentAt: { type: Date },
 
   // System Flags
   isEmailVerified: { type: Boolean, default: false },

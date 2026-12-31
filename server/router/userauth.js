@@ -25,6 +25,7 @@ const authenticate = require("../middleware/authenticate");
 const optionalAuth = require("../middleware/optionalAuth");
 const { signResetToken, verifyResetToken } = require("../utils/authTokens");
 const { signIn, renewLogin } = require("../utils/signIn");
+const { DECLARATION_NEEDED, agreedNow } = require("../utils/consent");
 const { endSessions, endByToken } = require("../utils/sessions");
 const loginLimiter = require("../utils/loginLimiter");
 const { escapeRegex, searchText } = require("../utils/regex");
@@ -57,6 +58,7 @@ router.post("/register", async (req, res) => {
   if (!name || !email || !password || !cpassword || !username) {
     return res.status(400).json({ error: "Empty field(s)." });
   }
+  if (declaration !== true) return res.status(400).json({ error: DECLARATION_NEEDED });
 
   try {
     // U9: "John" and "john" are the same username (matches /check-username)
@@ -91,7 +93,7 @@ router.post("/register", async (req, res) => {
         password,
         dob,
         phone,
-        declaration,
+        ...agreedNow(),
         role: role || "User",
         askRole: !role, // the booking page already says "Parent"
         isEmailVerified: true,

@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { Email } from "@mui/icons-material";
 import FunDatePicker from "./FunDatePicker";
+import { AgreementTick } from "./Declarations";
 import { startAccount } from "../utils/accounts";
 import dayjs from "dayjs";
 
@@ -39,6 +40,7 @@ const InternshipPortal = () => {
   
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   
   const [formData, setFormData] = useState({
@@ -385,7 +387,7 @@ const InternshipPortal = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           formData, driveId: formData.driveId, driveLink: formData.driveLink, 
-          otp: otpValue, password: newPassword 
+          otp: otpValue, password: newPassword, declaration: agreed
         }),
       });
 
@@ -1137,8 +1139,11 @@ const InternshipPortal = () => {
             </div>
           </div>
 
+          <div className="mb-6 w-full"><AgreementTick checked={agreed} onChange={setAgreed} /></div>
+
           <Button 
             onClick={handleNewUserSetupSubmit}
+            disabled={!agreed}
             variant="contained" 
             fullWidth
             sx={{ backgroundColor: '#ed7f23', borderRadius: '12px', padding: '12px', fontWeight: 'bold', textTransform: 'none', fontSize: '1rem' }}

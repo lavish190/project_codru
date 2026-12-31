@@ -12,6 +12,7 @@ const authenticate = require("../middleware/authenticate");
 const { requireAdmin } = require("../middleware/requireRole");
 const OTP = require("../models/otpSchema"); 
 const { checkOtp } = require("../utils/otp");
+const { DECLARATION_NEEDED, agreedNow } = require("../utils/consent");
 const { toTitleCase } = require('../utils/formatters');
 const { readResume } = require('../utils/resumeDetails');
 const upload = multer({ storage: multer.memoryStorage() });
@@ -353,8 +354,9 @@ router.post("/submit-application", async (req, res) => {
 // ==========================================
 router.post("/verify-new-user-submit", async (req, res) => {
   try {
-    const { formData, driveId, driveLink, otp, password } = req.body;
+    const { formData, driveId, driveLink, otp, password, declaration } = req.body;
     if (!formData?.email || !otp) return res.status(400).json({ error: "Email and OTP are required." });
+    if (declaration !== true) return res.status(400).json({ error: DECLARATION_NEEDED });
     const email = formData.email.toLowerCase().trim();
 
     // Already registered? They should log in instead (I5)
@@ -386,6 +388,7 @@ router.post("/verify-new-user-submit", async (req, res) => {
           username: autoUsername,
           password: password,
           role: "Student",
+          ...agreedNow(),
         }).save();
       } catch (e) {
         if (e.code !== 11000) throw e;

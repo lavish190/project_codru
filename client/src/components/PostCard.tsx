@@ -175,6 +175,24 @@ export default function PostCard({
     }
   };
 
+  // Says if it was saved, so the comment can keep the typed text when it wasn't
+  const handleCommentEdit = async (postId: string, commentId: string, text: string) => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API}posts/${postId}/comments/${commentId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localStorage.getItem("jwtoken")}` },
+        body: JSON.stringify({ text })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      setLocalPost((prev: any) => ({ ...prev, comments: data.comments, commentsPartial: false }));
+      return true;
+    } catch (error) {
+      console.error("Failed to edit comment", error);
+      return false;
+    }
+  };
+
   // The smart feed sends only the comment count and one top comment; the full thread
   // loads the first time comments are opened.
   const [loadingComments, setLoadingComments] = useState(false);
@@ -396,6 +414,7 @@ export default function PostCard({
                   onVote={handleCommentVote}
                   onReply={handleCommentReply}
                   onDelete={handleCommentDelete}
+                  onEdit={handleCommentEdit}
                   isSubmitting={{}} 
                 />
               ))

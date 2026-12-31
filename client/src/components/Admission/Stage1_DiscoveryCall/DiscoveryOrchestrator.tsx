@@ -3,6 +3,7 @@ import { TextField, Button, Dialog, Autocomplete, Checkbox, FormControlLabel } f
 import { UserCheck, Calendar as CalendarIcon, Clock, Loader2, ArrowRight, Lock, Mail, Globe, ChevronLeft, ChevronRight, AlertTriangle } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
+import { AgreementTick } from "../../Declarations";
 import { AdmissionData } from "../AdmissionPortal";
 import { trackAdsConversion } from "../../../utils/googleAds";
 import { trackMetaBooking, trackMetaPageView } from "../../../utils/metaPixel";
@@ -60,6 +61,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
 
   const [otpValue, setOtpValue] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
 
   const [selectedTimeZone, setSelectedTimeZone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [viewDate, setViewDate] = useState(new Date());
@@ -296,7 +298,7 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: formData.parentName, email: formData.email, username: formData.email.split("@")[0] + Math.floor(Math.random() * 100),
-          phone: formData.phone, password: newPassword, cpassword: newPassword, role: "Parent"
+          phone: formData.phone, password: newPassword, cpassword: newPassword, role: "Parent", declaration: agreed
         }),
       });
       const regData = await regRes.json();
@@ -548,8 +550,9 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Create Parent Account</h3>
           <p className="text-gray-500 mb-6 text-sm">Your email <b>{formData.email}</b> is verified. Set a password for your parent account.</p>
           <input type="password" placeholder="Create Password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full pl-4 py-3 mb-6 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-[#1765a4]" />
-          <Button onClick={handleNewUserSubmit} variant="contained" fullWidth sx={{ backgroundColor: '#ed7f23', borderRadius: '12px', padding: '12px', fontWeight: 'bold', textTransform: 'none' }}>
+            className="w-full pl-4 py-3 mb-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-[#1765a4]" />
+          <div className="mb-6 w-full"><AgreementTick checked={agreed} onChange={setAgreed} /></div>
+          <Button onClick={handleNewUserSubmit} disabled={!agreed} variant="contained" fullWidth sx={{ backgroundColor: '#ed7f23', borderRadius: '12px', padding: '12px', fontWeight: 'bold', textTransform: 'none' }}>
             Create Account & Book Call
           </Button>
         </div>

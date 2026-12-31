@@ -17,6 +17,7 @@ const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
 const jwt = require("jsonwebtoken");
 const { userFromLoginToken } = require("../utils/authTokens");
 const { signIn } = require("../utils/signIn");
+const { agreedNow } = require("../utils/consent");
 const slots = require("../utils/bookingSlots");
 const { calendarClient, hasRealMeetLink } = require("../utils/bookingCalendarSync");           
 const Admission = require("../models/Admission");
@@ -2313,7 +2314,8 @@ router.post("/api/parent/create-student-account", authenticate, async (req, res)
       if (usernameExist) return res.status(409).json({ error: "Username already exists." });
 
       const newStudent = new User({
-        name, username, email: cleanEmail, password, dob, role: "Student", isEmailVerified: true
+        name, username, email: cleanEmail, password, dob, role: "Student", isEmailVerified: true,
+        ...agreedNow() // the parent ticks it on this form
       });
       await newStudent.save();
       studentUser = newStudent;

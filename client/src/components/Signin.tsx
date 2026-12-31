@@ -6,6 +6,7 @@ import { TextField, InputAdornment, IconButton, Dialog } from "@mui/material";
 // Components & Assets
 import SignInAnim from "./SignInAnim";
 import Muialert from "./Muialert";
+import { GoogleAgreement } from "./Declarations";
 import GoogleIcon from "../assets/google.svg?url";
 import { UserData } from "../App";
 import { returnPath, takeReturnPath } from "../utils/afterSignIn";
@@ -349,6 +350,7 @@ function Signin({ setUserData }: SigninProps) {
             <img src={GoogleIcon} alt="Google" className="w-6 h-6" />
             Continue with Google
           </button>
+          <GoogleAgreement />
           </div>
           
         </div>
