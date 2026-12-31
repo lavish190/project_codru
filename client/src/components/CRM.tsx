@@ -179,7 +179,7 @@ const CRM = () => {
     const [editTaskData, setEditTaskData] = useState<Task | null>(null);
     const [editLeadData, setEditLeadData] = useState<Lead | null>(null);
     const [detailsLead, setDetailsLead] = useState<Lead | null>(null);
-    const [expandedItem, setExpandedItem] = useState<{title: string, description: string} | null>(null);
+    const [expandedItem, setExpandedItem] = useState<{title: string, description: string, lead?: Lead} | null>(null);
     const [isSaving, setIsSaving] = useState(false);
 
     // Form States
@@ -852,7 +852,7 @@ const CRM = () => {
                                                                     
                                                                     if (dx < 5 && dy < 5) {
                                                                         e.stopPropagation();
-                                                                        setExpandedItem({ title: lead.name, description: lead.description || "" });
+                                                                        setExpandedItem({ title: lead.name, description: lead.description || "", lead });
                                                                     }
                                                                     clickStartPos.current = null;
                                                                 }}
@@ -1319,7 +1319,20 @@ const CRM = () => {
                 <div className="fixed inset-0 z-20000 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
                     <div className="bg-white rounded-2xl md:rounded-4xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden border border-white/20">
                         <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-brand-blue text-white">
-                            <h3 className="text-xl font-bold pr-4 truncate">{expandedItem.title}</h3>
+                            <div className="min-w-0 pr-4">
+                                <div className="flex items-center gap-1">
+                                    <h3 className="text-xl font-bold truncate">{expandedItem.title}</h3>
+                                    {expandedItem.lead && <CopyButton text={expandedItem.lead.name} label="name" onBlue />}
+                                </div>
+                                {expandedItem.lead && (
+                                    <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-2 text-sm font-medium">
+                                        <span className="flex items-center gap-1.5"><Phone size={14} className="shrink-0" /> {expandedItem.lead.phoneNumber}<CopyButton text={expandedItem.lead.phoneNumber} label="phone number" onBlue /></span>
+                                        {expandedItem.lead.email && (
+                                            <span className="flex items-center gap-1.5 min-w-0"><Mail size={14} className="shrink-0" /><span className="truncate">{expandedItem.lead.email}</span><CopyButton text={expandedItem.lead.email} label="email" onBlue /></span>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                             <button onClick={() => setExpandedItem(null)} className="hover:bg-white/20 p-2 rounded-full transition shrink-0"><X size={20}/></button>
                         </div>
                         <div className="p-6 md:p-8 overflow-y-auto custom-scrollbar flex-1 bg-slate-50/50">
