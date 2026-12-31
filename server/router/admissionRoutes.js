@@ -18,7 +18,7 @@ const jwt = require("jsonwebtoken");
 const { userFromLoginToken } = require("../utils/authTokens");
 const { signIn } = require("../utils/signIn");
 const slots = require("../utils/bookingSlots");
-const { calendarClient } = require("../utils/bookingCalendarSync");           
+const { calendarClient, hasRealMeetLink } = require("../utils/bookingCalendarSync");           
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
@@ -30,6 +30,7 @@ const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing
 const tzUtil = require("../utils/timezone");
 
 const welcomeTemplate = require("../utils/welcomeTemplate"); // For consistent welcome emails
+const { discoveryCallTemplate, discoveryCallSubject } = require("../utils/discoveryCallTemplate");
 const transporter = require('../utils/transporter'); // Adjust the path if needed
 
 // Import Middleware & Helpers
@@ -163,6 +164,7 @@ const optionalUser = async (req) => {
 };
 
 const FALLBACK_MEET_LINK = "https://meet.google.com";
+const DISCOVERY_CALL_MINUTES = 30;
 
 /**
  * Books the first free slot among `candidates` ({ counselorDoc, user }) at `date`:
@@ -438,7 +440,7 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
       parentId: req.user._id,
       candidates: activeCounselors.map((c) => ({ counselorDoc: c, user: c.user })),
       date: meetingDateUTC,
-      lengthMinutes: 30,
+      lengthMinutes: DISCOVERY_CALL_MINUTES,
       type: "discovery_call",
       title: title || `Discovery Call: ${parentName}`,
       summary: (counselorUser) => `[DISCOVERY CALL] ${parentName} & ${counselorUser.name}`,
@@ -479,6 +481,22 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
          "System"
        );
     }
+
+    // Our own email with the meeting link, next to Google's invite. Not waited for: a slow
+    // mail server must not hold up the booking.
+    transporter.sendMail({
+      from: process.env.EMAIL,
+      to: req.user.email,
+      subject: discoveryCallSubject(meetingDateUTC, req.user.timeZone),
+      html: discoveryCallTemplate({
+        name: parentName || req.user.name,
+        date: meetingDateUTC,
+        timeZone: req.user.timeZone,
+        minutes: DISCOVERY_CALL_MINUTES,
+        counselorName: assignedCounselorUser.name,
+        meetLink: hasRealMeetLink(newBooking.meetLink) ? newBooking.meetLink : "",
+      }),
+    }, (err) => { if (err) console.error("Discovery call email failed:", err.message); });
 
     // CRM: move the lead to "Trial Scheduled" and stop automated brochure follow-ups
     try {
