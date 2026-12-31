@@ -17,6 +17,7 @@ const User = require("./models/userSchema");
 const jwt = require("jsonwebtoken");
 const { userFromLoginToken } = require("./utils/authTokens");
 const { signIn } = require("./utils/signIn");
+const { agreedNow, applyConsents } = require("./utils/consent");
 const { endSessions } = require("./utils/sessions");
 const LoginSession = require("./models/loginSessionSchema");
 const http = require('http');
@@ -741,7 +742,8 @@ app.get("/auth/google/callback", async (req, res) => {
         role: "User",
         askRole: true,
         googleId: data.id,           
-        authProvider: "google"       
+        authProvider: "google",
+        ...agreedNow() // the pages say so under the Google button
       });
 
       // If the username is taken, try a few random suffixes before giving up (A24)
@@ -1410,7 +1412,6 @@ app.put("/update-profile", authenticate, async (req, res) => {
       "name", "photo", "dob", "gender", "phone", "altPhone", "address",
       "classSemester", "schoolCollege", "subjects",
       "fatherName", "fatherOcc", "motherName", "motherOcc",
-      "declaration", "promoConsent",
     ];
     for (const key of EDITABLE_FIELDS) {
       if (updates[key] !== undefined) user[key] = updates[key];
@@ -1425,6 +1426,7 @@ app.put("/update-profile", authenticate, async (req, res) => {
       user.role = updates.role;
       user.askRole = false; // answered, also when they skip ("User")
     }
+    applyConsents(user, updates); // after the date of birth and role, which decide who may agree
 
     const updatedUser = await user.save();
 

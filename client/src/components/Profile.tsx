@@ -2,13 +2,14 @@ import { UserRound } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import {
   TextField, Radio, RadioGroup, FormControlLabel, FormControl,
-  FormLabel, Checkbox, Button, Avatar, IconButton, Alert, Snackbar
+  FormLabel, Button, Avatar, IconButton, Alert, Snackbar
 } from "@mui/material";
 import { PhotoCamera, Save, Add, Remove } from "@mui/icons-material";
 
 // 🚨 IMPORT YOUR CUSTOM DATE PICKER HERE
 import FunDatePicker from "./FunDatePicker";
 import PageHeader from "./PageHeader";
+import Declarations, { type Consents } from "./Declarations";
 
 const Profile = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -31,9 +32,16 @@ const Profile = () => {
     motherName: "",
     motherOcc: "",
     declaration: false,
-    promoConsent: false, // 🚨 Added new optional consent state
+    promoConsent: false,
     role: "", // 🚨 Added role to help hide fields for teachers
     Role: "", // Fallback just in case your DB uses uppercase 'Role'
+  });
+
+  // The declarations as the server has them
+  const [saved, setSaved] = useState<Consents>({ declaration: false, promoConsent: false });
+  const readConsents = (user: Consents): Consents => ({
+    declaration: !!user.declaration, declarationAt: user.declarationAt,
+    promoConsent: !!user.promoConsent, promoConsentAt: user.promoConsentAt,
   });
 
   const [alertInfo, setAlertInfo] = useState({ show: false, message: "", severity: "success" as "success" | "error" });
@@ -55,6 +63,7 @@ const Profile = () => {
           // Ensure subjects is an array even if empty in DB
           const fetchedSubjects = data.subjects && data.subjects.length > 0 ? data.subjects : [""];
           setFormData(prev => ({ ...prev, ...data, subjects: fetchedSubjects }));
+          setSaved(readConsents(data));
         }
       } catch (error) {
         console.error("Failed to fetch profile", error);
@@ -149,6 +158,9 @@ const Profile = () => {
       });
 
       if (res.ok) {
+        const consents = readConsents((await res.json()).user);
+        setSaved(consents);
+        setFormData(prev => ({ ...prev, ...consents }));
         setAlertInfo({ show: true, message: "Profile saved successfully!", severity: "success" });
       } else {
         setAlertInfo({ show: true, message: "Failed to save profile.", severity: "error" });
@@ -296,37 +308,10 @@ const Profile = () => {
             </div>
           </div>
 
-          {/* Declarations Section */}
-          <div className="bg-orange-50 p-6 rounded-2xl border border-orange-100 mt-8 flex flex-col gap-4">
-            <h3 className="text-lg font-bold text-brand-orange">Declarations</h3>
-            
-            {/* Required Declaration */}
-            <FormControlLabel
-              control={
-                <Checkbox 
-                  required 
-                  name="declaration"
-                  checked={formData.declaration || false} 
-                  onChange={(e) => setFormData(prev => ({ ...prev, declaration: e.target.checked }))}
-                  sx={{ color: '#ed7f23', '&.Mui-checked': { color: '#ed7f23' } }} 
-                />
-              }
-              label={<span className="text-sm text-gray-700">I confirm the information provided is accurate and agree to follow all platform rules (under penalty of account suspension). <strong>[Required]</strong></span>}
-            />
-
-            {/* 🚨 NEW Optional Promotion Consent */}
-            <FormControlLabel
-              control={
-                <Checkbox 
-                  name="promoConsent"
-                  checked={formData.promoConsent || false} 
-                  onChange={(e) => setFormData(prev => ({ ...prev, promoConsent: e.target.checked }))}
-                  sx={{ color: '#1765a4', '&.Mui-checked': { color: '#1765a4' } }} 
-                />
-              }
-              label={<span className="text-sm text-gray-700">I give consent to Curious Team Learning to use my name, face, and class recordings for promotional and educational purposes. <strong>[Optional]</strong></span>}
-            />
-          </div>
+          <Declarations
+            value={formData} saved={saved} role={formData.role} dob={formData.dob}
+            onChange={(change) => setFormData(prev => ({ ...prev, ...change }))}
+          />
 
           {/* Submit Action */}
           <div className="flex justify-end pt-4">

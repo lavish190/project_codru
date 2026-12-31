@@ -508,6 +508,13 @@ router.get("/saved-posts/ids", authenticate, async (req, res) => {
   }
 });
 
+const readCommentText = (body) => {
+  const text = typeof body?.text === "string" ? body.text.trim() : "";
+  if (!text) return { error: "Text is required" };
+  if (text.length > MAX_COMMENT_LENGTH) return { error: `Comments can be up to ${MAX_COMMENT_LENGTH} characters.` };
+  return { text };
+};
+
 // ==========================================
 // ADD COMMENT OR NESTED REPLY
 // ==========================================
@@ -515,12 +522,8 @@ router.post("/posts/:postId/comments", authenticate, async (req, res) => {
   try {
     const { postId } = req.params;
     const { parentId } = req.body;
-    const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
-
-    if (!text) return res.status(400).json({ error: "Text is required" });
-    if (text.length > MAX_COMMENT_LENGTH) {
-      return res.status(400).json({ error: `Comments can be up to ${MAX_COMMENT_LENGTH} characters.` });
-    }
+    const { text, error } = readCommentText(req.body);
+    if (error) return res.status(400).json({ error });
     if (!/^[0-9a-fA-F]{24}$/.test(postId)) return res.status(404).json({ error: "Post not found" });
 
     const post = await Post.findById(postId).select("userId comments._id comments.user comments.replies._id");
@@ -919,6 +922,44 @@ router.post("/comment/:commentId/vote", authenticate, async (req, res) => {
   }
 });
 
+// ==========================================
+// EDIT A COMMENT OR REPLY (only the person who wrote it)
+// ==========================================
+router.put("/posts/:postId/comments/:commentId", authenticate, async (req, res) => {
+  try {
+    const { postId, commentId } = req.params;
+    const { text, error } = readCommentText(req.body);
+    if (error) return res.status(400).json({ error });
+    if (![postId, commentId].every((id) => /^[0-9a-fA-F]{24}$/.test(id))) return res.status(404).json({ error: "Comment not found" });
+
+    const post = await Post.findById(postId).select("comments._id comments.user comments.replies._id comments.replies.user");
+    const isIt = (c) => String(c._id) === commentId;
+    const top = post?.comments.find((c) => isIt(c) || c.replies.some(isIt));
+    const isReply = !!top && !isIt(top);
+    const comment = isReply ? top.replies.find(isIt) : top;
+    if (!comment) return res.status(404).json({ error: "Comment not found" });
+    if (comment.user.toString() !== req.userId.toString()) return res.status(403).json({ error: "You can only edit your own comments." });
+
+    const path = isReply ? "comments.$[c].replies.$[r]" : "comments.$[c]";
+    // Changes just this comment, so likes and replies that come in meanwhile are kept
+    await Post.updateOne(
+      { _id: postId },
+      { $set: { [`${path}.text`]: text, [`${path}.editedAt`]: new Date() } },
+      { arrayFilters: [{ "c._id": top._id }, ...(isReply ? [{ "r._id": comment._id }] : [])] }
+    );
+
+    const updatedPost = await Post.findById(postId).populate({
+      path: 'comments',
+      populate: { path: 'user replies.user', select: 'name username photo' }
+    });
+    res.status(200).json({ comments: updatedPost.comments });
+  } catch (err) {
+    console.error("COMMENT EDIT ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ==========================================
 // DELETE A COMMENT OR REPLY
 // ==========================================
 router.delete("/posts/:postId/comments/:commentId", authenticate, async (req, res) => {

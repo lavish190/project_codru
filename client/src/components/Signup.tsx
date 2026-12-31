@@ -4,13 +4,14 @@ import {
   Email, Lock, Phone, Person, Badge as BadgeIcon, Visibility, VisibilityOff
 } from "@mui/icons-material";
 import {
-  TextField, Button, InputAdornment, Checkbox, Dialog, Select, MenuItem, IconButton
+  TextField, InputAdornment, Dialog, Select, MenuItem, IconButton
 } from "@mui/material";
 
 // Components & Assets
 import SignUpAnim from "./SignUpAnim";
 import FunDatePicker from "./FunDatePicker";
 import Muialert from "./Muialert";
+import { AgreementTick, GoogleAgreement } from "./Declarations";
 import { startAccount } from "../utils/accounts";
 import GoogleIcon from "../assets/google.svg";
 
@@ -375,7 +376,9 @@ function Signup() {
                 onChange={(newDate) => setValue({ ...value, dob: newDate || "" })} 
               />
             </div>
-           
+
+            <AgreementTick checked={value.declaration} onChange={(declaration) => setValue((prev) => ({ ...prev, declaration }))} />
+
             <button
               type="submit"
               className="w-full bg-brand-orange text-white py-4 rounded-xl font-bold text-lg hover:bg-orange-600 transition-all shadow-lg shadow-orange-500/30 transform hover:-translate-y-0.5"
@@ -399,6 +402,7 @@ function Signup() {
             <img src={GoogleIcon} alt="Google" className="w-5 h-5" />
             Sign in with Google
           </button>
+          <GoogleAgreement />
 
           <p className="mt-8 text-center text-gray-400 text-sm font-medium">
             Already have an account? <NavLink to="/signin" className="text-brand-blue font-bold hover:underline ml-1">Sign In</NavLink>
