@@ -38,6 +38,7 @@ That idea shaped the product:
 
 **On the website**
 
+- **Habu, the chat helper:** answers parents' questions from our own pages and FAQ, and lives in the website's repository.
 
 The app installs on phones and computers as a PWA, with push notifications.
 
