@@ -7,6 +7,7 @@ import {
 import { Button, Dialog, TextField, InputAdornment, Checkbox } from "@mui/material";
 import { formatClassTimeRange, formatTime, localDateKey, localTimeKey, timeZoneLabel } from "../../../utils/time";
 import FunDatePicker from "../../FunDatePicker"; 
+import CodeNotDelivered from "../../CodeNotDelivered";
 
 const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) => {
   const stage4 = admissionData?.stage4_ClassesBegin || {};
@@ -693,7 +694,8 @@ const ConfirmationView: React.FC<{ admissionData: any }> = ({ admissionData }) =
           <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4"><Mail className="text-[#1765a4]" size={32} /></div>
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Verify Student Email</h3>
           <p className="text-gray-500 mb-8 text-sm max-w-62.5">We've sent a 6-digit code to <br/><span className="font-bold text-gray-700">{studentEmail}</span></p>
-          
+          <CodeNotDelivered email={studentEmail} sending={isOtpSending} onEdit={() => { setOtpOpen(false); setTimer(null); }} />
+
           <div className="flex justify-center gap-3">
             {[0, 1, 2, 3, 4, 5].map((index) => (
               <input

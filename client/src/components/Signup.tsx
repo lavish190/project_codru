@@ -11,6 +11,7 @@ import {
 import SignUpAnim from "./SignUpAnim";
 import FunDatePicker from "./FunDatePicker";
 import Muialert from "./Muialert";
+import CodeNotDelivered from "./CodeNotDelivered";
 import { AgreementTick, GoogleAgreement } from "./Declarations";
 import { startAccount } from "../utils/accounts";
 import GoogleIcon from "../assets/google.svg";
@@ -419,7 +420,8 @@ function Signup() {
           <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4"><Email className="text-brand-blue" fontSize="large" /></div>
           <h3 className="text-2xl font-display font-bold text-brand-blue mb-2">Verify Your Email</h3>
           <p className="text-gray-500 mb-8 text-sm max-w-62.5">We've sent a 6-digit code to <br/><span className="font-bold text-gray-700">{value.email}</span></p>
-          
+          <CodeNotDelivered email={value.email.toLowerCase().trim()} sending={isOtpSending} onEdit={() => { setOpen(false); setTimer(null); }} />
+
           <div className="flex justify-center gap-3">
             {[0, 1, 2, 3, 4, 5].map((index) => (
               <input

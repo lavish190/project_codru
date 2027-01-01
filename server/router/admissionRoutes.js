@@ -366,7 +366,10 @@ router.post("/api/start-admission", async (req, res) => {
                </div>`,
       };
       transporter.sendMail(mailOptions, (error) => {
-        if (error) console.error("Error sending Admission OTP:", error);
+        if (!error) return;
+        console.error("Error sending Admission OTP:", error);
+        // The page is already waiting for the code, so let it say that none is coming
+        OTP.updateOne({ email: cleanEmail, otp: generatedOtp }, { undelivered: true }).catch(() => {});
       });
     } else {
         console.error("Transporter is not defined! Check your import.");

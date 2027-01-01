@@ -16,6 +16,7 @@ const User = require("../models/userSchema");
 const Counselor = require("../models/counselorSchema"); 
 const OTP = require("../models/otpSchema");
 const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
+const { codeCameBack } = require("../utils/codeDelivery");
 const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 // Fields safe to show other people
 const PUBLIC_USER_CARD_FIELDS = "_id name username photo role";
@@ -564,6 +565,19 @@ router.post("/generate-otp", async (req, res) => {
   } catch (err) {
     console.error("OTP Gen Error:", err);
     res.status(500).send({ error: "Server error" });
+  }
+});
+
+// ==========================================
+// 1b. DID THE CODE COME BACK? (wrong email address)
+// ==========================================
+router.post("/code-delivery", async (req, res) => {
+  try {
+    const email = String(req.body?.email || "").toLowerCase().trim();
+    res.json({ undelivered: !!email && (await codeCameBack(email)) });
+  } catch (err) {
+    console.error("Code delivery check error:", err);
+    res.json({ undelivered: false }); // never stops anyone from typing their code
   }
 });
 

@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { Email } from "@mui/icons-material";
 import FunDatePicker from "./FunDatePicker";
+import CodeNotDelivered from "./CodeNotDelivered";
 import { AgreementTick } from "./Declarations";
 import { startAccount } from "../utils/accounts";
 import dayjs from "dayjs";
@@ -984,6 +985,7 @@ const InternshipPortal = () => {
             This email is already registered. We've sent a 6-digit code to securely log you in: <br/>
             <span className="font-bold text-gray-700">{tempExtractedData?.email}</span>
           </p>
+          <CodeNotDelivered email={tempExtractedData?.email || ""} sending={isOtpSending} />
           
           <div className="flex justify-center gap-3">
             {[0, 1, 2, 3, 4, 5].map((index) => (
@@ -1074,6 +1076,7 @@ const InternshipPortal = () => {
           <p className="text-gray-500 mb-6 text-sm">
             We sent a verification code to <b>{formData.email}</b>. Enter it below and set a password to create your account!
           </p>
+          <CodeNotDelivered email={formData.email} sending={isOtpSending} onEdit={() => { setShowNewUserModal(false); setTimer(null); }} />
           
           <div className="flex justify-center gap-3 mb-6">
             {[0, 1, 2, 3, 4, 5].map((index) => (

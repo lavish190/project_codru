@@ -7,6 +7,7 @@ import RecommendationView from "./Stage3_Recommendation/RecommendationView";
 import ClassesBeginView from "./Stage4_Classes/ClassesBeginView";
 import ConfirmationView from "./Stage5_Confirmation/ConfirmationView";
 import ObservationView from "./Stage6_Observation/ObservationView";
+import CodeNotDelivered from "../CodeNotDelivered";
 import { signOutAccount, startAccount } from "../../utils/accounts";
 
 export interface AdmissionData {
@@ -312,6 +313,7 @@ const AdmissionPortal: React.FC = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
+                  <CodeNotDelivered email={resumeEmail.toLowerCase().trim()} />
                   <input 
                     type="text" 
                     placeholder="Enter 6-digit code"
