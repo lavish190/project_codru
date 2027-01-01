@@ -38,7 +38,6 @@ That idea shaped the product:
 
 **On the website**
 
-- **Chatbot:** reads our website, stores it in a vector database and answers parents' questions from that content (retrieval-augmented generation).
 
 The app installs on phones and computers as a PWA, with push notifications.
 
@@ -48,7 +47,6 @@ The app installs on phones and computers as a PWA, with push notifications.
 | --- | --- |
 | Web app (`client/`) | React 19, TypeScript, Vite, Tailwind CSS, MUI, Tiptap, Socket.IO |
 | API (`server/`) | Node.js, Express 5, MongoDB with Mongoose, Socket.IO, JWT, node-cron |
-| Chatbot (`chatbot/`) | Node.js, Gemini, ChromaDB, Cheerio, Socket.IO |
 | Email (`cute-mail-service/`) | Nodemailer in a Vercel function |
 | Integrations | Google Calendar, Meet and Drive, PhonePe, WhatsApp Cloud API, LinkedIn, Facebook, YouTube, Cloudinary |
 | Hosting | Vercel for the web app, Docker on a Hetzner server for the API, deployed by GitHub Actions |
@@ -65,7 +63,7 @@ The app installs on phones and computers as a PWA, with push notifications.
 - [@Futurestar7891](https://github.com/Futurestar7891): navigation, profile and early blog pages
 - [@yudhi50](https://github.com/yudhi50): admission page and animated screens
 - [@gopeshkumarjangid](https://github.com/gopeshkumarjangid): contact, about and password pages
-- **yashyogi2004**: the chatbot and contact forms
+- **yashyogi2004**: the first chatbot and contact forms
 - **Riya Bansal** ([@Riyaban583](https://github.com/Riyaban583)): PhonePe payments
 - **Akshat** ([@Akshatsrii](https://github.com/Akshatsrii)): early Docker and Hetzner deployment work
 
@@ -104,16 +102,6 @@ cd client
 npm install
 echo "VITE_API=http://localhost:8080" > .env
 npm run dev
-```
-
-**3. Chatbot** (optional, http://localhost:3000)
-
-Create `chatbot/.env` with `GOOGLE_API_KEY`, `CHROMADB_API_KEY`, `TENANT`, `DATABASE` (the ChromaDB one) and `CLIENT_URL`, then:
-
-```bash
-cd chatbot
-npm install
-node Server.js
 ```
 
 ## License
