@@ -62,6 +62,7 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
   const ready = !!message && ["APPROVED", "UNKNOWN"].includes(message.status);
   const parts = [firstNameOf(firstName) || "…", firstNameOf(senderName) || "…", classSlug ? classLabel(classSlug) : message?.anyClass, classSlug ? `nios/${classSlug}` : "nios"];
   const preview = message?.body.replace(/\{\{(\d)\}\}/g, (all, n) => parts[n - 1] ?? all);
+  const asksClass = /\{\{[34]\}\}/.test(message?.body || ""); // only some messages mention the class
   const abroad = lead.phoneNumber.replace(/\D/g, "").length > 10 && !/^\+?(0|91)/.test(lead.phoneNumber.trim());
 
   const send = async () => {
@@ -94,19 +95,19 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className={`grid grid-cols-2 gap-3 ${asksClass ? "sm:grid-cols-3" : ""}`}>
             <label className="block"><span className={label}>Parent's first name</span>
               <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={field} />
             </label>
             <label className="block"><span className={label}>Your first name</span>
               <input value={senderName} onChange={(e) => setSenderName(e.target.value)} className={field} />
             </label>
-            <label className="block col-span-2 sm:col-span-1"><span className={label}>Child's class</span>
+            {asksClass && <label className="block col-span-2 sm:col-span-1"><span className={label}>Child's class</span>
               <select value={classSlug} onChange={(e) => setClassSlug(e.target.value)} className={field}>
                 <option value="">Not sure</option>
                 {CLASSES.map((c) => <option key={c} value={c}>{classLabel(c)}</option>)}
               </select>
-            </label>
+            </label>}
           </div>
           <div className="flex bg-slate-100 p-1 rounded-xl">
             {messages?.map((m) => (
