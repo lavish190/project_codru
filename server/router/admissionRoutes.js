@@ -20,6 +20,7 @@ const { signIn } = require("../utils/signIn");
 const { agreedNow } = require("../utils/consent");
 const slots = require("../utils/bookingSlots");
 const { calendarClient, hasRealMeetLink } = require("../utils/bookingCalendarSync");           
+const { recordingRows } = require("../utils/classRecordings");
 const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
@@ -1884,10 +1885,15 @@ router.get("/api/parent/past-recordings", authenticate, async (req, res) => {
       $or: [ { date: {$lt: new Date() } }, { "attachments.0": { $exists: true } } ]
     }).sort({ date: -1 }).limit(10);
 
+    // Google adds each class recording to its own calendar event, so read them from there
+    const googleEvents = pastEvents.some(e => e.type === "class" && e.googleEventId)
+      ? await req.app.get("getGoogleEvents")()
+      : [];
+
     // Merge and format
     const allRecords = [
       ...pastBookings.map(b => ({ id: b._id, title: b.title, date: b.date, type: b.type, attachments: b.attachments || [] })),
-      ...pastEvents.map(e => ({ id: e._id, title: e.title, date: e.date, type: e.type, attachments: e.attachments || [] }))
+      ...pastEvents.flatMap(e => recordingRows(e, googleEvents))
     ].sort((a, b) => new Date(b.date) - new Date(a.date));
 
     res.status(200).json(allRecords);

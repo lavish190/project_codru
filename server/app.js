@@ -195,6 +195,7 @@ const oauth2Client = createGoogleOAuthClient(); // only used to build the sign-i
 // GOOGLE CALENDAR API (SERVICE ACCOUNT)
 // ==========================================
 // Global memory variables (place these outside your route so they persist)
+const { classAttachments } = require("./utils/classRecordings");
 let cachedEvents = [];
 let lastFetchTime = 0;
 // Auto-heal may delete DB events only when the latest Google fetch worked,
@@ -268,79 +269,88 @@ app.post("/unlock-attachment", authenticate, async (req, res) => {
     res.status(500).json({ error: "Server error unlocking file" });
   }
 });
+// Google's events of the last 3 months and ahead, read at most once every 5 minutes.
+const calendarWindowStart = () => {
+  const start = new Date();
+  start.setMonth(start.getMonth() - 3);
+  return start;
+};
+
+const getGoogleEvents = async () => {
+  const currentTime = Date.now();
+  const timeLimit = calendarWindowStart();
+  if (currentTime - lastFetchTime > CACHE_DURATION) {
+    try {
+      const auth = new google.auth.GoogleAuth({
+        credentials: {
+          client_email: process.env.GOOGLE_CLIENT_EMAIL,
+          private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+        },
+        scopes: ['https://www.googleapis.com/auth/calendar.readonly'],
+      });
+
+      const calendar = google.calendar({ version: 'v3', auth });
+      let allMappedEvents = [];
+      let pageToken = null;
+
+      do {
+        const response = await calendar.events.list({
+          calendarId: process.env.GOOGLE_CALENDAR_ID,
+          maxResults: 2500,
+          singleEvents: true, // Expands recurring events into instances
+          orderBy: 'startTime',
+          timeMin: timeLimit.toISOString(),
+          conferenceDataVersion: 1, 
+          pageToken: pageToken
+        });
+
+        const mappedBatch = response.data.items.map(event => {
+          let meetLink = event.hangoutLink;
+          if (!meetLink && event.conferenceData?.entryPoints) {
+            const videoCall = event.conferenceData.entryPoints.find(ep => ep.entryPointType === 'video');
+            if (videoCall) meetLink = videoCall.uri;
+          }
+
+          return {
+            id: event.id || Math.random().toString(),
+            title: event.summary || 'Untitled Event',
+            date: event.start?.dateTime || event.start?.date,
+            meetLink: meetLink, 
+            description: event.description || null,
+            // Rooms/resources can have no email; skip them instead of crashing the fetch (A21)
+            attendees: (event.attendees || []).map(a => a.email && a.email.toLowerCase()).filter(Boolean),
+            organizer: event.organizer?.email || "",
+            status: event.status, // Needed to detect cancelled instances
+            attachments: event.attachments ? event.attachments.map(att => ({ 
+              title: att.title, fileUrl: att.fileUrl, fileId: att.fileId, mimeType: att.mimeType
+            })) : []
+          };
+        });
+
+        allMappedEvents.push(...mappedBatch);
+        pageToken = response.data.nextPageToken; 
+      } while (pageToken);
+
+      cachedEvents = allMappedEvents;
+      lastFetchTime = currentTime;
+      lastFetchOk = true;
+      lastSuccessfulFetchAt = currentTime;
+    } catch (googleErr) {
+      lastFetchOk = false;
+      console.error("Google Fetch Failed, using existing cache:", googleErr.message);
+    }
+  }
+  return cachedEvents;
+};
+app.set("getGoogleEvents", getGoogleEvents); // the parent's recordings list reads it too
+
 // ==========================================
 // GOOGLE CALENDAR API (FILTERED & MERGED)
 // ==========================================
 app.get("/calendar-events", authenticate, async (req, res) => {
   try {
-    const currentTime = Date.now();
-    const timeLimit = new Date();
-    timeLimit.setMonth(timeLimit.getMonth() - 3); 
-    
-    // ==========================================
-    // 1. REFRESH CACHE LOGIC
-    // ==========================================
-    if (currentTime - lastFetchTime > CACHE_DURATION) {
-      try {
-        const auth = new google.auth.GoogleAuth({
-          credentials: {
-            client_email: process.env.GOOGLE_CLIENT_EMAIL,
-            private_key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-          },
-          scopes: ['https://www.googleapis.com/auth/calendar.readonly'],
-        });
-
-        const calendar = google.calendar({ version: 'v3', auth });
-        let allMappedEvents = [];
-        let pageToken = null;
-
-        do {
-          const response = await calendar.events.list({
-            calendarId: process.env.GOOGLE_CALENDAR_ID,
-            maxResults: 2500,
-            singleEvents: true, // Expands recurring events into instances
-            orderBy: 'startTime',
-            timeMin: timeLimit.toISOString(),
-            conferenceDataVersion: 1, 
-            pageToken: pageToken
-          });
-
-          const mappedBatch = response.data.items.map(event => {
-            let meetLink = event.hangoutLink;
-            if (!meetLink && event.conferenceData?.entryPoints) {
-              const videoCall = event.conferenceData.entryPoints.find(ep => ep.entryPointType === 'video');
-              if (videoCall) meetLink = videoCall.uri;
-            }
-
-            return {
-              id: event.id || Math.random().toString(),
-              title: event.summary || 'Untitled Event',
-              date: event.start?.dateTime || event.start?.date,
-              meetLink: meetLink, 
-              description: event.description || null,
-              // Rooms/resources can have no email; skip them instead of crashing the fetch (A21)
-              attendees: (event.attendees || []).map(a => a.email && a.email.toLowerCase()).filter(Boolean),
-              organizer: event.organizer?.email || "",
-              status: event.status, // Needed to detect cancelled instances
-              attachments: event.attachments ? event.attachments.map(att => ({ 
-                title: att.title, fileUrl: att.fileUrl, fileId: att.fileId, mimeType: att.mimeType
-              })) : []
-            };
-          });
-
-          allMappedEvents.push(...mappedBatch);
-          pageToken = response.data.nextPageToken; 
-        } while (pageToken);
-
-        cachedEvents = allMappedEvents;
-        lastFetchTime = currentTime;
-        lastFetchOk = true;
-        lastSuccessfulFetchAt = currentTime;
-      } catch (googleErr) {
-        lastFetchOk = false;
-        console.error("Google Fetch Failed, using existing cache:", googleErr.message);
-      }
-    }
+    const timeLimit = calendarWindowStart();
+    await getGoogleEvents();
 
     // ==========================================
     // 2. MONGODB FETCH
@@ -406,7 +416,7 @@ app.get("/calendar-events", authenticate, async (req, res) => {
               dbEventId: dbEvent._id.toString(), // Hide DB ID here for reference
               creatorId: dbEvent.user?.toString(),
               guests: dbEvent.guests || [],
-              attachments: dbEvent.attachments || inst.attachments || [],
+              attachments: classAttachments(dbEvent, inst),
               color: dbEvent.color // Preserve custom colors
             });
           });
