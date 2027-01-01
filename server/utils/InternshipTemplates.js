@@ -199,7 +199,7 @@ const generateOfferLetterPdf = async (app) => {
       },
 
       { text: 'Disha Audichya', fontSize: 12, bold: true, margin: [0, 0, 0, 4] },
-      { text: 'Director & CEO', fontSize: 12, margin: [0, 0, 0, 10] }
+      { text: 'Founder & Director', fontSize: 12, margin: [0, 0, 0, 10] }
     ],
     defaultStyle: { font: 'Inter' }
   };

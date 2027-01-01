@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 // 🚨 Swapped 'Menu' for 'AlignRight'
 import {
   X, Bell, LayoutDashboard, User, AlignRight, ChevronDown, ArrowRight, Download, FileText,
-  Puzzle, MessageCircleQuestion, PlayCircle, BookOpen, Heart, type LucideIcon,
+  Puzzle, MessageCircleQuestion, PlayCircle, BookOpen, Heart, HandHeart, type LucideIcon,
 } from "lucide-react";
 import GlobalSearch from "./GlobalSearch";
 import { UserData } from "../App"; 
@@ -46,6 +46,7 @@ const yearLabel = (y: string | number) => (typeof y === "string" ? y.toUpperCase
 const FREE_GUIDE = { label: "Download our free homeschooling guide", sub: "Your first month, ages 6 to 8", href: site("/guides/starting-homeschooling-first-month") };
 const MORE: { label: string; sub: string; href: string; icon: LucideIcon }[] = [
   { label: "Problems we solve", sub: "Real worries parents bring to us", href: site("/problems-we-solve"), icon: Puzzle },
+  { label: "Children with special needs", sub: "What we can and can't do", href: site("/extra-support"), icon: HandHeart },
   { label: "FAQ", sub: "Fees, boards, classes and more", href: site("/faq"), icon: MessageCircleQuestion },
   { label: "Real classes", sub: "Clips from our 1:1 classes", href: site("/real-classes"), icon: PlayCircle },
   { label: "Blog", sub: "Guides on homeschooling in India", href: site("/blog/"), icon: BookOpen },

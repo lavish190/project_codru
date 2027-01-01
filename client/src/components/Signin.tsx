@@ -6,6 +6,7 @@ import { TextField, InputAdornment, IconButton, Dialog } from "@mui/material";
 // Components & Assets
 import SignInAnim from "./SignInAnim";
 import Muialert from "./Muialert";
+import CodeNotDelivered from "./CodeNotDelivered";
 import { GoogleAgreement } from "./Declarations";
 import GoogleIcon from "../assets/google.svg?url";
 import { UserData } from "../App";
@@ -395,7 +396,8 @@ function Signin({ setUserData }: SigninProps) {
           ) : (
             <div className="w-full flex flex-col items-center">
               <p className="text-gray-500 mb-8 text-sm">We've sent a 6-digit code to <br/><span className="font-bold text-gray-700">{otpEmail}</span></p>
-              
+              <CodeNotDelivered email={otpEmail} sending={isOtpSending} onEdit={() => setOtpStep(1)} />
+
               <div className="flex justify-center gap-3">
                 {[0, 1, 2, 3, 4, 5].map((index) => (
                   <input

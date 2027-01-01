@@ -4,6 +4,7 @@ import { UserCheck, Calendar as CalendarIcon, Clock, Loader2, ArrowRight, Lock, 
 import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
 import { AgreementTick } from "../../Declarations";
+import CodeNotDelivered from "../../CodeNotDelivered";
 import { AdmissionData } from "../AdmissionPortal";
 import { trackAdsConversion } from "../../../utils/googleAds";
 import { trackMetaBooking, trackMetaPageView } from "../../../utils/metaPixel";
@@ -525,6 +526,11 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
           <Mail className="w-12 h-12 text-[#1765a4] mb-4" />
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Check Your Email</h3>
           <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b>{formData.email}</b> to verify and book.</p>
+          <CodeNotDelivered email={formData.email} onEdit={() => {
+            setShowOtpModal(false);
+            // after the dialog has closed and given the focus back
+            setTimeout(() => document.querySelector<HTMLInputElement>('input[name="email"]')?.focus(), 400);
+          }} />
           <div className="flex justify-center gap-3 mb-6">
             {[0, 1, 2, 3, 4, 5].map((index) => (
               <input key={index} id={`otp-${index}`} type="text" maxLength={1} value={otpValue[index] || ""}
