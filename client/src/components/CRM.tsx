@@ -6,7 +6,7 @@ import {
     MoreVertical, Phone, Mail, Clock, User as UserIcon, Calendar,
     Plus, Trash2, Edit2, Users, X, CheckCircle2, AlertCircle, GripVertical,
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
-    Eye, FileText, MessageCircle, Briefcase } from 'lucide-react';
+    Eye, FileText, MessageCircle, Briefcase, Download, CalendarPlus } from 'lucide-react';
 import { showPhone } from '../utils/phone';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import { keepScroll, readManagementView, restoreScroll, saveManagementView, type ManagementTab, type TaskView } from '../utils/managementView';
@@ -14,11 +14,13 @@ import SendDetailsDialog, { type LeadDetails } from "./SendDetailsDialog";
 import CopyButton from "./CopyButton";
 import FeesPdf from "./FeesPdf";
 import LeadNotes from "./LeadNotes";
+import LeadsDownload from "./LeadsDownload";
+import { nextTasks, stageOf } from "../utils/leadsFile";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
 
-interface Lead {
+export interface Lead {
     _id: string;
     name: string;
     phoneNumber: string;
@@ -113,7 +115,7 @@ const DetailsButton = ({ lead, onClick }: { lead: Lead; onClick: () => void }) =
     );
 };
 
-interface Task {
+export interface Task {
     _id: string;
     title: string;
     description: string;
@@ -125,6 +127,17 @@ interface Task {
     sortOrder?: number;
     priority?: string;
 }
+
+// The next unfinished task for a lead, on its card; red once it is late
+const NextTask = ({ task, onClick }: { task: Task; onClick: () => void }) => {
+    const late = !!task.dueDate && new Date(task.dueDate) < new Date();
+    return (
+        <button onClick={(e) => { e.stopPropagation(); onClick(); }} title="Open this task" className={`w-full mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-left hover:underline ${late ? 'text-rose-600' : 'text-brand-blue'}`}>
+            <CheckSquare size={12} className="shrink-0" /> <span className="truncate">{task.title}</span>
+            {task.dueDate && <span className="shrink-0 ml-auto">{new Date(task.dueDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>}
+        </button>
+    );
+};
 
 const PIPELINE_STAGES = ['New', 'Contacted', 'Trial Scheduled', 'Converted', 'Lost'];
 
@@ -184,6 +197,7 @@ const CRM = () => {
     const [editLeadData, setEditLeadData] = useState<Lead | null>(null);
     const [detailsLead, setDetailsLead] = useState<Lead | null>(null);
     const [expandedItem, setExpandedItem] = useState<{title: string, description: string, lead?: Lead} | null>(null);
+    const [showDownload, setShowDownload] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
     // Form States
@@ -256,9 +270,9 @@ const CRM = () => {
         }
     };
 
-    const openNewTaskModal = (prefillUsername?: string, prefillLeadId?: string, prefillDate?: string) => {
+    const openNewTaskModal = (prefillUsername?: string, prefillLeadId?: string, prefillDate?: string, prefillTitle = '') => {
         setNewTaskData({ 
-            title: '', description: '', 
+            title: prefillTitle, description: '', 
             dueDate: prefillDate ? `${prefillDate}T10:00` : '', 
             leadId: prefillLeadId || '', 
             assignedStaff: prefillUsername ? [prefillUsername] : [], 
@@ -446,6 +460,13 @@ const CRM = () => {
         const matchesStaff = !staffFilter || task.assignedTo.some(u => u.username === staffFilter.username);
         return matchesSearch && matchesStaff;
     });
+
+    // A follow-up from a lead card goes to the person who has the lead, or to whoever is adding it
+    const addFollowUp = (lead: Lead) => openNewTaskModal(
+        lead.assignedTo?.[0]?.username || localStorage.getItem("Username") || undefined, lead._id, undefined, `Call ${lead.name || showPhone(lead.phoneNumber)}`
+    );
+    const nextTaskOf = nextTasks(tasks);
+    const leadSearch = searchQuery.trim().toLowerCase();
 
     const pendingTasks = filteredTasks.filter(t => t.status !== 'Completed');
     const completedTasks = filteredTasks.filter(t => t.status === 'Completed');
@@ -651,6 +672,11 @@ const CRM = () => {
                             </>
                         )}
                         {activeTab !== 'tasks' && <FeesPdf showToast={showToast} />}
+                        {activeTab !== 'tasks' && (
+                            <button onClick={() => setShowDownload(true)} disabled={isLoading} title="Download leads as Excel or CSV" aria-label="Download leads" className="flex items-center gap-1.5 h-10 px-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-brand-blue hover:bg-blue-50 transition-colors shrink-0 disabled:opacity-50">
+                                <Download size={16} /> <span className="hidden md:inline">Download</span>
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -830,8 +856,8 @@ const CRM = () => {
                             <div data-scroll="pipeline" ref={wheelScrollX} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth`}>
                                 {PIPELINE_STAGES.map(stage => {
                                     const columnLeads = leads.filter(l => {
-                                        const matchesStage = (l.status === stage || (!l.status && stage === 'New'));
-                                        const matchesSearch = l.name.toLowerCase().includes(searchQuery.toLowerCase()) || showPhone(l.phoneNumber).includes(searchQuery.trim());
+                                        const matchesStage = stageOf(l) === stage;
+                                        const matchesSearch = [l.name, showPhone(l.phoneNumber), l.email, l.description].some(text => text?.toLowerCase().includes(leadSearch));
                                         const matchesStaff = !staffFilter || (l.assignedTo && l.assignedTo.some(u => u.username === staffFilter.username));
                                         
                                         return matchesStage && matchesSearch && matchesStaff;
@@ -853,6 +879,7 @@ const CRM = () => {
                                                                 <CopyButton text={lead.name} label="name" />
                                                             </div>
                                                             <div className="flex items-center gap-1 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                                                <button onClick={(e) => { e.stopPropagation(); addFollowUp(lead); }} title="Add a follow-up task" aria-label="Add a follow-up task" className="p-1 text-gray-400 hover:text-brand-orange"><CalendarPlus size={14} /></button>
                                                                 <button onClick={(e) => { e.stopPropagation(); setEditLeadData({ ...lead, phoneNumber: showPhone(lead.phoneNumber) }); }} className="p-1 text-gray-400 hover:text-brand-blue"><Edit2 size={14} /></button>
                                                                 <button onClick={(e) => { e.stopPropagation(); handleDeleteLead(lead._id); }} className="p-1 text-gray-400 hover:text-rose-500"><Trash2 size={14} /></button>
                                                             </div>
@@ -885,7 +912,7 @@ const CRM = () => {
 
                                                         <div className="text-xs font-medium mb-3 space-y-1">
                                                             <div className="flex items-center gap-1.5 text-brand-orange">
-                                                                <Phone size={12} className="shrink-0" /> {showPhone(lead.phoneNumber)}
+                                                                <Phone size={12} className="shrink-0" /> <a href={`tel:${showPhone(lead.phoneNumber)}`} title="Call" draggable={false} className="hover:underline">{showPhone(lead.phoneNumber)}</a>
                                                                 <CopyButton text={showPhone(lead.phoneNumber)} label="phone number" className="-ml-1" />
                                                             </div>
                                                             {lead.email && (
@@ -897,6 +924,7 @@ const CRM = () => {
                                                         </div>
 
                                                         <LeadInsights lead={lead} />
+                                                        {nextTaskOf.has(lead._id) && <NextTask task={nextTaskOf.get(lead._id)!} onClick={() => setEditTaskData(nextTaskOf.get(lead._id)!)} />}
                                                         {!["Converted", "Lost"].includes(stage) && <DetailsButton lead={lead} onClick={() => setDetailsLead(lead)} />}
                                                         
                                                         {/* Footer: Date & Assigned Staff Avatars */}
@@ -1438,6 +1466,13 @@ const CRM = () => {
                 document.body
             )}
 
+            {showDownload && (
+                <LeadsDownload
+                    leads={leads} tasks={tasks} stages={PIPELINE_STAGES} team={teamMembers} staff={staffFilter?.username}
+                    onClose={() => setShowDownload(false)}
+                    onDone={(message) => { setShowDownload(false); showToast(message, "success"); }}
+                />
+            )}
             {detailsLead && (
                 <SendDetailsDialog
                     lead={detailsLead}
