@@ -18,6 +18,7 @@ const { syncYouTubeVideos } = require('./youtubeSync');
 const { syncLinkedInVideoSchedule, postDueLinkedInVideos } = require('./linkedinPageVideos');
 const Problem = require('../models/problemSchema');
 const { dayKey } = require('./problemTrend');
+const { closeExpiredRecordings } = require('./recordingLinks');
 
 // ==========================================
 // HELPER: ATTENDANCE NOT CONFIRMED
@@ -269,6 +270,11 @@ const startAllCronJobs = (app) => {
     syncLinkedInVideoSchedule().catch((err) => console.error('[LinkedIn page videos] schedule read failed:', err.message));
   });
   cron.schedule('* * * * *', () => { postDueLinkedInVideos(app); });
+
+  // Close the links of class recordings opened for watching a few hours ago
+  cron.schedule('*/10 * * * *', () => {
+    closeExpiredRecordings().catch((err) => console.error("Closing recording links failed:", err.message));
+  });
 
   // 1d. BOOKING MEET LINKS (every 5 min, AD9): create calendar events Google failed to
   // create at booking time, and copy real Meet links onto bookings still showing the fallback.

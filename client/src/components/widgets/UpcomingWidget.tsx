@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, GripVertical, Clock, MapPin, Plus, X, ArrowDown, ArrowUp, Loader2, Video, Paperclip } from 'lucide-react';
+import RecordingPlayer, { isVideoFile, type PlayableRecording } from '../RecordingPlayer';
 
 const UpcomingWidget = ({ data }: { data: any }) => {
   const navigate = useNavigate();
@@ -19,6 +20,7 @@ const UpcomingWidget = ({ data }: { data: any }) => {
 
   // 🚨 Attachment Unlock State
   const [unlockingId, setUnlockingId] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<PlayableRecording | null>(null);
   
   const clickStartPos = useRef<{x: number, y: number} | null>(null);
 
@@ -351,7 +353,9 @@ const UpcomingWidget = ({ data }: { data: any }) => {
                                   {expandedEvent.attachments.map((att: any, idx: number) => (
                                       <button 
                                           key={idx} 
-                                          onClick={() => handleUnlockAttachment(att.fileId, att.fileUrl)}
+                                          onClick={() => isVideoFile(att) && att.fileId
+                                              ? setPlaying({ googleEventId: expandedEvent.googleEventId || expandedEvent.id, fileId: att.fileId, title: att.title })
+                                              : handleUnlockAttachment(att.fileId, att.fileUrl)}
                                           disabled={unlockingId === att.fileId}
                                           className="w-full flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl hover:border-brand-blue/30 hover:shadow-sm transition-all group disabled:opacity-50"
                                       >
@@ -373,6 +377,7 @@ const UpcomingWidget = ({ data }: { data: any }) => {
               </div>
           </div>
       )}
+      {playing && <RecordingPlayer recording={playing} onClose={() => setPlaying(null)} />}
     </>
   );
 };
