@@ -22,7 +22,7 @@ const { normalizePhone, phoneVariants } = require('../utils/phone');
 const Message = require('../models/Message');
 const multer = require("multer");
 const {
-    MESSAGES, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
+    MESSAGES, TOPICS, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
     getDetailsPdfInfo, isPdf, replaceDetailsPdf
 } = require('../utils/leadDetails');
 const { hiddenTestAccountIds } = require("../utils/testAccounts");
@@ -245,7 +245,7 @@ router.get('/lead-details', staffOnly, async (req, res) => {
     res.status(200).json({
         senderName: /^cute$/i.test(req.user.name || '') ? '' : cleanFirstName(req.user.name), // the shared company account has no first name
         messages: Object.entries(MESSAGES).map(([lang, m]) => ({
-            lang, label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
+            lang, topic: m.topic, topicLabel: TOPICS[m.topic], label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
         }))
     });
 });

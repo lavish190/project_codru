@@ -6,7 +6,7 @@ import { branchStats, inside, percentOf, plural } from "./tree";
 const LEVEL_NAMES = ["Chapter Name", "Topic Name", "Sub-Topic Name", "Sub-Sub-Topic Name", "Level 5", "Level 6", "Level 7"];
 const LEVEL_WIDTHS = [45, 40, 35, 35, 30, 30, 30];
 
-const save = (content: BlobPart, type: string, fileName: string) => {
+export const save = (content: BlobPart, type: string, fileName: string) => {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([content], { type }));
   link.download = fileName.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
