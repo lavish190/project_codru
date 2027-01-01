@@ -2,11 +2,13 @@
 // "SEND DETAILS" ON A CRM LEAD
 // The WhatsApp message a parent gets after our first call, with the details and fees PDF.
 //
-// Needs two approved templates in WhatsApp Manager (category Marketing, language English,
+// Needs approved templates in WhatsApp Manager (category Marketing, language English,
 // header Document, no buttons). Their body text is MESSAGES below; what Meta approved wins
 // over it, so the text can later be changed in WhatsApp Manager alone.
 //   {{1}} parent's first name   {{2}} who sends it
 //   {{3}} class, e.g. "Class 1" {{4}} end of the syllabus link, e.g. "nios/class-1"
+// In the messages with a fixed time ("timed"):
+//   {{3}} day and time          {{4}} end of the Google Meet link, e.g. "abc-defg-hij"
 //
 // The PDF is the one uploaded from the Management page (models/LeadPdf.js). Until someone
 // uploads one, it is assets/pdfs/guides/details-and-fees.pdf.
@@ -39,8 +41,11 @@ const replaceDetailsPdf = (data, uploadedBy) =>
   LeadPdf.updateOne({ key: PDF_KEY }, { $set: { data, uploadedBy } }, { upsert: true });
 
 // topic: what the message offers next. "teacher" is the child's free first meeting; "meet" is a
-// discovery call with us before that. The Meet link is sent by hand once the day is fixed.
+// discovery call with us before that. Each comes in two kinds: one asks which day suits the parent,
+// the "timed" one gives the day, time and Google Meet link (utils/leadMeeting.js makes them).
 const TOPICS = { teacher: "First meeting with the teacher", meet: "Discovery call on Google Meet" };
+const TOPIC_MINUTES = { teacher: 45, meet: 30 };
+const MEETING_TITLES = { teacher: "First meeting with the teacher", meet: "Discovery call" };
 const MESSAGES = {
   hi: {
     topic: "teacher",
@@ -94,6 +99,70 @@ The next step is a free Google Meet call with us, to talk about your child in mo
 
 Would a weekday or the weekend be easier for you? If you have any questions, you can ask us here.`,
   },
+  time_hi: {
+    topic: "teacher",
+    timed: true,
+    label: "Hindi + English",
+    templateName: "lead_details_time_hi",
+    anyClass: "Har class",
+    body: `Hi {{1}} ji, main {{2}}, Curious Team Learning se. Aapse baat karke achha laga.
+
+Details aur fees upar PDF mein hain. Hamari website par bhi sab details hain, aur classes ke videos bhi jo aap dekh sakte hain: https://curiousteamlearning.com
+
+Bachche ki teacher ke saath free first meeting {{3}} ko hai.
+
+Is link se join karein: https://meet.google.com/{{4}}
+
+Agar yeh time theek nahi hai ya koi bhi question ho, toh aap humein yahin bata sakte hain.`,
+  },
+  time_en: {
+    topic: "teacher",
+    timed: true,
+    label: "English",
+    templateName: "lead_details_time",
+    anyClass: "each class",
+    body: `Hi {{1}}, this is {{2}} from Curious Team Learning. It was lovely talking to you.
+
+The details and fees are in the PDF above. Our website has all the details too, along with videos of our classes: https://curiousteamlearning.com
+
+The free first meeting between your child and the teacher is on {{3}}.
+
+You can join from this link: https://meet.google.com/{{4}}
+
+If this time doesn't suit you, or you have any questions, you can tell us here.`,
+  },
+  meet_time_hi: {
+    topic: "meet",
+    timed: true,
+    label: "Hindi + English",
+    templateName: "lead_details_meet_time_hi",
+    anyClass: "Har class",
+    body: `Hi {{1}} ji, main {{2}}, Curious Team Learning se. Aapse baat karke achha laga.
+
+Details aur fees upar PDF mein hain. Hamari website par bhi sab details hain, aur classes ke videos bhi jo aap dekh sakte hain: https://curiousteamlearning.com
+
+Hamare saath aapki free Google Meet call {{3}} ko hai. Ismein hum aapke bachche ke baare mein detail mein baat karenge.
+
+Is link se join karein: https://meet.google.com/{{4}}
+
+Agar yeh time theek nahi hai ya koi bhi question ho, toh aap humein yahin bata sakte hain.`,
+  },
+  meet_time_en: {
+    topic: "meet",
+    timed: true,
+    label: "English",
+    templateName: "lead_details_meet_time",
+    anyClass: "each class",
+    body: `Hi {{1}}, this is {{2}} from Curious Team Learning. It was lovely talking to you.
+
+The details and fees are in the PDF above. Our website has all the details too, along with videos of our classes: https://curiousteamlearning.com
+
+Your free Google Meet call with us is on {{3}}. We'll talk about your child in more detail.
+
+You can join from this link: https://meet.google.com/{{4}}
+
+If this time doesn't suit you, or you have any questions, you can tell us here.`,
+  },
 };
 
 const isClassSlug = (slug) => /^(lkg|ukg|class-([1-9]|1[0-2]))$/.test(slug);
@@ -135,13 +204,13 @@ const getTemplateStates = async () => {
 const blanksIn = (body) => Math.max(0, ...[...body.matchAll(/\{\{(\d)\}\}/g)].map((m) => +m[1]));
 const fill = (body, variables) => body.replace(/\{\{(\d)\}\}/g, (all, n) => variables[n - 1] ?? all);
 
-const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, classSlug, contactName }) => {
-  const variables = [
+const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, classSlug, contactName, meeting }) => {
+  const variables = (meeting ? [firstName, senderName, meeting.when, meeting.link.split("/").pop()] : [
     firstName,
     senderName,
     classSlug ? classLabel(classSlug) : MESSAGES[lang].anyClass,
     classSlug ? `nios/${classSlug}` : "nios",
-  ].slice(0, blanksIn(state.body)); // Meta refuses more values than the message has blanks
+  ]).slice(0, blanksIn(state.body)); // Meta refuses more values than the message has blanks
   const documentId = await uploadWhatsAppFile(await getDetailsPdf(), PDF_NAME, "application/pdf");
   return sendWhatsAppTemplate({
     app, to, variables, contactName, senderName,
@@ -153,6 +222,6 @@ const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, cl
 };
 
 module.exports = {
-  MESSAGES, TOPICS, PDF_NAME, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
+  MESSAGES, TOPICS, TOPIC_MINUTES, MEETING_TITLES, PDF_NAME, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
   getDetailsPdf, getDetailsPdfInfo, isPdf, replaceDetailsPdf,
 };

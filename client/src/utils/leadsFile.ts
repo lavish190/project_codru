@@ -37,6 +37,7 @@ const COLUMNS: Column[] = [
   { title: "Task due", width: 18, of: (_, next) => date(next?.dueDate) },
   { title: "Details sent on", width: 18, of: (l) => date(l.details?.sentAt) },
   { title: "Details status", width: 15, of: (l) => (l.details?.sentAt ? l.details.status || "sent" : "") },
+  { title: "Meeting on", width: 18, of: (l) => date(l.meeting?.date) },
   { title: "Brochures asked for", width: 26, of: (l) => (l.plansRequested || []).join(", ") },
   { title: "Brochure views", width: 15, of: (l) => l.brochureViewCount || 0 },
   { title: "WhatsApp follow-up", width: 26, of: (l) => l.followUpStatus || "" },

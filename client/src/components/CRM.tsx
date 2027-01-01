@@ -6,11 +6,12 @@ import {
     MoreVertical, Phone, Mail, Clock, User as UserIcon, Calendar,
     Plus, Trash2, Edit2, Users, X, CheckCircle2, AlertCircle, GripVertical,
     LayoutGrid, AlignJustify, LayoutDashboard, ArrowUpRight, ArrowDownRight,
-    Eye, FileText, MessageCircle, Briefcase, Download, CalendarPlus } from 'lucide-react';
+    Eye, FileText, MessageCircle, Briefcase, Download, CalendarPlus, CalendarDays } from 'lucide-react';
 import { showPhone } from '../utils/phone';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import { keepScroll, readManagementView, restoreScroll, saveManagementView, type ManagementTab, type TaskView } from '../utils/managementView';
-import SendDetailsDialog, { type LeadDetails } from "./SendDetailsDialog";
+import SendDetailsDialog, { type LeadDetails, type LeadMeeting } from "./SendDetailsDialog";
+import { meetingTimeText } from "../utils/meetingTime";
 import CopyButton from "./CopyButton";
 import FeesPdf from "./FeesPdf";
 import LeadNotes from "./LeadNotes";
@@ -35,6 +36,7 @@ export interface Lead {
     lastBrochureViewAt?: string | null;
     followUpStatus?: string;
     details?: LeadDetails;
+    meeting?: LeadMeeting;
 }
 
 const SOURCE_STYLES: Record<string, string> = {
@@ -112,6 +114,20 @@ const DetailsButton = ({ lead, onClick }: { lead: Lead; onClick: () => void }) =
         >
             <FileText size={12} /> {sentAt ? `${word} · ${timeAgo(sentAt)}` : "Send details on WhatsApp"}
         </button>
+    );
+};
+
+// The Google Meet sent to this parent, in Indian time, until two hours after it starts
+const MeetingLine = ({ meeting }: { meeting: LeadMeeting }) => {
+    if (new Date(meeting.date).getTime() < Date.now() - 2 * 3600 * 1000) return null;
+    return (
+        <div className="w-full mb-3 flex items-center gap-1.5 text-[11px] font-semibold text-brand-blue">
+            <CalendarDays size={12} className="shrink-0" /> <span className="min-w-0">{meetingTimeText(new Date(meeting.date))}</span>
+            {meeting.meetLink && <span className="shrink-0 ml-auto flex items-center">
+                <a href={meeting.meetLink} target="_blank" rel="noreferrer" draggable={false} onClick={(e) => e.stopPropagation()} className="text-brand-orange hover:underline">Join</a>
+                <CopyButton text={meeting.meetLink} label="meeting link" />
+            </span>}
+        </div>
     );
 };
 
@@ -215,9 +231,9 @@ const CRM = () => {
     // Toast State
     const [toast, setToast] = useState<{show: boolean, message: string, type: 'success' | 'error'}>({ show: false, message: '', type: 'success' });
 
-    const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    const showToast = (message: string, type: 'success' | 'error' = 'success', ms = 3000) => {
         setToast({ show: true, message, type });
-        setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
+        setTimeout(() => setToast(prev => ({ ...prev, show: false })), ms);
     };
 
     useEffect(() => {
@@ -925,6 +941,7 @@ const CRM = () => {
                                                         </div>
 
                                                         <LeadInsights lead={lead} />
+                                                        {lead.meeting && <MeetingLine meeting={lead.meeting} />}
                                                         {nextTaskOf.has(lead._id) && <NextTask task={nextTaskOf.get(lead._id)!} onClick={() => setEditTaskData(nextTaskOf.get(lead._id)!)} />}
                                                         {!["Converted", "Lost"].includes(stage) && <DetailsButton lead={lead} onClick={() => setDetailsLead(lead)} />}
                                                         
@@ -1482,11 +1499,12 @@ const CRM = () => {
             {detailsLead && (
                 <SendDetailsDialog
                     lead={detailsLead}
+                    team={teamMembers}
                     onClose={() => setDetailsLead(null)}
-                    onSent={(details) => {
-                        setLeads(prev => prev.map(l => l._id === detailsLead._id ? { ...l, details } : l));
+                    onSent={({ details, meeting, leadStatus, followUpStatus, warning }) => {
+                        setLeads(prev => prev.map(l => l._id === detailsLead._id ? { ...l, details, ...(meeting ? { meeting, status: leadStatus || l.status, followUpStatus } : {}) } : l));
                         setDetailsLead(null);
-                        showToast("Details sent on WhatsApp.");
+                        showToast(warning || (meeting ? "Meeting created and sent on WhatsApp." : "Details sent on WhatsApp."), warning ? "error" : "success", warning ? 12000 : 3000);
                     }}
                 />
             )}
