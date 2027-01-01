@@ -22,9 +22,11 @@ const { normalizePhone, phoneVariants } = require('../utils/phone');
 const Message = require('../models/Message');
 const multer = require("multer");
 const {
-    MESSAGES, TOPICS, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
+    MESSAGES, TOPICS, TOPIC_MINUTES, MEETING_TITLES, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
     getDetailsPdfInfo, isPdf, replaceDetailsPdf
 } = require('../utils/leadDetails');
+const { MeetingError, meetingTimeText, readMeeting, sendWithMeeting, showMeetings, clashesAt } = require('../utils/leadMeeting');
+const { markDiscoveryCallBooked } = require('../utils/leadSync');
 const { hiddenTestAccountIds } = require("../utils/testAccounts");
 
 // Toggle CuTe Team Status
@@ -80,7 +82,7 @@ router.get('/leads', authenticate, async (req, res) => { // 🚨 Added authentic
                 if (message) Object.assign(lead.details, { status: message.status, error: message.errorMessage });
             }
         }
-        res.status(200).json(leads);
+        res.status(200).json(await showMeetings(leads));
     } catch (error) {
         console.error("🚨 KANBAN LEADS CRASH:", error); 
         res.status(500).json({ error: "Failed to fetch leads." });
@@ -245,7 +247,7 @@ router.get('/lead-details', staffOnly, async (req, res) => {
     res.status(200).json({
         senderName: /^cute$/i.test(req.user.name || '') ? '' : cleanFirstName(req.user.name), // the shared company account has no first name
         messages: Object.entries(MESSAGES).map(([lang, m]) => ({
-            lang, topic: m.topic, topicLabel: TOPICS[m.topic], label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
+            lang, topic: m.topic, topicLabel: TOPICS[m.topic], minutes: TOPIC_MINUTES[m.topic], timed: !!m.timed, label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
         }))
     });
 });
@@ -271,6 +273,14 @@ router.put('/lead-details/pdf', staffOnly, (req, res) => {
     });
 });
 
+// What else is on the calendar at a time the team is about to offer
+router.get('/leads/:id/meeting-clashes', staffOnly, async (req, res) => {
+    try {
+        const lead = mongoose.isValidObjectId(req.params.id) ? await Lead.findById(req.params.id).select('meeting').lean() : null;
+        res.status(200).json({ clashes: await clashesAt({ at: req.query.at, minutes: Number(req.query.minutes), lead }) });
+    } catch (error) { res.status(500).json({ error: "Failed" }); }
+});
+
 router.post('/leads/:id/send-details', staffOnly, async (req, res) => {
     try {
         const { lang, classSlug = "" } = req.body;
@@ -281,6 +291,9 @@ router.post('/leads/:id/send-details', staffOnly, async (req, res) => {
         if (!/\p{L}/u.test(senderName)) return res.status(400).json({ error: "Please enter your first name." });
         if (classSlug !== "" && !isClassSlug(classSlug)) return res.status(400).json({ error: "Please choose a class from the list." });
         if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: "Lead not found." });
+
+        const { topic, timed } = MESSAGES[lang];
+        const meeting = timed ? await readMeeting(req.body.meeting) : null;
 
         const lead = await Lead.findById(req.params.id).lean();
         if (!lead) return res.status(404).json({ error: "Lead not found." });
@@ -300,18 +313,34 @@ router.post('/leads/:id/send-details', staffOnly, async (req, res) => {
         );
         if (!claimed.modifiedCount) return res.status(409).json({ error: "This was sent less than a minute ago." });
 
-        let sent;
+        let sent, savedMeeting, warning;
+        const sendNow = (forMeeting) => sendLeadDetails({ app: req.app, to, lang, state, firstName, senderName, classSlug, contactName: lead.name, meeting: forMeeting });
         try {
-            sent = await sendLeadDetails({ app: req.app, to, lang, state, firstName, senderName, classSlug, contactName: lead.name });
+            if (meeting) {
+                ({ sent, meeting: savedMeeting, warning } = await sendWithMeeting({
+                    app: req.app, lead, topic, meeting, user: req.user,
+                    title: `${MEETING_TITLES[topic]}: ${firstName}`,
+                    send: (link) => sendNow({ when: meetingTimeText(meeting.date, meeting.timeZone), link })
+                }));
+            } else {
+                sent = await sendNow();
+            }
         } catch (error) {
             await Lead.updateOne({ _id: lead._id }, lead.details ? { $set: { details: lead.details } } : { $unset: { details: 1 } });
             throw error;
         }
 
         const details = { sentAt, sentBy: senderName, waId: sent.wa_id, lang, classSlug };
-        await Lead.updateOne({ _id: lead._id }, { $set: { details } });
-        res.status(200).json({ details: { ...details, status: "sent" } });
+        await Lead.updateOne({ _id: lead._id }, { $set: { details, ...(savedMeeting ? { meeting: savedMeeting } : {}) } });
+        // Like a call booked on the website: the lead moves on and automatic follow-ups stop
+        if (meeting) await markDiscoveryCallBooked({ phone: to, date: meeting.date, what: MEETING_TITLES[topic] }).catch((err) => console.error("Lead stage update failed:", err.message));
+        const fresh = meeting ? (await showMeetings([await Lead.findById(lead._id).select('status followUpStatus meeting').lean()]))[0] : {};
+        res.status(200).json({
+            details: { ...details, status: "sent" },
+            ...(meeting ? { meeting: fresh.meeting, leadStatus: fresh.status, followUpStatus: fresh.followUpStatus, warning } : {})
+        });
     } catch (error) {
+        if (error instanceof MeetingError) return res.status(error.status).json({ error: error.message });
         const metaError = error.response?.data?.error;
         console.error("Send Details Error:", metaError || error.message);
         const reason = metaError?.error_data?.details || metaError?.message;
@@ -329,7 +358,7 @@ router.delete('/leads/:id', staffOnly, async (req, res) => {
 router.put('/leads/:id', staffOnly, async (req, res) => {
     try {
         // Tracking fields are maintained by the server; a stale edit form must not overwrite them
-        const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, details, ...updates } = req.body;
+        const { brochureViewCount, lastBrochureViewAt, planLeadIds, plansRequested, sources, followUpStatus, details, meeting, ...updates } = req.body;
         if (updates.phoneNumber !== undefined) {
             updates.phoneNumber = normalizePhone(updates.phoneNumber); // typed with + or spaces, saved as digits
             if (!updates.phoneNumber) return res.status(400).json({ error: "Please enter a valid phone number." });

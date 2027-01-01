@@ -260,7 +260,7 @@ const recordBrochureView = async (planLeadId, app) => {
 };
 
 // A parent booked a discovery call in the app: stop brochure follow-ups and move the CRM lead on.
-const markDiscoveryCallBooked = async ({ phone, email, date }) => {
+const markDiscoveryCallBooked = async ({ phone, email, date, what = "Discovery call" }) => {
   const variants = phoneVariants(phone);
   const cleanEmail = email ? String(email).toLowerCase().trim() : null;
   const or = [];
@@ -292,7 +292,7 @@ const markDiscoveryCallBooked = async ({ phone, email, date }) => {
   // Only open leads get the note; Converted (enrolled) and Lost leads keep theirs (FU7)
   await Lead.updateMany(
     { $or: crmOr, status: "Trial Scheduled" },
-    { $set: { followUpStatus: `Discovery call booked${when ? ` for ${when}` : ""}` } }
+    { $set: { followUpStatus: `${what} booked${when ? ` for ${when}` : ""}` } }
   );
 };
 

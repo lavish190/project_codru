@@ -37,6 +37,14 @@ const leadSchema = new mongoose.Schema({
         classSlug: { type: String }
     },
 
+    // 📅 The Google Meet sent with the details (utils/leadMeeting.js). Its time and link are on the event.
+    meeting: {
+        event: { type: mongoose.Schema.Types.ObjectId, ref: 'EVENT' },
+        topic: { type: String },
+        minutes: { type: Number },
+        timeZone: { type: String }   // the parent's
+    },
+
     // Hidden from the CRM while its WhatsApp chat sits in the "Other" folder
     hidden: { type: Boolean, default: false }
 }, { timestamps: true });
