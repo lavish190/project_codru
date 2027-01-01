@@ -3,6 +3,7 @@ import {
   ShieldCheck, Clock, BookOpen, AlertTriangle, Loader2, X, MessageSquare,
   CheckCircle2, CalendarDays, CalendarX2, Video, FileText 
 } from "lucide-react";
+import RecordingLinks from "../RecordingLinks";
 import { Button, Dialog, TextField, Chip } from "@mui/material";
 import { formatClassTimeRange, formatTime, localDateKey, localTimeKey, timeZoneLabel } from "../../../utils/time";
 
@@ -427,23 +428,7 @@ const ClassesBeginView: React.FC<{ admissionData: any }> = ({ admissionData }) =
                         </span>
                       </div>
                       
-                      {rec.attachments && rec.attachments.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
-                          {rec.attachments.map((att: any, idx: number) => (
-                            <a 
-                              key={idx} 
-                              href={att.fileUrl} 
-                              target="_blank" 
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[10px] font-bold text-[#ed7f23] bg-orange-50 border border-orange-100 px-2 py-1 rounded-md hover:bg-orange-100 transition"
-                            >
-                              <Video size={10}/> {att.title || "Recording Link"}
-                            </a>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-[10px] text-slate-400 font-medium italic">No files attached.</p>
-                      )}
+                      <RecordingLinks recording={rec} />
                    </div>
                  ))}
                </div>
