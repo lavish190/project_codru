@@ -116,7 +116,7 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
           </div>
           <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3 min-h-40">
             <a href={FEES_PDF_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-2.5 bg-white rounded-lg text-sm font-bold text-brand-blue hover:underline">
-              <FileText size={18} className="shrink-0" /> CuTe-details-and-fees.pdf
+              <FileText size={18} className="shrink-0" /> CuTe Learning Details.pdf
             </a>
             {preview ? <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap wrap-anywhere">{preview}</p>
               : !error && <Loader2 className="mx-auto mt-8 animate-spin text-brand-blue" />}

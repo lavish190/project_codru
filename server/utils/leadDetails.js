@@ -19,7 +19,7 @@ const { GRAPH_BASE } = require("./metaGraph");
 const { uploadWhatsAppFile, sendWhatsAppTemplate } = require("./whatsappSender");
 
 const PDF_PATH = path.join(__dirname, "..", "assets", "pdfs", "guides", "details-and-fees.pdf");
-const PDF_NAME = "CuTe-details-and-fees.pdf";
+const PDF_NAME = "CuTe Learning Details.pdf";
 const PDF_KEY = "details-and-fees";
 
 const getDetailsPdf = async () => {
