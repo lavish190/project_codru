@@ -43,19 +43,13 @@ const MESSAGES = {
     label: "Hindi + English",
     templateName: "lead_details_fees_hi",
     anyClass: "Har class",
-    body: `Namaste {{1}} ji, main {{2}}, Curious Team Learning se. Aapse baat karke achha laga.
+    body: `Hi {{1}} ji, main {{2}}, Curious Team Learning se. Aapse baat karke achha laga.
 
-Details aur fees PDF mein hain. Yahan aap dekh sakte hain ki hum kaise padhate hain:
+Details aur fees upar PDF mein hain. Hamari website par bhi sab details hain, aur classes ke videos bhi jo aap dekh sakte hain: https://curiousteamlearning.com
 
-▶️ Hamari asli class (Class 7 Maths): https://youtu.be/CtisKLQ7oMY
-▶️ Aur classes: https://curiousteamlearning.com/real-classes
-📘 {{3}} mein kya padhenge: https://curiousteamlearning.com/syllabus/{{4}}
-🎓 Class 10 aur 12 ke board exam: https://curiousteamlearning.com/guides/nios-homeschooling-guide
-👋 Hum kaun hain: https://curiousteamlearning.com/about
+Agla step bachche ki teacher ke saath free first meeting hai. Aapko bas hamare bheje hue link se join karna hai.
 
-Videos bade bachchon ki classes ke hain. Aapke bachche ki class kaisi hogi, woh hum aapko 20 minute ki Google Meet par dikha denge. Yeh free hai.
-
-Aapko kaun sa din aur time theek rahega?`,
+Aapke liye weekday theek rahega ya weekend? Koi bhi question ho toh aap humse yahin puch sakte hain.`,
   },
   en: {
     label: "English",
@@ -63,17 +57,11 @@ Aapko kaun sa din aur time theek rahega?`,
     anyClass: "each class",
     body: `Hi {{1}}, this is {{2}} from Curious Team Learning. It was lovely talking to you.
 
-The details and fees are in the PDF. Here you can see how we teach:
+The details and fees are in the PDF above. Our website has all the details too, along with videos of our classes: https://curiousteamlearning.com
 
-▶️ One of our real classes (Class 7 Maths): https://youtu.be/CtisKLQ7oMY
-▶️ More classes: https://curiousteamlearning.com/real-classes
-📘 What {{3}} covers: https://curiousteamlearning.com/syllabus/{{4}}
-🎓 Class 10 and 12 board exams: https://curiousteamlearning.com/guides/nios-homeschooling-guide
-👋 Who we are: https://curiousteamlearning.com/about
+The next step is a free first meeting between your child and the teacher. You only need to join from the link we send.
 
-The videos are with older students. I can show you what your child's class would look like on a free 20-minute Google Meet.
-
-Which day and time would suit you?`,
+Would a weekday or the weekend be easier for you? If you have any questions, you can ask us here.`,
   },
 };
 
@@ -112,6 +100,8 @@ const getTemplateStates = async () => {
   }));
 };
 
+// The highest {{n}} in the message: 2 when it has only the two names, 4 with the class and its link
+const blanksIn = (body) => Math.max(0, ...[...body.matchAll(/\{\{(\d)\}\}/g)].map((m) => +m[1]));
 const fill = (body, variables) => body.replace(/\{\{(\d)\}\}/g, (all, n) => variables[n - 1] ?? all);
 
 const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, classSlug, contactName }) => {
@@ -120,7 +110,7 @@ const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, cl
     senderName,
     classSlug ? classLabel(classSlug) : MESSAGES[lang].anyClass,
     classSlug ? `nios/${classSlug}` : "nios",
-  ];
+  ].slice(0, blanksIn(state.body)); // Meta refuses more values than the message has blanks
   const documentId = await uploadWhatsAppFile(await getDetailsPdf(), PDF_NAME, "application/pdf");
   return sendWhatsAppTemplate({
     app, to, variables, contactName, senderName,
