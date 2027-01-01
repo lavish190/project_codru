@@ -38,8 +38,12 @@ const isPdf = (buffer) => buffer.subarray(0, 1024).includes("%PDF-");
 const replaceDetailsPdf = (data, uploadedBy) =>
   LeadPdf.updateOne({ key: PDF_KEY }, { $set: { data, uploadedBy } }, { upsert: true });
 
+// topic: what the message offers next. "teacher" is the child's free first meeting; "meet" is a
+// discovery call with us before that. The Meet link is sent by hand once the day is fixed.
+const TOPICS = { teacher: "First meeting with the teacher", meet: "Discovery call on Google Meet" };
 const MESSAGES = {
   hi: {
+    topic: "teacher",
     label: "Hindi + English",
     templateName: "lead_details_fees_hi",
     anyClass: "Har class",
@@ -52,6 +56,7 @@ Agla step bachche ki teacher ke saath free first meeting hai. Aapko bas hamare b
 Aapke liye weekday theek rahega ya weekend? Koi bhi question ho toh aap humse yahin puch sakte hain.`,
   },
   en: {
+    topic: "teacher",
     label: "English",
     templateName: "lead_details_fees",
     anyClass: "each class",
@@ -60,6 +65,32 @@ Aapke liye weekday theek rahega ya weekend? Koi bhi question ho toh aap humse ya
 The details and fees are in the PDF above. Our website has all the details too, along with videos of our classes: https://curiousteamlearning.com
 
 The next step is a free first meeting between your child and the teacher. You only need to join from the link we send.
+
+Would a weekday or the weekend be easier for you? If you have any questions, you can ask us here.`,
+  },
+  meet_hi: {
+    topic: "meet",
+    label: "Hindi + English",
+    templateName: "lead_details_meet_hi",
+    anyClass: "Har class",
+    body: `Hi {{1}} ji, main {{2}}, Curious Team Learning se. Aapse baat karke achha laga.
+
+Details aur fees upar PDF mein hain. Hamari website par bhi sab details hain, aur classes ke videos bhi jo aap dekh sakte hain: https://curiousteamlearning.com
+
+Agla step hamare saath ek free Google Meet call hai, jismein hum aapke bachche ke baare mein detail mein baat karenge. Aapko bas hamare bheje hue link se join karna hai.
+
+Aapke liye weekday theek rahega ya weekend? Koi bhi question ho toh aap humse yahin puch sakte hain.`,
+  },
+  meet_en: {
+    topic: "meet",
+    label: "English",
+    templateName: "lead_details_meet",
+    anyClass: "each class",
+    body: `Hi {{1}}, this is {{2}} from Curious Team Learning. It was lovely talking to you.
+
+The details and fees are in the PDF above. Our website has all the details too, along with videos of our classes: https://curiousteamlearning.com
+
+The next step is a free Google Meet call with us, to talk about your child in more detail. You only need to join from the link we send.
 
 Would a weekday or the weekend be easier for you? If you have any questions, you can ask us here.`,
   },
@@ -73,7 +104,7 @@ const cleanFirstName = (name) =>
   String(name || "").trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'’.-]/gu, "").slice(0, 30);
 
 /**
- * What Meta says about each message: { hi: { status, language, body }, en: {...} }.
+ * What Meta says about each message: { hi: { status, language, body }, en: {...}, ... }.
  * status is Meta's own (APPROVED, PENDING, REJECTED, PAUSED...), "MISSING" when it was never
  * made, or "UNKNOWN" when Meta didn't answer.
  */
@@ -81,7 +112,7 @@ const getTemplateStates = async () => {
   let found = null;
   try {
     const res = await axios.get(`${GRAPH_BASE}/${process.env.WABA_ID}/message_templates`, {
-      params: { name: "lead_details_fees", fields: "name,status,language,components", limit: 50 },
+      params: { name: "lead_details", fields: "name,status,language,components", limit: 50 },
       headers: { Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}` },
       timeout: 8000,
     });
@@ -122,6 +153,6 @@ const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, cl
 };
 
 module.exports = {
-  MESSAGES, PDF_NAME, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
+  MESSAGES, TOPICS, PDF_NAME, cleanFirstName, isClassSlug, getTemplateStates, sendLeadDetails,
   getDetailsPdf, getDetailsPdfInfo, isPdf, replaceDetailsPdf,
 };

@@ -19,9 +19,11 @@ export interface LeadDetails {
   error?: string;
 }
 
-interface DetailsMessage { lang: string; label: string; anyClass: string; status: string; body: string }
+// "lang" is the message's own key: "hi", "en", "meet_hi", "meet_en"
+interface DetailsMessage { lang: string; topic?: string; topicLabel?: string; label: string; anyClass: string; status: string; body: string }
 interface Lead { _id: string; name: string; phoneNumber: string; description?: string; details?: LeadDetails }
 
+const languageOf = (key: string) => key.split("_").pop()!;
 const classLabel = (slug: string) => (slug.startsWith("class-") ? `Class ${slug.slice(6)}` : slug.toUpperCase());
 // Same rule as the server (utils/leadDetails.js)
 const firstNameOf = (name: string) => (name || "").trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'’.-]/gu, "").slice(0, 30);
@@ -59,6 +61,12 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
   }, []);
 
   const message = messages?.find((m) => m.lang === lang) || messages?.[0];
+  const topics = messages?.filter((m, i) => m.topicLabel && messages.findIndex((x) => x.topic === m.topic) === i) || [];
+  const sameTopic = messages?.filter((m) => m.topic === message?.topic);
+  const pickTopic = (topic?: string) => {
+    const same = messages?.filter((m) => m.topic === topic) || [];
+    setLang((same.find((m) => languageOf(m.lang) === languageOf(lang)) || same[0])?.lang || lang);
+  };
   const ready = !!message && ["APPROVED", "UNKNOWN"].includes(message.status);
   const parts = [firstNameOf(firstName) || "…", firstNameOf(senderName) || "…", classSlug ? classLabel(classSlug) : message?.anyClass, classSlug ? `nios/${classSlug}` : "nios"];
   const preview = message?.body.replace(/\{\{(\d)\}\}/g, (all, n) => parts[n - 1] ?? all);
@@ -72,7 +80,7 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
     try {
       const res = await axios.post(`${API_BASE}/leads/${lead._id}/send-details`, { lang: message.lang, firstName, senderName, classSlug });
       localStorage.setItem(SENDER_KEY, senderName);
-      localStorage.setItem(LANG_KEY, message.lang);
+      localStorage.setItem(LANG_KEY, languageOf(message.lang)); // the next parent starts with the first message
       onSent(res.data.details);
     } catch (err) {
       setError(axios.isAxiosError(err) && err.response?.data?.error || "Couldn't send it. Check your connection and try again.");
@@ -109,8 +117,15 @@ const SendDetailsDialog = ({ lead, onClose, onSent }: { lead: Lead; onClose: () 
               </select>
             </label>}
           </div>
+          {topics.length > 1 && (
+            <label className="block"><span className={label}>Message</span>
+              <select value={message?.topic} onChange={(e) => pickTopic(e.target.value)} className={field}>
+                {topics.map((t) => <option key={t.topic} value={t.topic}>{t.topicLabel}</option>)}
+              </select>
+            </label>
+          )}
           <div className="flex bg-slate-100 p-1 rounded-xl">
-            {messages?.map((m) => (
+            {sameTopic?.map((m) => (
               <button key={m.lang} onClick={() => setLang(m.lang)} aria-pressed={m === message}
                 className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${m === message ? "bg-white text-brand-blue shadow-sm" : "text-gray-500"}`}>{m.label}</button>
             ))}

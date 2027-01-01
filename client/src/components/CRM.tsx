@@ -465,6 +465,7 @@ const CRM = () => {
     const addFollowUp = (lead: Lead) => openNewTaskModal(
         lead.assignedTo?.[0]?.username || localStorage.getItem("Username") || undefined, lead._id, undefined, `Call ${lead.name || showPhone(lead.phoneNumber)}`
     );
+    const expandedLead = leads.find(l => l._id === expandedItem?.lead?._id);
     const nextTaskOf = nextTasks(tasks);
     const leadSearch = searchQuery.trim().toLowerCase();
 
@@ -1387,6 +1388,11 @@ const CRM = () => {
                             <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Complete Notes / Description</h4>
                             <p className="text-sm md:text-base text-slate-700 leading-relaxed whitespace-pre-wrap"><LeadNotes notes={expandedItem.description} /></p>
                         </div>
+                        {expandedLead && !["Converted", "Lost"].includes(expandedLead.status) && (
+                            <div className="px-6 md:px-8 pt-4 pb-1 border-t border-gray-100 shrink-0">
+                                <DetailsButton lead={expandedLead} onClick={() => { setExpandedItem(null); setDetailsLead(expandedLead); }} />
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
