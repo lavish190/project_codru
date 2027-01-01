@@ -196,6 +196,7 @@ const oauth2Client = createGoogleOAuthClient(); // only used to build the sign-i
 // ==========================================
 // Global memory variables (place these outside your route so they persist)
 const { classAttachments } = require("./utils/classRecordings");
+const { openRecording } = require("./utils/recordingLinks");
 let cachedEvents = [];
 let lastFetchTime = 0;
 // Auto-heal may delete DB events only when the latest Google fetch worked,
@@ -204,47 +205,67 @@ let lastFetchOk = false;
 let lastSuccessfulFetchAt = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
 
+// The file of a class, only if this person was invited to that class
+const findClassFile = async (user, googleEventId, fileId) => {
+  const auth = new google.auth.JWT({
+    email: process.env.GOOGLE_CLIENT_EMAIL,
+    key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+    scopes: [
+      'https://www.googleapis.com/auth/calendar',
+      'https://www.googleapis.com/auth/drive' 
+    ],
+    subject: 'admin@curiousteamlearning.com'
+  });
+
+  const calendar = google.calendar({ version: 'v3', auth });
+  const drive = google.drive({ version: 'v3', auth });
+
+  // 1. Fetch the event
+  const event = await calendar.events.get({
+    calendarId: process.env.GOOGLE_CALENDAR_ID,
+    eventId: googleEventId
+  });
+
+  // 2. Security Check 1: Is the user invited?
+  const attendees = event.data.attendees || [];
+  const email = String(user.email || "").toLowerCase();
+  const isInvited = Boolean(email) && attendees.some(guest => String(guest.email || "").toLowerCase() === email);
+
+  if (!isInvited && email !== 'admin@curiousteamlearning.com') {
+    return { status: 403, error: "Unauthorized: You were not invited to this class." };
+  }
+
+  // 3. Security Check 2: Is this file actually attached to this event?
+  const file = (event.data.attachments || []).find(att => att.fileId === fileId);
+  if (!file) return { status: 404, error: "File not found in this event." };
+
+  return { file, drive };
+};
+
+// Plays a class recording inside the app (utils/recordingLinks.js explains how)
+app.post("/play-recording", authenticate, async (req, res) => {
+  const { googleEventId, fileId } = req.body || {};
+  if (typeof googleEventId !== "string" || typeof fileId !== "string" || !googleEventId || !fileId) {
+    return res.status(400).json({ error: "Which recording?" });
+  }
+  try {
+    const { file, status, error } = await findClassFile(req.user, googleEventId, fileId);
+    if (!file) return res.status(status).json({ error });
+    if (!String(file.mimeType || "").startsWith("video/")) return res.status(400).json({ error: "This file is not a video." });
+    res.status(200).json({ playerUrl: await openRecording(fileId) });
+  } catch (error) {
+    console.error("Failed to play recording:", error.message);
+    res.status(502).json({ error: "Could not open this recording." });
+  }
+});
+
 app.post("/unlock-attachment", authenticate, async (req, res) => {
   try {
     // 🚨 Now we accept the specific fileId they clicked on!
     const { googleEventId, fileId } = req.body; 
 
-    const auth = new google.auth.JWT({
-      email: process.env.GOOGLE_CLIENT_EMAIL,
-      key: process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-      scopes: [
-        'https://www.googleapis.com/auth/calendar',
-        'https://www.googleapis.com/auth/drive' 
-      ],
-      subject: 'admin@curiousteamlearning.com'
-    });
-
-    const calendar = google.calendar({ version: 'v3', auth });
-    const drive = google.drive({ version: 'v3', auth });
-
-    // 1. Fetch the event
-    const event = await calendar.events.get({
-      calendarId: process.env.GOOGLE_CALENDAR_ID,
-      eventId: googleEventId
-    });
-
-    // 2. Security Check 1: Is the user invited?
-    const attendees = event.data.attendees || [];
-    const isInvited = attendees.some(
-      guest => guest.email.toLowerCase() === req.user.email.toLowerCase()
-    );
-
-    if (!isInvited && req.user.email.toLowerCase() !== 'admin@curiousteamlearning.com') {
-      return res.status(403).json({ error: "Unauthorized: You were not invited to this class." });
-    }
-
-    // 3. Security Check 2: Is this file actually attached to this event?
-    const attachments = event.data.attachments || [];
-    const validAttachment = attachments.find(att => att.fileId === fileId);
-    
-    if (!validAttachment) {
-      return res.status(404).json({ error: "File not found in this event." });
-    }
+    const { file: validAttachment, drive, status, error } = await findClassFile(req.user, googleEventId, fileId);
+    if (!validAttachment) return res.status(status).json({ error });
 
     // 4. Unlock the file!
     try {

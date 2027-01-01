@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Video, FileText, ExternalLink, Clock, PlayCircle, Edit2, Trash2, Copy, Check } from 'lucide-react'; 
 import DOMPurify from 'dompurify';
 import { CalendarEvent } from './Calendar';
+import RecordingPlayer, { isVideoFile, type PlayableRecording } from './RecordingPlayer';
 
 interface EventModalProps {
   event: CalendarEvent;
@@ -15,6 +16,7 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [unlockingId, setUnlockingId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [playing, setPlaying] = useState<PlayableRecording | null>(null);
 
   const copyMeetLink = async () => {
     if (!event.meetLink) return;
@@ -156,7 +158,9 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
                     <div 
                       key={idx} 
                       onClick={(e) => {
-                        if (event.id && att.fileId) {
+                        if (event.id && att.fileId && isVideoFile(att)) {
+                          setPlaying({ googleEventId: event.id, fileId: att.fileId, title: att.title });
+                        } else if (event.id && att.fileId) {
                           handleUnlockAttachment(e, event.id, att.fileId, att.fileUrl);
                         } else {
                           window.open(att.fileUrl, '_blank');
@@ -193,6 +197,7 @@ const EventModal: React.FC<EventModalProps> = ({ event, onClose, isOwner, onEdit
           </div>
         )}
       </div>
+      {playing && <RecordingPlayer recording={playing} onClose={() => setPlaying(null)} />}
     </div>
   );
 };
