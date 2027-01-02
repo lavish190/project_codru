@@ -4,6 +4,7 @@ import { socket } from '../socket';
 import { MessageSquare, Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { wheelScrollX } from '../utils/wheelScrollX';
+import { searchItems } from '../utils/searchText';
 import { friendlyWaMessage } from "../utils/waText";
 
 export interface WhatsAppMessage {
@@ -749,12 +750,7 @@ const WhatsAppChat: React.FC = () => {
                                 Chats here don't show in leads and don't send alerts. New chats that only send messages WhatsApp can't show (usually business marketing) land here on their own.
                             </p>
                         )}
-                        {contacts
-                            .filter(c => (folder === "other") === !!c.isOther)
-                            .filter(c => 
-                                c.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                                c.phoneNumber?.includes(searchTerm)
-                            )
+                        {searchItems(contacts.filter(c => (folder === "other") === !!c.isOther), searchTerm, c => ({ names: [c.name, c.phoneNumber] }))
                             .map((contact) => (
                                 <button 
                                     key={contact._id}

@@ -44,10 +44,33 @@ export const saveManagementView = (change: Partial<ManagementView>) => {
 export const restoreScroll = (box: HTMLElement) => {
   const { scroll } = readManagementView();
   box.querySelectorAll<HTMLElement>("[data-scroll]").forEach((el) => {
-    const at = scroll[el.dataset.scroll || ""];
+    const saved = scroll[el.dataset.scroll || ""];
+    const [left, top] = Array.isArray(saved) ? saved : [0, 0]; // areas at their start aren't saved
     // "instant", because the boards glide by default
-    if (Array.isArray(at)) el.scrollTo({ left: at[0], top: at[1], behavior: "instant" });
+    el.scrollTo({ left, top, behavior: "instant" });
   });
+};
+
+/** Notes where the boards inside `box` are. Returns a function that slides them back there, once. */
+export const holdSideways = (box: HTMLElement) => {
+  const boards = [...box.querySelectorAll<HTMLElement>("[data-scroll]")]
+    .filter((el) => el.scrollWidth > el.clientWidth + 1)
+    .map((el) => ({ el, left: el.scrollLeft }));
+  return () => boards.splice(0).forEach(({ el, left }) => el.scrollTo({ left }));
+};
+
+/** Slides a board to the first of `columns`, unless one of them can already be seen. */
+export const showBoardColumn = (box: HTMLElement, board: string, columns: string[]) => {
+  const strip = box.querySelector<HTMLElement>(`[data-scroll="${board}"]`);
+  if (!strip) return;
+  const edge = strip.getBoundingClientRect();
+  const places = columns.flatMap((name) => {
+    const column = strip.querySelector(`[data-scroll="${board}/${name}"]`);
+    return column ? [column.getBoundingClientRect()] : [];
+  });
+  // Half a column is enough to see that there is a match
+  if (!places.length || places.some((p) => Math.min(p.right, edge.right) - Math.max(p.left, edge.left) >= p.width / 2)) return;
+  strip.scrollTo({ left: strip.scrollLeft + places[0].left - edge.left - 24 });
 };
 
 /** Saves the positions of the [data-scroll] areas inside `box` as they move. Returns a stop function. */
