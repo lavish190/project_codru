@@ -9,7 +9,7 @@ const leadSchema = new mongoose.Schema({
     email: { type: String, default: "" },
     status: { 
         type: String, 
-        enum: ['New', 'Contacted', 'Trial Scheduled', 'Converted', 'Lost'], 
+        enum: ['New', 'Contacted', 'Follow-up', 'Trial Scheduled', 'Converted', 'Lost'], // client: utils/leadStages.ts
         default: 'New' 
     },
     assignedTo: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], // ✅ THIS IS AN ARRAY!
@@ -50,5 +50,8 @@ const leadSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 leadSchema.index({ phoneNumber: 1 });
+
+// Still being talked to: no call booked, not enrolled, not lost
+leadSchema.statics.OPEN_STAGES = ['New', 'Contacted', 'Follow-up'];
 
 module.exports = mongoose.model('Lead', leadSchema);

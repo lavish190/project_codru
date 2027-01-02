@@ -1,4 +1,5 @@
 import { showPhone } from "../../utils/phone";
+import { LEAD_STAGES } from "../../utils/leadStages";
 import React, { useState, useEffect, useRef } from 'react';
 import { KanbanSquare, GripVertical, Phone, User, Plus, X, Loader2, AlignLeft, ArrowDown, ArrowUp } from 'lucide-react';
 
@@ -36,6 +37,7 @@ const LeadsWidget = ({ data }: { data: any }) => {
     switch(status) {
         case 'New': return 'bg-gray-100 text-gray-600 border-gray-200';
         case 'Contacted': return 'bg-amber-50 text-amber-600 border-amber-200';
+        case 'Follow-up': return 'bg-orange-50 text-brand-orange border-orange-200';
         case 'Trial Scheduled': return 'bg-brand-blue/10 text-brand-blue border-brand-blue/20';
         case 'Converted': return 'bg-green-50 text-green-600 border-green-200';
         case 'Lost': return 'bg-rose-50 text-rose-600 border-rose-200';
@@ -44,12 +46,12 @@ const LeadsWidget = ({ data }: { data: any }) => {
   };
 
   // THE SORTING ENGINE
-  const stageWeight: Record<string, number> = { 'New': 1, 'Contacted': 2, 'Trial Scheduled': 3, 'Converted': 4, 'Lost': 5 };
+  const stageWeight = (lead: any) => LEAD_STAGES.indexOf(lead.status || 'New');
 
   const sortedLeads = [...leads].sort((a, b) => {
       if (sortBy === 'status') {
-          const valA = stageWeight[a.status || 'New'] || 0;
-          const valB = stageWeight[b.status || 'New'] || 0;
+          const valA = stageWeight(a);
+          const valB = stageWeight(b);
           if (valA !== valB) return sortDesc ? valB - valA : valA - valB;
           
           const dateA = a.date ? new Date(a.date).getTime() : 0;
@@ -190,6 +192,7 @@ const LeadsWidget = ({ data }: { data: any }) => {
                 >
                     <option value="New">New</option>
                     <option value="Contacted">Contacted</option>
+                    <option value="Follow-up">Follow-up</option>
                     <option value="Trial Scheduled">Trial</option>
                 </select>
             </div>

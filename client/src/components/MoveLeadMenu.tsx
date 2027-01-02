@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRightLeft, CalendarCheck, PartyPopper, PhoneCall, Sparkles, UserX, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, CalendarCheck, History, PartyPopper, PhoneCall, Sparkles, UserX, type LucideIcon } from "lucide-react";
 
 const LOOKS: Record<string, { icon: LucideIcon; text: string; badge: string; hover: string }> = {
   New: { icon: Sparkles, text: "text-slate-700", badge: "bg-slate-100 text-slate-500", hover: "hover:bg-slate-100 focus-visible:bg-slate-100" },
-  Contacted: { icon: PhoneCall, text: "text-slate-700", badge: "bg-orange-100 text-brand-orange", hover: "hover:bg-orange-50 focus-visible:bg-orange-50" },
+  Contacted: { icon: PhoneCall, text: "text-slate-700", badge: "bg-slate-100 text-slate-500", hover: "hover:bg-slate-100 focus-visible:bg-slate-100" },
+  "Follow-up": { icon: History, text: "text-slate-700", badge: "bg-orange-100 text-brand-orange", hover: "hover:bg-orange-50 focus-visible:bg-orange-50" },
   "Trial Scheduled": { icon: CalendarCheck, text: "text-slate-700", badge: "bg-blue-100 text-brand-blue", hover: "hover:bg-blue-50 focus-visible:bg-blue-50" },
   Converted: { icon: PartyPopper, text: "text-slate-700", badge: "bg-green-100 text-green-600", hover: "hover:bg-green-50 focus-visible:bg-green-50" },
   Lost: { icon: UserX, text: "text-rose-600", badge: "bg-rose-100 text-rose-600", hover: "hover:bg-rose-600 hover:text-white focus-visible:bg-rose-600 focus-visible:text-white" },

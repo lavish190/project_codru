@@ -123,7 +123,7 @@ const addNoteToCrmLead = async ({ phone, name, email, note, source, contactId, s
       }
       if (lead.status === "Lost") set.status = "New";
       // Leads further along (call booked, enrolled) keep their own status line
-      if (["New", "Contacted", "Lost"].includes(lead.status)) set.followUpStatus = statusText;
+      if ([...Lead.OPEN_STAGES, "Lost"].includes(lead.status)) set.followUpStatus = statusText;
     }
     lead = await Lead.findByIdAndUpdate(lead._id, { $set: set, $addToSet: { sources: source } }, { returnDocument: "after" });
   }
@@ -316,7 +316,7 @@ const markDiscoveryCallBooked = async ({ phone, email, date, what = "Discovery c
     ? new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
     : "";
   await Lead.updateMany(
-    { $or: crmOr, status: { $in: ["New", "Contacted"] } },
+    { $or: crmOr, status: { $in: Lead.OPEN_STAGES } },
     { $set: { status: "Trial Scheduled" } }
   );
   // Only open leads get the note; Converted (enrolled) and Lost leads keep theirs (FU7)

@@ -5,7 +5,7 @@
 //   T + 22h  → "brochure_reminder_call" if they haven't replied
 //   or, if they opened the brochure again after message 1 → "brochure_repeat_view" instead
 // Max 2 messages per brochure request. Stops on any reply, "Not now", or when the
-// CRM lead moves past "Contacted". Only sends 10:00 AM – 8:30 PM IST.
+// CRM lead moves past "Follow-up". Only sends 10:00 AM – 8:30 PM IST.
 //
 // Env:
 //   BROCHURE_FOLLOWUP_ENABLED=true        master switch (off by default)
@@ -41,7 +41,6 @@ const IST_OFFSET_MIN = 330;
 const SEND_START_MIN = 10 * 60;       // 10:00 IST
 const SEND_END_MIN = 20 * 60 + 30;    // 20:30 IST
 const MAX_SEND_ERRORS = 3;
-const ACTIVE_CRM_STATUSES = ["New", "Contacted"];
 
 const getConfig = () => ({
   enabled: process.env.BROCHURE_FOLLOWUP_ENABLED === "true",
@@ -149,7 +148,7 @@ const processLead = async (app, planLead, now, config) => {
   // Make sure the CRM lead exists and is still open
   let crmLead = planLead.crmLeadId ? await Lead.findById(planLead.crmLeadId) : null;
   if (!crmLead) crmLead = await linkPlanLeadToCrm(planLead);
-  if (crmLead && !ACTIVE_CRM_STATUSES.includes(crmLead.status)) {
+  if (crmLead && !Lead.OPEN_STAGES.includes(crmLead.status)) {
     await stopSequence(planLead, `crm_status (CRM lead is "${crmLead.status}")`, null);
     return false;
   }
