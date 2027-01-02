@@ -247,7 +247,7 @@ router.get('/lead-details', staffOnly, async (req, res) => {
     res.status(200).json({
         senderName: /^cute$/i.test(req.user.name || '') ? '' : cleanFirstName(req.user.name), // the shared company account has no first name
         messages: Object.entries(MESSAGES).map(([lang, m]) => ({
-            lang, topic: m.topic, topicLabel: TOPICS[m.topic], minutes: TOPIC_MINUTES[m.topic], timed: !!m.timed, label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
+            lang, topic: m.topic, topicLabel: TOPICS[m.topic], minutes: TOPIC_MINUTES[m.topic], timed: !!m.timed, noPdf: !!m.noPdf, label: m.label, anyClass: m.anyClass, templateName: m.templateName, ...states[lang]
         }))
     });
 });

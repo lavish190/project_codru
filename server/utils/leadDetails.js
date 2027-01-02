@@ -166,6 +166,25 @@ If this time doesn't suit you, or you have any questions, you can tell us here.`
   },
 };
 
+// Only the time and the link, no PDF or fees. It is a Utility template, because WhatsApp limits how
+// many Marketing messages one person gets and holds the longer ones back for some parents.
+const MEETING_ONLY = {
+  timed: true,
+  noPdf: true,
+  label: "Only the time",
+  templateName: "lead_meeting_confirmed",
+  anyClass: "",
+  body: `Hi {{1}}, this is {{2}} from Curious Team Learning.
+
+Your meeting is booked for {{3}}.
+
+Join with this link: https://meet.google.com/{{4}}
+
+If you need to change the time, reply to this message.`,
+};
+MESSAGES.time_short = { topic: "teacher", ...MEETING_ONLY };
+MESSAGES.meet_time_short = { topic: "meet", ...MEETING_ONLY };
+
 const isClassSlug = (slug) => /^(lkg|ukg|class-([1-9]|1[0-2]))$/.test(slug);
 const classLabel = (slug) => (slug.startsWith("class-") ? `Class ${slug.slice(6)}` : slug.toUpperCase());
 
@@ -182,7 +201,7 @@ const getTemplateStates = async () => {
   let found = null;
   try {
     const res = await axios.get(`${GRAPH_BASE}/${process.env.WABA_ID}/message_templates`, {
-      params: { name: "lead_details", fields: "name,status,language,components", limit: 50 },
+      params: { name: "lead_", fields: "name,status,language,category,components", limit: 100 },
       headers: { Authorization: `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}` },
       timeout: 8000,
     });
@@ -196,6 +215,7 @@ const getTemplateStates = async () => {
     return [lang, {
       status: found ? t?.status || "MISSING" : "UNKNOWN",
       language: t?.language || "en",
+      category: t?.category,
       body: t?.components?.find((c) => c.type === "BODY")?.text || m.body,
     }];
   }));
@@ -208,13 +228,14 @@ const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, cl
     classSlug ? classLabel(classSlug) : MESSAGES[lang].anyClass,
     classSlug ? `nios/${classSlug}` : "nios",
   ]).slice(0, blanksIn(state.body)); // Meta refuses more values than the message has blanks
-  const documentId = await uploadWhatsAppFile(await getDetailsPdf(), PDF_NAME, "application/pdf");
+  const { noPdf } = MESSAGES[lang];
+  const documentId = noPdf ? null : await uploadWhatsAppFile(await getDetailsPdf(), PDF_NAME, "application/pdf");
   return sendWhatsAppTemplate({
     app, to, variables, contactName, senderName,
     templateName: MESSAGES[lang].templateName,
     languageCode: state.language,
-    headerDocument: { id: documentId, filename: PDF_NAME },
-    logText: `📄 ${PDF_NAME}\n\n${fill(state.body, variables)}`,
+    headerDocument: noPdf ? null : { id: documentId, filename: PDF_NAME },
+    logText: `${noPdf ? "" : `📄 ${PDF_NAME}\n\n`}${fill(state.body, variables)}`,
   });
 };
 
