@@ -27,7 +27,7 @@ export interface LeadMeeting { topic: string; minutes: number; timeZone: string;
 export interface SentDetails { details: LeadDetails; meeting?: LeadMeeting; leadStatus?: string; followUpStatus?: string; warning?: string }
 
 // "lang" is the message's own key: "hi", "en", "meet_hi", "meet_time_en"... "timed" ones carry a fixed time and link
-interface DetailsMessage { lang: string; topic?: string; topicLabel?: string; minutes?: number; timed?: boolean; label: string; anyClass: string; status: string; body: string }
+interface DetailsMessage { lang: string; topic?: string; topicLabel?: string; minutes?: number; timed?: boolean; noPdf?: boolean; category?: string; label: string; anyClass: string; status: string; body: string }
 interface Lead { _id: string; name: string; phoneNumber: string; email?: string; description?: string; details?: LeadDetails; meeting?: LeadMeeting }
 
 const languageOf = (key: string) => key.split("_").pop()!;
@@ -77,7 +77,10 @@ const SendDetailsDialog = ({ lead, team, onClose, onSent }: { lead: Lead; team: 
   const sameTopic = messages?.filter((m) => m.topic === message?.topic && m.timed === message?.timed);
   const pick = (topic?: string, timed = false) => {
     const same = messages?.filter((m) => m.topic === topic && !!m.timed === timed) || [];
-    setLang((same.find((m) => languageOf(m.lang) === languageOf(lang)) || same[0])?.lang || lang);
+    // The short one is offered first: WhatsApp doesn't hold it back like the ones with the fees
+    const short = (!message?.timed || message.noPdf) && same.find((m) => m.noPdf && m.status === "APPROVED");
+    const language = message?.noPdf ? localStorage.getItem(LANG_KEY) || "hi" : languageOf(lang);
+    setLang((short || same.find((m) => languageOf(m.lang) === language) || same[0])?.lang || lang);
   };
   const ready = !!message && ["APPROVED", "UNKNOWN"].includes(message.status);
   const draft = { ...meeting, minutes: meeting.minutes || message?.minutes || 30 };
@@ -99,7 +102,7 @@ const SendDetailsDialog = ({ lead, team, onClose, onSent }: { lead: Lead; team: 
     try {
       const res = await axios.post(`${API_BASE}/leads/${lead._id}/send-details`, { lang: message.lang, firstName, senderName, classSlug, ...(message.timed ? { meeting: { ...draft, people } } : {}) });
       localStorage.setItem(SENDER_KEY, senderName);
-      localStorage.setItem(LANG_KEY, languageOf(message.lang)); // the next parent starts with the first message
+      if (!message.noPdf) localStorage.setItem(LANG_KEY, languageOf(message.lang)); // the next parent starts with the first message
       onSent(res.data);
     } catch (err) {
       setError(axios.isAxiosError(err) && err.response?.data?.error || "Couldn't send it. Check your connection and try again.");
@@ -161,16 +164,19 @@ const SendDetailsDialog = ({ lead, team, onClose, onSent }: { lead: Lead; team: 
             ))}
           </div>
           <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3 min-h-40">
-            <a href={FEES_PDF_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-2.5 bg-white rounded-lg text-sm font-bold text-brand-blue hover:underline">
+            {!message?.noPdf && <a href={FEES_PDF_URL} target="_blank" rel="noreferrer" className="flex items-center gap-2 mb-2 p-2.5 bg-white rounded-lg text-sm font-bold text-brand-blue hover:underline">
               <FileText size={18} className="shrink-0" /> CuTe Learning Details.pdf
-            </a>
+            </a>}
             {preview ? <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap wrap-anywhere">{preview}</p>
               : !error && <Loader2 className="mx-auto mt-8 animate-spin text-brand-blue" />}
           </div>
         </div>
 
         <div className="p-4 border-t border-gray-100 space-y-2 shrink-0">
-          {abroad && <p className="text-xs font-bold text-amber-600">This number is outside India, but the PDF shows fees in rupees.</p>}
+          {message?.timed && ready && (message.noPdf
+            ? message.category !== "MARKETING" && <p className="text-xs text-slate-500">The PDF isn't in this one. Send it from the chat once the parent replies.</p>
+            : <p className="text-xs text-slate-500">WhatsApp may hold this one back, because it limits marketing messages. "Only the time" is safer.</p>)}
+          {abroad && !message?.noPdf && <p className="text-xs font-bold text-amber-600">This number is outside India, but the PDF shows fees in rupees.</p>}
           {message && !ready && <p className="text-xs font-bold text-amber-600">{NOT_READY[message.status] || "WhatsApp hasn't approved this message."}</p>}
           {moves && <p className="text-xs text-slate-500">This changes the meeting already booked for {meetingTimeText(new Date(booked.date))}. The link stays the same.</p>}
           {error && <p role="alert" className="text-xs font-bold text-rose-600">{error}</p>}

@@ -621,8 +621,8 @@ router.get('/templates/ready', staffOnly, async (req, res) => {
         // This ensures the Chat UI only gets templates you have set up!
         const templates = await Template.find({
             isConfigured: true, metaStatus: 'APPROVED',
-            // These need a PDF or a meeting link the chat can't fill in, so only the lead card and the booking send them
-            metaName: { $nin: [...Object.values(MESSAGES).map((m) => m.templateName), BOOKING_TEMPLATE] }
+            // These need a PDF or a button link the chat can't fill in, so only the lead card and the booking send them
+            metaName: { $nin: [...Object.values(MESSAGES).filter((m) => !m.noPdf).map((m) => m.templateName), BOOKING_TEMPLATE] }
         }).sort({ createdAt: -1 });
         res.status(200).json(templates);
     } catch (error) {
