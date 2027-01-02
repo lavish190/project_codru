@@ -259,25 +259,27 @@ function Admin() {
   };
 
   const handleProcessRowUpdate = async (newRow: any, oldRow: any) => {
-    if (JSON.stringify(newRow) === JSON.stringify(oldRow)) return oldRow;
+    // Only what was changed is sent: the rest of the row may be older than the database
+    const changes = Object.fromEntries(Object.entries(newRow).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(oldRow[key])));
+    if (!Object.keys(changes).length) return oldRow;
     try {
       const response = await fetch(`${import.meta.env.VITE_API}admin/god-mode-edit/${newRow.id}`, {
         method: "PUT",
         headers: { "Authorization": `Bearer ${localStorage.getItem("jwtoken")}`, "Content-Type": "application/json" },
-        body: JSON.stringify(newRow)
+        body: JSON.stringify(changes)
       });
 
       if (response.ok) {
         setAlertSeverity("success");
-        setAlertMessage(`Updated ${newRow.username} successfully!`);
+        setAlertMessage(changes.email ? `Email changed. We told ${newRow.username} at both addresses.` : `Updated ${newRow.username} successfully!`);
         setShowAlert(true);
-        return newRow;
+        return changes.email ? { ...newRow, email: String(newRow.email).toLowerCase().trim() } : newRow;
       } else {
-        throw new Error("Failed to save changes.");
+        throw new Error((await response.json().catch(() => ({}))).error || "");
       }
     } catch (error) {
       setAlertSeverity("error");
-      setAlertMessage("God Mode Edit Failed.");
+      setAlertMessage((changes.email && error instanceof Error && error.message) || "God Mode Edit Failed.");
       setShowAlert(true);
       return oldRow;
     }

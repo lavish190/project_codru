@@ -12,10 +12,11 @@ interface Props {
   /** Sends the code again; gives back what went wrong, or nothing */
   onResend: () => Promise<string | void>;
   onChangeEmail?: () => void;
+  hint?: string;
 }
 
 /** Waiting for an emailed code: the boxes, "Send again", and what to do when no email comes */
-const EmailCodeStep = ({ email, onCode, onResend, onChangeEmail }: Props) => {
+const EmailCodeStep = ({ email, onCode, onResend, onChangeEmail, hint = "If your inbox is full, use another email." }: Props) => {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -66,7 +67,7 @@ const EmailCodeStep = ({ email, onCode, onResend, onChangeEmail }: Props) => {
         ) : null}
       </div>
 
-      <p className="mt-2 text-sm text-gray-500">The code works for 15 minutes. No email? Look in your spam folder. If your inbox is full, use another email.</p>
+      <p className="mt-2 text-sm text-gray-500">The code works for 15 minutes. No email? Look in your spam folder. {hint}</p>
       <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-bold">
         <button type="button" onClick={resend} disabled={wait > 0 || sending || checking} className="min-h-9 text-[#1765a4] hover:underline disabled:text-gray-400 disabled:no-underline">
           {sending ? "Sending..." : wait > 0 ? `Send again in ${wait}s` : "Send the code again"}

@@ -219,7 +219,7 @@ const Profile = () => {
             <h3 className="text-lg font-bold text-brand-blue mb-4">Personal Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TextField label="Full Name" name="name" value={formData.name} onChange={handleChange} variant="outlined" fullWidth required sx={inputStyles} />
-              <TextField label="Email Address" name="email" value={formData.email} onChange={handleChange} type="email" variant="outlined" fullWidth required disabled sx={inputStyles} /> 
+              <TextField label="Email Address" name="email" value={formData.email} onChange={handleChange} type="email" variant="outlined" fullWidth required disabled helperText="You can change it in Settings > Account." sx={inputStyles} />
               
               <div className="w-full [&>div]:w-full mt-1">
                 <FunDatePicker 

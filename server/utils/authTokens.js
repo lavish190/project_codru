@@ -19,8 +19,8 @@ const tokenVersionMatches = (decoded, user) => (decoded.tv || 0) === (user.token
 
 // Reset links use their own secret, made from the login secret plus the current
 // password hash: a login token can't be used as a reset link (or the reverse), and
-// once the password changes the link stops working, so each link works only once.
-const resetSecret = (user) => `${process.env.TOKEN_SECRET}:reset:${user.password || "no-password"}:${user.tokenVersion || 0}`;
+// once the password or the email changes the link stops working, so each link works only once.
+const resetSecret = (user) => `${process.env.TOKEN_SECRET}:reset:${user.email}:${user.password || "no-password"}:${user.tokenVersion || 0}`;
 
 const signResetToken = (user) =>
   jwt.sign({ userId: String(user._id), purpose: "reset" }, resetSecret(user), { expiresIn: "1h" });

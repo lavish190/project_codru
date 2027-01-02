@@ -24,6 +24,7 @@ import { ThemeContext } from "../context/ThemeContext";
 import PageHeader from "./PageHeader";
 import DevicesSettings from "./DevicesSettings";
 import PinSettings from "./PinSettings";
+import ChangeEmail from "./ChangeEmail";
 import { signOutHere } from "../utils/accounts";
 import { friendlyAlertText } from "../utils/waText";
 
@@ -156,6 +157,7 @@ const AccountSettings = ({ userData, setUserData }: SettingsPanelProps) => {
       </div>
 
       <h3 className="text-xl font-display font-bold text-brand-blue mb-4">Security</h3>
+      <ChangeEmail onDone={(message) => { setAlertSeverity("success"); setAlertMessage(message); setShowAlert(true); }} />
       <form onSubmit={handlePasswordChange} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-5">
         <TextField 
           label="Current Password" 
