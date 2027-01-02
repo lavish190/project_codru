@@ -36,6 +36,7 @@ const PlanLead = require("./models/planLeadSchema");
 const { userBrochureTemplate, adminBrochureTemplate } = require("./utils/brochureTemplates");
 const { linkPlanLeadToCrm, linkEnquiryToCrm, recordBrochureView } = require("./utils/leadSync");
 const { normalizePhone } = require("./utils/phone");
+const { cleanEmail, problemWithNewEmail, moveToEmail } = require("./utils/accountEmail");
 
 dotenv.config({ path: "./config.env" });
 const app = express();
@@ -158,6 +159,7 @@ const { hiddenTestAccountIds } = require("./utils/testAccounts");
 
 app.use(require("./router/userauth.js"));
 app.use(require("./router/devices.js"));
+app.use(require("./router/changeEmail.js"));
 app.use(require("./router/postAuth.js"));
 app.use(require("./router/feedRoutes.js"));
 app.use(require("./router/courseauth.js"));
@@ -1841,6 +1843,19 @@ app.put("/admin/god-mode-edit/:id", authenticate, async (req, res) => {
     // 2. Data Protection: Prevent manual editing of sensitive/internal fields
     const protectedFields = ["_id", "__v", "password"];
     protectedFields.forEach((field) => delete updates[field]);
+
+    // A new email goes its own way: it must be free, and both emails are told
+    if (updates.email !== undefined) {
+      const target = await User.findById(userId).select("name username email").lean();
+      const email = cleanEmail(updates.email);
+      delete updates.email;
+      if (target && email !== cleanEmail(target.email)) {
+        const problem = await problemWithNewEmail(target, email);
+        if (problem) return res.status(400).json({ error: problem });
+        await moveToEmail(req.app, target, email, { admin: req.user.username });
+        delete updates.googleId; // went with the old email
+      }
+    }
 
     // 3. Perform the Update
     const updatedUser = await User.findByIdAndUpdate(

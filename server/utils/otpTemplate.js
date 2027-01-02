@@ -1,4 +1,7 @@
-const otpTemplate = (otp) => {
+const otpTemplate = (otp, {
+  title = "Verify Your Account",
+  text = "Welcome to the team! Use the secure verification code below to complete your registration.",
+} = {}) => {
   const LOGO_URL = "https://res.cloudinary.com/da6jhcsmm/image/upload/v1772999280/logo_no_bg1_mfmk8x.png"; 
 
   return `
@@ -13,9 +16,9 @@ const otpTemplate = (otp) => {
       </div>
 
       <div style="padding: 40px; background-color: #ffffff; text-align: center;">
-        <h2 style="color: #1765a4; font-size: 24px; margin-bottom: 12px; font-weight: 800;">Verify Your Account</h2>
+        <h2 style="color: #1765a4; font-size: 24px; margin-bottom: 12px; font-weight: 800;">${title}</h2>
         <p style="color: #64748b; font-size: 16px; line-height: 1.6; margin-bottom: 40px;">
-          Welcome to the team! Use the secure verification code below to complete your registration.
+          ${text}
         </p>
         
         <div style="cursor: pointer; background-color: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 30px; display: inline-block; transition: all 0.3s ease;">
