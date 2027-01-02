@@ -30,7 +30,7 @@ const recentBounces = () => {
 
 /** True when the code last sent to this email came back. Only answers while a code is waiting. */
 const codeCameBack = async (email) => {
-  const record = await OTP.findOne({ email }).sort({ createdAt: -1 });
+  const record = await OTP.findOne({ $or: [{ email }, { sentTo: email }] }).sort({ createdAt: -1 });
   if (!record) return false;
   if (record.undelivered) return true;
 

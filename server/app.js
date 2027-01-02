@@ -737,7 +737,14 @@ app.get("/auth/google/callback", async (req, res) => {
     returnTo = req.query.state || "/";
   }
 
-  if (!code) return res.status(400).json({ error: "Code missing from Google" });
+  // From the call booking page people come back there, whatever happens: it has their form
+  const booking = source === "booking";
+  const bookingPage = `${(process.env.FRONTEND_URL || "").replace(/\/$/, "")}/homeschool-application`;
+
+  if (!code) {
+    if (booking) return res.redirect(bookingPage);
+    return res.status(400).json({ error: "Code missing from Google" });
+  }
 
   try {
     const loginClient = createGoogleOAuthClient();
@@ -750,7 +757,7 @@ app.get("/auth/google/callback", async (req, res) => {
     // Google login and password login share one account, matched by email. Only link
     // when Google says it has verified that email.
     if (!data.email || data.verified_email === false) {
-      return res.redirect(`${process.env.FRONTEND_URL}/signin?error=email_not_verified`);
+      return res.redirect(booking ? bookingPage : `${process.env.FRONTEND_URL}/signin?error=email_not_verified`);
     }
 
     // Emails may have been saved with capitals at sign-up, so match case-insensitively (A24)
@@ -770,8 +777,8 @@ app.get("/auth/google/callback", async (req, res) => {
         username: baseUsername,
         photo: data.picture,
         isEmailVerified: true,
-        role: "User",
-        askRole: true,
+        role: booking ? "Parent" : "User",
+        askRole: !booking, // the booking page already says "Parent"
         googleId: data.id,           
         authProvider: "google",
         ...agreedNow() // the pages say so under the Google button
@@ -910,7 +917,7 @@ app.get("/auth/google/callback", async (req, res) => {
     
   } catch (error) {
     console.error("Google Auth Error:", error);
-    res.redirect(`${process.env.FRONTEND_URL}/signin?error=auth_failed`);
+    res.redirect(booking ? bookingPage : `${process.env.FRONTEND_URL}/signin?error=auth_failed`);
   }
 });
 

@@ -26,7 +26,7 @@ const otpTemplate = (otp) => {
         </div>
 
         <p style="color: #94a3b8; font-size: 13px; margin-top: 40px;">
-          This code will expire in 10 minutes for your security.<br>
+          This code will expire in 15 minutes for your security.<br>
           If you didn't request this, please ignore this email.
         </p>
       </div>

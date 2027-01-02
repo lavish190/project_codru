@@ -3,15 +3,24 @@ import { TextField, Button, Dialog, Autocomplete, Checkbox, FormControlLabel } f
 import { UserCheck, Calendar as CalendarIcon, Clock, Loader2, ArrowRight, Lock, Mail, Globe, ChevronLeft, ChevronRight, AlertTriangle } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import BookingConfirmed from "./BookingConfirmed";
-import { AgreementTick } from "../../Declarations";
-import CodeNotDelivered from "../../CodeNotDelivered";
+import { AgreementTick, GoogleAgreement } from "../../Declarations";
+import EmailCodeStep from "../../EmailCodeStep";
+import GoogleIcon from "../../../assets/google.svg?url";
 import { AdmissionData } from "../AdmissionPortal";
 import { trackAdsConversion } from "../../../utils/googleAds";
 import { trackMetaBooking, trackMetaPageView } from "../../../utils/metaPixel";
 import { signOutAccount, startAccount } from "../../../utils/accounts";
+import { isInAppBrowser } from "../../../utils/inAppBrowser";
+import { forgetBooking, keepBooking, keptBooking } from "../../../utils/pendingBooking";
 
 interface Props {
   admissionData: AdmissionData | null;
+}
+
+interface BookingDetails {
+  parentName: string; email: string; phone: string; childAge: string | number; currentSchooling: string;
+  slot: Date;
+  whatsappOk: boolean;
 }
 
 // 🌍 Get Browser Timezones safely
@@ -60,7 +69,6 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
   // 🚨 NEW: Override Warning State
   const [showOverrideWarning, setShowOverrideWarning] = useState(false);
 
-  const [otpValue, setOtpValue] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
 
@@ -97,6 +105,41 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
   });
 
   const handleInputChange = (e: any) => setFormData({ ...formData, [e.target.name]: e.target.value });
+
+  const keepForm = (step: "code" | "password" | "google") => {
+    const { parentName, email, phone, childAge, currentSchooling, selectedDate, selectedSlotObj } = formData;
+    if (!selectedSlotObj) return;
+    keepBooking({ form: { parentName, email, phone, childAge, currentSchooling, selectedDate }, slot: selectedSlotObj.toISOString(), step, whatsappOk });
+  };
+
+  // Back on the page after a reload (phones do that when someone goes to read their mail) or
+  // from Google: the form is filled in again and they carry on where they were.
+  const returned = useRef(false);
+  const provenEmail = useRef(""); // signed in with it on this page just now
+  const [finishing, setFinishing] = useState(false);
+  useEffect(() => {
+    if (returned.current) return;
+    returned.current = true;
+    const kept = keptBooking();
+    if (!kept) return;
+    if (admissionData?.meetLink) return forgetBooking();
+    const token = localStorage.getItem("jwtoken");
+    const slot = new Date(kept.slot);
+    // Google may have been another email than the one in the form: the account's email counts
+    const form = { ...kept.form, email: (kept.step === "google" && admissionData?.email) || kept.form.email };
+    setFormData(prev => ({ ...prev, ...form, selectedSlotObj: slot }));
+    setViewDate(slot);
+    setWhatsappOk(kept.whatsappOk);
+    if (kept.step !== "google") {
+      if (kept.step === "code") setShowOtpModal(true);
+      else setShowNewUserModal(true);
+    } else if (token && admissionData) {
+      setFinishing(true);
+      executeBooking(token, { ...form, slot, whatsappOk: kept.whatsappOk }).finally(() => setFinishing(false));
+    } else {
+      setShowOtpModal(true); // they came back without choosing a Google account
+    }
+  }, []);
 
   useEffect(() => {
     if (admissionData?.meetLink) {
@@ -218,78 +261,104 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
       return; 
     }
 
-    // If emails match or they aren't logged in, proceed normally!
+    // Signed in with this email: it is proven already, so no code is needed
+    const token = localStorage.getItem("jwtoken");
+    if (token && (admissionData?.email || provenEmail.current === formData.email)) {
+      executeBooking(token);
+      return;
+    }
     executeBookingFlow();
+  };
+
+  const sendCode = async (): Promise<string | void> => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API}api/start-admission`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formData)
+      });
+      if (!res.ok) return (await res.json().catch(() => ({}))).error || "We couldn't send the code. Please try again.";
+    } catch { return "No internet. Please try again."; }
   };
 
   // 🚨 NEW: Moved the actual API logic into its own function so the modal can trigger it
   const executeBookingFlow = async () => {
     setIsSubmitting(true);
-    try {
-      const res = await fetch(`${import.meta.env.VITE_API}api/start-admission`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formData)
-      });
-      const data = await res.json();
-      if (res.ok) {
-        // Same step for everyone: prove the email first (AD18)
-        setOtpValue("");
-        setShowOtpModal(true);
-      } else alert(data.error || "Failed to process details.");
-    } catch (error) { alert("Network error."); } 
-    finally { setIsSubmitting(false); }
+    const problem = await sendCode();
+    setIsSubmitting(false);
+    if (problem) return alert(problem);
+    // Same step for everyone: prove the email first (AD18)
+    keepForm("code");
+    setShowOtpModal(true);
   };
 
-  const executeBooking = async (token: string) => {
+  const executeBooking = async (token: string, details: BookingDetails = { ...formData, slot: formData.selectedSlotObj!, whatsappOk }) => {
     setIsSubmitting(true);
+    provenEmail.current = details.email;
+    forgetBooking();
     try {
-      const startDateTime = formData.selectedSlotObj!;
+      const startDateTime = details.slot;
       const res = await fetch(`${import.meta.env.VITE_API}api/confirm-discovery-call`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({
-          title: `Discovery Call: ${formData.parentName}`,
+          title: `Discovery Call: ${details.parentName}`,
           date: startDateTime.toISOString(), 
-          description: `Age: ${formData.childAge}\nSchooling: ${formData.currentSchooling}`,
-          parentName: formData.parentName,
-          phone: formData.phone,
-          email: formData.email,
-          childAge: formData.childAge,
-          currentSchooling: formData.currentSchooling,
-          whatsappOk
+          description: `Age: ${details.childAge}\nSchooling: ${details.currentSchooling}`,
+          parentName: details.parentName,
+          phone: details.phone,
+          email: details.email,
+          childAge: details.childAge,
+          currentSchooling: details.currentSchooling,
+          whatsappOk: details.whatsappOk
         })
       });
       const data = await res.json();
       if (res.ok) {
-        trackAdsConversion("discoveryCall", { email: formData.email, phone: formData.phone });
+        trackAdsConversion("discoveryCall", { email: details.email, phone: details.phone });
         trackMetaBooking();
         setFormData(prev => ({ ...prev, meetLink: data.meetLink, meetingDateISO: startDateTime.toISOString() }));
         setShowOtpModal(false);
         setShowNewUserModal(false);
         setIsConfirmed(true);
-      } else alert(data.error || "Failed to book slot. It may have just been taken!");
+      } else {
+        // Signed in by now: the form is open again, and the next try needs no code
+        setShowOtpModal(false);
+        setShowNewUserModal(false);
+        alert(data.error || "Failed to book slot. It may have just been taken!");
+      }
     } catch (error) { alert("Booking error."); } 
     finally { setIsSubmitting(false); }
   };
 
   // Existing account -> logged in and booked. New email -> ask for a password next.
-  const handleOtpEntered = async (finalOtp: string) => {
+  const handleOtpEntered = async (code: string): Promise<string | void> => {
     try {
       const res = await fetch(`${import.meta.env.VITE_API}api/verify-admission-otp`, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: formData.email, otp: finalOtp }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: formData.email, otp: code }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setOtpValue("");
-        return alert(data.error || "Invalid code.");
-      }
+      if (!res.ok) return data.error || "That code isn't right.";
       if (data.token) {
         startAccount(data.token);
-        executeBooking(data.token);
+        await executeBooking(data.token);
       } else if (data.needsAccount) {
+        keepForm("password");
         setShowOtpModal(false);
         setShowNewUserModal(true);
       }
-    } catch (error) { alert("Verification failed."); }
+    } catch { return "No internet. Please try again."; }
+  };
+
+  const changeEmail = () => {
+    forgetBooking();
+    setShowOtpModal(false);
+    setShowNewUserModal(false);
+    // after the dialog has closed and given the focus back
+    setTimeout(() => document.querySelector<HTMLInputElement>('input[name="email"]')?.focus(), 400);
+  };
+
+  const continueWithGoogle = () => {
+    keepForm("google");
+    window.location.href = `${import.meta.env.VITE_API}auth/google?source=booking&returnTo=/homeschool-application`;
   };
 
   const handleNewUserSubmit = async () => {
@@ -521,36 +590,26 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
         )}
       </AnimatePresence>
 
-      <Dialog open={showOtpModal} onClose={() => setShowOtpModal(false)} slotProps={{ paper: { style: { borderRadius: '24px', padding: '10px' } } }}>
-        <div className="p-8 text-center flex flex-col items-center">
+      {/* Both stay open when someone taps beside them: that used to lose the code */}
+      <Dialog open={showOtpModal} slotProps={{ paper: { sx: { borderRadius: '24px', m: 2, width: '100%', maxWidth: 440 } } }}>
+        <div className="px-5 py-7 sm:px-10 sm:py-9 text-center flex flex-col items-center">
           <Mail className="w-12 h-12 text-[#1765a4] mb-4" />
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Check Your Email</h3>
-          <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b>{formData.email}</b> to verify and book.</p>
-          <CodeNotDelivered email={formData.email} onEdit={() => {
-            setShowOtpModal(false);
-            // after the dialog has closed and given the focus back
-            setTimeout(() => document.querySelector<HTMLInputElement>('input[name="email"]')?.focus(), 400);
-          }} />
-          <div className="flex justify-center gap-3 mb-6">
-            {[0, 1, 2, 3, 4, 5].map((index) => (
-              <input key={index} id={`otp-${index}`} type="text" maxLength={1} value={otpValue[index] || ""}
-                onChange={(e) => {
-                  const val = e.target.value.replace(/\D/g, "");
-                  const otpArray = otpValue.split("");
-                  otpArray[index] = val;
-                  const newOtp = otpArray.join("");
-                  setOtpValue(newOtp);
-                  if (val && index < 5) document.getElementById(`otp-${index + 1}`)?.focus();
-                  if (newOtp.length === 6) handleOtpEntered(newOtp);
-                }}
-                className="w-11 h-12 sm:w-12 sm:h-14 text-center text-2xl font-black text-[#1765a4] bg-slate-50 border-2 border-slate-200 rounded-xl outline-none focus:border-[#1765a4]"
-              />
-            ))}
-          </div>
+          <p className="text-gray-500 mb-6 text-sm">Enter the code sent to <b className="break-words">{formData.email}</b> to verify and book.</p>
+          <EmailCodeStep email={formData.email} onCode={handleOtpEntered} onResend={sendCode} onChangeEmail={changeEmail} />
+          {!isInAppBrowser() && (
+            <div className="mt-5 w-full border-t border-gray-100 pt-5">
+              <p className="mb-3 text-sm text-gray-500">Or book without a code:</p>
+              <button type="button" onClick={continueWithGoogle} className="w-full flex items-center justify-center gap-3 bg-white border-2 border-gray-200 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-50 hover:border-gray-300 transition-all">
+                <img src={GoogleIcon} alt="" className="w-5 h-5" /> Continue with Google
+              </button>
+              <GoogleAgreement />
+            </div>
+          )}
         </div>
       </Dialog>
 
-      <Dialog open={showNewUserModal} onClose={() => setShowNewUserModal(false)} slotProps={{ paper: { style: { borderRadius: '24px', padding: '10px' } } }}>
+      <Dialog open={showNewUserModal} slotProps={{ paper: { style: { borderRadius: '24px', padding: '10px' } } }}>
         <div className="p-8 text-center flex flex-col items-center w-full max-w-sm">
           <Lock className="w-12 h-12 text-[#ed7f23] mb-4" />
           <h3 className="text-2xl font-display font-bold text-[#1765a4] mb-2">Create Parent Account</h3>
@@ -558,10 +617,15 @@ const DiscoveryOrchestrator: React.FC<Props> = ({ admissionData }) => {
           <input type="password" placeholder="Create Password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
             className="w-full pl-4 py-3 mb-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-[#1765a4]" />
           <div className="mb-6 w-full"><AgreementTick checked={agreed} onChange={setAgreed} /></div>
-          <Button onClick={handleNewUserSubmit} disabled={!agreed} variant="contained" fullWidth sx={{ backgroundColor: '#ed7f23', borderRadius: '12px', padding: '12px', fontWeight: 'bold', textTransform: 'none' }}>
-            Create Account & Book Call
+          <Button onClick={handleNewUserSubmit} disabled={!agreed || isSubmitting} variant="contained" fullWidth sx={{ backgroundColor: '#ed7f23', borderRadius: '12px', padding: '12px', fontWeight: 'bold', textTransform: 'none' }}>
+            {isSubmitting ? "Booking..." : "Create Account & Book Call"}
           </Button>
+          <button type="button" onClick={changeEmail} disabled={isSubmitting} className="mt-4 text-sm font-bold text-gray-400 hover:text-gray-600">Use another email</button>
         </div>
+      </Dialog>
+
+      <Dialog open={finishing} slotProps={{ paper: { sx: { borderRadius: '24px' } } }}>
+        <div role="status" className="p-8 flex items-center gap-3 font-bold text-[#1765a4]"><Loader2 className="animate-spin" /> Booking your call...</div>
       </Dialog>
     </div>
   );

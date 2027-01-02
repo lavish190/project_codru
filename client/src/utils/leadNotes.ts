@@ -1,9 +1,9 @@
 export interface Part { question?: string; text: string }
 
-const AD_FORM = /^(Facebook|Instagram) ad form, /;
+const AD_FORM = /^((Facebook|Instagram) ad form|Discovery call form), /;
 const WEBSITE_NOTE = /^Website message, /; // an older note below the form
 
-// A saved note is plain text. Under an "ad form" line, each question has its answer on the
+// A saved note is plain text. Under an "ad form" line (or "Discovery call form"), each question has its answer on the
 // next line (server/utils/leadSync.js); the first leads had both on one line.
 export const parseNotes = (notes: string): Part[] => {
   const parts: Part[] = [];
