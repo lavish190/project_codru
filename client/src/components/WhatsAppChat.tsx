@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import { socket } from '../socket';
-import { MessageSquare, Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
+import { MessageSquare, Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import { searchItems } from '../utils/searchText';
+import TemplateDialog from './TemplateDialog';
 import { friendlyWaMessage, ownWhatsAppLink, whyNotDelivered } from "../utils/waText";
 
 export interface WhatsAppMessage {
@@ -129,7 +130,6 @@ const WhatsAppChat: React.FC = () => {
 
     // 🚨 NEW: States for Pre-Flight Variable Modal
     const [pendingTemplate, setPendingTemplate] = useState<any | null>(null);
-    const [templateVariables, setTemplateVariables] = useState<string[]>([]);
 
     const [showNewContactModal, setShowNewContactModal] = useState(false);
     const [newContactName, setNewContactName] = useState("");
@@ -566,7 +566,6 @@ const WhatsAppChat: React.FC = () => {
         // If template has variables, open the modal!
         if (template.variableCount && template.variableCount > 0) {
             setPendingTemplate(template);
-            setTemplateVariables(new Array(template.variableCount).fill(""));
         } else {
             // No variables? Send instantly!
             executeTemplateSend(template, []);
@@ -587,7 +586,7 @@ const WhatsAppChat: React.FC = () => {
             setPendingTemplate(null); // Close modal on success
         } catch (err) {
             console.error("Failed to send template:", err);
-            showToast("Failed to send template. Please check your connection and template configuration.", "error");
+            showToast(axios.isAxiosError(err) && err.response?.data?.error || "Failed to send template. Please check your connection and template configuration.", "error");
         } finally {
             setIsSendingTemplate(false);
         }
@@ -1131,65 +1130,16 @@ const WhatsAppChat: React.FC = () => {
                 </div>
             </div>
 
-            {/* 🚨 NEW: PRE-FLIGHT VARIABLES MODAL */}
+            {/* Fill in a template's blanks before it goes out */}
             {pendingTemplate && (
-                <div className="fixed inset-0 z-2000 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2000 p-6 w-full max-w-sm shadow-2xl animate-in zoom-in duration-200">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-bold text-slate-800">Complete Template</h3>
-                            <button onClick={() => setPendingTemplate(null)} className="text-slate-400 hover:bg-slate-100 p-2 rounded-full transition">
-                                <X size={20}/>
-                            </button>
-                        </div>
-                        
-                        <p className="text-sm text-slate-500 mb-6">This template requires {pendingTemplate.variableCount} custom variables.</p>
-
-                        <div className="space-y-5">
-                            {Array.from({ length: pendingTemplate.variableCount }).map((_, i) => (
-                                <div key={i}>
-                                    <div className="flex justify-between items-center mb-1.5">
-                                        <label className="text-xs font-bold text-slate-500 uppercase ml-1">Variable {`{{${i + 1}}}`}</label>
-                                        
-                                        {/* Auto-Fill Button */}
-                                        <button 
-                                            type="button"
-                                            onClick={() => {
-                                                const newVars = [...templateVariables];
-                                                newVars[i] = activeContact?.name || "";
-                                                setTemplateVariables(newVars);
-                                            }}
-                                            className="text-[10px] font-bold text-brand-blue bg-blue-50 px-2 py-1 rounded-lg flex items-center gap-1 hover:bg-blue-100 transition"
-                                        >
-                                            <UserPlus size={12} /> Auto-fill Contact Name
-                                        </button>
-                                    </div>
-                                    
-                                    <input 
-                                        type="text" 
-                                        value={templateVariables[i] || ""}
-                                        onChange={(e) => {
-                                            const newVars = [...templateVariables];
-                                            newVars[i] = e.target.value;
-                                            setTemplateVariables(newVars);
-                                        }}
-                                        placeholder={`Enter text for {{${i + 1}}}`}
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 transition-all" 
-                                    />
-                                </div>
-                            ))}
-                            
-                            <div className="pt-4">
-                                <button 
-                                    onClick={() => executeTemplateSend(pendingTemplate, templateVariables)}
-                                    disabled={isSendingTemplate || templateVariables.some(v => !v.trim())}
-                                    className="w-full py-3.5 bg-brand-blue text-white font-black rounded-xl shadow-lg shadow-blue-500/30 hover:bg-blue-700 disabled:opacity-50 active:scale-95 transition-all flex justify-center items-center gap-2"
-                                >
-                                    {isSendingTemplate ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Send size={18}/> SEND NOW</>}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <TemplateDialog
+                    key={pendingTemplate._id}
+                    template={pendingTemplate}
+                    contactName={activeContact?.name}
+                    sending={isSendingTemplate}
+                    onClose={() => setPendingTemplate(null)}
+                    onSend={(values) => executeTemplateSend(pendingTemplate, values)}
+                />
             )}
 
             {/* ADD CONTACT MODAL */}
@@ -1332,6 +1282,8 @@ const WhatsAppChat: React.FC = () => {
                                                     <input 
                                                         type="number" min="0" max="5"
                                                         value={tpl.variableCount || 0} 
+                                                        disabled={typeof tpl.body === "string"}
+                                                        title={typeof tpl.body === "string" ? "Counted from the approved text" : undefined}
                                                         onChange={(e) => setAllTemplates(prev => prev.map(t => t._id === tpl._id ? { ...t, variableCount: parseInt(e.target.value) || 0 } : t))}
                                                         className="w-full mt-1.5 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue text-center" 
                                                     />

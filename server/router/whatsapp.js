@@ -12,6 +12,7 @@ const Lead = require('../models/Lead');
 const Task = require('../models/Task');
 const authenticate = require("../middleware/authenticate"); // Import it
 const crypto = require('crypto');
+const { blanksIn } = require("../utils/templateText");
 const { requireStaff, STAFF_ROOM } = require("../middleware/requireRole");
 
 // Inbox, contacts, templates and leads are for the CuTe team only
@@ -529,7 +530,8 @@ router.post('/send-template', staffOnly, async (req, res) => {
 
     } catch (error) {
         console.error("Template Error:", error.response?.data || error.message);
-        res.status(500).json({ error: "Failed to send template" });
+        const meta = error.response?.data?.error;
+        res.status(500).json({ error: meta ? `WhatsApp didn't accept it: ${meta.error_data?.details || meta.message}` : "Failed to send template" });
     }
 });
 
@@ -578,6 +580,9 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
                 comp => comp.type === 'BUTTONS' && comp.buttons.some(b => b.type === 'FLOW')
             );
 
+            const body = mt.components.find((comp) => comp.type === 'BODY')?.text || "";
+            const variableCount = blanksIn(body);
+
             const existing = await Template.findOne({ metaName: mt.name });
 
             if (!existing) {
@@ -587,6 +592,7 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
                     language: mt.language,
                     metaStatus: mt.status,
                     requiresImage: hasImageHeader,
+                    body, variableCount,
                     isFlow: hasFlowButton, // Saves the Flow status!
                     headerImageUrl: "", 
                     isConfigured: !hasImageHeader 
@@ -595,6 +601,7 @@ router.post('/templates/sync', staffOnly, async (req, res) => {
             } else {
                 existing.metaStatus = mt.status;
                 existing.isFlow = hasFlowButton; // Update existing ones
+                existing.set({ body, variableCount });
                 await existing.save();
             }
         } 
