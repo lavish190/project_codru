@@ -9,7 +9,7 @@ import {
     Eye, FileText, MessageCircle, Briefcase, Download, CalendarPlus, CalendarDays } from 'lucide-react';
 import { showPhone } from '../utils/phone';
 import { wheelScrollX } from '../utils/wheelScrollX';
-import { keepScroll, readManagementView, restoreScroll, saveManagementView, type ManagementTab, type TaskView } from '../utils/managementView';
+import { holdSideways, keepScroll, readManagementView, restoreScroll, saveManagementView, showBoardColumn, type ManagementTab, type TaskView } from '../utils/managementView';
 import SendDetailsDialog, { type LeadDetails, type LeadMeeting } from "./SendDetailsDialog";
 import { meetingTimeText } from "../utils/meetingTime";
 import CopyButton from "./CopyButton";
@@ -17,6 +17,7 @@ import FeesPdf from "./FeesPdf";
 import LeadNotes from "./LeadNotes";
 import LeadsDownload from "./LeadsDownload";
 import { nextTasks, stageOf } from "../utils/leadsFile";
+import { searchItems } from "../utils/searchText";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
@@ -201,6 +202,7 @@ const CRM = () => {
     // Refs
     const filterRef = useRef<HTMLDivElement>(null);
     const boardsRef = useRef<HTMLDivElement>(null);
+    const putBoardBack = useRef<(() => void) | undefined>(undefined);
     const clickStartPos = useRef<{x: number, y: number} | null>(null);
 
     // Drag & Drop State
@@ -254,10 +256,12 @@ const CRM = () => {
         });
     }, [activeTab, taskView, staffFilter]);
 
-    // Boards are drawn again after loading and on every change of view
+    // Boards are drawn again after loading and on every change of view. They also go back to
+    // where they were when a search is cleared.
+    const searching = !!searchQuery.trim();
     useLayoutEffect(() => {
         if (boardsRef.current) restoreScroll(boardsRef.current);
-    }, [activeTab, taskView, isLoading]);
+    }, [activeTab, taskView, isLoading, searching]);
 
     useLayoutEffect(() => keepScroll(boardsRef.current), [isLoading]);
 
@@ -470,20 +474,23 @@ const CRM = () => {
     };
 
     // Filter Logic
-    const filteredTasks = tasks.filter(task => {
-        const matchesSearch = task.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                              (task.description && task.description.toLowerCase().includes(searchQuery.toLowerCase()));
-        const matchesStaff = !staffFilter || task.assignedTo.some(u => u.username === staffFilter.username);
-        return matchesSearch && matchesStaff;
-    });
+    const filteredTasks = searchItems(tasks, searchQuery, t => ({ names: [t.leadId?.name], notes: [t.title, t.description] }))
+        .filter(task => !staffFilter || task.assignedTo.some(u => u.username === staffFilter.username));
+    const filteredLeads = searchItems(leads, searchQuery, l => ({ names: [l.name, showPhone(l.phoneNumber), l.email], notes: [l.description] }))
+        .filter(l => !staffFilter || l.assignedTo?.some(u => u.username === staffFilter.username));
 
     // A follow-up from a lead card goes to the person who has the lead, or to whoever is adding it
     const addFollowUp = (lead: Lead) => openNewTaskModal(
         lead.assignedTo?.[0]?.username || localStorage.getItem("Username") || undefined, lead._id, undefined, `Call ${lead.name || showPhone(lead.phoneNumber)}`
     );
+    // A search shows the first column that has a match, which can be off screen
+    const matchingStages = searching ? PIPELINE_STAGES.filter(stage => filteredLeads.some(l => stageOf(l) === stage)).join("|") : "";
+    useEffect(() => {
+        if (boardsRef.current && matchingStages) showBoardColumn(boardsRef.current, "pipeline", matchingStages.split("|"));
+    }, [matchingStages, activeTab]);
+
     const expandedLead = leads.find(l => l._id === expandedItem?.lead?._id);
     const nextTaskOf = nextTasks(tasks);
-    const leadSearch = searchQuery.trim().toLowerCase();
 
     const pendingTasks = filteredTasks.filter(t => t.status !== 'Completed');
     const completedTasks = filteredTasks.filter(t => t.status === 'Completed');
@@ -630,8 +637,13 @@ const CRM = () => {
                         <input 
                             type="text" placeholder={`Search ${activeTab}...`} value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-xl outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 text-sm transition-all"
+                            className="w-full pl-10 pr-10 py-2 bg-white border border-gray-200 rounded-xl outline-none focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/10 text-sm transition-all"
                         />
+                        {searchQuery && (
+                            <button onClick={() => setSearchQuery("")} title="Clear search" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-brand-blue">
+                                <X size={16} />
+                            </button>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-3 w-full md:w-auto">
@@ -702,7 +714,14 @@ const CRM = () => {
                         <Loader2 className="w-10 h-10 text-brand-blue animate-spin" />
                     </div>
                 ) : (
-                    <div ref={boardsRef} data-searching={searchQuery ? true : undefined} className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
+                    <div
+                        ref={boardsRef}
+                        data-searching={searching || undefined}
+                        // The browser slides a board sideways when a card is held near its edge
+                        onDragStart={(e) => { putBoardBack.current = holdSideways(e.currentTarget); }}
+                        onDrop={() => putBoardBack.current?.()}
+                        onDragEnd={() => putBoardBack.current?.()}
+                        className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
                         
                         {/* =========================================
                             ✅ 1. TASK VIEW: HIGH-DENSITY LIST
@@ -872,13 +891,7 @@ const CRM = () => {
                         {(activeTab === 'pipeline' || activeTab === 'split') && (
                             <div data-scroll="pipeline" ref={wheelScrollX} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth`}>
                                 {PIPELINE_STAGES.map(stage => {
-                                    const columnLeads = leads.filter(l => {
-                                        const matchesStage = stageOf(l) === stage;
-                                        const matchesSearch = [l.name, showPhone(l.phoneNumber), l.email, l.description].some(text => text?.toLowerCase().includes(leadSearch));
-                                        const matchesStaff = !staffFilter || (l.assignedTo && l.assignedTo.some(u => u.username === staffFilter.username));
-                                        
-                                        return matchesStage && matchesSearch && matchesStaff;
-                                    });
+                                    const columnLeads = filteredLeads.filter(l => stageOf(l) === stage);
                                     return (
                                         <div key={stage} onDragOver={handleDragOver} onDrop={(e) => handleLeadDrop(e, stage)} className="flex flex-col w-75 shrink-0 h-full max-h-full">
                                             <div className={`flex items-center justify-between p-3 rounded-t-2xl border-b-2 ${stage === 'Converted' ? 'bg-green-50 border-green-500 text-green-700' : stage === 'Lost' ? 'bg-rose-50 border-rose-500 text-rose-700' : stage === 'Trial Scheduled' ? 'bg-brand-blue/10 border-brand-blue text-brand-blue' : 'bg-gray-100 border-gray-300 text-gray-700'}`}>
@@ -962,7 +975,7 @@ const CRM = () => {
 
                                                     </div>
                                                 ))}
-                                                {columnLeads.length === 0 && <div className="text-center p-4 text-xs text-gray-400 font-medium border-2 border-dashed border-gray-200 rounded-xl">Drop leads here</div>}
+                                                {columnLeads.length === 0 && <div className="text-center p-4 text-xs text-gray-400 font-medium border-2 border-dashed border-gray-200 rounded-xl">{searchQuery.trim() ? "No match here" : "Drop leads here"}</div>}
                                             </div>
                                         </div>
                                     )

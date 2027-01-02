@@ -23,3 +23,14 @@ export const friendlyWaMessage = (text?: string | null) => {
 // "💬 WhatsApp: Asha sent an unsupported" -> "... sent a message WhatsApp can't show here"
 export const friendlyAlertText = (text?: string | null) =>
   (text || "").replace(/(WhatsApp: .* sent) an? (\w+)$/, (_m, start: string, type: string) => `${start} ${TYPE_WORDS[type] || CANT_SHOW}`);
+
+// WhatsApp's own wording for its limit on marketing messages (error 131049) explains nothing
+export const whyNotDelivered = (error: string) =>
+  /healthy ecosystem/i.test(error)
+    ? "WhatsApp limits how many marketing messages one person gets, and held this one back. Trying again today won't help."
+    : error;
+
+// Opens the message in the WhatsApp of the person who clicks, ready to send. Files can't be
+// part of such a link, so the line with the PDF's name is left out.
+export const ownWhatsAppLink = (phone: string, text: string) =>
+  `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text.replace(/^📄 .*\n+/u, ""))}`;

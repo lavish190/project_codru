@@ -6,13 +6,16 @@
 // Use it as a ref:  <div ref={wheelScrollX} className="overflow-x-auto ...">
 //
 // - Over a list inside the area that scrolls up and down by itself (a pipeline
-//   column with many leads), the wheel keeps scrolling that list.
+//   column with many leads), the wheel keeps scrolling that list. When the list is at
+//   its top, a new turn upwards brings the area back towards its first column.
 // - Trackpad side swipes, Shift + wheel and pinch-to-zoom are left to the browser.
 // - At either end the wheel is let go, so the page around the area scrolls as usual.
 // - Touch screens don't send wheel events, so swiping is untouched.
 
 const LINE_PX = 40; // one wheel "line" (Firefox sends lines, not pixels)
 const SMOOTH_MS = 320; // how long one smooth wheel step takes to settle
+
+const NEW_TURN_MS = 250; // a pause this long starts a new turn of the wheel
 
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -28,6 +31,7 @@ export const attachWheelScrollX = (el: HTMLElement): (() => void) => {
   // restarting from wherever the animation happens to be.
   let target = 0;
   let settlesAt = 0;
+  let listMovedAt = 0; // the last time a list inside the area used the wheel
 
   const onWheel = (e: WheelEvent) => {
     if (e.defaultPrevented || e.ctrlKey || e.shiftKey) return;
@@ -35,7 +39,12 @@ export const attachWheelScrollX = (el: HTMLElement): (() => void) => {
     if (!dy || Math.abs(e.deltaX) >= Math.abs(dy)) return;
 
     for (let node = e.target as Element | null; node && node !== el; node = node.parentElement) {
-      if (scrollsUpAndDown(node)) return;
+      if (!scrollsUpAndDown(node)) continue;
+      const stillTurning = performance.now() - listMovedAt < NEW_TURN_MS;
+      if (dy > 0 || node.scrollTop > 0 || stillTurning) {
+        listMovedAt = performance.now();
+        return;
+      }
     }
 
     const max = el.scrollWidth - el.clientWidth;

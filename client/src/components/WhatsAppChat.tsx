@@ -4,7 +4,8 @@ import { socket } from '../socket';
 import { MessageSquare, Search, Send, Phone, User, Clock, AlertCircle, Loader2, Sparkles, ArrowLeft, Plus, X, Settings, RefreshCw, CheckCircle2, UserPlus, Paperclip, FileText, Archive, Inbox } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { wheelScrollX } from '../utils/wheelScrollX';
-import { friendlyWaMessage } from "../utils/waText";
+import { searchItems } from '../utils/searchText';
+import { friendlyWaMessage, ownWhatsAppLink, whyNotDelivered } from "../utils/waText";
 
 export interface WhatsAppMessage {
     _id: string;
@@ -116,7 +117,7 @@ const WhatsAppChat: React.FC = () => {
     const [messages, setMessages] = useState<WhatsAppMessage[]>([]);
     const [inputText, setInputText] = useState<string>("");
     const [isLoading, setIsLoading] = useState<boolean>(false);
-    const messagesEndRef = useRef<HTMLDivElement | null>(null);
+    const messagesRef = useRef<HTMLDivElement | null>(null);
     
     // Dynamic Template States
     const [templates, setTemplates] = useState<any[]>([]); 
@@ -280,7 +281,9 @@ const WhatsAppChat: React.FC = () => {
         // Opening a chat jumps straight to the end; a smooth scroll through a long history lagged
         const behavior: ScrollBehavior = jumpToBottomRef.current ? "auto" : "smooth";
         jumpToBottomRef.current = false;
-        messagesEndRef.current?.scrollIntoView({ behavior, block: "end" });
+        // Only the messages move: scrollIntoView can also slide the whole page sideways
+        const list = messagesRef.current;
+        list?.scrollTo({ top: list.scrollHeight, behavior });
     }, [messages]);
 
     const activeContact = contacts.find(c => c._id === selectedContactId);
@@ -749,12 +752,7 @@ const WhatsAppChat: React.FC = () => {
                                 Chats here don't show in leads and don't send alerts. New chats that only send messages WhatsApp can't show (usually business marketing) land here on their own.
                             </p>
                         )}
-                        {contacts
-                            .filter(c => (folder === "other") === !!c.isOther)
-                            .filter(c => 
-                                c.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                                c.phoneNumber?.includes(searchTerm)
-                            )
+                        {searchItems(contacts.filter(c => (folder === "other") === !!c.isOther), searchTerm, c => ({ names: [c.name, c.phoneNumber] }))
                             .map((contact) => (
                                 <button 
                                     key={contact._id}
@@ -804,7 +802,7 @@ const WhatsAppChat: React.FC = () => {
                 {/* RIGHT CHAT AREA */}
                 <div className={`
                     ${!selectedContactId ? 'hidden' : 'flex'} 
-                    flex-1 flex-col bg-white relative w-full md:flex
+                    flex-1 min-w-0 flex-col bg-white relative w-full md:flex
                 `}>
                     <div className="h-16 px-4 md:px-6 border-b border-gray-100 flex items-center bg-white z-10 shrink-0 gap-3">
                         {/* Back Button (Mobile) */}
@@ -881,7 +879,7 @@ const WhatsAppChat: React.FC = () => {
                     </div>
 
                     {/* CHAT MESSAGES AREA */}
-                    <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3 relative">
+                    <div ref={messagesRef} className="flex-1 overflow-y-auto p-4 flex flex-col gap-3 relative">
                         {isLoading && messages.length === 0 ? (
                             <div className="flex items-center justify-center h-full">
                                 <Loader2 size={28} className="animate-spin text-brand-blue" />
@@ -996,7 +994,7 @@ const WhatsAppChat: React.FC = () => {
                                                                     )}
                                                                 </div>
                                                                 
-                                                                <div className="flex items-center gap-1.5 mt-1.5 text-[10px] font-medium tracking-wide">
+                                                                <div className="flex flex-wrap items-center justify-end gap-1.5 mt-1.5 text-[10px] font-medium tracking-wide">
                                                                     <span className="text-slate-400">Sent {msgTime}</span>
                                                                     
                                                                     {dlvTime && (
@@ -1016,7 +1014,10 @@ const WhatsAppChat: React.FC = () => {
                                                                     {msg.status === 'failed' && (
                                                                         <>
                                                                             <span className="w-1 h-1 bg-rose-500 rounded-full"></span>
-                                                                            <span className="text-rose-500" title={msg.errorMessage || undefined}>Failed{msg.errorMessage ? `: ${msg.errorMessage}` : ""}</span>
+                                                                            <span className="text-rose-500" title={msg.errorMessage || undefined}>Failed{msg.errorMessage ? `: ${whyNotDelivered(msg.errorMessage)}` : ""}</span>
+                                                                            {!msg.mediaUrl && msg.messageBody && activeUserNumber && (
+                                                                                <a href={ownWhatsAppLink(activeUserNumber, msg.messageBody)} target="_blank" rel="noreferrer" className="text-brand-blue font-bold hover:underline">Send from my own WhatsApp</a>
+                                                                            )}
                                                                         </>
                                                                     )}
                                                                 </div>
@@ -1030,7 +1031,6 @@ const WhatsAppChat: React.FC = () => {
                                 </div>
                             ))
                         )}
-                        <div ref={messagesEndRef} />
                     </div>
 
                     {/* TEMPLATE BUTTONS */}
