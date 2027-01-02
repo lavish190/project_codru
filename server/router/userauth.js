@@ -15,7 +15,7 @@ router.use(cookieParser());
 const User = require("../models/userSchema");
 const Counselor = require("../models/counselorSchema"); 
 const OTP = require("../models/otpSchema");
-const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
+const { newCode, markEmailVerified, checkOtp, emailVerifiedKey } = require("../utils/otp");
 const { codeCameBack } = require("../utils/codeDelivery");
 const SELF_SELECTABLE_ROLES = ["Student", "Parent", "Teacher", "User"];
 // Fields safe to show other people
@@ -80,7 +80,7 @@ router.post("/register", async (req, res) => {
     } else if (role && !SELF_SELECTABLE_ROLES.includes(role)) {
       return res.status(400).json({ error: "Invalid role." });
     } else {
-      // U9: the email must have passed /verify-email in the last 5 minutes
+      // U9: the email must have passed /verify-email in the last 30 minutes
       const verifiedMark = await OTP.findOne({ email: emailVerifiedKey(cleanEmail) });
       if (!verifiedMark) {
         return res.status(400).json({ error: "Please verify your email with the code first.", needsEmailVerification: true });
@@ -539,12 +539,8 @@ router.post("/generate-otp", async (req, res) => {
     // This forces everything to lowercase and removes accidental spaces
     const cleanEmail = email.toLowerCase().trim();
 
-    // Generate a 6-digit OTP
-    const generatedOtp = generateOtp();
-    
     // 🚨 2. Use 'cleanEmail' for all database operations
-    await OTP.deleteMany({ email: cleanEmail });
-    await OTP.create({ email: cleanEmail, otp: generatedOtp });
+    const generatedOtp = await newCode(cleanEmail);
 
     // Send the Email
     const mailOptions = {
@@ -599,10 +595,8 @@ router.post("/verify-email", async (req, res) => {
     }
 
     // Remember for 30 minutes that this email passed, so /register can mark it verified
-    // (U9: register now requires it). OTP docs expire 5 minutes after createdAt, so the
-    // marker's createdAt is set 25 minutes ahead to give time to finish the form.
-    await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) });
-    await OTP.create({ email: emailVerifiedKey(cleanEmail), otp: "verified", createdAt: new Date(Date.now() + 25 * 60 * 1000) });
+    // (U9: register now requires it)
+    await markEmailVerified(cleanEmail);
 
     {
 

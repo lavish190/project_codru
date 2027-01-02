@@ -13,7 +13,8 @@ const Counselor = require("../models/counselorSchema");
 const Booking = require("../models/bookingSchema");    
 const Event = require("../models/eventSchema");       
 const OTP = require("../models/otpSchema");
-const { generateOtp, checkOtp, emailVerifiedKey } = require("../utils/otp");
+const { CODE_MINUTES } = OTP;
+const { newCode, markEmailVerified, checkOtp, emailVerifiedKey } = require("../utils/otp");
 const jwt = require("jsonwebtoken");
 const { userFromLoginToken } = require("../utils/authTokens");
 const { signIn } = require("../utils/signIn");
@@ -25,7 +26,7 @@ const Admission = require("../models/Admission");
 const Assessment = require("../models/Assessment"); 
 const ConnectionRequest = require("../models/connectionRequestSchema");
 const HomeschoolPlan = require("../models/HomeschoolPlan");
-const { markDiscoveryCallBooked } = require("../utils/leadSync");
+const { markDiscoveryCallBooked, linkCallFormToCrm } = require("../utils/leadSync");
 const requireCounselor = require("../middleware/requireCounselor");
 const { isVerifiedTeacher } = require("../middleware/requireRole");
 const { DEFAULT_MAX_SCHOLARSHIP, clampScholarship } = require("../config/pricing");
@@ -344,7 +345,7 @@ router.get("/api/available-slots", async (req, res) => {
 // learns whether to log in or create a password.
 router.post("/api/start-admission", async (req, res) => {
   try {
-    const { parentName, email, phone } = req.body;
+    const { parentName, email, phone, childAge, currentSchooling, selectedSlotObj } = req.body;
 
     if (!email || !parentName || !phone) {
       return res.status(400).json({ error: "Missing required fields." });
@@ -352,18 +353,23 @@ router.post("/api/start-admission", async (req, res) => {
 
     const cleanEmail = String(email).toLowerCase().trim();
 
-    const generatedOtp = generateOtp();
-    await OTP.deleteMany({ email: cleanEmail });
-    await OTP.create({ email: cleanEmail, otp: generatedOtp });
+    const generatedOtp = await newCode(cleanEmail);
+
+    // Into the Pipeline already now: many parents stop at the code, and then the team can
+    // still call them. Booking the call moves the lead on.
+    linkCallFormToCrm({ name: parentName, phone, email: cleanEmail, childAge, schooling: currentSchooling, date: selectedSlotObj })
+      .catch((err) => console.error("CRM call form failed:", err.message));
 
     if (transporter) {
       const mailOptions = {
         from: process.env.EMAIL,
         to: cleanEmail,
-        subject: "Your Admission Verification Code - CuTe Learning",
+        // The code comes first, so it can be read in the phone's notification
+        subject: `${generatedOtp} is your code to book the call with CuTe Learning`,
         html: `<div style="font-family: Arial; padding: 20px;">
                  <h2>Welcome to CuTe Learning!</h2>
                  <p>Your verification code to schedule the discovery call is: <strong style="font-size: 20px; letter-spacing: 2px;">${generatedOtp}</strong></p>
+                 <p>It works for ${CODE_MINUTES} minutes. Enter it on the page where you picked your time.</p>
                </div>`,
       };
       transporter.sendMail(mailOptions, (error) => {
@@ -387,7 +393,7 @@ router.post("/api/start-admission", async (req, res) => {
 // ==========================================
 // 3b. VERIFY ADMISSION CODE (LOG IN, OR ALLOW SIGN-UP)
 // ==========================================
-// Existing account -> logged in. New email -> marked verified for 5 minutes so /register
+// Existing account -> logged in. New email -> marked verified for 30 minutes so /register
 // creates the account as email-verified.
 router.post("/api/verify-admission-otp", async (req, res) => {
   try {
@@ -405,8 +411,7 @@ router.post("/api/verify-admission-otp", async (req, res) => {
       return res.status(200).json({ needsAccount: false, token });
     }
 
-    await OTP.deleteMany({ email: emailVerifiedKey(cleanEmail) });
-    await OTP.create({ email: emailVerifiedKey(cleanEmail), otp: "verified" });
+    await markEmailVerified(cleanEmail);
     res.status(200).json({ needsAccount: true });
   } catch (error) {
     console.error("Verify admission code error:", error);
@@ -520,8 +525,12 @@ router.post("/api/confirm-discovery-call", authenticate, async (req, res) => {
       }
     }
 
+    // Signed up with Google: that gives no phone number, so keep the one from this form
+    if (phone && !req.user.phone) await User.updateOne({ _id: req.user._id }, { $set: { phone } });
+
     // CRM: move the lead to "Trial Scheduled" and stop automated brochure follow-ups
     try {
+      await linkCallFormToCrm({ name: parentName, phone, email, childAge, schooling: currentSchooling, date: meetingDateUTC });
       await markDiscoveryCallBooked({ phone: phone || req.user.phone, email: email || req.user.email, date: meetingDateUTC });
     } catch (crmErr) {
       console.error("CRM booking sync failed:", crmErr.message);
@@ -2322,7 +2331,7 @@ router.post("/api/parent/create-student-account", authenticate, async (req, res)
     const verifiedMark = await OTP.findOne({ email: emailVerifiedKey(cleanEmail) });
     if (!verifiedMark) {
       return res.status(403).json({
-        error: "Please verify the student's email with the code we send to it (it's valid for 5 minutes), then try again.",
+        error: "Please verify the student's email with the code we send to it (it's valid for 15 minutes), then try again.",
         needsEmailVerification: true,
       });
     }

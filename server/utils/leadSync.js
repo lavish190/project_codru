@@ -11,6 +11,7 @@ const User = require("../models/userSchema");
 const sendAutoNotification = require("./notify");
 const { normalizePhone, phoneVariants } = require("./phone");
 const { withKeyLock } = require("./keyLock");
+const { escapeRegex } = require("./regex");
 
 // A refresh (or the PDF viewer's repeat range requests) within this window is not a new view
 const VIEW_DEDUPE_MS = 30 * 60 * 1000;
@@ -157,6 +158,35 @@ const linkEnquiryToCrm = async (enquiry, { reopen = true } = {}) => {
   return result;
 };
 
+// Same for the form on the booking page, when the parent asks for the code and again when the
+// call is booked. The note has the layout of an ad form, so the CRM shows the answers in bold.
+const CALL_FORM_STATUS_TEXT = "Started booking a call, code not entered";
+const linkCallFormToCrm = async ({ name, phone, email, childAge, schooling, date }) => {
+  const number = normalizePhone(phone);
+  if (number.length < 10 || number.length > 15) return null;
+  const oneLine = (text, max) => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  const wanted = new Date(date || NaN);
+  const time = Number.isNaN(wanted.getTime()) ? "" : `${wanted.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} (India)`;
+  const answers = [["Time they picked", time], ["Child's age", oneLine(childAge, 20)], ["Current schooling", oneLine(schooling, 500)]];
+  const note = [`Discovery call form, ${indiaDay()}`, ...answers.filter(([, answer]) => answer).map(([question, answer]) => `${question}:\n${answer}`)].join("\n\n");
+
+  return withKeyLock(`call-form:${number}`, async () => {
+    // "Send again" and the booking itself send the same form: one note is enough
+    const known = await Lead.exists({ phoneNumber: { $in: phoneVariants(number) }, description: { $regex: escapeRegex(note) } });
+    if (known) return null;
+    return addNoteToCrmLead({
+      phone: number,
+      name: oneLine(name, 100),
+      email,
+      note,
+      source: "website",
+      contactId: `call_form_${number}`,
+      statusText: CALL_FORM_STATUS_TEXT,
+      reopen: true
+    });
+  });
+};
+
 const adPlace = (metaLead) => (metaLead.platform === "instagram" ? "Instagram" : "Facebook");
 
 // The note for an ad form: question on one line, answer on the next, then a blank line. The CRM
@@ -296,4 +326,4 @@ const markDiscoveryCallBooked = async ({ phone, email, date, what = "Discovery c
   );
 };
 
-module.exports = { linkPlanLeadToCrm, linkEnquiryToCrm, linkMetaLeadToCrm, adFormNote, recordBrochureView, markDiscoveryCallBooked, VIEW_DEDUPE_MS };
+module.exports = { linkPlanLeadToCrm, linkEnquiryToCrm, linkCallFormToCrm, linkMetaLeadToCrm, adFormNote, recordBrochureView, markDiscoveryCallBooked, VIEW_DEDUPE_MS };
