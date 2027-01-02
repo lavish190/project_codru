@@ -19,6 +19,7 @@ const axios = require("axios");
 const LeadPdf = require("../models/LeadPdf");
 const { GRAPH_BASE } = require("./metaGraph");
 const { uploadWhatsAppFile, sendWhatsAppTemplate } = require("./whatsappSender");
+const { blanksIn, fill } = require("./templateText");
 
 const PDF_PATH = path.join(__dirname, "..", "assets", "pdfs", "guides", "details-and-fees.pdf");
 const PDF_NAME = "CuTe Learning Details.pdf";
@@ -199,10 +200,6 @@ const getTemplateStates = async () => {
     }];
   }));
 };
-
-// The highest {{n}} in the message: 2 when it has only the two names, 4 with the class and its link
-const blanksIn = (body) => Math.max(0, ...[...body.matchAll(/\{\{(\d)\}\}/g)].map((m) => +m[1]));
-const fill = (body, variables) => body.replace(/\{\{(\d)\}\}/g, (all, n) => variables[n - 1] ?? all);
 
 const sendLeadDetails = async ({ app, to, lang, state, firstName, senderName, classSlug, contactName, meeting }) => {
   const variables = (meeting ? [firstName, senderName, meeting.when, meeting.link.split("/").pop()] : [

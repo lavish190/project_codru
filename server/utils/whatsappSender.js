@@ -10,6 +10,7 @@ const Contact = require("../models/Contact");
 const Template = require("../models/Template");
 
 const { GRAPH_BASE, getPhoneNumberId } = require("./metaGraph");
+const { fill } = require("./templateText");
 
 const postToMeta = (payload) =>
   axios.post(
@@ -98,12 +99,14 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
 
   const response = await postToMeta({ messaging_product: "whatsapp", to, type: "template", template });
   const wa_id = response.data.messages[0].id;
+  // The chat shows the words the parent got
+  const sentText = logText || (templateDoc?.body ? fill(templateDoc.body, variables) : `[Template: ${templateName}]`);
 
   const savedMessage = await Message.create({
     wa_id,
     senderName,
     userNumber: to,
-    messageBody: logText || `[Template: ${templateName}]`,
+    messageBody: sentText,
     botNumberId: getPhoneNumberId(),
     messageType: "template",
     direction: "outgoing",
@@ -111,7 +114,7 @@ const sendWhatsAppTemplate = async ({ app, to, templateName, languageCode = "en"
     timestamp: new Date()
   });
   try {
-    await touchContact(to, logText || `[Template: ${templateName}]`, contactName);
+    await touchContact(to, sentText, contactName);
   } catch (err) {
     console.error("[WhatsApp] Contact update failed:", err.message);
   }

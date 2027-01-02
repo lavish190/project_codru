@@ -3,13 +3,13 @@ import { createPortal } from "react-dom";
 import axios from "axios";
 import { showPhone } from "../utils/phone";
 import { fromIndianTime, meetingTimeText, toIndianTime, zoneOfPhone } from "../utils/meetingTime";
+import { SENDER_KEY, firstNameOf } from "../utils/templateText";
 import { FEES_PDF_URL } from "./FeesPdf";
 import MeetingFields, { isEmail, type MeetingDraft } from "./MeetingFields";
 import { CalendarPlus, FileText, Loader2, MessageCircle, X } from "lucide-react";
 
 const API_BASE = (import.meta.env.VITE_API || "http://localhost:8080").replace(/\/$/, "");
 const LANG_KEY = "sendDetailsLang"; // the language this person used last
-const SENDER_KEY = "sendDetailsFrom"; // the company account is shared, so the name is asked once
 const CLASSES = ["lkg", "ukg", ...Array.from({ length: 12 }, (_, i) => `class-${i + 1}`)];
 
 export interface LeadDetails {
@@ -32,8 +32,6 @@ interface Lead { _id: string; name: string; phoneNumber: string; email?: string;
 
 const languageOf = (key: string) => key.split("_").pop()!;
 const classLabel = (slug: string) => (slug.startsWith("class-") ? `Class ${slug.slice(6)}` : slug.toUpperCase());
-// Same rule as the server (utils/leadDetails.js)
-const firstNameOf = (name: string) => (name || "").trim().split(/\s+/)[0].replace(/[^\p{L}\p{M}'’.-]/gu, "").slice(0, 30);
 
 // The class, when the notes name exactly one ("Class 6", or "Which class is your child in?" then "6th")
 const classFromNotes = (notes = "") => {
