@@ -16,6 +16,8 @@ import CopyButton from "./CopyButton";
 import FeesPdf from "./FeesPdf";
 import LeadNotes from "./LeadNotes";
 import LeadsDownload from "./LeadsDownload";
+import MoveLeadMenu from "./MoveLeadMenu";
+import { edgeScroll } from "../utils/edgeScroll";
 import { nextTasks, stageOf } from "../utils/leadsFile";
 import { searchItems } from "../utils/searchText";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
@@ -207,6 +209,7 @@ const CRM = () => {
 
     // Drag & Drop State
     const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+    const [overStage, setOverStage] = useState<string | null>(null); // the column a lead is held over
 
     // Modals
     const [showTaskModal, setShowTaskModal] = useState(false);
@@ -231,11 +234,14 @@ const CRM = () => {
     });
 
     // Toast State
-    const [toast, setToast] = useState<{show: boolean, message: string, type: 'success' | 'error'}>({ show: false, message: '', type: 'success' });
+    const [toast, setToast] = useState<{show: boolean, message: string, type: 'success' | 'error', undo?: () => void}>({ show: false, message: '', type: 'success' });
+    const toastTimer = useRef(0);
 
-    const showToast = (message: string, type: 'success' | 'error' = 'success', ms = 3000) => {
-        setToast({ show: true, message, type });
-        setTimeout(() => setToast(prev => ({ ...prev, show: false })), ms);
+    const hideToast = () => setToast(prev => ({ ...prev, show: false }));
+    const showToast = (message: string, type: 'success' | 'error' = 'success', ms = 3000, undo?: () => void) => {
+        setToast({ show: true, message, type, undo });
+        clearTimeout(toastTimer.current);
+        toastTimer.current = window.setTimeout(hideToast, ms);
     };
 
     useEffect(() => {
@@ -310,14 +316,21 @@ const CRM = () => {
 
     const handleLeadDragStart = (e: React.DragEvent, leadId: string) => e.dataTransfer.setData("leadId", leadId);
 
-    const handleLeadDrop = async (e: React.DragEvent, newStatus: string) => {
-        e.preventDefault();
-        const leadId = e.dataTransfer.getData("leadId");
-        if (!leadId) return;
-
-        setLeads(prev => prev.map(l => l._id === leadId ? { ...l, status: newStatus } : l));
-        try { await axios.put(`${API_BASE}/leads/${leadId}/status`, { status: newStatus }); } 
+    // From a drop, or the Move menu on a card
+    const moveLead = async (lead: Lead, newStatus: string, isUndo = false) => {
+        const before = stageOf(lead);
+        if (before === newStatus) return;
+        setLeads(prev => prev.map(l => l._id === lead._id ? { ...l, status: newStatus } : l));
+        showToast(`${lead.name || "Lead"} ${isUndo ? "is back in" : "moved to"} ${newStatus}`, "success", isUndo ? 3000 : 6000,
+            isUndo ? undefined : () => moveLead({ ...lead, status: newStatus }, before, true));
+        try { await axios.put(`${API_BASE}/leads/${lead._id}/status`, { status: newStatus }); }
         catch (error) { fetchDashboardData(); showToast("Failed to move lead.", "error"); }
+    };
+
+    const handleLeadDrop = (e: React.DragEvent, newStatus: string) => {
+        e.preventDefault();
+        const lead = leads.find(l => l._id === e.dataTransfer.getData("leadId"));
+        if (lead) moveLead(lead, newStatus);
     };
 
     const handleTaskDragStart = (e: React.DragEvent, taskId: string) => {
@@ -717,10 +730,13 @@ const CRM = () => {
                     <div
                         ref={boardsRef}
                         data-searching={searching || undefined}
-                        // The browser slides a board sideways when a card is held near its edge
-                        onDragStart={(e) => { putBoardBack.current = holdSideways(e.currentTarget); }}
-                        onDrop={() => putBoardBack.current?.()}
-                        onDragEnd={() => putBoardBack.current?.()}
+                        // Holding a card near an edge slides the board; it goes back once the card is dropped
+                        onDragStart={(e) => {
+                            putBoardBack.current = holdSideways(e.currentTarget);
+                            edgeScroll(e.currentTarget, e, { upDown: e.dataTransfer.types.includes("taskid") });
+                        }}
+                        onDrop={() => { putBoardBack.current?.(); setOverStage(null); }}
+                        onDragEnd={() => { putBoardBack.current?.(); setOverStage(null); }}
                         className={`flex-1 overflow-hidden bg-slate-50/30 ${activeTab === 'split' ? 'flex flex-row' : 'relative'}`}>
                         
                         {/* =========================================
@@ -893,7 +909,7 @@ const CRM = () => {
                                 {PIPELINE_STAGES.map(stage => {
                                     const columnLeads = filteredLeads.filter(l => stageOf(l) === stage);
                                     return (
-                                        <div key={stage} onDragOver={handleDragOver} onDrop={(e) => handleLeadDrop(e, stage)} className="flex flex-col w-75 shrink-0 h-full max-h-full">
+                                        <div key={stage} onDragOver={(e) => { handleDragOver(e); if (e.dataTransfer.types.includes("leadid")) setOverStage(stage); }} onDrop={(e) => handleLeadDrop(e, stage)} className={`flex flex-col w-75 shrink-0 h-full max-h-full rounded-2xl ${overStage === stage ? `ring-2 ring-offset-2 ${stage === 'Lost' ? 'ring-rose-500' : 'ring-brand-blue'}` : ''}`}>
                                             <div className={`flex items-center justify-between p-3 rounded-t-2xl border-b-2 ${stage === 'Converted' ? 'bg-green-50 border-green-500 text-green-700' : stage === 'Lost' ? 'bg-rose-50 border-rose-500 text-rose-700' : stage === 'Trial Scheduled' ? 'bg-brand-blue/10 border-brand-blue text-brand-blue' : 'bg-gray-100 border-gray-300 text-gray-700'}`}>
                                                 <h3 className="font-bold text-sm uppercase tracking-wider">{stage}</h3>
                                                 <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{columnLeads.length}</span>
@@ -959,11 +975,11 @@ const CRM = () => {
                                                         {!["Converted", "Lost"].includes(stage) && <DetailsButton lead={lead} onClick={() => setDetailsLead(lead)} />}
                                                         
                                                         {/* Footer: Date & Assigned Staff Avatars */}
-                                                        <div className="flex justify-between items-center text-[10px] text-gray-400 font-bold pt-2 border-t border-gray-50 mt-auto">
+                                                        <div className="flex items-center gap-2 text-[10px] text-gray-400 font-bold pt-2 border-t border-gray-50 mt-auto">
                                                             <span className="flex items-center gap-1"><Clock size={10} /> {new Date(lead.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric'})}</span>
                                                             
                                                             {lead.assignedTo && lead.assignedTo.length > 0 && (
-                                                                <div className="flex items-center -space-x-1.5 ml-1">
+                                                                <div className="flex items-center -space-x-1.5">
                                                                     {lead.assignedTo.map((user, idx) => (
                                                                         <div key={user._id} title={`@${user.username}`} className="w-5 h-5 rounded-full border border-white bg-brand-blue text-white flex items-center justify-center text-[8px] font-bold z-10 shadow-sm overflow-hidden relative" style={{ zIndex: 10 - idx }}>
                                                                             {user.photo ? <img src={user.photo} className="w-full h-full object-cover" /> : (user.name || "U").charAt(0).toUpperCase()}
@@ -971,6 +987,7 @@ const CRM = () => {
                                                                     ))}
                                                                 </div>
                                                             )}
+                                                            <div className="ml-auto shrink-0"><MoveLeadMenu stage={stage} stages={PIPELINE_STAGES} onMove={(to) => moveLead(lead, to)} /></div>
                                                         </div>
 
                                                     </div>
@@ -1418,9 +1435,12 @@ const CRM = () => {
                             <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Complete Notes / Description</h4>
                             <p className="text-sm md:text-base text-slate-700 leading-relaxed whitespace-pre-wrap"><LeadNotes notes={expandedItem.description} /></p>
                         </div>
-                        {expandedLead && !["Converted", "Lost"].includes(expandedLead.status) && (
-                            <div className="px-6 md:px-8 pt-4 pb-1 border-t border-gray-100 shrink-0">
-                                <DetailsButton lead={expandedLead} onClick={() => { setExpandedItem(null); setDetailsLead(expandedLead); }} />
+                        {expandedLead && (
+                            <div className="px-6 md:px-8 py-4 border-t border-gray-100 shrink-0 flex items-start justify-end gap-3">
+                                {!["Converted", "Lost"].includes(expandedLead.status) && (
+                                    <div className="flex-1 min-w-0 -mb-3"><DetailsButton lead={expandedLead} onClick={() => { setExpandedItem(null); setDetailsLead(expandedLead); }} /></div>
+                                )}
+                                <MoveLeadMenu stage={stageOf(expandedLead)} stages={PIPELINE_STAGES} onMove={(to) => { setExpandedItem(null); moveLead(expandedLead, to); }} className="shrink-0 px-3 py-1.5 text-xs" />
                             </div>
                         )}
                     </div>
@@ -1524,12 +1544,13 @@ const CRM = () => {
 
             {/* TOAST NOTIFICATION */}
             {toast.show && createPortal(
-                <div className="fixed bottom-40 md:bottom-8 left-1/2 -translate-x-1/2 z-11000 animate-in fade-in slide-in-from-bottom-8 duration-300 pointer-events-none">
+                <div className="fixed bottom-40 md:bottom-8 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] z-11000 animate-in fade-in slide-in-from-bottom-8 duration-300 pointer-events-none">
                     <div className={`flex items-center gap-2.5 px-5 py-3.5 rounded-full shadow-2xl border font-bold text-sm tracking-wide ${
                         toast.type === 'success' ? 'bg-green-50 text-green-700 border-green-200 shadow-green-900/10' : 'bg-rose-50 text-rose-700 border-rose-200 shadow-rose-900/10'
                     }`}>
                         {toast.type === 'success' ? <CheckCircle2 size={20} className="text-green-500" /> : <AlertCircle size={20} className="text-rose-500" />}
                         {toast.message}
+                        {toast.undo && <button type="button" onClick={() => { hideToast(); toast.undo?.(); }} className="pointer-events-auto -my-1.5 -mr-2 px-3 py-1.5 rounded-full text-brand-blue hover:bg-white transition-colors">Undo</button>}
                     </div>
                 </div>,
                 document.body
