@@ -83,7 +83,7 @@ const MoveLeadMenu = ({ stage, stages, onMove, className = "" }: { stage: string
         <div
           ref={menu} role="menu" aria-label="Move to" {...hover}
           style={place || { left: 0, top: 0, visibility: "hidden" }}
-          className="fixed z-20500 w-48 p-1.5 bg-white rounded-2xl border border-gray-200 shadow-2xl animate-in fade-in duration-150"
+          className="fixed z-20500 w-48 p-1.5 bg-white rounded-2xl border border-gray-200 shadow-2xl transition-none animate-in fade-in duration-150"
         >
           <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-400">Move to</p>
           {stages.filter((s) => s !== stage).map((s) => {
