@@ -5,6 +5,7 @@ import { MessageSquare, Search, Send, Phone, User, Clock, AlertCircle, Loader2, 
 import { useSearchParams } from 'react-router-dom';
 import { wheelScrollX } from '../utils/wheelScrollX';
 import { searchItems } from '../utils/searchText';
+import { LEAD_STAGES } from '../utils/leadStages';
 import TemplateDialog from './TemplateDialog';
 import { friendlyWaMessage, ownWhatsAppLink, whyNotDelivered } from "../utils/waText";
 
@@ -859,11 +860,7 @@ const WhatsAppChat: React.FC = () => {
                                                 'bg-orange-50 text-brand-orange border-orange-200 hover:bg-orange-100'
                                             }`}
                                         >
-                                            <option value="New">New Lead</option>
-                                            <option value="Contacted">Contacted</option>
-                                            <option value="Trial Scheduled">Trial Scheduled</option>
-                                            <option value="Converted">Converted 🎉</option>
-                                            <option value="Lost">Lost</option>
+                                            {LEAD_STAGES.map(s => <option key={s} value={s}>{s === "New" ? "New Lead" : s === "Converted" ? "Converted 🎉" : s}</option>)}
                                         </select>
                                     )}
                                     {!isUpdatingLead && (

@@ -22,6 +22,8 @@ import { Dialog, DialogContent, IconButton, TextField, Button, Tooltip, Switch, 
 
 import { useTheme, alpha, lighten, darken } from "@mui/material/styles";
 
+import CopyButton from "./CopyButton";
+import { showPhone } from "../utils/phone";
 import { Loader2, Send, X, Megaphone, Link as LinkIcon, Search, UserCog } from "lucide-react";
 
 // Components
@@ -454,6 +456,17 @@ function Admin() {
   const columns: GridColDef[] = [
     { field: "name", headerName: "Full Name", flex: 1.2, minWidth: 150, editable: godMode },
     { field: "username", headerName: "Username", flex: 1, minWidth: 120, editable: godMode },
+    {
+      field: "phone", headerName: "Phone", width: 170,
+      // A number without a country code is Indian, unless the person's browser is in another country
+      valueGetter: (_, row) => showPhone(row.phone || row.altPhone, !row.timeZone || ["Asia/Kolkata", "Asia/Calcutta"].includes(row.timeZone)),
+      renderCell: ({ value }) => value ? (
+        <span className="flex items-center h-full">
+          <a href={`tel:${value}`} draggable={false} onClick={(e) => e.stopPropagation()} className="text-brand-blue hover:underline">{value}</a>
+          <CopyButton text={value} label="phone number" />
+        </span>
+      ) : <span className="text-slate-300">—</span>
+    },
     { field: "email", headerName: "Email", flex: 1.5, minWidth: 200, editable: godMode },
     { 
       field: "role", headerName: "Role", width: 160,

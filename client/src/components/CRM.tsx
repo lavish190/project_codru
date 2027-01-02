@@ -18,6 +18,7 @@ import LeadNotes from "./LeadNotes";
 import LeadsDownload from "./LeadsDownload";
 import MoveLeadMenu from "./MoveLeadMenu";
 import { edgeScroll } from "../utils/edgeScroll";
+import { LEAD_STAGES } from "../utils/leadStages";
 import { nextTasks, stageOf } from "../utils/leadsFile";
 import { searchItems } from "../utils/searchText";
 import PageHeader, { headerButtonPrimary } from "./PageHeader";
@@ -157,8 +158,6 @@ const NextTask = ({ task, onClick }: { task: Task; onClick: () => void }) => {
         </button>
     );
 };
-
-const PIPELINE_STAGES = ['New', 'Contacted', 'Trial Scheduled', 'Converted', 'Lost'];
 
 const PriorityBadge = ({ priority }: { priority?: string }) => {
     const safePriority = priority || 'Medium';
@@ -497,7 +496,7 @@ const CRM = () => {
         lead.assignedTo?.[0]?.username || localStorage.getItem("Username") || undefined, lead._id, undefined, `Call ${lead.name || showPhone(lead.phoneNumber)}`
     );
     // A search shows the first column that has a match, which can be off screen
-    const matchingStages = searching ? PIPELINE_STAGES.filter(stage => filteredLeads.some(l => stageOf(l) === stage)).join("|") : "";
+    const matchingStages = searching ? LEAD_STAGES.filter(stage => filteredLeads.some(l => stageOf(l) === stage)).join("|") : "";
     useEffect(() => {
         if (boardsRef.current && matchingStages) showBoardColumn(boardsRef.current, "pipeline", matchingStages.split("|"));
     }, [matchingStages, activeTab]);
@@ -906,11 +905,11 @@ const CRM = () => {
                         ========================================= */}
                         {(activeTab === 'pipeline' || activeTab === 'split') && (
                             <div data-scroll="pipeline" ref={wheelScrollX} className={`${activeTab === 'split' ? 'relative w-1/2' : 'absolute inset-0'} overflow-x-auto overflow-y-hidden overscroll-x-contain flex p-6 gap-6 z-10 scroll-smooth`}>
-                                {PIPELINE_STAGES.map(stage => {
+                                {LEAD_STAGES.map(stage => {
                                     const columnLeads = filteredLeads.filter(l => stageOf(l) === stage);
                                     return (
                                         <div key={stage} onDragOver={(e) => { handleDragOver(e); if (e.dataTransfer.types.includes("leadid")) setOverStage(stage); }} onDrop={(e) => handleLeadDrop(e, stage)} className={`flex flex-col w-75 shrink-0 h-full max-h-full rounded-2xl ${overStage === stage ? `ring-2 ring-offset-2 ${stage === 'Lost' ? 'ring-rose-500' : 'ring-brand-blue'}` : ''}`}>
-                                            <div className={`flex items-center justify-between p-3 rounded-t-2xl border-b-2 ${stage === 'Converted' ? 'bg-green-50 border-green-500 text-green-700' : stage === 'Lost' ? 'bg-rose-50 border-rose-500 text-rose-700' : stage === 'Trial Scheduled' ? 'bg-brand-blue/10 border-brand-blue text-brand-blue' : 'bg-gray-100 border-gray-300 text-gray-700'}`}>
+                                            <div className={`flex items-center justify-between p-3 rounded-t-2xl border-b-2 ${stage === 'Converted' ? 'bg-green-50 border-green-500 text-green-700' : stage === 'Lost' ? 'bg-rose-50 border-rose-500 text-rose-700' : stage === 'Trial Scheduled' ? 'bg-brand-blue/10 border-brand-blue text-brand-blue' : stage === 'Follow-up' ? 'bg-orange-50 border-brand-orange text-brand-orange' : 'bg-gray-100 border-gray-300 text-gray-700'}`}>
                                                 <h3 className="font-bold text-sm uppercase tracking-wider">{stage}</h3>
                                                 <span className="bg-white/50 px-2 py-0.5 rounded-full text-xs font-black">{columnLeads.length}</span>
                                             </div>
@@ -987,7 +986,7 @@ const CRM = () => {
                                                                     ))}
                                                                 </div>
                                                             )}
-                                                            <div className="ml-auto shrink-0"><MoveLeadMenu stage={stage} stages={PIPELINE_STAGES} onMove={(to) => moveLead(lead, to)} /></div>
+                                                            <div className="ml-auto shrink-0"><MoveLeadMenu stage={stage} stages={LEAD_STAGES} onMove={(to) => moveLead(lead, to)} /></div>
                                                         </div>
 
                                                     </div>
@@ -1226,7 +1225,7 @@ const CRM = () => {
                                     <div>
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Stage</label>
                                         <select value={newLeadData.status} onChange={e => setNewLeadData({...newLeadData, status: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue font-bold text-brand-blue">
-                                            <option value="New">New</option><option value="Contacted">Contacted</option><option value="Trial Scheduled">Trial Scheduled</option><option value="Converted">Converted</option><option value="Lost">Lost</option>
+                                            {LEAD_STAGES.map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                     </div>
                                     <div className="relative">
@@ -1440,7 +1439,7 @@ const CRM = () => {
                                 {!["Converted", "Lost"].includes(expandedLead.status) && (
                                     <div className="flex-1 min-w-0 -mb-3"><DetailsButton lead={expandedLead} onClick={() => { setExpandedItem(null); setDetailsLead(expandedLead); }} /></div>
                                 )}
-                                <MoveLeadMenu stage={stageOf(expandedLead)} stages={PIPELINE_STAGES} onMove={(to) => { setExpandedItem(null); moveLead(expandedLead, to); }} className="shrink-0 px-3 py-1.5 text-xs" />
+                                <MoveLeadMenu stage={stageOf(expandedLead)} stages={LEAD_STAGES} onMove={(to) => { setExpandedItem(null); moveLead(expandedLead, to); }} className="shrink-0 px-3 py-1.5 text-xs" />
                             </div>
                         )}
                     </div>
@@ -1476,7 +1475,7 @@ const CRM = () => {
                                     <div>
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Stage</label>
                                         <select value={editLeadData.status} onChange={e => setEditLeadData({...editLeadData, status: e.target.value})} className="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-brand-blue font-bold text-brand-blue">
-                                            <option value="New">New</option><option value="Contacted">Contacted</option><option value="Trial Scheduled">Trial Scheduled</option><option value="Converted">Converted</option><option value="Lost">Lost</option>
+                                            {LEAD_STAGES.map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                     </div>
                                     <div className="relative">
@@ -1524,7 +1523,7 @@ const CRM = () => {
 
             {showDownload && (
                 <LeadsDownload
-                    leads={leads} tasks={tasks} stages={PIPELINE_STAGES} team={teamMembers} staff={staffFilter?.username}
+                    leads={leads} tasks={tasks} stages={LEAD_STAGES} team={teamMembers} staff={staffFilter?.username}
                     onClose={() => setShowDownload(false)}
                     onDone={(message) => { setShowDownload(false); showToast(message, "success"); }}
                 />

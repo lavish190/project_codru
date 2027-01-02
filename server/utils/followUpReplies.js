@@ -101,7 +101,7 @@ const handleFollowUpReply = async (app, fromNumber, text, msgType) => {
   if (crmLead) {
     const crmSet = { followUpStatus: CRM_TEXT[intent || "replied"] };
     if (["book", "question"].includes(intent) && crmLead.status === "New") crmSet.status = "Contacted";
-    if (intent === "optout" && ["New", "Contacted"].includes(crmLead.status)) crmSet.status = "Lost";
+    if (intent === "optout" && Lead.OPEN_STAGES.includes(crmLead.status)) crmSet.status = "Lost";
     await Lead.updateOne({ _id: crmLead._id }, { $set: crmSet });
   }
 

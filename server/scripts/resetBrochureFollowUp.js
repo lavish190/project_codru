@@ -35,7 +35,7 @@ const run = async () => {
   const lead = await Lead.findOne({ phoneNumber: { $in: variants } }).lean();
   if (lead) {
     console.log(`CRM lead status is "${lead.status}".` +
-      (["New", "Contacted"].includes(lead.status) ? "" : " Follow-ups only send while it is New or Contacted, so move it back on the CRM board to test."));
+      (Lead.OPEN_STAGES.includes(lead.status) ? "" : " Follow-ups only send while it is New, Contacted or Follow-up, so move it back on the CRM board to test."));
   }
   await mongoose.disconnect();
 };
